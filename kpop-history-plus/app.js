@@ -166,7 +166,7 @@
       '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
   }
   function ytWatch(frame, to, onEnd, onResume) {
-    const w = { frame, to: Number(to), onEnd, onResume, done: false };
+    const w = { frame, to: Number(to), onEnd, onResume, done: false, t: null, st: null };
     for (let i = ytWatchers.length - 1; i >= 0; i--) if (!ytWatchers[i].frame.isConnected) ytWatchers.splice(i, 1);
     ytWatchers.push(w);
     frame.addEventListener('load', () => {
@@ -183,19 +183,23 @@
     try { data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; } catch (e) { return; }
     const info = data && data.info;
     if (!info || typeof info !== 'object') return;
-    const t = info.currentTime;
+    // 유튜브는 바뀐 값만 따로 보내므로 마지막 재생 시간·상태를 기억해 두고 판단
+    if (typeof info.currentTime === 'number') w.t = info.currentTime;
+    if (typeof info.playerState === 'number') w.st = info.playerState;
+    const t = w.t;
     if (!w.done && ((typeof t === 'number' && t >= w.to - 0.25) || info.playerState === 0)) {
       w.done = true;
       w.frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [], id: 'yt', channel: 'widget' }), '*');
       w.onEnd?.();
-    } else if (w.done && info.playerState === 1 && typeof t === 'number' && t < w.to - 1) {
+    } else if (w.done && w.st === 1 && typeof t === 'number' && t < w.to - 1) {
       w.done = false;
       w.onResume?.();
     }
   });
 
   function stopVideos(container = view) {
-    if (tvOn && container.contains(byId('tvScreen'))) stopTv();
+    const tvScreen = byId('tvScreen');
+    if (tvScreen?.querySelector('iframe') && container.contains(tvScreen)) stopTv();
     if (!activeVideo || !container.contains(activeVideo)) return;
     const slot = activeVideo.querySelector('.vid-slot');
     slot.replaceChildren();
@@ -301,9 +305,9 @@
   };
   // 그림의 화면 칸 위치(그림 대비 %: 왼쪽, 위, 너비, 높이). 그림이 들어오기 전에는 비워 두고 검은 화면만 보인다.
   const TV_SCREEN = {
-    '1950s': [18.67, 13.6, 47.25, 50], '1970s': [27.25, 33.26, 35.08, 37.33], '1980s': [25.83, 33.95, 39.5, 44.19],
-    '1990s': [33.58, 13.26, 33.33, 43.14], '2000s': [15.17, 9.53, 69.92, 56.4], '2010s': [8.33, 5.81, 83.5, 66.4],
-    phone: [8.75, 8.26, 82.75, 53.02]
+    '1950s': [18.67, 13.6, 47.25, 50], '1970s': [27.25, 33.26, 35.08, 37.33], '1980s': [24.25, 33.0, 42.6, 46.3],
+    '1990s': [25.0, 7.6, 50.3, 54.6], '2000s': [15.17, 9.53, 69.92, 56.4], '2010s': [8.33, 5.81, 83.5, 66.4],
+    phone: [7.0, 7.1, 86.2, 56.0]
   };
   let tvPart = 0;
   let tvOn = false;
@@ -1816,6 +1820,12 @@
     else if (response.ok) message = response.offline ? '이 기기에서 채점했어요. 연결되면 다시 제출할 수 있어요.' : '선생님께 보냈어요.';
     else message = response.error || '보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
     state.done = { score: report.score, total: report.total, s: targetSession, message, sig: !response || response.ok ? signature : '' };
+    // 채점 결과(정답)가 보이면 그 차시까지의 방송 빈칸은 확정한 것으로 잠가요(정답 보고 고쳐 다시 내기 방지)
+    if (state.done.sig) {
+      const sealed = { ...(state.sealed || {}) };
+      pages.filter(p => p.tvParts && p.session <= targetSession).forEach(p => { sealed[p.id] = true; });
+      state.sealed = sealed;
+    }
     save();
     if (renderedPage.id === 'submit') {
       view.innerHTML = submitHTML();
