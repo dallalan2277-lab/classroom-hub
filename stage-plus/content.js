@@ -80,11 +80,12 @@
             {art:start}
           </div>
         </section>
-        {activity:p1-1}
+        <section class="observation"><p class="eyebrow">첫 장 · 관찰</p><h2>무대에서 무엇을 발견했나요?</h2>{activity:p1-1}</section>
         <div class="define"><p><b>음악극</b>은 노래와 연기로 이야기를 들려주는 공연이에요.</p></div>`,
       qs: [
         { id: 'p1-1', label: '세 영상에서 보거나 들은 것', previousLabel: '한 장면에서 들은 소리와 본 행동', type: 'multi', activity: true,
           prompt: '세 영상 중 한 번이라도 보거나 들은 것에 체크해요.',
+          material: '<details class="more replay-set"><summary>공연 다시 보기</summary><div class="listen-grid opening-videos">{vid:showA}{vid:showB}{vid:showC}</div></details>',
           opts: ['노래', '악기 연주', '춤·몸짓', '의상·분장', '등장인물과 상황(이야기)', '관객'],
           optionLabels: ['노래하는 소리', '악기를 연주하는 소리', '배우의 춤이나 몸짓', '공연 의상이나 얼굴 분장', '배우가 인물을 맡아 연기하는 모습', '공연을 보는 관객'],
           completeText: '맞아요! 세 영상을 합쳐 보면 여섯 가지가 다 나와요.' },
@@ -115,10 +116,10 @@
           <div class="listen-grid">{vid:doremi}{vid:lion}</div>
         </details>`,
       qs: [
-        { ...graded('scene-opening', '장면 A · 영화가 시작될 때 〈아라비안 나이츠〉가 관객을 이야기의 배경인 도시 아그라바로 초대해요. 이 곡이 영화에서 맡은 ‘시작’의 역할을 가리키는 이름은?', ['오프닝 넘버', '프로덕션 넘버'], '오프닝 넘버'),
-          material: '{vid:arabianNights|〈아라비안 나이츠〉 · 노래를 들으며 화면에 비친 거리와 건물을 보고 아그라바의 첫인상을 떠올려요.}' },
-        { ...graded('scene-production', '장면 B · 법정에 선 인물들이 “누가 죄인인가”라고 노래해요. 여러 배우의 목소리와 위아래로 나뉜 무대 배치가 어우러져 장면의 긴장감을 높여요. 이렇게 무대 전체를 활용하는 넘버를 무엇이라고 할까요?', ['오프닝 넘버', '프로덕션 넘버'], '프로덕션 넘버'),
-          material: '{vid:heroTrial|〈누가 죄인인가〉 · 재판관은 어디에 있고, 그 아래에서 누구의 목소리가 들리나요?}' },
+        { ...graded('scene-opening', '이야기의 문을 여는 곡을 무엇이라고 할까요?', ['오프닝 넘버', '프로덕션 넘버'], '오프닝 넘버'),
+          scene: '장면 A · 영화 《알라딘》', song: '아라비안 나이츠', cue: '첫 노래가 관객을 어떤 곳으로 데려가나요?', clip: 'arabianNights' },
+        { ...graded('scene-production', '여러 배우의 노래와 무대 배치가 큰 장면을 만드는 방식을 무엇이라고 할까요?', ['오프닝 넘버', '프로덕션 넘버'], '프로덕션 넘버'),
+          scene: '장면 B · 뮤지컬 《영웅》', song: '누가 죄인인가', cue: '재판관 아래에 선 배우들이 함께 노래하는 순간을 살펴봐요.', clip: 'heroTrial' },
         { id: 'note-musical-number', label: '필기 · 넘버', type: 'text',
           prompt: '친구가 “넘버가 뭐야?”라고 물어요. 아는 곡 하나를 예로 들어 한 줄로 답해요.',
           ph: '___은/는 ___에 나오는 넘버야. 넘버는 …' },
@@ -261,10 +262,11 @@
         { id: 'note-jingju-sound', label: '경극 · 소리로 짐작한 분위기', type: 'text',
           prompt: '경극 · 12초를 듣고, 귀에 남은 소리 하나와 그 소리에서 느낀 분위기를 적어요.',
           ph: '___ 소리가 들려서 ___한 느낌이 들었다.',
-          material: '<div class="scene-source"><audio controls preload="none" src="media/jingju-percussion.mp3" aria-label="경극 타악 합주 12초"></audio><small>중국희곡학원 경극 타악 합주 연습 · 녹음 xserra</small></div><div class="ear-hint"><b>듣기 힌트</b><p>두드리는 소리가 촘촘히 이어지나요, 사이사이 쉬나요? 길게 울리는 소리도 찾아보세요.</p><p><b>느낌 낱말</b>　긴장되는 · 들썩이는 · 묵직한 · 차분한</p><details><summary>한 줄 예시 보기</summary><p>“소리가 촘촘히 이어져서 마음이 급해지는 느낌이 들었다.” 같은 소리도 다르게 느낄 수 있어요. 들은 단서 하나면 충분해요.</p></details></div>' },
+          material: '<div class="scene-source"><audio controls preload="none" src="media/jingju-percussion.mp3" aria-label="경극 타악 합주 12초"></audio><small>중국희곡학원 경극 타악 합주 연습 · 녹음 xserra</small></div>',
+          help: '<details class="ear-hint"><summary>낱말과 예시 보기</summary><p>긴장되는 · 들썩이는 · 묵직한 · 차분한</p><p>예를 들어, “소리가 촘촘히 이어져서 마음이 급해지는 느낌이 들었다.”</p></details>' },
         { id: 'note-kabuki-walk', label: '가부키 · 배우의 걸음걸이', type: 'text',
           prompt: '가부키 · 여성 역할을 맡은 배우가 무대를 움직이는 모습을 봐요. 보폭이나 옷자락이 움직이는 모양에서 어떤 느낌을 받았나요?',
-          ph: '배우가 걸을 때 ___하는 모습이 보여서, 인물이 ___하게 느껴졌다.',
+          ph: '배우가 걸을 때 ___이 움직이는 모습이 보였다.',
           material: '{vid:kabukiWalk|무대를 가로지를 때 배우가 한 걸음씩 어떻게 이동하는지 살펴봐요.}' },
         { id: 'x1', label: '골라 탐험 고른 장르', type: 'radio', activity: true,
           prompt: '어떤 무대를 읽어 볼까요?', opts: ['경극', '가부키'] },

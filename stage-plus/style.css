@@ -497,3 +497,48 @@ body.class-mode:not(.class-sheet) .after-sheet .sheet-end { display: none; }
 .ear-hint { border-left: 3px solid var(--pacc); padding: .3rem 1rem; margin: .8rem 0 1rem; background: var(--bg2); font-size: .9rem; }
 .ear-hint p { margin: .25rem 0; }
 .ear-hint summary { cursor: pointer; color: var(--pacc); padding: .45rem 0; }
+
+/* 공연 프로그램 표지와 활동 바로가기 */
+@media screen {
+  #view[data-chapter="start"] .ch-head {
+    display: block; background: linear-gradient(90deg,#351520 8%,#351520e8 33%,#30182025 80%),
+      url(img/program-curtain.webp) center 54% / cover no-repeat;
+  }
+  #view[data-chapter="start"] .cover-plate { display:none; }
+}
+.activity-links { display:flex; gap:clamp(4px,2vw,26px); margin:-14px 0 24px; border-bottom:1px solid var(--line); }
+.activity-links a { padding:10px 2px; border-bottom:3px solid transparent; text-decoration:none; color:var(--muted); font-size:.78rem; font-weight:700; }
+.activity-links a[aria-current] { border-color:var(--acc); color:var(--acc2); }
+.observation { margin:28px 0 20px; padding:clamp(18px,3vw,34px); background:var(--paper); border:1px solid var(--pline); border-top:3px solid var(--pacc); scroll-margin-top:70px; container-type:inline-size; }
+.observation h2 { font-size:clamp(1.45rem,3vw,2.1rem); letter-spacing:-.045em; }
+.observation .q { padding:.4em 0 0; }
+.observation .q-p { color:var(--muted); font-weight:400; }
+.check-count { display:flex; justify-content:space-between; margin:14px 0 6px; padding-top:10px; border-top:1px solid var(--pline); font-size:.83rem; }
+.observation .opts { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+.observation .opts label { display:flex; position:relative; align-items:center; }
+.observation .opts input { position:absolute; inset:auto; left:12px; opacity:1; width:20px; height:20px; accent-color:var(--pacc); }
+.observation .opts label > span { display:flex; width:100%; min-height:46px; padding:9px 10px 9px 42px; border-radius:5px; background:white; border:1px solid var(--pline); color:var(--ink); font-weight:500; }
+.observation .opts label > input:checked + span { background:#f6eced; color:var(--ink); border-color:#c6a8ae; }
+.observation .opts input:checked + span::before { content:none; }
+.observation [role=status] { margin:12px 0 0; color:var(--pacc); }
+.sheet-body { container-type:inline-size; }
+.scene-item .eyebrow { margin-bottom:.2em; }
+.scene-item h3 { font-size:clamp(1.3rem,3vw,1.65rem); }
+.scene-cue { margin:.35em 0 .8em; color:var(--muted); }
+.scene-pair { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:clamp(14px,2vw,28px); }
+.scene-pair .opts { gap:6px; }
+.scene-pair .opts span { border-radius:5px; }
+.scene-pair .opts input:checked + span { color:var(--pacc); background:#f6eced; border-color:#c6a8ae; }
+.sheet .scene-pair .vid { margin:0; }
+#q-scene-opening { --still:url(https://i.ytimg.com/vi/jHcOnyrHVww/hqdefault.jpg); }
+#q-scene-production { --still:url(https://i.ytimg.com/vi/aKlWBROhO3o/hqdefault.jpg); }
+#q-note-kabuki-walk { --still:url(https://i.ytimg.com/vi/RPFsTSDxuXo/hqdefault.jpg); }
+.scene-pair .vid-play,#q-note-kabuki-walk .vid-play { color:white; background:linear-gradient(#27152276,#271522a8),var(--still) center/cover,#351c25; }
+.scene-pair .vid-mask,#q-note-kabuki-walk .vid-mask { color:white; text-shadow:0 1px 3px #251318; }
+.write-stem { margin:12px 0 6px; font-size:.94rem; color:var(--pacc); font-weight:650; }
+.sheet .q-text .write-stem,.sheet .q-text textarea { margin-left:0; max-width:100%; }
+.ear-hint summary { padding:8px 0; font-weight:600; }
+@container (max-width:620px) { .scene-pair {grid-template-columns:1fr;} }
+@container (max-width:480px) { .observation .opts {grid-template-columns:1fr;} }
+@media(max-width:520px) { .activity-links {gap:8px;justify-content:space-between;} .activity-links a {font-size:.72rem;} }
+@media print { .activity-links {display:none;} .scene-pair {display:block;} .write-stem {color:black;} }

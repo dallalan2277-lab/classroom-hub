@@ -167,7 +167,8 @@
         return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>';
       }).join('') + '</select>';
     } else if (q.type === 'text') {
-      h = '<textarea data-q="' + q.id + '" rows="2" maxlength="400" placeholder="' + esc(q.ph || '') + '"' + label + '>' + esc(v) + '</textarea>';
+      h = (q.ph ? '<p class="write-stem" id="' + name + '-stem">' + esc(q.ph) + '</p>' : '') +
+        '<textarea data-q="' + q.id + '" rows="2" maxlength="400"' + (q.ph ? ' aria-describedby="' + name + '-stem"' : '') + label + '>' + esc(v) + '</textarea>' + (q.help || '');
     } else {
       var multi = q.type === 'multi';
       h = '<div class="opts' + (q.opts.some(function (o) { return o.length > 12; }) ? ' long-options' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '"' + label + '>' + q.opts.map(function (o, index) {
@@ -180,8 +181,14 @@
       h = '<p class="hint">이전에 쓴 관찰 · ' + esc(valText(q)) + '</p>' + h;
     }
     if (q.completeText) {
+      h = '<div class="check-count"><b>내가 발견한 것</b><span id="' + name + '-count">' + v.length + ' / ' + q.opts.length + '</span></div>' + h;
       var complete = q.opts.every(function (o) { return v.indexOf(o) >= 0; });
       h += '<p class="hint" role="status" id="' + name + '-complete"' + (complete ? '' : ' hidden') + '>' + esc(q.completeText) + '</p>';
+    }
+    if (q.scene) {
+      return '<article class="q scene-item" id="' + name + '"><p class="eyebrow">' + esc(q.scene) + '</p><h3>' + esc(q.song) +
+        '</h3><p class="scene-cue">' + esc(q.cue) + '</p><div class="scene-pair">' + vidHTML(q.clip) +
+        '<div><p class="q-p" id="' + name + '-prompt">' + esc(q.prompt) + '</p>' + h + markHTML(q, marks) + '</div></div></article>';
     }
     return '<div class="q q-' + q.type + (q.activity ? ' inline-answer' : '') + '" id="' + name + '"><p class="q-p" id="' + name + '-prompt">' +
       (i ? '<i aria-hidden="true">' + String(i).padStart(2, '0') + '</i>' : '') + '<span>' + esc(q.prompt) + '</span></p>' + (q.material ? build(q.material) : '') + h + markHTML(q, marks) + '</div>';
@@ -240,8 +247,12 @@
       '?sheet">학습지로 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>' : '';
     var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)">' +
       '<div class="cover-copy"><p class="eyebrow">' + pageSession(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
-      '<h1 class="ch-title">' + esc(c.title) + '</h1><p class="lead">' + esc(c.lead) + '</p>' + chip + '</div>' +
+      '<h1 class="ch-title">' + (idx === 0 ? '세계의 음악극' : esc(c.title)) + '</h1><p class="lead">' + esc(c.lead) + '</p>' + chip + '</div>' +
       '<div class="cover-plate" aria-hidden="true"><span>' + String(idx + 1).padStart(2, '0') + '</span></div></header>' +
+      '<nav class="activity-links" aria-label="감상 활동 바로가기">' +
+      [['start?observe', '첫 장 · 관찰'], ['musical?sheet', '뮤지컬 · 장면 비교'], ['explore?sheet', '경극·가부키 · 필기']].map(function (item) {
+        return '<a href="#' + item[0] + '"' + (item[0].split('?')[0] === c.id ? ' aria-current="page"' : '') + '>' + item[1] + '</a>';
+      }).join('') + '</nav>' +
       build(c.lesson) + (total ? '' : nextEndHTML(c, idx)) + '</section>';
     if (!total) return head;
     return head +
@@ -580,6 +591,10 @@
     }
   }
   function jump() {
+    if (hashParts().sub === 'observe' && view.querySelector('.observation')) {
+      view.querySelector('.observation').scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
     var s = hashParts().sub === 'sheet' && document.getElementById('sheet');
     if (s) {
       if (classOn && !sheetOn) setSheet(true);
@@ -619,7 +634,10 @@
       if (state.a[id] === el.value) return;
       state.a[id] = el.value;
     }
-    if (q.completeText) document.getElementById('q-' + id + '-complete').hidden = state.a[id].length !== q.opts.length;
+    if (q.completeText) {
+      document.getElementById('q-' + id + '-count').textContent = state.a[id].length + ' / ' + q.opts.length;
+      document.getElementById('q-' + id + '-complete').hidden = state.a[id].length !== q.opts.length;
+    }
     save();
     refreshCount();
     if (id === 'x1') syncExplore();
