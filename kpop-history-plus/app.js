@@ -312,8 +312,8 @@
   let tvPart = 0;
   let tvOn = false;
   let tvWatch = null; // 재생 중인 TV 토막 { frame, to, done }
-  let tvZoom = true; // 기본은 화면 크게 보기(2026-11-29 선생님: TV가 작다)
-  try { tvZoom = localStorage.getItem('kpop-plus-tvzoom') !== '0'; } catch (e) { /* 기본값 */ }
+  let tvZoom = false; // 기본은 TV 모양 보기(2026-11-29 선생님), '화면 크게 보기'는 버튼으로
+  try { tvZoom = localStorage.getItem('kpop-plus-tvzoom2') === '1'; } catch (e) { /* 기본값 */ }
 
   function tvParts(page) {
     return page.tvParts || [[page.tvStartSec, page.tvEndSec, '', []]];
@@ -2169,7 +2169,7 @@
     } else if (button.id === 'tvOff') stopTv();
     else if (button.id === 'tvZoom') {
       tvZoom = !tvZoom;
-      try { localStorage.setItem('kpop-plus-tvzoom', tvZoom ? '1' : '0'); } catch (e) { /* 저장 못 해도 됨 */ }
+      try { localStorage.setItem('kpop-plus-tvzoom2', tvZoom ? '1' : '0'); } catch (e) { /* 저장 못 해도 됨 */ }
       byId('tvView')?.classList.toggle('is-zoom', tvZoom);
       button.setAttribute('aria-pressed', String(tvZoom));
       button.textContent = tvZoom ? 'TV 모양 보기' : '화면 크게 보기';
