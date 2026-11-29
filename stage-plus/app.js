@@ -248,11 +248,7 @@
     var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)">' +
       '<div class="cover-copy"><p class="eyebrow">' + pageSession(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
       '<h1 class="ch-title">' + (idx === 0 ? '세계의 음악극' : esc(c.title)) + '</h1><p class="lead">' + esc(c.lead) + '</p>' + chip + '</div>' +
-      '<div class="cover-plate" aria-hidden="true"><span>' + String(idx + 1).padStart(2, '0') + '</span></div></header>' +
-      '<nav class="activity-links" aria-label="감상 활동 바로가기">' +
-      [['start?observe', '첫 장 · 관찰'], ['musical?sheet', '뮤지컬 · 장면 비교'], ['explore?sheet', '경극·가부키 · 필기']].map(function (item) {
-        return '<a href="#' + item[0] + '"' + (item[0].split('?')[0] === c.id ? ' aria-current="page"' : '') + '>' + item[1] + '</a>';
-      }).join('') + '</nav>' +
+      '<div class="cover-plate" aria-hidden="true"></div></header>' +
       build(c.lesson) + (total ? '' : nextEndHTML(c, idx)) + '</section>';
     if (!total) return head;
     return head +

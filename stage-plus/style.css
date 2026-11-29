@@ -154,7 +154,7 @@ h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); letter-spacing: -.01em; }
 .lesson h4 { font-size: 1.05rem; }
 .lead { color: var(--muted); font-size: 1.05rem; margin: 14px 0 0; max-width: 40em; }
 p { margin: 0 0 1em; }
-/* 장 머리는 프로그램 표지처럼, 공개 전에는 장 번호만 크게 둔다. */
+/* 장 머리는 프로그램 표지처럼, 그림을 공개하기 전에는 제목에 전체 폭을 쓴다. */
 .ch-head {
   --cover: #49202b;
   display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
@@ -175,7 +175,8 @@ p { margin: 0 0 1em; }
   content: ''; position: absolute; inset: 0 0 0 -220%;
   background: var(--art) right center / cover no-repeat;
 }
-.has-art .cover-plate span { visibility: hidden; }
+.ch-head.art:not(.has-art) { grid-template-columns: minmax(0, 1fr); }
+.ch-head.art:not(.has-art) .cover-plate { display: none; }
 #view[data-chapter="opera"] .ch-head { --cover: #253644; }
 #view[data-chapter="pansori"] .ch-head { --cover: #29443c; }
 #view[data-chapter="explore"] .ch-head { --cover: #34354a; }
@@ -506,9 +507,6 @@ body.class-mode:not(.class-sheet) .after-sheet .sheet-end { display: none; }
   }
   #view[data-chapter="start"] .cover-plate { display:none; }
 }
-.activity-links { display:flex; gap:clamp(4px,2vw,26px); margin:-14px 0 24px; border-bottom:1px solid var(--line); }
-.activity-links a { padding:10px 2px; border-bottom:3px solid transparent; text-decoration:none; color:var(--muted); font-size:.78rem; font-weight:700; }
-.activity-links a[aria-current] { border-color:var(--acc); color:var(--acc2); }
 .observation { margin:28px 0 20px; padding:clamp(18px,3vw,34px); background:var(--paper); border:1px solid var(--pline); border-top:3px solid var(--pacc); scroll-margin-top:70px; container-type:inline-size; }
 .observation h2 { font-size:clamp(1.45rem,3vw,2.1rem); letter-spacing:-.045em; }
 .observation .q { padding:.4em 0 0; }
@@ -540,5 +538,4 @@ body.class-mode:not(.class-sheet) .after-sheet .sheet-end { display: none; }
 .ear-hint summary { padding:8px 0; font-weight:600; }
 @container (max-width:620px) { .scene-pair {grid-template-columns:1fr;} }
 @container (max-width:480px) { .observation .opts {grid-template-columns:1fr;} }
-@media(max-width:520px) { .activity-links {gap:8px;justify-content:space-between;} .activity-links a {font-size:.72rem;} }
-@media print { .activity-links {display:none;} .scene-pair {display:block;} .write-stem {color:black;} }
+@media print { .scene-pair {display:block;} .write-stem {color:black;} }
