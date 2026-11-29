@@ -80,6 +80,7 @@
     return typeof v === 'string' ? v : '';
   }
   function valText(q) {
+    if (q.previousLabel && typeof state.a[q.id] === 'string') return state.a[q.id].trim();
     var v = val(q);
     return q.type === 'multi' ? q.opts.filter(function (o) { return v.indexOf(o) >= 0; }).join(', ') : v.trim();
   }
@@ -169,11 +170,18 @@
       h = '<textarea data-q="' + q.id + '" rows="2" maxlength="400" placeholder="' + esc(q.ph || '') + '"' + label + '>' + esc(v) + '</textarea>';
     } else {
       var multi = q.type === 'multi';
-      h = '<div class="opts' + (q.opts.some(function (o) { return o.length > 12; }) ? ' long-options' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '"' + label + '>' + q.opts.map(function (o) {
+      h = '<div class="opts' + (q.opts.some(function (o) { return o.length > 12; }) ? ' long-options' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '"' + label + '>' + q.opts.map(function (o, index) {
         var checked = multi ? v.indexOf(o) >= 0 : o === v;
         return '<label><input type="' + (multi ? 'checkbox' : 'radio') + '" name="' + name + '" data-q="' + q.id +
-          '" value="' + esc(o) + '"' + (checked ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+          '" value="' + esc(o) + '"' + (checked ? ' checked' : '') + '><span>' + esc(q.optionLabels ? q.optionLabels[index] : o) + '</span></label>';
       }).join('') + '</div>';
+    }
+    if (q.previousLabel && typeof state.a[q.id] === 'string' && state.a[q.id].trim()) {
+      h = '<p class="hint">이전에 쓴 관찰 · ' + esc(valText(q)) + '</p>' + h;
+    }
+    if (q.completeText) {
+      var complete = q.opts.every(function (o) { return v.indexOf(o) >= 0; });
+      h += '<p class="hint" role="status" id="' + name + '-complete"' + (complete ? '' : ' hidden') + '>' + esc(q.completeText) + '</p>';
     }
     return '<div class="q q-' + q.type + (q.activity ? ' inline-answer' : '') + '" id="' + name + '"><p class="q-p" id="' + name + '-prompt">' +
       (i ? '<i aria-hidden="true">' + String(i).padStart(2, '0') + '</i>' : '') + '<span>' + esc(q.prompt) + '</span></p>' + (q.material ? build(q.material) : '') + h + markHTML(q, marks) + '</div>';
@@ -294,7 +302,10 @@
     var wrong = [], score = 0;
     targetGraded.forEach(function (q) { if (correct(q)) score++; else if (answered(q)) wrong.push(q.label); });
     var answers = {};
-    scopedAllQ(s).forEach(function (q) { answers[q.label] = valText(q).slice(0, 400); });
+    scopedAllQ(s).forEach(function (q) {
+      var label = q.previousLabel && typeof state.a[q.id] === 'string' ? q.previousLabel : q.label;
+      answers[label] = valText(q).slice(0, 400);
+    });
     var sessionScores = [];
     for (var i = 1; i <= s; i++) {
       var from = i === 1 ? 0 : SPLIT, to = i === 1 ? SPLIT : CH.length;
@@ -608,6 +619,7 @@
       if (state.a[id] === el.value) return;
       state.a[id] = el.value;
     }
+    if (q.completeText) document.getElementById('q-' + id + '-complete').hidden = state.a[id].length !== q.opts.length;
     save();
     refreshCount();
     if (id === 'x1') syncExplore();
