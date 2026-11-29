@@ -120,12 +120,6 @@
       '<figcaption><div class="vid-head"><b>' + esc(v.title) + '</b><span class="play-mode">칠판 · 다 같이</span></div>' +
       (v.by ? '<small>' + esc(v.by) + '</small>' : '') + (cap ? '<em>' + esc(cap) + '</em>' : '') + '</figcaption></figure>';
   }
-  function linkHTML(key) {
-    if (!TEACHER) return '';
-    var v = V[key];
-    return '<p class="video-link"><a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener noreferrer">' +
-      esc(v.title) + ' (새 창)</a> <span class="play-mode">칠판 · 다 같이</span></p>';
-  }
   function art(file, alt, cls, w, h) {
     return '<div class="' + cls + '"><img class="art-img" src="img/' + esc(file) + '" alt="' + esc(alt) +
       '" width="' + w + '" height="' + h + '" loading="lazy" decoding="async"></div>';
@@ -154,7 +148,7 @@
     return (html || '').replace(/\{(\w+):([^}]*)\}/g, function (_, kind, value) {
       var p = value.split('|');
       if (kind === 'vid') return vidHTML(p[0], p[1], p[2]);
-      if (kind === 'link') return linkHTML(p[0]);
+      if (kind === 'teacherVideo') return TEACHER ? vidHTML(p[0]) : '';
       if (kind === 'art') return artHTML(p[0]);
       if (kind === 'warmup') return warmupHTML(p[0]);
       if (kind === 'teacher') return teacherHTML(p[0]);
@@ -165,7 +159,7 @@
   }
 
   /* ---------- 학습지 문항 ---------- */
-  function qHTML(q, i, marks, wide) {
+  function qHTML(q, i, marks) {
     var v = val(q), h = '', name = 'q-' + q.id, label = ' aria-labelledby="' + name + '-prompt"';
     if (q.type === 'pick') {
       h = '<select data-q="' + q.id + '"' + label + '><option value="">고르기</option>' + q.opts.map(function (o) {
@@ -175,14 +169,14 @@
       h = '<textarea data-q="' + q.id + '" rows="2" maxlength="400" placeholder="' + esc(q.ph || '') + '"' + label + '>' + esc(v) + '</textarea>';
     } else {
       var multi = q.type === 'multi';
-      h = '<div class="opts" role="' + (multi ? 'group' : 'radiogroup') + '"' + label + '>' + q.opts.map(function (o) {
+      h = '<div class="opts' + (q.opts.some(function (o) { return o.length > 12; }) ? ' long-options' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '"' + label + '>' + q.opts.map(function (o) {
         var checked = multi ? v.indexOf(o) >= 0 : o === v;
         return '<label><input type="' + (multi ? 'checkbox' : 'radio') + '" name="' + name + '" data-q="' + q.id +
           '" value="' + esc(o) + '"' + (checked ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
       }).join('') + '</div>';
     }
-    return '<div class="q q-' + q.type + (q.activity ? ' inline-answer' : '') + (wide ? ' q-wide' : '') + '" id="' + name + '"><p class="q-p" id="' + name + '-prompt">' +
-      (i ? '<i aria-hidden="true">' + i + '</i>' : '') + '<span>' + esc(q.prompt) + '</span></p>' + h + markHTML(q, marks) + '</div>';
+    return '<div class="q q-' + q.type + (q.activity ? ' inline-answer' : '') + '" id="' + name + '"><p class="q-p" id="' + name + '-prompt">' +
+      (i ? '<i aria-hidden="true">' + String(i).padStart(2, '0') + '</i>' : '') + '<span>' + esc(q.prompt) + '</span></p>' + (q.material ? build(q.material) : '') + h + markHTML(q, marks) + '</div>';
   }
   function refreshMarks() {
     var mode = marking();
@@ -220,14 +214,6 @@
   }
   function sheetHTML(c, idx) {
     var total = c.sheet.length, n = c.sheet.filter(answered).length, marks = marking(pageSession(idx));
-    var wideFlags = c.sheet.map(function (q) { return q.type === 'text'; });
-    for (var s = 0; s < c.sheet.length; ) {
-      if (wideFlags[s]) { s++; continue; }
-      var e = s;
-      while (e < c.sheet.length && !wideFlags[e]) e++;
-      if ((e - s) % 2 === 1) wideFlags[e - 1] = true;
-      s = e;
-    }
     return '<section class="sheet" id="sheet" aria-labelledby="sheetTitle"><header class="sheet-head"><div><p class="eyebrow">' +
       (idx + 1) + '장 · ' + esc(c.title) + '</p><h2 id="sheetTitle">이 장 학습지 · ' + total + '문항</h2></div>' +
       '<span class="cnt" id="cnt">' + n + ' / ' + total + '</span></header>' +
@@ -235,20 +221,19 @@
       '<p class="warn" id="saveWarn"' + (saveOk ? ' hidden' : '') + '>이 기기에 답이 저장되지 않아요. 제출할 때까지 이 화면을 닫거나 새로고침하지 마세요.</p>' +
       (TEACHER ? '<p class="t-note">교사 모드예요. <button type="button" class="mini" id="btnAns" aria-pressed="' +
         showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
-      '<div class="sheet-qs">' + c.sheet.map(function (q, i) { return qHTML(q, i + 1, marks, wideFlags[i]); }).join('') + '</div>' +
+      '<div class="sheet-qs">' + c.sheet.map(function (q, i) { return qHTML(q, i + 1, marks); }).join('') + '</div>' +
       (c.after ? '' : nextEndHTML(c, idx)) + '</div></section>';
   }
 
   /* ---------- 쪽 ---------- */
   function chapterHTML(c, idx) {
     var total = c.sheet.length, n = c.sheet.filter(answered).length;
-    var guide = total ? '이 장: 위에서 보고 듣기 → 아래 학습지 ' + total + '문항' : '이 장은 두 무대 영상을 보고 읽을 무대를 골라 탐험해요';
     var chip = total ? '<a class="sheet-chip' + (n === total ? ' is-done' : '') + '" id="headChip" href="#' + c.id +
-      '?sheet">이 장 학습지 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>' : '';
-    var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)"><p class="eyebrow">' +
-      pageSession(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
-      '<h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span><span>' + esc(c.title) + '</span></h1>' +
-      '<p class="lead">' + esc(c.lead) + '</p><p class="ch-guide">' + guide + '</p>' + chip + '</header>' +
+      '?sheet">학습지로 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>' : '';
+    var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)">' +
+      '<div class="cover-copy"><p class="eyebrow">' + pageSession(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
+      '<h1 class="ch-title">' + esc(c.title) + '</h1><p class="lead">' + esc(c.lead) + '</p>' + chip + '</div>' +
+      '<div class="cover-plate" aria-hidden="true"><span>' + String(idx + 1).padStart(2, '0') + '</span></div></header>' +
       build(c.lesson) + (total ? '' : nextEndHTML(c, idx)) + '</section>';
     if (!total) return head;
     return head +
@@ -309,7 +294,7 @@
     var wrong = [], score = 0;
     targetGraded.forEach(function (q) { if (correct(q)) score++; else if (answered(q)) wrong.push(q.label); });
     var answers = {};
-    ALLQ.forEach(function (q) { answers[q.label] = valText(q).slice(0, 400); });
+    scopedAllQ(s).forEach(function (q) { answers[q.label] = valText(q).slice(0, 400); });
     var sessionScores = [];
     for (var i = 1; i <= s; i++) {
       var from = i === 1 ? 0 : SPLIT, to = i === 1 ? SPLIT : CH.length;
@@ -338,10 +323,10 @@
       var from = s === 1 ? 0 : SPLIT, to = s === 1 ? SPLIT : CH.length;
       var isFuture = s > targetSession;
       var rows = CH.slice(from, to).map(function (c, offset) {
-        var k = from + offset, n = c.qs.filter(answered).length, g = c.sheet;
+        var k = from + offset, n = c.qs.filter(answered).length, g = c.sheet.filter(function (q) { return q.ans !== undefined; });
         var hits = current && g.length && s <= doneScope && s <= targetSession ?
           '<span class="sum-correct"> · ' + g.filter(correct).length + ' / ' + g.length + ' 맞음</span>' : '';
-        return '<li><a href="#' + c.id + (g.length ? '?sheet' : '') + '"><span>' + (k + 1) + '장</span><b>' + esc(c.title) +
+        return '<li><a href="#' + c.id + (c.sheet.length ? '?sheet' : '') + '"><span>' + (k + 1) + '장</span><b>' + esc(c.title) +
           '</b><span>' + n + ' / ' + c.qs.length + ' 답함' + hits + '</span></a></li>';
       }).join('');
       return '<section class="sum-group' + (isFuture ? ' is-future' : '') + '">' +
@@ -352,7 +337,7 @@
     var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? '다시 제출하기' : targetSession + '차시까지 제출하기');
     var showConfirm = submitConfirm === targetSession && left > 0 && !sending;
     return '<section class="lesson submit-page"><header class="ch-head"><p class="eyebrow">마무리</p><h1>제출하기</h1>' +
-      '<p class="lead">' + scopeText + ' 고르는 문제 ' + targetGraded.length + '문항을 채점해요. 공통점, 마무리 한 줄과 골라 탐험에서 고른 답은 점수 없이 함께 보내요.</p>' +
+      '<p class="lead">' + scopeText + ' 고르는 문제 ' + targetGraded.length + '문항을 채점해요. 직접 쓴 필기와 감상 활동 답도 점수 없이 함께 보내요.</p>' +
       scopeTabs + '</header>' +
       (d ? '<div class="submission-status"><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점 <small class="score-scope">(' + doneScope + '차시까지)</small></span></div><p role="status">' + esc(d.msg || '') + '</p>' +
            (changed ? '<p class="warn">제출한 뒤에 답을 고쳤어요. 위 점수는 전에 낸 답의 점수예요. 고친 답을 다시 제출할 수 있어요.</p>' : '') + '</div>' : '') +
@@ -530,7 +515,7 @@
     var left = total - n, all = total > 0 && left === 0;
     if (all) closePagerPrompt();
     if (total) {
-      document.getElementById('cnt').textContent = n + ' / ' + total;
+      document.getElementById('cnt').textContent = '작성 ' + n + ' / ' + total;
       document.getElementById('headChipCnt').textContent = n + '/' + total;
       document.getElementById('headChip').classList.toggle('is-done', all);
       nav.querySelector('.subl.here span').textContent = n + '/' + total;
@@ -548,6 +533,7 @@
     closePagerPrompt();
     if (lastPage !== i || p.ch) submitConfirm = 0;
     pendingRadio = null;
+    view.dataset.chapter = p.id;
     view.innerHTML = p.ch ? chapterHTML(p.ch, i) : submitHTML();
     // 교사 모드는 학생 짐작을 고르지 않아도 '정체 공개'를 누를 수 있게 (지침 1절)
     if (TEACHER) { var revBtn = document.getElementById('btnReveal'); if (revBtn) revBtn.disabled = false; }
@@ -652,6 +638,7 @@
     }
   });
   function stopVideos(container) {
+    (container || view).querySelectorAll('audio').forEach(function (audio) { audio.pause(); });
     (container || view).querySelectorAll('.vid.playing').forEach(function (f) {
       f.querySelector('iframe').remove();
       f.classList.remove('playing');
@@ -662,8 +649,11 @@
     stopVideos();
     var f = button.parentNode, st = Number(f.dataset.start), en = Number(f.dataset.end);
     var frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(f.dataset.yt) + '?autoplay=1&rel=0&playsinline=1' +
-      (st ? '&start=' + st : '') + (en ? '&end=' + en : '');
+    var clip = encodeURIComponent(f.dataset.yt);
+    // A file preview needs a local HTTP page for YouTube's required player referrer.
+    var playerURL = location.protocol === 'file:' ? 'http://localhost:38641/play?clip=' + clip :
+      'https://www.youtube-nocookie.com/embed/' + clip + '?autoplay=1&rel=0&playsinline=1';
+    frame.src = playerURL + (st ? '&start=' + st : '') + (en ? '&end=' + en : '');
     frame.title = button.getAttribute('aria-label');
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
