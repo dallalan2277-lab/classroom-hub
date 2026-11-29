@@ -903,6 +903,7 @@
     if (!keep && (lastPage !== i || !p.ch)) submitConfirm = 0;
     pendingRadio = null;
     lastPage = i;
+    document.body.setAttribute('data-stop', p.ch ? p.ch.id : 'submit');
     view.innerHTML = p.ch ? chapterHTML(p.ch, i) : submitHTML();
     navHTML(i);
     var pv = document.getElementById('prev'), nx = document.getElementById('next');
