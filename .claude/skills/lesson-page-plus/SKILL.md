@@ -5,7 +5,7 @@ description: classroom-hub의 중학교 음악 수업 화면·학습지 웹페�
 
 # 수업 화면·학습지 설계 지침 (SKILL)
 
-이 문서는 수업 화면·학습지를 만들거나 고칠 때 가장 먼저 읽는 **설계 원칙('무엇·왜')** 문서다. 코드·위젯·그림 구현 규격('어떻게')은 [PROGRESSIVE_LESSON_GUIDE.md](../../../PROGRESSIVE_LESSON_GUIDE.md), 사건 경위와 미개척 단원 아이디어는 [LESSON_CASES.md](../../../LESSON_CASES.md), 저장소 설정은 [CLAUDE.md](../../../CLAUDE.md)를 따른다.
+이 문서는 수업 화면·학습지를 만들거나 고칠 때 가장 먼저 읽는 **설계 원칙('무엇·왜')** 문서다. 코드·위젯·그림 구현 규격('어떻게')은 [PROGRESSIVE_LESSON_GUIDE.md](../../../PROGRESSIVE_LESSON_GUIDE.md), 사건 경위와 미개척 단원 아이디어는 [LESSON_CASES.md](../../../LESSON_CASES.md), 저장소 설정은 [CLAUDE.md](../../../CLAUDE.md)를 따른다. 화면의 겉모습(바탕·글자 크기·학습지 종이 판·문항 조판·인쇄)은 [lesson-page-design](../lesson-page-design/SKILL.md)을 함께 따른다.
 
 ## 0. 꼭 지킬 것과 작업 순서
 
@@ -14,7 +14,7 @@ description: classroom-hub의 중학교 음악 수업 화면·학습지 웹페�
    - **새 폴더(`<이름>-plus/`)로 만들 때**: 문항·수업 흐름·저장 구조가 바뀌는 개선판은 복사본 폴더에서 작업하고 원본은 건드리지 않는다. 새 `data-ws`와 `localStorage` 저장 이름(`KEY`)을 주고, 원본의 문항 `id`·시트 전송 이름(`label`)·정답(`ans`/`accept`)과 그 학습지가 쓰는 비채점 활동 키(`EXTRA_KEYS`)를 보존한다. 모음 첫 화면(`index.html`)에 새 카드를 달 때는 원본 카드 **위에** 단다.
    - **제자리(in-place)에서 바로 고칠 때**: 이미 수업에 쓴 학습지도 다른 반·내년에 계속 쓰므로, **문항 `id`·정답·`data-ws`·`KEY`를 바꾸지 않는 학생 길 찾기·사용성·반응형·버그 수정은 새 폴더를 만들지 않고 제자리에서 고친다.**
 3. **공용 스크립트·그림·캐시**:
-   - 학번·이름 덮개 로그인, 자리 비움 감지, 시트 제출, 교사 모드(`?교사`/`?teacher`)는 공용 `../classroom.js`에 맡기고 `content.js`·`app.js`보다 먼저 불러온다. 공용 화면·길 찾기 뼈대는 최신 검증 판(`kpop-history-plus/`)을 따르고, 장·위젯 구성만 단원 유형별 참고 폴더를 따른다.
+   - 학번·이름 덮개 로그인, 자리 비움 감지, 시트 제출, 교사 모드(`?교사`/`?teacher`)는 공용 `../classroom.js`에 맡기고 `content.js`·`app.js`보다 먼저 불러온다. 본뜰 기준 구현 폴더는 두지 않는다(2026-11-29 선생님 결정: `kpop-history-plus/`는 기준 아님). 길 찾기 동작은 `PROGRESSIVE_LESSON_GUIDE.md` 1절, 겉모습은 `lesson-page-design`, 장·위젯 구성은 단원 유형별 참고 폴더(2절)를 따른다.
    - **바탕 그림(지도·무대·악기·기계·소품)은 모두 이미지 생성(WebP `<img>`)**으로 넣고 코드(CSS·SVG)로 그리지 않는다. 그 위에서 누르거나 읽는 핀·칸·눈금·글자·표만 HTML로 얹는다.
    - 파일을 고칠 때마다 `index.html`의 `style.css?v=N`·`content.js?v=N`·`app.js?v=N` 숫자를 올린다. 공유할 때는 메신저 인코딩 끊김을 막는 `?teacher`와 페이지 `?v=N`, 강력 새로고침(`Ctrl+Shift+R`), 눌러서 확인할 곳을 함께 안내한다.
 4. **선생님께 먼저 물을 일 5가지**: ① 채점 문항·정답이나 큰 수업 흐름 변경 ② 취향이 걸린 곡·원곡/커버 선택·시작 구간(**전곡 작업 전 2~3곡 표본으로 먼저 확인**) ③ 영상 추가로 차시 시간(45분) 초과 ④ 허브(`hub/Code.gs`) 새 버전 배포가 필요한 변경 ⑤ 새 유형 단원에 새 중심 위젯 첫 도입.

@@ -1,14 +1,14 @@
 # 수업 화면·학습지 기술 규격서 (PROGRESSIVE_LESSON_GUIDE)
 
 > **역할**: 이 문서는 코드를 짜거나 위젯·그림을 구현할 때 필요한 절만 펼쳐 보는 **기술 규격서('어떻게 구현하나')**다.
-> 수업 설계 원칙·단원별 레시피·학생 길 찾기 10원칙('무엇·왜')은 [.claude/skills/lesson-page-plus/SKILL.md](.claude/skills/lesson-page-plus/SKILL.md)를 먼저 읽고 따른다. 실제 시행착오 사건 경위와 미개척 단원 아이디어는 [LESSON_CASES.md](LESSON_CASES.md)에, 저장소 전체 설정은 [CLAUDE.md](CLAUDE.md)에 있다.
+> 수업 설계 원칙·단원별 레시피·학생 길 찾기 10원칙('무엇·왜')은 [.claude/skills/lesson-page-plus/SKILL.md](.claude/skills/lesson-page-plus/SKILL.md)를 먼저 읽고 따른다. 화면의 겉모습(바탕·글자 크기·학습지 종이 판·문항 조판·상태 표시·인쇄)은 [.claude/skills/lesson-page-design/SKILL.md](.claude/skills/lesson-page-design/SKILL.md)가 정하고, 이 문서와 겹치면 그쪽이 우선한다. 실제 시행착오 사건 경위와 미개척 단원 아이디어는 [LESSON_CASES.md](LESSON_CASES.md)에, 저장소 전체 설정은 [CLAUDE.md](CLAUDE.md)에 있다.
 
 ---
 
-## 1. 공용 뼈대와 학생 길 찾기 기술 규격 (`kpop-history-plus/` T040 반영판 기준)
+## 1. 공용 뼈대와 학생 길 찾기 기술 규격
 
 ### ① 기준 구현과 스크립트 로드 순서
-- 공용 UI·반응형·길 찾기 코드의 **기준 구현은 `kpop-history-plus/`(`index.html`, `style.css`, `app.js`)**다. 장·위젯 구성(`content.js`)만 단원 유형에 맞는 참고 폴더를 따른다.
+- **본뜰 기준 구현 폴더는 따로 두지 않는다**(2026-11-29 선생님 결정: `kpop-history-plus/`는 기준이 아니다). 길 찾기 동작은 이 1절, 겉모습은 `lesson-page-design`을 따른다. 코드 조각을 옮겨 올 때는 같은 기능이 이미 있는 폴더(길 찾기·차시별 제출은 8개 화면 모두 있음)에서 **동작만** 가져오고, 그 폴더의 색·배치·글자 크기는 가져오지 않는다. 장·위젯 구성(`content.js`)은 단원 유형에 맞는 참고 폴더(SKILL 2절)를 따른다.
 - 로그인(학년·반·번호 덮개 창 `.cr-veil`), 자리 비움 감지, 시트 제출은 공용 `../classroom.js`에 맡기며, **`classroom.js`는 반드시 `content.js`·`app.js`보다 먼저 불러온다**(교사 모드 `?교사`/`?teacher`에서 `localStorage` 키에 `teacher:`를 붙이고 이탈 감지·전송을 끄기 때문).
 
 ### ② 목차(`#side`)·접기(`#btnCollapse`)·장 번호 배지·한 줄 길잡이
@@ -46,8 +46,9 @@
   - `520px` 이하에서는 상단 QR 버튼의 텍스트 라벨(`.qd-label`)을 숨겨 **QR 아이콘 + `+` 컴팩트 버튼**으로 축약하고, 하단 `.pager`(64~76px)가 본문 끝을 가리지 않게 `#view { padding-bottom: 72px; }`를 확보한다.
   - 핀이 밀집된 지도·줄자 보드는 `.map-board { overflow-x: auto; }` + `.map-stage { min-width: 600px; }` 내부 가로 스크롤 컨테이너로 감싸고 안내 문구(`.map-scroll-hint`)를 띄운다.
 
-### ⑦ 테마 예시 팔레트
-단원 분위기에 맞는 **밝은 파스텔 바탕(기본 권장)** 또는 **따뜻한 어두운 무대(공연·판소리 등 선택)**를 쓰고 **강조색은 하나**, 이모지는 쓰지 않는다.
+### ⑦ 바탕과 색
+새 단원·화면 다시 입히기의 바탕은 **`lesson-page-design`의 바탕 프리셋 3종(벨벳 무대 / 도록 라이트 / 아카이브 페이퍼) 중 하나**를 고르고 강조색은 하나, 이모지는 쓰지 않는다. 옅은 파스텔 단색 도배("밋밋하다")와 갈색 어두운 무대("거무튀튀하다")는 새로 쓰지 않는다(2026-11-29 토론 결론).
+아래는 **이미 공개된 단원의 현재 색 기록**이다. 그 단원을 제자리에서 고칠 때만 참고하고 새 단원의 본보기로 쓰지 않는다.
 - **청록 여행 (`world-music`)**: 바탕 `#f3f8f8` / `#e6f1f1` / `#d6e8e7`, 강조 `#138a80` / `#0c6b63`, 라이트 `qr-dock`
 - **자두 극장 (`stage-plus`)**: 바탕 `#f7f4f9` / `#eee7f3` / `#e1d6ea`, 강조 `#a2386b` / `#7d2650`, 라이트 `qr-dock`
 - **축제 크림 (`music-festival`)**: 바탕 `#fbf7ef` / `#f3eadb` / `#e7dbc6`, 강조 `#c85a28` / `#9e4318`, 라이트 `qr-dock`
