@@ -72,15 +72,15 @@
 - 편집기에서 `getService().getUrl()`은 `/dev`를 주므로 Code.gs는 `/exec`로 바꿔 쓴다.
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
-### 수업 화면 설계·구현 지침 (2026-11-28 세 문서로 나눔, ai-bridge T039·T041)
-`.claude/skills/lesson-page-plus/SKILL.md`(입구: 원칙·길 찾기 10원칙·확인 순서) + `.claude/skills/lesson-page-design/SKILL.md`(겉모습: 바탕 프리셋·글자 크기·학습지 판·문항 조판·인쇄, 2026-11-29) → `PROGRESSIVE_LESSON_GUIDE.md`(구현 규격, 본뜰 기준 구현 폴더는 두지 않음 — `kpop-history-plus/`는 기준 아님, 2026-11-29 선생님 결정) → `LESSON_CASES.md`(규칙이 생긴 사건·아직 안 해 본 단원 메모, 평소엔 안 읽음). 문항·저장 키를 안 바꾸는 길 찾기·사용성·버그 수정은 새 폴더 없이 제자리에서.
+### 수업 화면 설계·구현 지침 (2026-11-29 중단)
+자체 지침(스킬 `lesson-page-plus`·`lesson-page-design`, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 **중단**하고 `_paused/`로 옮겼다(2026-11-29 선생님 결정). 수업 화면 디자인은 설치된 디자인 플러그인(`impeccable`·`ui-taste`)으로 한다. `_paused/` 안 문서는 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
 
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
 학생이 "학습지가 어디냐, 어딜 눌러야 하냐"고 자주 물어서 쓰던 수업 화면에 제자리로 넣음(문항 id·정답·저장 이름 그대로): kpop-history-plus(처음 넣은 곳) · world-music · stage-plus · pansori-plus · music-festival · gugak-class · kpop-history(지움) · dance-class.
 - 아래 고정 바 가운데 '지금 할 일' 버튼 `#pgDo`(학습지로 ↓ / 학습지 n/N / N차시 제출하기 →). 학습지를 안 풀고 '다음'을 누르면 `confirm` 대신 인라인 띠(수업 모드·교사 모드에선 안 물음).
 - 차시 끝마다 제출 `#submit?s=N`(1~N차시 채점), 답에 `제출 차시`·`차시별 점수` 칸 추가. 행이 하나 더 쌓일 뿐이라 허브는 안 고침. 서명은 `answerSignature(s)`로 그 차시까지만 비교(예전 기록 호환).
 - 차시 경계 표시가 쪽마다 다름: stage-plus·world-music·kpop 계열은 `split`이 2차시 첫 장, pansori-plus·gugak-class는 1차시 마지막 장.
-- 흰 학습지 판·장 번호 배지·수업 모드 칠판 안내판·모양 4가지 규칙. 자세한 규칙은 `PROGRESSIVE_LESSON_GUIDE.md` 1절.
+- 흰 학습지 판·장 번호 배지·수업 모드 칠판 안내판·모양 4가지 규칙. (예전 자세한 규칙은 중단된 `_paused/PROGRESSIVE_LESSON_GUIDE.md` 1절.)
 
 ### 새 학습지 연결
 `<script src="../classroom.js" data-ws="영문-이름" data-title="제목"></script>` 한 줄 + 제출 때 `Classroom.submit({...})`.
