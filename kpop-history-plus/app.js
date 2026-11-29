@@ -16,7 +16,7 @@
   }
 
   const { V, ART, SESSIONS, RULER, CAPSULE, GUESS = {}, CUES = {}, BALANCE, JUKEBOX, BOARD, INTRO_QUIZ, CHAPTERS } = DATA;
-  const KEY = 'kpop-history-plus-v1';
+  const KEY = 'kpop-history-plus-v2';
   const FS_KEY = 'kpop-history-plus-fs';
   const SIDE_KEY = 'kpop-history-plus-side';
   const groups = [];
@@ -30,7 +30,17 @@
   const byPage = new Map(pages.map(page => [page.id, page]));
   const questions = CHAPTERS.flatMap(chapter => chapter.qs);
   const byQuestion = new Map(questions.map(q => [q.id, q]));
-  const graded = questions.filter(q => q.type === 'radio');
+  // 채점: 고르기(radio)와 빈칸(blank, 춤 학습지처럼 띄어쓰기·문장부호를 빼고 견줌)
+  const normWord = s => String(s ?? '').toLowerCase().replace(/[\s·\-"'「」『』〈〉《》.,()!?]/g, '');
+  const isGraded = q => q.type === 'radio' || q.type === 'blank';
+  function isRight(q, value) {
+    if (q.type === 'blank') {
+      const typed = normWord(value);
+      return Boolean(typed) && q.accept.some(word => normWord(word) === typed);
+    }
+    return value === q.ans;
+  }
+  const graded = questions.filter(isGraded);
   const schema = questions.map(q => q.id).join(',');
   const byId = id => document.getElementById(id);
   const nav = byId('nav');
@@ -50,6 +60,7 @@
   let sheetObserver = null;
   let sheetVisible = false;
   let submitConfirm = 0;
+  const boardSum = new Set(); // 칠판에서 정리 글을 펼친 장(기기에 저장 안 함)
 
   function isSessionEnd(page) {
     if (!page?.qs) return false;
@@ -58,7 +69,7 @@
   }
 
   function freshState() {
-    return { a: {}, done: null, qs: schema };
+    return { a: {}, done: null, qs: schema, sealed: {} };
   }
 
   function loadState() {
@@ -146,7 +157,49 @@
     });
   }
 
+  // 유튜브 구간 재생: end 파라미터만으로는 끝에서 안 멈출 때가 있어(2026-11-29 선생님 실측)
+  // enablejsapi로 재생 시간을 받아 끝 초에서 직접 pauseVideo. 앞으로 되돌려 다시 틀면 또 지켜봄
+  const ytWatchers = [];
+  function ytSrc(id, from, to) {
+    return 'https://www.youtube-nocookie.com/embed/' + id +
+      '?autoplay=1&controls=1&rel=0&playsinline=1&start=' + from + '&end=' + to +
+      '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+  }
+  function ytWatch(frame, to, onEnd, onResume) {
+    const w = { frame, to: Number(to), onEnd, onResume, done: false, t: null, st: null };
+    for (let i = ytWatchers.length - 1; i >= 0; i--) if (!ytWatchers[i].frame.isConnected) ytWatchers.splice(i, 1);
+    ytWatchers.push(w);
+    frame.addEventListener('load', () => {
+      const hello = () => frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), '*');
+      hello();
+      setTimeout(hello, 800);
+    });
+    return w;
+  }
+  window.addEventListener('message', event => {
+    const w = ytWatchers.find(x => x.frame.contentWindow === event.source);
+    if (!w || !Number.isFinite(w.to)) return;
+    let data;
+    try { data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; } catch (e) { return; }
+    const info = data && data.info;
+    if (!info || typeof info !== 'object') return;
+    // 유튜브는 바뀐 값만 따로 보내므로 마지막 재생 시간·상태를 기억해 두고 판단
+    if (typeof info.currentTime === 'number') w.t = info.currentTime;
+    if (typeof info.playerState === 'number') w.st = info.playerState;
+    const t = w.t;
+    if (!w.done && ((typeof t === 'number' && t >= w.to - 0.25) || info.playerState === 0)) {
+      w.done = true;
+      w.frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [], id: 'yt', channel: 'widget' }), '*');
+      w.onEnd?.();
+    } else if (w.done && w.st === 1 && typeof t === 'number' && t < w.to - 1) {
+      w.done = false;
+      w.onResume?.();
+    }
+  });
+
   function stopVideos(container = view) {
+    const tvScreen = byId('tvScreen');
+    if (tvScreen?.querySelector('iframe') && container.contains(tvScreen)) stopTv();
     if (!activeVideo || !container.contains(activeVideo)) return;
     const slot = activeVideo.querySelector('.vid-slot');
     slot.replaceChildren();
@@ -162,8 +215,8 @@
     stopVideos();
     const card = button.closest('.vid');
     const frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + card.dataset.yt +
-      '?autoplay=1&controls=1&rel=0&playsinline=1&start=' + card.dataset.start + '&end=' + card.dataset.end;
+    frame.src = ytSrc(card.dataset.yt, card.dataset.start, card.dataset.end);
+    ytWatch(frame, card.dataset.end);
     frame.title = card.querySelector('figcaption b').textContent;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
@@ -188,27 +241,192 @@
     </div>`;
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  /* '① 듣기 ② 고르기 ③ 공개' → 01 듣기 — 02 고르기 — 03 공개
+     now: 지금 단계(1부터). 객체 {picked, opened}를 주면 '고르기' 다음 단계로 계산 */
+  function stepsHTML(text, now) {
+    const steps = String(text).split(/[①②③④⑤⑥]/).map(part => part.trim()).filter(Boolean);
+    if (now && typeof now === 'object') {
+      const pick = steps.findIndex(label => label.includes('고르'));
+      now = now.opened ? steps.length + 1 : (now.picked ? pick + 2 : 1);
+    }
+    return `<ol class="stepper">${steps.map((label, i) => {
+      const state = i + 1 < now ? ' class="is-done"' : (i + 1 === now ? ' class="is-now" aria-current="step"' : '');
+      return `<li${state}><b>${pad2(i + 1)}</b><span>${esc(label)}</span></li>`;
+    }).join('')}</ol>`;
+  }
+
+  /* 위 머리띠(qr-dock.js): 왼쪽에 지금 위치, 오른쪽에 인쇄하기·학생 QR */
+  function syncHead(page) {
+    const title = document.querySelector('.qd-bar .qd-title');
+    if (!title || !page) return;
+    title.textContent = page.qs ? `${page.session}차시 · ${pad2(page.index + 1)}장` : '제출';
+  }
+
+  function setupHead() {
+    const bar = document.querySelector('.qd-bar');
+    if (!bar) return;
+    const label = bar.querySelector('.qd-label');
+    if (label) label.textContent = '학생 QR';
+    const qr = byId('qdBtn');
+    if (qr && !byId('btnPrint')) {
+      const print = document.createElement('button');
+      print.type = 'button';
+      print.className = 'hd-btn';
+      print.id = 'btnPrint';
+      print.textContent = '인쇄하기';
+      print.addEventListener('click', () => window.print());
+      qr.before(print);
+    }
+    document.addEventListener('click', event => {
+      const pop = byId('qdPop');
+      if (!pop || pop.hidden || !window.QrDock) return;
+      if (event.target.closest('#qdPop, #qdBtn')) return;
+      window.QrDock.close();
+    });
+    syncHead(renderedPage);
+  }
+
   function timestamp(seconds) {
     return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
   }
 
+  /* 방송 TV: 시대별 TV 그림의 화면 칸 안에서 원본 방송 토막을 재생(학생 태블릿도 재생 가능, 2026-11-29) */
+  const TV_SKIN = {
+    start: '1950s', folk70: '1970s', era80: '1980s', seotaiji: '1990s', era90: '1990s', crisis: '1990s',
+    vocal00: '2000s', hook07: '2000s', audition: '2010s', global: 'phone'
+  };
+  const TV_ERA = {
+    '1950s': '1950년대 · 진공관 흑백 TV', '1970s': '1970년대 · 문 달린 흑백 TV', '1980s': '1980년대 · 컬러 TV',
+    '1990s': '1990년대 · 브라운관 TV와 비디오', '2000s': '2000년대 · 평면 TV', '2010s': '2010년대 · 스마트 TV', phone: '2010년대~ · 스마트폰'
+  };
+  // 그림의 화면 칸 위치(그림 대비 %: 왼쪽, 위, 너비, 높이). 그림이 들어오기 전에는 비워 두고 검은 화면만 보인다.
+  const TV_SCREEN = {
+    '1950s': [18.67, 13.6, 47.25, 50], '1970s': [27.25, 33.26, 35.08, 37.33], '1980s': [24.25, 33.0, 42.6, 46.3],
+    '1990s': [25.0, 7.6, 50.3, 54.6], '2000s': [15.17, 9.53, 69.92, 56.4], '2010s': [8.33, 5.81, 83.5, 66.4],
+    phone: [7.0, 7.1, 86.2, 56.0]
+  };
+  let tvPart = 0;
+  let tvOn = false;
+  let tvWatch = null; // 재생 중인 TV 토막 { frame, to, done }
+  let tvZoom = true; // 기본은 화면 크게 보기(2026-11-29 선생님: TV가 작다)
+  try { tvZoom = localStorage.getItem('kpop-plus-tvzoom') !== '0'; } catch (e) { /* 기본값 */ }
+
+  function tvParts(page) {
+    return page.tvParts || [[page.tvStartSec, page.tvEndSec, '', []]];
+  }
+
+  function tvCoverHTML(page) {
+    const parts = tvParts(page);
+    const [from, to, title] = parts[tvPart] || parts[0];
+    const no = parts.length > 1 ? `방송 ${PART_NO[tvPart] || tvPart + 1}` : '방송';
+    return `<button class="tv-cover" type="button" data-tv-play="${tvPart}" aria-label="${esc(`${no} ${title} 재생`)}">
+      <span class="tv-osd"><b>${no}</b><span>${timestamp(from)}~${timestamp(to)}</span></span>
+      ${title ? `<span class="tv-cover-title">${esc(title)}</span>` : ''}
+      <span class="tv-cover-go"><span aria-hidden="true">▶</span> 눌러서 보기</span>
+    </button>`;
+  }
+
   function tvHTML(page) {
     if (page.tvStartSec === undefined) return '';
-    const start = page.tvStartSec;
-    const end = page.tvEndSec;
-    const link = TEACHER ? `<a class="tv-link" href="https://youtu.be/${V.main}?t=${start}" target="_blank" rel="noopener">원본 영상 이 구간 열기</a>` : '';
-    return `<section class="tv-cue-card" aria-label="칠판 TV 구간">
-      <div><p class="eyebrow">칠판 · TV</p>
-        <div class="tv-time"><time datetime="PT${start}S">${timestamp(start)}</time> <span>–</span>
-          <time datetime="PT${end}S">${timestamp(end)}</time></div>
+    tvPart = 0;
+    tvOn = false;
+    tvWatch = null;
+    const skin = TV_SKIN[page.id];
+    const box = skin && TV_SCREEN[skin];
+    const parts = tvParts(page);
+    const geo = box ? ` style="--sx:${box[0]}%;--sy:${box[1]}%;--sw:${box[2]}%;--sh:${box[3]}%"` : '';
+    // 크게 보기: 화면 칸 둘레만 조금 남기고 TV 그림을 확대해 화면이 틀 너비를 거의 채우게
+    let zoom = '';
+    if (box) {
+      const m = 0.03, mv = m * 1200 / 860;
+      const rx = Math.max(0, box[0] / 100 - m), ry = Math.max(0, box[1] / 100 - mv);
+      const rw = Math.min(1 - rx, box[2] / 100 + 2 * m), rh = Math.min(1 - ry, box[3] / 100 + 2 * mv);
+      zoom = ` style="--zr:${(rw * 1200 / (rh * 860)).toFixed(4)};--zw:${(100 / rw).toFixed(3)}%;--zx:${(-rx * 100).toFixed(3)}%;--zy:${(-ry * 100).toFixed(3)}%"`;
+    }
+    const link = TEACHER ? `<a class="tv-src" href="https://youtu.be/${V.main}?t=${page.tvStartSec}" target="_blank" rel="noopener">원본 영상 새 창으로</a>` : '';
+    const stops = page.tvParts ? `<ol class="tv-stops" aria-label="방송 토막">${parts.map(([from, to, title, ids], n) =>
+      `<li><button class="tv-ch${n === 0 ? ' is-on' : ''}" type="button" data-tv-play="${n}" aria-pressed="${n === 0}">
+        <b>방송 ${PART_NO[n] || n + 1}</b><span class="tv-stop-time">${timestamp(from)}~${timestamp(to)}</span><span class="tv-stop-title">${esc(title)}</span><span class="tv-stop-do">끝나면 빈칸 ${partNumbers(page, ids)}번</span><span class="tv-ch-state" aria-hidden="true"></span>
+      </button></li>`).join('')}</ol>` : '';
+    return `<section class="tv-cue-card has-tv" aria-label="방송 TV">
+      <figure class="tv-stage">
+      <div class="tv-view${box && tvZoom ? ' is-zoom' : ''}" id="tvView"${zoom}>
+      <div class="tvset${box ? ' has-art' : ''}${skin ? ' tv-' + skin : ''}"${geo}>
+        ${box ? `<img class="tvset-img" src="img/tv-${skin}.webp" width="1200" height="860" alt="" decoding="async">` : ''}
+        <div class="tv-screen" id="tvScreen">${tvCoverHTML(page)}</div>
       </div>
+      </div>
+      <div class="tv-ctl">
+        ${skin ? `<figcaption class="tv-era">${TV_ERA[skin]}</figcaption>` : ''}
+        ${box ? `<button class="mini tv-zoom" type="button" id="tvZoom" aria-pressed="${tvZoom}">${tvZoom ? 'TV 모양 보기' : '화면 크게 보기'}</button>` : ''}
+        <button class="mini tv-full" type="button" id="tvFull">전체 화면</button>
+      </div>
+      </figure>
       <div class="tv-copy">
+        <p class="tv-label">방송 TV · <time datetime="PT${page.tvStartSec}S">${timestamp(page.tvStartSec)}</time>~<time datetime="PT${page.tvEndSec}S">${timestamp(page.tvEndSec)}</time></p>
         <p>${esc(page.tvPoint)}</p>
-        <p class="tv-next">${page.tvOnly ? '멈춘 뒤 → 아래 활동 하기' : '멈춘 뒤 → 아래 곡 듣기'}</p>
-        ${link}
+        ${stops}
+        <p class="tv-next">${page.tvParts ? '화면이나 토막 번호를 누르면 그 토막만 나와요. 끝나면 ‘방송 보며 채우기’의 빈칸을 채워요' : page.tvOnly ? '끝나면 저절로 멈춰요. 그다음 아래 활동을 해요' : '끝나면 저절로 멈춰요. 그다음 아래 곡을 들어요'}</p>
+        <div class="tv-tools"><button class="mini tv-off" type="button" id="tvOff" hidden>TV 끄기</button>${link}</div>
       </div>
-    </section>
-    <p class="tablet-rule">여기서부터 태블릿</p>`;
+    </section>`;
+  }
+
+  function markTvChannel() {
+    view.querySelectorAll('.tv-ch').forEach(btn => {
+      const on = Number(btn.dataset.tvPlay) === tvPart;
+      btn.classList.toggle('is-on', on);
+      btn.classList.toggle('is-live', on && tvOn);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function tvEnded() {
+    tvOn = false;
+    markTvChannel();
+    view.querySelector(`.tv-ch[data-tv-play="${tvPart}"]`)?.classList.add('is-done');
+  }
+
+  function stopTv() {
+    const screen = byId('tvScreen');
+    if (!screen || !renderedPage) return;
+    tvWatch = null;
+    tvOn = false;
+    screen.innerHTML = tvCoverHTML(renderedPage);
+    screen.closest('.tvset')?.classList.remove('is-playing');
+    markTvChannel();
+    const off = byId('tvOff');
+    if (off) off.hidden = true;
+  }
+
+  function playTv(n) {
+    const screen = byId('tvScreen');
+    const page = renderedPage;
+    if (!screen || !page) return;
+    const parts = tvParts(page);
+    tvPart = Math.max(0, Math.min(parts.length - 1, n));
+    view.querySelector(`.tv-ch[data-tv-play="${tvPart}"]`)?.classList.remove('is-done');
+    markTvChannel();
+    tvOn = false;
+    stopVideos();
+    const [from, to, title] = parts[tvPart];
+    const frame = document.createElement('iframe');
+    frame.src = ytSrc(V.main, from, to);
+    tvWatch = ytWatch(frame, to, tvEnded, () => { tvOn = true; markTvChannel(); });
+    frame.title = `방송 ${PART_NO[tvPart] || tvPart + 1} ${title}`;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    screen.replaceChildren(frame);
+    screen.closest('.tvset')?.classList.add('is-playing');
+    tvOn = true;
+    markTvChannel();
+    const off = byId('tvOff');
+    if (off) off.hidden = false;
   }
 
   function recapHTML(keys) {
@@ -236,15 +454,19 @@
     return `<p class="intro-feedback ${tone}"><b>${esc(head)}</b><span>${esc(g.reveal)}</span></p>`;
   }
 
+  function guessSteps(g) {
+    return g.steps || (g.clip ? '① 듣기 ② 고르기 ③ 공개' : '① 고르기 ② 공개');
+  }
+
   function guessHTML(key) {
     const g = GUESS[key];
     if (!g) return '';
     const st = guessState(key);
     const canOpen = Boolean(st.picked || TEACHER);
     const ready = canOpen && !st.opened;
-    const steps = g.steps || (g.clip ? '1 듣기 → 2 고르기 → 3 공개' : '1 고르기 → 2 공개');
+    const steps = guessSteps(g);
     return `<section class="guess-reveal-card guess-card" data-guess="${esc(key)}" aria-labelledby="guess-${esc(key)}">
-      <p class="flow-steps">${steps}</p>
+      ${stepsHTML(steps, { picked: st.picked, opened: st.opened })}
       ${g.clip ? shortListen(V[g.clip], g.seconds || 10) : ''}
       <h2 id="guess-${esc(key)}" class="guess-prompt">${esc(g.prompt)}</h2>
       <div class="chip-row guess-options" role="group" aria-labelledby="guess-${esc(key)}">
@@ -286,6 +508,7 @@
     rev.classList.toggle('is-ready', canOpen && !st.opened);
     card.querySelector('.reveal-hint').hidden = canOpen;
     card.querySelector('.guess-result').innerHTML = guessResult(key, st);
+    card.querySelector('.stepper').outerHTML = stepsHTML(guessSteps(g), { picked: st.picked, opened: st.opened });
   }
 
   /* 타임캡슐, 밸런스, 단서, 주크박스 */
@@ -293,8 +516,8 @@
     const capsule = CAPSULE[key];
     const picked = pickedFrom(key, capsule.opts);
     return `<section class="capsule-box" aria-labelledby="cap-${key}" data-choice="${key}">
-      <p class="eyebrow">오늘의 질문 · 타임캡슐</p>
       <h2 id="cap-${key}">${esc(capsule.question)}</h2>
+      <p class="act-note">오늘의 질문 · 마지막 장에서 다시 꺼내 봐요</p>
       <div class="chip-row" role="group" aria-labelledby="cap-${key}">
         ${capsule.opts.map(option => `<button class="chip cap-btn" type="button" data-option="${esc(option)}"
           aria-pressed="${option === picked}">${esc(option)}</button>`).join('')}
@@ -309,7 +532,7 @@
       const entry = CAPSULE[id];
       const picked = pickedFrom(id, entry.opts);
       return `<div class="recall-entry"><dt>${esc(entry.question)}</dt>
-        <dd>${picked ? esc(picked) : `<a href="#${entry.chapter}">첫 질문 다시 보기 →</a>`}</dd></div>`;
+        <dd>${picked ? esc(picked) : `<a href="#${entry.chapter}">첫 질문 다시 보기</a>`}</dd></div>`;
     }).join('');
     return `<section class="capsule-recall" aria-labelledby="recall-${key}">
       <h2 id="recall-${key}">${esc(capsule.recallTitle)}</h2>
@@ -321,7 +544,8 @@
     const balance = BALANCE[key];
     const picked = pickedFrom(key, balance.choices.map(([label]) => label));
     return `<section class="balance-box" data-choice="${key}" aria-labelledby="balance-${key}">
-      <p class="eyebrow">밸런스 투표</p><h2 id="balance-${key}">${esc(balance.prompt)}</h2>
+      <h2 id="balance-${key}">${esc(balance.prompt)}</h2>
+      <p class="act-note">밸런스 투표 · 하나만 골라요</p>
       <div class="bal-grid" role="group" aria-labelledby="balance-${key}">
         ${balance.choices.map(([label, detail]) => `<button type="button" class="chip bal-btn"
           data-option="${esc(label)}" aria-pressed="${label === picked}">
@@ -519,8 +743,8 @@
     const { tracks, cues, toSheet } = JUKEBOX[key];
     const [song, , note] = tracks[index];
     const next = tracks[index + 1];
-    const action = next ? `<button class="mini juke-next" type="button" data-track="${index + 1}">다음 곡 ${esc(V[next[0]].title)} →</button>` :
-      (toSheet ? `<a class="mini juke-sheet" href="#${page.id}?sheet">학습지로 →</a>` : '');
+    const action = next ? `<button class="mini juke-next" type="button" data-track="${index + 1}">다음 곡 ${esc(V[next[0]].title)}</button>` :
+      (toSheet ? `<a class="mini juke-sheet" href="#${page.id}?sheet">학습지 풀기</a>` : '');
     return `<p class="track-note">${esc(note)}</p>${videoHTML(V[song])}
       ${cues && index === 0 ? cueHTML(cues) : ''}
       ${action ? `<div class="tab-end">${action}</div>` : ''}`;
@@ -541,7 +765,7 @@
       <p class="juke-vote-note">고른 뒤 손을 들어요. 가장 많이 고른 두 곡을 칠판에서 들어요.</p>
     </div>` : '';
     const headHTML = box.skin ? `<div class="juke-head">${machineHTML(box)}
-      <div>${box.eraLabel ? `<p class="eyebrow era-label">${esc(box.eraLabel)}</p>` : ''}<h3 id="jukebox-${key}">${esc(box.title)}</h3></div>
+      <div><h3 id="jukebox-${key}">${esc(box.title)}</h3>${box.eraLabel ? `<p class="era-label">${esc(box.eraLabel)}</p>` : ''}</div>
     </div>` : `<h3 id="jukebox-${key}">${esc(box.title)}</h3>`;
     const multi = box.tracks.length > 1;
     const tabsHTML = multi ? `<div class="juke-tabs" role="tablist" aria-labelledby="jukebox-${key}">
@@ -607,7 +831,7 @@
           const label = record.revealed ? clip.title : `${num ? num + ' · ' : ''}12초 소리 듣기`;
           return `<article class="guess-reveal-card intro-card" data-intro="${key}" data-revealed="${record.revealed}"
             aria-label="인트로 퀴즈 ${index + 1}">
-            <p class="flow-steps">1 듣기 → 2 고르기 → 3 공개</p>
+            ${stepsHTML('① 듣기 ② 고르기 ③ 공개', { picked: record.picked, opened: record.revealed })}
             ${TEACHER
               ? videoHTML(clip, { label, compact: !record.revealed, masked: !record.revealed })
               : `<p class="intro-listen"><span class="play-mode">칠판 · 다 같이</span>${num ? `<b>${num}</b>` : ''}
@@ -649,6 +873,7 @@
     reveal.classList.toggle('is-ready', canOpen && !record.revealed);
     card.querySelector('.reveal-hint').hidden = canOpen;
     card.querySelector('.intro-result').innerHTML = introResult(key, record);
+    card.querySelector('.stepper').outerHTML = stepsHTML('① 듣기 ② 고르기 ③ 공개', { picked: record.picked, opened: record.revealed });
     const figure = card.querySelector('.vid');
     if (record.revealed && card.dataset.revealed === 'false' && !figure) card.dataset.revealed = 'true';
     if (record.revealed && card.dataset.revealed === 'false') {
@@ -733,7 +958,7 @@
           return `<li class="map-step" data-state="ready">
             <button type="button" class="map-step-btn map-next-btn" aria-label="곡 ${num} 열기">
               <span class="map-step-top"><b>곡 ${num}</b><em>열림</em></span>
-              <span class="map-step-val">눌러서 듣기 →</span>
+              <span class="map-step-val">눌러서 듣기</span>
             </button>
           </li>`;
         }
@@ -775,14 +1000,14 @@
         <p class="map-solved-detail">${esc(st.solvedPin.detail)}</p>
         <div class="map-next-bar">
           <p class="map-unlock-note">줄자 제자리에 핀이 붙고 <b>곡 ${nextNum}</b>${subjectParticle(nextNum)} 열렸어요.</p>
-          <button type="button" class="go map-next-btn">곡 ${nextNum} 듣기 →</button>
+          <button type="button" class="go map-next-btn">곡 ${nextNum} 듣기</button>
         </div>`;
     }
     const num = st.currentIndex + 1;
     const pinKind = key === 'p2' ? '무대 핀' : '시대 핀';
     return `<div class="map-card-top">
         <span class="map-song-badge">곡 ${num} / ${total}</span>
-        <p class="flow-steps">1 듣기 → 2 아래 줄자에서 핀 고르기</p>
+        ${stepsHTML('① 듣기 ② 아래 줄자에서 핀 고르기', 1)}
       </div>
       <h3 tabindex="-1" class="map-task-title">곡 ${num} 소리를 듣고, 아래 줄자에서 어울리는 ${pinKind}을 골라요.</h3>
       <div class="map-listen-slot">${shortListen(V[st.target.song], 10, '곡 ' + num)}</div>`;
@@ -902,7 +1127,7 @@
     }
     if (st.phase === 'solved') {
       const nextNum = st.currentIndex + 1;
-      mapFeedback(box, `먼저 위 ‘곡 ${nextNum} 듣기 →’ 버튼을 눌러 다음 곡을 열어 봐요.`, 'info');
+      mapFeedback(box, `먼저 위 ‘곡 ${nextNum} 듣기’ 버튼을 눌러 다음 곡을 열어 봐요.`, 'info');
       focusBoardMission(box, keyboard, '.map-next-btn');
       return;
     }
@@ -964,7 +1189,6 @@
     const items = CHAPTERS.filter(chapter => chapter.piece)
       .map(chapter => `<li><b>${esc(chapter.era)}</b><span>${esc(chapter.piece)}</span></li>`).join('');
     return `<section class="pieces-list" aria-labelledby="pieces-title">
-      <p class="eyebrow">100년의 소리 조각 모음</p>
       <h2 id="pieces-title">지금 K-POP으로 이어진 소리 조각</h2>
       <ol>${items}</ol>
     </section>`;
@@ -986,7 +1210,17 @@
       board: boardHTML,
       pieces: piecesHTML
     };
-    return page.lesson.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, type, value) =>
+    let lesson = page.lesson;
+    if (page.tvParts) {
+      // 정리 글(정답이 들어 있음)은 방송 빈칸을 확정한 뒤에 열어요
+      lesson = lesson
+        .replace('<div class="story">', '<p class="sum-lock-note">정리 글은 위 ‘방송 보며 채우기’ 빈칸을 다 채우고 확정하면 열려요</p><div class="story">')
+        .replace(/<div class="story">/g, '<div class="story sum-gate">')
+        .replace(/<details class="more">/g, '<details class="more sum-gate">');
+      if (!lesson.includes('{watch}')) lesson = '{watch}' + lesson;
+    }
+    render.watch = () => watchHTML(page);
+    return lesson.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, type, value) =>
       value !== undefined ? render[type](...value.split('|')) : render[type]());
   }
 
@@ -1011,10 +1245,14 @@
   }
 
   function markHTML(q, mode) {
-    if (!mode || q.type !== 'radio') return '';
+    // 확정한 방송 빈칸은 바로 맞고 틀림을 보여 줘요(칠판에서는 숨김)
+    if (!mode && q.type === 'blank' && !classOn && renderedPage?.tvParts && isSealed(renderedPage) &&
+      renderedPage.qs.includes(q)) mode = 'graded';
+    if (!mode || !isGraded(q)) return '';
     if (mode === 'key') return `<p class="mk key">정답 ${esc(q.ans)}</p>`;
     if (!answered(q)) return '<p class="mk no">답하지 않았어요.</p>';
-    return questionValue(q) === q.ans ? '<p class="mk ok">맞았어요.</p>' : '<p class="mk no">다시 확인해 봐요.</p>';
+    if (isRight(q, questionValue(q))) return '<p class="mk ok">맞았어요.</p>';
+    return q.type === 'blank' ? `<p class="mk no">정답 ${esc(q.ans)}</p>` : '<p class="mk no">다시 확인해 봐요.</p>';
   }
 
   function reflectContextHTML(q) {
@@ -1090,24 +1328,69 @@
         ${vocabGroupsHTML(q, text)}
       </div>
       <textarea data-q="${q.id}" maxlength="400" aria-labelledby="${prompt}" placeholder="한 문장으로 적어 봐요.">${esc(text)}</textarea>`;
-    const listen = q.listen ? `<div class="q-listen"><p class="eyebrow">${esc(listenLabel)}</p>${shortListen(q.listen)}</div>` : '';
+    const listen = q.listen ? `<div class="q-listen"><p class="q-listen-label">${esc(listenLabel)}</p>${shortListen(q.listen)}</div>` : '';
     return `<div class="q${q.type === 'text' ? ' q-text' : ''}${wide ? ' q-wide' : ''}" id="q-${q.id}">
-      <p class="q-p" id="${prompt}"><span class="q-number">${index + 1}</span><span>
+      <p class="q-p" id="${prompt}"><span class="q-number">${pad2(index + 1)}</span><span>
         ${q.type === 'text' ? '<b>생각 한 줄</b> ' : ''}${esc(q.prompt)}</span></p>
-      ${listen}${fields}${markHTML(q, mode)}
+      ${listen}<div class="q-act">${fields}</div>${markHTML(q, mode)}
     </div>`;
+  }
+
+  function blankHTML(q, index, mode, sealed = false) {
+    const value = questionValue(q);
+    const width = Math.max(5, Math.max(...q.accept.map(word => word.length)) * 1.15 + 1.6);
+    return `<li class="q q-blank" id="q-${q.id}">
+      <p class="q-p"><span class="q-number">${pad2(index + 1)}</span><span class="blank-line">${esc(q.before)}<input class="blank" type="text"
+        data-q="${q.id}" value="${esc(value)}"${sealed ? ' readonly' : ''} maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false"
+        enterkeyhint="next" style="width:${width.toFixed(1)}em" aria-label="${index + 1}번 빈칸">${esc(q.after)}</span></p>${markHTML(q, mode)}
+    </li>`;
+  }
+
+  // 보기 칩 순서: 정답 순서가 드러나지 않게 낱말마다 정해진 값으로 섞는다(춤 학습지와 같은 방식)
+  function wordHash(s) {
+    let h = 2166136261;
+    for (const ch of String(s)) {
+      h ^= ch.codePointAt(0);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  function bankWords(page) {
+    const words = [...page.qs.filter(q => q.type === 'blank').map(q => q.ans), ...(page.bankExtra || [])];
+    return [...new Set(words)].sort((a, b) => wordHash(a) % 997 - wordHash(b) % 997 || a.localeCompare(b));
+  }
+
+  function bankUsed(page, word) {
+    const key = normWord(word);
+    return page.qs.some(q => q.type === 'blank' && (q.ans === word ? isRight(q, questionValue(q)) : normWord(questionValue(q)) === key));
+  }
+
+  function bankHTML(page) {
+    return `<div class="bank" role="group" aria-label="빈칸 보기">
+      <p class="bank-title">보기 · 낱말을 보고 빈칸에 직접 적어요</p>
+      <div class="bank-words">${bankWords(page).map(word =>
+        `<span data-w="${esc(word)}"${bankUsed(page, word) ? ' class="used"' : ''}>${esc(word)}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  function refreshBank() {
+    if (!renderedPage?.qs) return;
+    for (const chip of view.querySelectorAll('.bank [data-w]')) {
+      chip.classList.toggle('used', bankUsed(renderedPage, chip.dataset.w));
+    }
   }
 
   function nextLink(page, { done = false } = {}) {
     const next = pages[page.index + 1];
     if (isSessionEnd(page)) {
       const ready = done || !page.qs.length;
-      const submitBtn = `<a class="end-go${ready ? ' is-ready' : ''}" href="#submit?s=${page.session}">${page.session}차시 제출하기 →</a>`;
+      const submitBtn = `<a class="end-go${ready ? ' is-ready' : ''}" href="#submit?s=${page.session}">${page.session}차시 제출하기</a>`;
       if (next.id === 'submit') return submitBtn;
-      return `${submitBtn}<a class="end-go" href="#${next.id}">다음 차시 · ${next.index + 1}장 ${esc(next.title)} →</a>`;
+      return `${submitBtn}<a class="end-go" href="#${next.id}">다음 차시 · ${next.index + 1}장 ${esc(next.title)}</a>`;
     }
     return `<a class="end-go${done ? ' is-ready' : ''}" href="#${next.id}">
-      ${next.id === 'submit' ? '제출 화면으로 →' : `다음 장 · ${next.index + 1}장 ${esc(next.title)} →`}</a>`;
+      ${next.id === 'submit' ? '제출 화면으로' : `다음 장 · ${next.index + 1}장 ${esc(next.title)}`}</a>`;
   }
 
   function sheetNoteHTML(page) {
@@ -1122,10 +1405,108 @@
           aria-label="${n}번 문항으로 가기, ${esc(label)}: ${esc(val || '아직 비어 있음')}">${esc(val || '______')}</button></li>`;
     }).join('');
     return `<aside class="sheet-note" aria-labelledby="note-${page.id}">
-      <p class="eyebrow" id="note-${page.id}">내 정리 노트 · ${esc(page.era)}</p>
+      <p class="note-title" id="note-${page.id}">내 정리 노트 · ${esc(page.era)}</p>
       <p class="note-help">아래 문항을 풀면 빈칸이 채워져요 · 칸을 누르면 그 문항으로 가요</p>
       <ol class="note-rows">${rows}</ol>
     </aside>`;
+  }
+
+  /* 방송 보며 채우기: 방송 토막마다 빈칸을 묶고, 다 채우면 확정해서 정리 글을 열어요 */
+  const PART_NO = ['①', '②', '③', '④', '⑤'];
+  const blanksOf = page => (page?.qs || []).filter(q => q.type === 'blank');
+  const isSealed = page => Boolean(state.sealed?.[page.id]);
+
+  function sumLocked(page) {
+    if (!page?.tvParts) return false;
+    if (classOn) return !boardSum.has(page.id);
+    if (TEACHER) return false;
+    return !isSealed(page) && marksMode() !== 'graded';
+  }
+
+  function partNumbers(page, ids) {
+    const nums = ids.map(id => page.qs.findIndex(q => q.id === id) + 1).filter(n => n > 0);
+    return nums.length ? nums.join('·') : '';
+  }
+
+  function watchParts(page) {
+    const used = new Set(page.tvParts.flatMap(part => part[3]));
+    const rest = blanksOf(page).filter(q => !used.has(q.id)).map(q => q.id);
+    return rest.length ? [...page.tvParts, [null, null, '그 밖의 빈칸', rest]] : page.tvParts;
+  }
+
+  function watchFootHTML(page) {
+    const blanks = blanksOf(page);
+    const total = blanks.length;
+    const count = blanks.filter(answered).length;
+    const board = `<div class="watch-board"><p>정리 글은 학생들이 빈칸을 확정한 뒤에 펼쳐요</p>
+      <button type="button" class="mini" id="btnBoardSum" aria-pressed="${boardSum.has(page.id)}">
+        ${boardSum.has(page.id) ? '칠판에서 정리 글 접기' : '칠판에 정리 글 펼치기'}</button></div>`;
+    let own;
+    if (TEACHER) {
+      own = '<p class="watch-hint">교사 모드에서는 정리 글이 늘 열려 있어요. 학생 화면은 빈칸을 확정해야 열려요.</p>';
+    } else if (isSealed(page)) {
+      const right = blanks.filter(q => isRight(q, questionValue(q))).length;
+      own = `<p class="watch-sealed">빈칸을 확정했어요 · ${total}칸 중 ${right}칸 맞음. 아래 정리 글에서 확인해요 ↓</p>`;
+    } else if (marksMode() === 'graded') {
+      own = '<p class="watch-hint">제출해서 정리 글이 열렸어요.</p>';
+    } else {
+      own = `<p class="watch-hint">${count === total ? '다 채웠어요. 확정하면 고칠 수 없어요.' : `${total}칸 중 ${count}칸 채웠어요 · 다 채우면 확정할 수 있어요`}</p>
+        <button type="button" class="end-go seal-go${count === total ? ' is-ready' : ''}" id="btnSeal"${count === total ? '' : ' disabled'}>빈칸 확정하고 정리 글 보기</button>`;
+    }
+    return `<div class="watch-own">${own}</div>${board}`;
+  }
+
+  function watchHTML(page) {
+    if (!page.tvParts) return '';
+    const mode = marksMode();
+    const sealed = !TEACHER && isSealed(page);
+    const blanks = blanksOf(page);
+    const count = blanks.filter(answered).length;
+    const parts = watchParts(page).map(([from, to, title, ids], n) => {
+      const items = ids.map(id => byQuestion.get(id)).filter(q => q && page.qs.includes(q));
+      if (!items.length) return '';
+      const time = from === null ? '' : `<span class="watch-time"><time datetime="PT${from}S">${timestamp(from)}</time>~<time datetime="PT${to}S">${timestamp(to)}</time></span>`;
+      const link = from !== null ? `<button class="tv-link tv-goto" type="button" data-tv-goto="${n}">TV에서 보기 ↑</button>` : '';
+      return `<section class="watch-part" aria-label="방송 ${PART_NO[n] || n + 1} ${esc(title)}">
+        <h3 class="watch-part-head"><span class="watch-no">${from === null ? '더' : `방송 ${PART_NO[n] || n + 1}`}</span>${time}<span class="watch-title">${esc(title)}</span>${link}</h3>
+        <ol class="blank-list">${items.map(q => blankHTML(q, page.qs.indexOf(q), mode, sealed)).join('')}</ol>
+      </section>`;
+    }).join('');
+    return `<section class="watch" id="watch" aria-labelledby="watchTitle">
+      <header class="watch-head"><div><h2 id="watchTitle">방송 보며 채우기 · 빈칸 ${blanks.length}칸</h2>
+        <p class="watch-sub">칠판 방송이 멈출 때마다 그 토막의 빈칸을 채워요</p></div>
+        <span class="cnt" id="watchCnt">${count} / ${blanks.length}</span></header>
+      <div class="watch-body">
+        ${bankHTML(page)}
+        ${parts}
+        <div class="watch-end" id="watchEnd">${watchFootHTML(page)}</div>
+      </div>
+    </section>`;
+  }
+
+  function refreshWatch(page = renderedPage) {
+    if (!page?.tvParts || !byId('watch')) return;
+    const blanks = blanksOf(page);
+    const count = blanks.filter(answered).length;
+    byId('watchCnt').textContent = `${count} / ${blanks.length}`;
+    const pointer = byId('watchCnt2');
+    if (pointer) pointer.textContent = `${count}/${blanks.length}`;
+    byId('watchEnd').innerHTML = watchFootHTML(page);
+    view.querySelector('article.lesson')?.classList.toggle('sum-locked', sumLocked(page));
+  }
+
+  function sealWatch(page) {
+    const blanks = blanksOf(page);
+    if (!page?.tvParts || isSealed(page) || blanks.some(q => !answered(q))) return;
+    state.sealed = { ...(state.sealed || {}), [page.id]: true };
+    save();
+    for (const input of byId('watch').querySelectorAll('input.blank')) input.readOnly = true;
+    refreshMarks();
+    refreshWatch(page);
+    syncPager(page);
+    const gate = view.querySelector('.sum-gate');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gate?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }
 
   function sheetHTML(page) {
@@ -1143,6 +1524,11 @@
       } else if (q.type === 'text') {
         units.push({ kind: 'text', q, index: i });
         i += 1;
+      } else if (q.type === 'blank') {
+        const last = units[units.length - 1];
+        if (last?.kind === 'blanks') last.items.push([q, i]);
+        else units.push({ kind: 'blanks', items: [[q, i]] });
+        i += 1;
       } else {
         units.push({ kind: 'radio', q, index: i, wide: false });
         i += 1;
@@ -1156,13 +1542,26 @@
       start = end;
     }
     const qsHTML = units.map(u => {
+      if (u.kind === 'blanks' && page.tvParts) {
+        const n = blanksOf(page).length;
+        const k = blanksOf(page).filter(answered).length;
+        return `<a class="watch-pointer" href="#${page.id}?watch"><span><b>방송 빈칸 ${n}칸</b>은 위 ‘방송 보며 채우기’에 있어요</span>
+          <span class="watch-pointer-cnt"><span id="watchCnt2">${k}/${n}</span> ↑</span></a>`;
+      }
+      if (u.kind === 'blanks') {
+        return `<div class="q-blanks" role="group" aria-label="빈칸 채우기">
+          <p class="pair-title">수업에서 들은 말로 빈칸을 채워요</p>
+          ${bankHTML(page)}
+          <ol class="blank-list">${u.items.map(([q, index]) => blankHTML(q, index, mode)).join('')}</ol>
+        </div>`;
+      }
       if (u.kind === 'pair') {
         return `<div class="q-pair" role="group" aria-label="소리 A와 소리 B 견주기"><p class="pair-title">두 소리를 견주어 들어요</p>${questionHTML(u.a[0], u.a[1], mode, { listenLabel: '소리 A' })}${questionHTML(u.b[0], u.b[1], mode, { listenLabel: '소리 B' })}</div>`;
       }
       return questionHTML(u.q, u.index, mode, { wide: u.wide });
     }).join('');
     return `<section class="sheet" id="sheet" aria-labelledby="sheetTitle">
-      <header class="sheet-head"><div><p class="eyebrow">${page.index + 1}장 · ${esc(page.title)}</p><h2 id="sheetTitle">이 장 학습지 · ${total}문항</h2></div>
+      <header class="sheet-head"><div><h2 id="sheetTitle">이 장 학습지 · ${total}문항</h2><p class="sheet-sub">${page.index + 1}장 · ${esc(page.title)}</p></div>
         <span class="cnt" id="cnt">${count} / ${total}</span></header>
       <div class="sheet-body">
         <p class="warn" id="saveWarn"${saveOk ? ' hidden' : ''}>이 기기에 답을 저장하지 못했어요. 제출할 때까지 화면을 열어 두세요.</p>
@@ -1206,8 +1605,12 @@
     const endGo = view.querySelector('#sheetEnd .end-go');
     if (endGo) endGo.classList.toggle('is-ready', done);
     byId('endMsg').textContent = progressMessage(count, total);
-    nav.querySelector(`[data-nav-count="${page.id}"]`).textContent = `${count}/${total}`;
+    const navCount = nav.querySelector(`[data-nav-count="${page.id}"]`);
+    navCount.textContent = `${count}/${total}`;
+    navCount.parentElement.classList.toggle('is-done', done);
+    navCount.parentElement.setAttribute('aria-label', `${page.title} 학습지 ${count}/${total}`);
     if (done) closePagerPrompt();
+    refreshWatch(page);
     syncPager(page);
   }
 
@@ -1229,8 +1632,8 @@
     if (!card) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    const radio = card.querySelector('input[type="radio"]:checked') || card.querySelector('input[type="radio"]');
-    radio?.focus({ preventScroll: true });
+    const field = card.querySelector('input[type="radio"]:checked') || card.querySelector('input[type="radio"], input.blank');
+    field?.focus({ preventScroll: true });
   }
 
   function storeQuestion(input) {
@@ -1244,6 +1647,7 @@
     save();
     refreshCount(renderedPage);
     refreshNoteSlot(q);
+    if (q.type === 'blank') refreshBank();
     if (state.done) refreshMarks();
   }
 
@@ -1319,18 +1723,18 @@
   }
 
   function scopedGraded(targetSession) {
-    return pages.filter(p => p.qs && p.session <= targetSession).flatMap(p => p.qs).filter(q => q.type === 'radio');
+    return pages.filter(p => p.qs && p.session <= targetSession).flatMap(p => p.qs).filter(isGraded);
   }
 
   function result(targetSession = groups.length) {
     const answers = answersForHub();
     const targetGraded = scopedGraded(targetSession);
-    const score = targetGraded.filter(q => answers[q.id] === q.ans).length;
-    const wrong = targetGraded.filter(q => answers[q.id] && answers[q.id] !== q.ans).map(q => q.label);
+    const score = targetGraded.filter(q => isRight(q, answers[q.id])).length;
+    const wrong = targetGraded.filter(q => answers[q.id] && !isRight(q, answers[q.id])).map(q => q.label);
     const sessionScores = [];
     for (let s = 1; s <= targetSession; s++) {
-      const sGraded = groups[s - 1].flatMap(p => p.qs).filter(q => q.type === 'radio');
-      const sScore = sGraded.filter(q => answers[q.id] === q.ans).length;
+      const sGraded = groups[s - 1].flatMap(p => p.qs).filter(isGraded);
+      const sScore = sGraded.filter(q => isRight(q, answers[q.id])).length;
       sessionScores.push(`${s}차시 ${sScore}/${sGraded.length}`);
     }
     answers['제출 차시'] = `${targetSession}차시까지`;
@@ -1368,8 +1772,8 @@
     const btnLabel = sending ? '보내는 중' : (done && doneScope >= targetSession ? '다시 제출하기' : `${targetSession}차시까지 제출하기`);
     const showConfirm = submitConfirm === targetSession && left > 0 && !sending;
     return `<article class="lesson submit-page">
-      <header class="ch-head"><h1>제출하기</h1>
-        <p class="lead">${scopeText} 고르는 문제 ${targetGraded.length}문항을 채점해요. 생각 한 줄과 활동 기록도 함께 보내요.</p>
+      <header class="ch-head"><p class="kicker">${scopeText} · 제출</p><h1 class="ch-title">제출하기</h1>
+        <p class="lead">${scopeText} 빈칸과 고르는 문제 ${targetGraded.length}문항을 채점해요. 활동 기록도 함께 보내요.</p>
         ${scopeTabs}</header>
       ${done ? `<div class="submission-status"><p class="score"><b>${done.score}</b> / ${done.total}점 <small class="score-scope">(${doneScope}차시까지)</small></p>
         <p role="status">${esc(done.message)}</p>
@@ -1416,6 +1820,12 @@
     else if (response.ok) message = response.offline ? '이 기기에서 채점했어요. 연결되면 다시 제출할 수 있어요.' : '선생님께 보냈어요.';
     else message = response.error || '보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
     state.done = { score: report.score, total: report.total, s: targetSession, message, sig: !response || response.ok ? signature : '' };
+    // 채점 결과(정답)가 보이면 그 차시까지의 방송 빈칸은 확정한 것으로 잠가요(정답 보고 고쳐 다시 내기 방지)
+    if (state.done.sig) {
+      const sealed = { ...(state.sealed || {}) };
+      pages.filter(p => p.tvParts && p.session <= targetSession).forEach(p => { sealed[p.id] = true; });
+      state.sealed = sealed;
+    }
     save();
     if (renderedPage.id === 'submit') {
       view.innerHTML = submitHTML();
@@ -1430,36 +1840,50 @@
   function chapterHTML(page) {
     const total = page.qs.length;
     const count = page.qs.filter(answered).length;
-    const piece = page.piece ? `<aside class="piece"><p class="eyebrow">지금 K-POP으로 이어진 소리 조각</p><p>${esc(page.piece)}</p></aside>` : '';
-    return `<article class="lesson">
-      <header class="ch-head art">
-        <p class="eyebrow">${page.session}차시 · ${page.index + 1}장 · 약 ${page.minutes}분</p>
-        <h1 class="ch-title"><span class="ch-num">${page.index + 1}장</span><span>${esc(page.title)}</span></h1>
+    const piece = page.piece ? `<aside class="piece"><h3>지금 K-POP으로 이어진 소리 조각</h3><p>${esc(page.piece)}</p></aside>` : '';
+    const [era, ...rest] = page.title.split(' · ');
+    const name = rest.join(' · ') || era;
+    return `<article class="lesson${sumLocked(page) ? ' sum-locked' : ''}">
+      <header class="ch-head ch-cover art">
+        <div class="cover-in">
+        <p class="kicker"><span class="cover-no">${pad2(page.index + 1)}</span>${page.session}차시 · 약 ${page.minutes}분</p>
+        <h1 class="ch-title"><span class="ch-era">${esc(rest.length ? era : '')}</span><span class="ch-name">${esc(name)}</span></h1>
         ${page.lead ? `<p class="lead">${esc(page.lead)}</p>` : ''}
-        <p class="ch-guide">${total ? `이 장: 위에서 보고 듣기 → 아래 학습지 ${total}문항` : '이 장은 학습지 없이 줄자 정리판만 해요'}</p>
-        ${total ? `<a class="sheet-chip${count === total ? ' is-done' : ''}" id="headChip" href="#${page.id}?sheet">
-          이 장 학습지 <b id="headChipCnt">${count}/${total}</b> ↓</a>` : ''}
+        <div class="ch-do">
+          <p class="ch-guide">${total ? `이 장: 위에서 보고 듣고, 아래 학습지 ${total}문항 풀기` : '이 장은 학습지 없이 줄자 정리판만 해요'}</p>
+          ${total ? `<a class="sheet-chip${count === total ? ' is-done' : ''}" id="headChip" href="#${page.id}?sheet">
+            이 장 학습지 <b id="headChipCnt">${count}/${total}</b></a>` : ''}
+        </div>
+        </div>
       </header>
       ${tvHTML(page)}
+      ${page.tvStartSec !== undefined ? '<div class="tablet-zone"><p class="tablet-rule"><span>여기서부터 태블릿</span></p>' : '<div class="lesson-body">'}
       ${build(page)}
       ${piece}
       ${total ? `<div class="bridge">
         <p class="bridge-norm">여기까지 봤으면 아래 학습지에서 ${total}문항을 풀어요.</p>
         <p class="bridge-cls">태블릿 아래 ‘이 장 학습지’ ${total}문항을 풀어요</p>
-        <a class="bridge-go" href="#${page.id}?sheet">학습지로 ↓</a>
+        <a class="bridge-go" href="#${page.id}?sheet">학습지 풀기</a>
         <button type="button" class="mini cls" id="btnSheet" aria-pressed="${sheetOn}">
           ${sheetOn ? '칠판에서 학습지 접기' : '칠판에 학습지 펼치기'}</button>
       </div>${sheetHTML(page)}` : `<div class="lesson-end">${nextLink(page)}</div>`}
+      </div>
     </article>`;
   }
 
   function navLink(page, active) {
     const on = page === active;
     const total = page.qs?.length;
-    return `<a class="chapter-link${on ? ' on' : ''}" href="#${page.id}"${on ? ' aria-current="page"' : ''}>
-      ${page.qs ? `<span class="nav-num">${page.index + 1}</span>` : ''}<span>${esc(page.title)}</span></a>
-      ${total ? `<a class="subl${on ? ' here' : ''}" href="#${page.id}?sheet">
-        학습지 <span data-nav-count="${page.id}">${page.qs.filter(answered).length}/${total}</span></a>` : ''}`;
+    if (!page.qs) {
+      return `<a class="submit-link${on ? ' on' : ''}" href="#${page.id}"${on ? ' aria-current="page"' : ''}>${esc(page.title)}</a>`;
+    }
+    const count = total ? page.qs.filter(answered).length : 0;
+    return `<div class="nav-row${on ? ' on' : ''}">
+      <a class="chapter-link" href="#${page.id}"${on ? ' aria-current="page"' : ''}>
+        <span class="nav-num">${pad2(page.index + 1)}</span><span>${esc(page.title)}</span></a>
+      ${total ? `<a class="nav-count${count === total ? ' is-done' : ''}" href="#${page.id}?sheet" aria-label="${esc(page.title)} 학습지 ${count}/${total}">
+        <span data-nav-count="${page.id}">${count}/${total}</span></a>` : ''}
+    </div>`;
   }
 
   function renderNav(active) {
@@ -1468,7 +1892,7 @@
       ${group.map(page => navLink(page, active)).join('')}
     </section>`);
     nav.innerHTML = sections.join('') + navLink(byPage.get('submit'), active);
-    byId('burger').textContent = active.qs ? `${active.index + 1}장 · 목차` : '제출 · 목차';
+    syncHead(active);
     const link = nav.querySelector('.on');
     if (link && !side.inert) {
       if (link.offsetTop < nav.scrollTop || link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
@@ -1477,20 +1901,45 @@
     }
   }
 
+  /* 100년 시간 줄자: 시대 눈금 11개. 지금 장의 시대는 강조색 알약, 지나온 시대는 채운 점과 굵은 선 */
+  function rulerAnchor(active) {
+    if (!active.qs || /^wrap/.test(active.id)) return null;
+    let anchor = null;
+    RULER.forEach(([, , id]) => {
+      const page = byPage.get(id);
+      if (page.index <= active.index && (!anchor || page.index > anchor.index)) anchor = page;
+    });
+    return anchor;
+  }
+
+  /* '20s' → '1920s', '00초' → '2000s 초', '07~' → '2007~' */
+  function yearLabel(label) {
+    const m = /^(\d\d)(.*)$/.exec(label);
+    if (!m) return label;
+    const year = (Number(m[1]) >= 20 ? '19' : '20') + m[1];
+    const rest = { '초': 's 초', '중': 's 중' }[m[2]] ?? m[2];
+    return year + rest;
+  }
+
   function renderRuler(active) {
-    const ticks = RULER.map(([label, era, id], index) => {
+    const anchor = rulerAnchor(active);
+    const edge = anchor ? anchor.index : (active.qs ? active.index : pages.length);
+    const ticks = RULER.map(([label, era, id]) => {
       const page = byPage.get(id);
       const classes = ['ruler-tick'];
-      if (page.index < active.index) classes.push('is-past');
-      if (page === active) classes.push('is-now');
+      if (page === anchor) classes.push('is-now');
+      else if (page.index < edge || (!anchor && page.index <= edge)) classes.push('is-past');
       if (page.session === active.session) classes.push('is-session');
-      if (page.session > active.session) classes.push('is-future');
-      const current = page === active && RULER.findIndex(tick => tick[2] === id) === index;
-      return `<a class="${classes.join(' ')}" href="#${id}" aria-label="${esc(era)} 장으로 이동"${current ? ' aria-current="page"' : ''}>
-        <span class="ruler-label">${label}</span></a>`;
+      return `<a class="${classes.join(' ')}" href="#${id}" aria-label="${esc(era)} 장으로 이동"${page === anchor ? ' aria-current="true"' : ''}>
+        <i class="ruler-dot" aria-hidden="true"></i>
+        <span class="ruler-label ruler-long">${esc(era)}</span><span class="ruler-label ruler-mid">${esc(yearLabel(label))}</span><span class="ruler-label ruler-short">${esc(label)}</span></a>`;
     }).join('');
-    const status = active.qs ? `지금: ${active.era} · ${active.session}차시 ${active.index + 1}장` : '100년 줄자 · 제출하기';
-    ruler.innerHTML = `<div class="ruler-ticks">${ticks}</div><p class="ruler-status" aria-live="polite">${esc(status)}</p>`;
+    const where = active.qs
+      ? `<b>${esc(active.era)}</b><small>${active.session}차시 · ${pad2(active.index + 1)}장</small>`
+      : '<b>제출하기</b><small>차시별 제출</small>';
+    ruler.innerHTML = `<p class="ruler-name">100년<br>줄자</p>
+      <div class="ruler-ticks">${ticks}</div>
+      <p class="ruler-status" aria-live="polite">${where}</p>`;
   }
 
   function loadArt(page) {
@@ -1527,8 +1976,8 @@
     if (!prompt) return;
     prompt.innerHTML = `<span class="prompt-msg" id="pagerPromptMsg">이 장 학습지 <b>${left}문항</b>이 남았어요</span>
       <span class="prompt-acts">
-        <button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로 ↓</button>
-        <button type="button" class="mini prompt-skip" aria-describedby="pagerPromptMsg">그냥 넘어가기 →</button>
+        <button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로 가기</button>
+        <button type="button" class="mini prompt-skip" aria-describedby="pagerPromptMsg">그냥 넘어가기</button>
       </span>`;
     prompt.hidden = false;
     prompt.querySelector('.prompt-sheet')?.focus({ preventScroll: true });
@@ -1537,12 +1986,13 @@
   function focusFirstUnanswered(page) {
     if (!page?.qs?.length) return;
     if (classOn && !sheetOn) setSheet(true);
-    const targetQ = page.qs.find(q => !answered(q)) || page.qs[0];
+    const targetQ = (page.tvParts && !classOn && blanksOf(page).find(q => !answered(q))) ||
+      page.qs.find(q => !answered(q)) || page.qs[0];
     const card = byId('q-' + targetQ.id);
     if (!card) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    const field = card.querySelector('input[type="radio"]:checked, input[type="radio"], textarea');
+    const field = card.querySelector('input[type="radio"]:checked, input[type="radio"], input.blank, textarea');
     field?.focus({ preventScroll: true });
   }
 
@@ -1569,7 +2019,7 @@
       where.hidden = true;
       pgDo.className = 'pg-do is-ready';
       pgDo.dataset.action = 'submit';
-      pgDo.innerHTML = `<span class="pg-long">${page.session}차시 제출하기 →</span><span class="pg-short">${page.session}차시 제출 →</span>`;
+      pgDo.innerHTML = `<span class="pg-long">${page.session}차시 제출하기</span><span class="pg-short">${page.session}차시 제출</span>`;
       pgDo.setAttribute('aria-label', `${page.session}차시 제출하기`);
       nextBtn.classList.remove('is-ready');
     } else if (total === 0) {
@@ -1577,6 +2027,14 @@
       where.hidden = false;
       where.textContent = `${page.index + 1} / ${CHAPTERS.length}장`;
       nextBtn.classList.add('is-ready');
+    } else if (page.tvParts && !classOn && !TEACHER && sumLocked(page) && !blanksOf(page).some(q => !answered(q))) {
+      pgDo.hidden = false;
+      where.hidden = true;
+      pgDo.className = 'pg-do is-ready';
+      pgDo.dataset.action = 'to-seal';
+      pgDo.innerHTML = '<span class="pg-long">빈칸 확정하고 정리 보기</span><span class="pg-short">빈칸 확정</span>';
+      pgDo.setAttribute('aria-label', '방송 빈칸 확정 버튼으로 가기');
+      nextBtn.classList.remove('is-ready');
     } else if (done) {
       pgDo.hidden = false;
       where.hidden = true;
@@ -1585,6 +2043,16 @@
       pgDo.innerHTML = `<span class="pg-long">학습지 ${total}/${total} 완료</span><span class="pg-short">${total}/${total} 완료</span>`;
       pgDo.setAttribute('aria-label', `학습지 ${total}/${total} 완료, 학습지 보기`);
       nextBtn.classList.add('is-ready');
+    } else if (page.tvParts && !classOn && blanksOf(page).some(q => !answered(q))) {
+      const blanks = blanksOf(page);
+      const filled = blanks.filter(answered).length;
+      pgDo.hidden = false;
+      where.hidden = true;
+      pgDo.className = 'pg-do is-working';
+      pgDo.dataset.action = 'first-unanswered';
+      pgDo.innerHTML = `<span class="pg-long">방송 빈칸 ${filled}/${blanks.length}</span><span class="pg-short">빈칸 ${filled}/${blanks.length}</span>`;
+      pgDo.setAttribute('aria-label', `안 채운 방송 빈칸으로 가기, ${filled}/${blanks.length}`);
+      nextBtn.classList.remove('is-ready');
     } else if (sheetVisible) {
       pgDo.hidden = false;
       where.hidden = true;
@@ -1598,7 +2066,7 @@
       where.hidden = true;
       pgDo.className = 'pg-do is-ready';
       pgDo.dataset.action = 'to-sheet';
-      pgDo.innerHTML = `<span class="pg-long">↓ 이 장 학습지 ${count}/${total}</span><span class="pg-short">학습지 ${count}/${total} ↓</span>`;
+      pgDo.innerHTML = `<span class="pg-long">이 장 학습지 ${count}/${total}</span><span class="pg-short">학습지 ${count}/${total}</span>`;
       pgDo.setAttribute('aria-label', `이 장 학습지 ${count}/${total} 풀러 내려가기`);
       nextBtn.classList.remove('is-ready');
     }
@@ -1624,20 +2092,23 @@
   }
 
   function renderPager(page) {
-    const prev = pages[page.index - 1];
     const next = pages[page.index + 1];
-    for (const [id, target, direction] of [['prev', prev, '이전'], ['next', next, '다음']]) {
-      const button = byId(id);
-      button.disabled = !target;
-      const label = target ? (target.qs ? `${target.index + 1}장 ${target.title}` : target.title) : '';
-      button.querySelector('b').textContent = label;
-      button.setAttribute('aria-label', target ? `${direction} · ${label}` : direction);
-    }
+    const button = byId('next');
+    button.disabled = !next;
+    button.querySelector('.nx').textContent = next && !next.qs ? '제출 화면' : '다음 장';
+    const label = next ? (next.qs ? `${next.index + 1}장 ${next.title}` : next.title) : '';
+    button.setAttribute('aria-label', next ? `다음 장 · ${label}` : '다음 장');
     syncPager(page);
   }
 
   function jump() {
-    const sheet = pageLocation().sub === 'sheet' && byId('sheet');
+    const sub = pageLocation().sub;
+    const watch = sub === 'watch' && byId('watch');
+    if (watch) {
+      watch.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
+    const sheet = sub === 'sheet' && byId('sheet');
     if (sheet) {
       if (classOn && !sheetOn) setSheet(true);
       sheet.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -1691,7 +2162,24 @@
     const button = target.closest('button');
     if (!button) return;
     const { classList } = button;
-    if (classList.contains('vid-play')) playVideo(button);
+    if (button.dataset.tvPlay !== undefined) playTv(Number(button.dataset.tvPlay));
+    else if (button.dataset.tvGoto !== undefined) {
+      view.querySelector('.tv-cue-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      playTv(Number(button.dataset.tvGoto));
+    } else if (button.id === 'tvOff') stopTv();
+    else if (button.id === 'tvZoom') {
+      tvZoom = !tvZoom;
+      try { localStorage.setItem('kpop-plus-tvzoom', tvZoom ? '1' : '0'); } catch (e) { /* 저장 못 해도 됨 */ }
+      byId('tvView')?.classList.toggle('is-zoom', tvZoom);
+      button.setAttribute('aria-pressed', String(tvZoom));
+      button.textContent = tvZoom ? 'TV 모양 보기' : '화면 크게 보기';
+    } else if (button.id === 'tvFull') {
+      if (!tvOn) playTv(tvPart);
+      const el = byId('tvScreen');
+      const go = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+      if (go) Promise.resolve(go.call(el)).catch(() => {});
+    }
+    else if (classList.contains('vid-play')) playVideo(button);
     else if (classList.contains('vid-stop')) {
       const play = button.closest('.vid').querySelector('.vid-play');
       stopVideos();
@@ -1711,6 +2199,13 @@
     else if (classList.contains('map-next-btn')) advanceBoard(button, event.detail === 0);
     else if (classList.contains('vocab-chip')) insertVocabulary(button);
     else if (classList.contains('note-slot')) focusNoteTarget(button);
+    else if (button.id === 'btnSeal') sealWatch(renderedPage);
+    else if (button.id === 'btnBoardSum') {
+      const id = renderedPage?.id;
+      if (boardSum.has(id)) boardSum.delete(id);
+      else boardSum.add(id);
+      refreshWatch(renderedPage);
+    }
     else if (button.id === 'btnSheet') {
       setSheet(!sheetOn);
       if (sheetOn) byId('sheet').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -1737,6 +2232,13 @@
       const next = key === 'Home' ? 0 : key === 'End' ? count - 1 : (current + (key === 'ArrowLeft' ? -1 : 1) + count) % count;
       event.preventDefault();
       selectTrack(box, next);
+    } else if (el.matches('input.blank[data-q]') && key === 'Enter') {
+      event.preventDefault();
+      storeQuestion(el);
+      const blanks = [...view.querySelectorAll('input.blank[data-q]')];
+      const next = blanks[blanks.indexOf(el) + 1];
+      if (next) next.focus();
+      else el.blur();
     } else if (el.matches('input[type="radio"][data-q]')) {
       if (/^Arrow(Up|Down|Left|Right)$/.test(key)) {
         const radios = [...el.closest('.opts').querySelectorAll('input')];
@@ -1759,6 +2261,10 @@
     if (event.target.matches('input[type="radio"][data-q]')) storeQuestion(event.target);
   });
   view.addEventListener('input', event => {
+    if (event.target.matches('input.blank[data-q]')) {
+      storeQuestion(event.target);
+      return;
+    }
     if (!event.target.matches('textarea[data-q]')) return;
     storeQuestion(event.target);
     syncVocabulary(event.target);
@@ -1781,6 +2287,7 @@
     state = freshState();
     pendingRadio = null;
     boardUI.clear();
+    boardSum.clear();
     showAns = false;
     sending = false;
     renderedPage = null;
@@ -1793,7 +2300,7 @@
   const scrim = byId('scrim');
   const collapse = byId('btnCollapse');
   const classButton = byId('btnClass');
-  const mobile = window.matchMedia('(max-width: 820px)');
+  const mobile = window.matchMedia('(min-width: 0px)'); /* 목차는 모든 폭에서 서랍 */
   let sideClosed = false;
   let size = 0;
   let previousSize = 0;
@@ -1825,7 +2332,7 @@
   }
 
   function setSize(px, persist = false) {
-    size = px ? Math.max(classOn ? 24 : 15, Math.min(30, px)) : 0;
+    size = px ? Math.max(classOn ? 21 : 16, Math.min(30, px)) : 0;
     if (size) root.style.setProperty('--fs', size + 'px');
     else root.style.removeProperty('--fs');
     if (persist && !classOn) {
@@ -1861,13 +2368,17 @@
       syncPager(renderedPage);
     }
     closeSide();
-    classButton.textContent = on ? '수업 모드 끄기' : '수업 모드 켜기';
-    classButton.setAttribute('aria-pressed', String(on));
+    classButton.setAttribute('aria-checked', String(on));
+    if (renderedPage?.tvParts) {
+      refreshMarks();
+      refreshWatch(renderedPage);
+      syncPager(renderedPage);
+    }
     if (on) {
       const sheet = byId('sheet');
       if (sheet) stopVideos(sheet);
       previousSize = size;
-      setSize(Math.max(24, fontSize()));
+      setSize(Math.max(21, Math.round(fontSize() * 1.25)));
       burger.focus({ preventScroll: true });
       if (!document.fullscreenElement) root.requestFullscreen?.().catch(() => {});
     } else {
@@ -1909,7 +2420,6 @@
       toast('이 기기에서는 전체 화면을 쓸 수 없어요.');
     }
   });
-  byId('prev').addEventListener('click', () => { closePagerPrompt(); go(-1); });
   byId('next').addEventListener('click', () => {
     if (renderedPage?.qs && !classOn && !TEACHER) {
       const left = renderedPage.qs.filter(q => !answered(q)).length;
@@ -1930,6 +2440,10 @@
       location.hash = `submit?s=${page.session}`;
     } else if (action === 'first-unanswered') {
       focusFirstUnanswered(page);
+    } else if (action === 'to-seal') {
+      const seal = byId('btnSeal');
+      seal?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      seal?.focus({ preventScroll: true });
     } else if (action === 'to-sheet') {
       if (classOn && !sheetOn) setSheet(true);
       const targetHash = '#' + page.id + '?sheet';
@@ -1982,4 +2496,7 @@
   setSize(size);
   syncSide();
   route();
+  /* qr-dock.js는 이 파일 다음에 실행되므로 머리띠는 DOMContentLoaded 때 손봄 */
+  if (document.querySelector('.qd-bar')) setupHead();
+  else document.addEventListener('DOMContentLoaded', setupHead, { once: true });
 })();
