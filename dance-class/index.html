@@ -98,8 +98,6 @@ h2.sec{font-family:'Gowun Batang',serif;font-size:2.1rem;margin:.3rem 0 1.4rem}
 .btn:hover:not(:disabled){border-color:var(--acc);background:rgba(255,255,255,.06)}
 .btn.is-ready:hover:not(:disabled){background:var(--acc);filter:brightness(1.08)}
 .mini.is-ready{border-color:var(--acc);background:var(--acc);color:#14110c;font-weight:700}
-.ch-title{display:flex;flex-wrap:wrap;align-items:center;gap:.25em .45em}
-.ch-num{display:inline-flex;align-items:center;flex:none;padding:.12em .55em;border-radius:10px;background:var(--acc);color:#14110c;font-family:'Noto Sans KR',sans-serif;font-size:.54em;font-weight:900;line-height:1.35;letter-spacing:0}
 .ch-guide{margin:.7rem 0 0;color:var(--acc);font-size:.92rem;font-weight:700;line-height:1.45}
 
 /* ---------- home ---------- */
@@ -1067,11 +1065,11 @@ function pageWS(d){
  const totalHere=wsBlankCount(d.id),filledHere=wsFilledCount(d.id),doneHere=filledHere===totalHere;
  const end1=isSessionEnd(r);
  const endActs=end1
-  ?`<a class="end-go${doneHere?' is-ready':''}" data-end-primary="1" href="#submit?s=1">1차시 제출하기 →</a><a class="end-go" href="#${nx.id}">다음 차시 · ${nx.chNum}장 ${esc(nxLabel)} →</a>`
-  :`<a class="end-go" href="#${d.id}">← ${esc(d.name)} 다시 보기</a><a class="end-go${doneHere?' is-ready':''}" data-end-primary="1" href="#${nx.id}">다음 장 · ${nx.chNum}장 ${esc(nxLabel)} →</a>`;
+  ?`<a class="end-go${doneHere?' is-ready':''}" data-end-primary="1" href="#submit?s=1">1차시 제출하기 →</a><a class="end-go" href="#${nx.id}">다음 차시 · ${esc(nxLabel)} →</a>`
+  :`<a class="end-go" href="#${d.id}">← ${esc(d.name)} 다시 보기</a><a class="end-go${doneHere?' is-ready':''}" data-end-primary="1" href="#${nx.id}">다음 · ${esc(nxLabel)} →</a>`;
  return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:1.5rem">
   <div class="eyebrow">✎ 학습지 · ${esc(d.name)}</div>
-  <h2 class="sec ch-title"><span class="ch-num">${r.chNum}장</span><span>${esc(d.name)}, 낱말로 정리해 볼까요?</span></h2>
+  <h2 class="sec">${esc(d.name)}, 낱말로 정리해 볼까요?</h2>
   <p class="ch-guide">이 장: 아래 학습지 빈칸 ${totalHere}개를 채워요</p>
   <p class="lead">방금 감상한 ${esc(d.name)}를 떠올리며 빈칸을 채워요. 아래 <b>보기</b>에서 낱말을 찾을 수 있어요.</p>
   <div class="bridge">
@@ -1080,7 +1078,7 @@ function pageWS(d){
    <button type="button" class="mini cls" id="btnSheet" aria-pressed="${sheetOn}">${sheetOn?'칠판에서 학습지 접기':'칠판에 학습지 펼치기'}</button>
   </div>
   <section class="sheet" id="sheet" aria-labelledby="sheetTitle">
-   <header class="sheet-head"><div><p class="eyebrow">${r.chNum}장 · ${esc(d.name)}</p><h2 id="sheetTitle">이 장 학습지 · ${totalHere}문항</h2></div><span class="cnt" id="wsCnt">${filledHere} / ${totalHere}</span></header>
+   <header class="sheet-head"><div><p class="eyebrow">${esc(d.name)}</p><h2 id="sheetTitle">학습지 · ${totalHere}문항</h2></div><span class="cnt" id="wsCnt">${filledHere} / ${totalHere}</span></header>
    <div class="sheet-body">
     ${sub?'<p class="ws-note">이미 제출했어요. 초록색은 맞힌 답이고, 빨간 칸 옆 초록 글자가 정답이에요.</p>':''}
     <div class="bank"><b>보기 · 1차시 낱말 ${BLANKS.length}개</b>${bank.map(w=>`<span data-w="${esc(wsNorm(w))}">${esc(w)}</span>`).join('')}</div>
@@ -1168,8 +1166,8 @@ function pageSubmit(){
   ${scopeTabs}`;
  const tbox=TEACHER?`<div class="tbox"><div class="eyebrow">교사용 · 확인 코드 풀기</div><p style="margin:.4rem 0 0;color:var(--muted)">학생이 보여 준 학번, 이름, 확인 코드를 넣으면 점수와 자리 비움 횟수가 나와요. (인터넷이 끊겨 제출이 안 됐을 때)</p><div class="tcheck"><input id="tNum" placeholder="학번" aria-label="학번" autocomplete="off"><input id="tName" placeholder="이름" aria-label="이름" autocomplete="off"><input id="tCode" placeholder="확인 코드" aria-label="확인 코드" autocomplete="off"><button class="btn ghost" id="tBtn">확인</button></div><div id="tOut"></div></div>`:'';
  const rows1=Object.keys(WSI).map(id=>{const d=D[id],bs=BLANKS.filter(b=>b.dance===id),f=bs.filter(b=>(ST.answers[b.id]||'').trim()).length;
-  return `<a href="#${id}-ws" style="--c:${d.color}" class="${f===bs.length?'done':''}"><i></i><b>${R_BY_ID[id+'-ws'].chNum}장 · ${esc(d.name)} 학습지</b><span>${f} / ${bs.length}</span></a>`}).join('');
- const rows2=`<a href="#quiz" style="--c:var(--acc)" class="${qd===Q.length?'done':''}"><i></i><b>${R_BY_ID.quiz.chNum}장 · 종합 퀴즈 · 수업용</b><span>${qd} / ${Q.length}</span></a>`;
+  return `<a href="#${id}-ws" style="--c:${d.color}" class="${f===bs.length?'done':''}"><i></i><b>${esc(d.name)} 학습지</b><span>${f} / ${bs.length}</span></a>`}).join('');
+ const rows2=`<a href="#quiz" style="--c:var(--acc)" class="${qd===Q.length?'done':''}"><i></i><b>종합 퀴즈 · 수업용</b><span>${qd} / ${Q.length}</span></a>`;
  const sumGroups=`<div class="sum-groups">
   <section class="sum-group"><div class="sum-head"><b>1차시 · 세계의 춤 학습지</b></div><div class="sub-list">${rows1}</div></section>
   <section class="sum-group${targetSession<2?' is-future':''}"><div class="sum-head"><b>2차시 · 종합 퀴즈</b>${targetSession<2?'<span class="sum-tag">다음 차시</span>':''}</div><div class="sub-list">${rows2}</div></section>
@@ -1313,16 +1311,14 @@ const ROUTES=[
 ];
 const GRP={'01':'세계의 춤 지도','02':'춤의 세계 탐험','03':'리듬 실험실','04':'세계의 춤 비교','05':'종합 퀴즈','06':'제출하기'};
 const D=Object.fromEntries(DANCES.map(d=>[d.id,d]));
-let _chN=0;
 ROUTES.forEach(r=>{
- if(r.id!=='home'&&r.id!=='submit')r.chNum=++_chN;
  r.session=(r.dance?r.dance.lesson:r.ws?r.ws.lesson:(r.id==='salpuri'||r.id==='chunaengjeon'||r.id==='cheoyongmu'||r.id==='rhythm-lab'||r.id==='compare'||r.id==='quiz')?2:1);
 });
 const R_BY_ID=Object.fromEntries(ROUTES.map(r=>[r.id,r]));
 function wsBlankCount(danceId){return (WSI[danceId]||[]).reduce((n,it)=>n+it.bl.length,0)}
 function wsFilledCount(danceId){return (WSI[danceId]||[]).reduce((n,it)=>n+it.bl.filter(idx=>(ST.answers[BLANKS[idx].id]||'').trim()).length,0)}
 function isSessionEnd(r){
- if(!r||!r.chNum)return false;
+ if(!r||r.id==='home'||r.id==='submit')return false;
  const i=ROUTES.indexOf(r),nx=ROUTES[i+1];
  return !!(nx&&(nx.id==='submit'||(nx.session&&nx.session>r.session)));
 }
@@ -1617,7 +1613,7 @@ function pageMap(){
  const leg=Object.entries(groups).map(([g,ds])=>`<div class="col"><h4>${g}</h4>${ds.map(d=>`<a href="#${d.id}" style="--c:${d.color}"><i></i><b>${d.name}</b><small>${d.cont==='아시아'?'우리나라':'서울에서 약 '+km(seoul,d.coords).toLocaleString()+'km'}</small></a>`).join('')}</div>`).join('');
  return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:2rem">
   <div class="eyebrow">01 · 세계의 춤 지도</div>
-  <h2 class="sec ch-title" style="margin-bottom:.4rem"><span class="ch-num">${R_BY_ID.map.chNum}장</span><span>아홉 가지 춤은 어디에서 왔을까요?</span></h2>
+  <h2 class="sec" style="margin-bottom:.4rem">아홉 가지 춤은 어디에서 왔을까요?</h2>
   <p class="ch-guide">이 장: 지도에서 춤 핀을 눌러 각 나라의 춤으로 이동하거나 함께 생각해 봐요</p>
   <p class="lead">지도의 점을 누르면 그 춤의 페이지로 가요. 우리나라에서 얼마나 멀리 있는지, 바다를 건너 사람들이 오가며 춤이 어떻게 바뀌었을지 생각해 보세요.</p>
   <div class="map-wrap"><svg viewBox="0 0 1000 500" role="img" aria-label="세계의 춤 지도"><path class="sphere" d="${MAP.sphere}"/><path class="land" d="${MAP.d}"/>${pins}</svg></div>
@@ -1641,7 +1637,7 @@ function pageDance(d){
  return `<div class="fade" style="--acc:${d.color}">
  <header class="d-hero"><div class="art">${art(d.id)}</div><div class="inner">
   <div class="num">02 · 춤의 세계 탐험 — ${idx+1} / ${DANCES.length} · ${d.lesson}차시</div>
-  <h1 class="ch-title"><span class="ch-num">${R_BY_ID[d.id].chNum}장</span><span>${d.name}</span></h1><div class="orig">${esc(d.orig)} · ${esc(d.city)}</div>
+  <h1>${d.name}</h1><div class="orig">${esc(d.orig)} · ${esc(d.city)}</div>
   <p class="tagline">${esc(d.tagline)}</p>
   <p class="ch-guide">${WSI[d.id]?`이 장: 위에서 보고 듣기 → 다음 장 학습지 ${wsBlankCount(d.id)}문항`:'이 장: 영상과 리듬을 보고 들으며 핵심과 생각 나누기를 살펴봐요'}</p>
   <div class="facts">${d.facts.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
@@ -1684,7 +1680,7 @@ function pageDance(d){
     <div class="costume"><div class="sw">${d.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div><div><div class="eyebrow">의상과 소품</div><p>${esc(d.costume)}</p></div></div>
    </div></details>
   </section>
-  <div class="nextbar">${WSI[d.id]?`<a class="btn is-ready" href="#${d.id}-ws">학습지 · ${d.name} (${wsBlankCount(d.id)}문항) →</a>`:next?`<a class="btn is-ready" href="#${next.id}">다음 춤 · ${R_BY_ID[next.id].chNum}장 ${next.name} →</a>`:`<a class="btn is-ready" href="#rhythm-lab">다음 장 · ${R_BY_ID['rhythm-lab'].chNum}장 리듬 실험실 →</a>`}<a class="btn ghost" href="#map">지도로 돌아가기</a></div>
+  <div class="nextbar">${WSI[d.id]?`<a class="btn is-ready" href="#${d.id}-ws">학습지 · ${d.name} (${wsBlankCount(d.id)}문항) →</a>`:next?`<a class="btn is-ready" href="#${next.id}">다음 춤 · ${next.name} →</a>`:`<a class="btn is-ready" href="#rhythm-lab">다음 · 리듬 실험실 →</a>`}<a class="btn ghost" href="#map">지도로 돌아가기</a></div>
  </div></div>`;
 }
 
@@ -1698,7 +1694,7 @@ function pageLab(){
  const varBtns=Object.keys(p.variants).length>1?`<div class="seg">${Object.entries(p.variants).map(([k,x])=>`<button data-var="${k}" class="${k===labVar?'on':''}">${x.label}</button>`).join('')}</div>`:'';
  return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:2.4rem;--acc:${p.color}">
   <div class="eyebrow">03 · 리듬 실험실</div>
-  <h2 class="sec ch-title" style="margin-bottom:.4rem"><span class="ch-num">${R_BY_ID['rhythm-lab'].chNum}장</span><span>리듬이 바뀌면, 몸도 바뀐다</span></h2>
+  <h2 class="sec" style="margin-bottom:.4rem">리듬이 바뀌면, 몸도 바뀐다</h2>
   <p class="ch-guide">이 장: 춤 리듬을 골라 재생하고 손뼉·발로 따라 해 봐요</p>
   <p class="lead">리듬을 골라 들어 보고, 손뼉과 발로 따라 해 보세요. 막대가 높을수록 강한 박이에요.</p>
   <div class="lab-tabs" role="tablist" aria-label="춤 리듬 고르기">${PRESETS.map(x=>`<button type="button" role="tab" aria-selected="${x.id===labSel}" data-sel="${x.id}" class="${x.id===labSel?'on':''}" style="--c:${x.color}"><i></i>${x.name}</button>`).join('')}</div>
@@ -1772,7 +1768,7 @@ function pageCompare(){
  }).join('');
  return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:2.4rem">
   <div class="eyebrow">04 · 세계의 춤 비교</div>
-  <h2 class="sec ch-title" style="margin-bottom:.4rem"><span class="ch-num">${R_BY_ID.compare.chNum}장</span><span>같은 "춤", 다른 세계</span></h2>
+  <h2 class="sec" style="margin-bottom:.4rem">같은 "춤", 다른 세계</h2>
   <p class="ch-guide">이 장: 표와 두 춤 비교로 공통점·차이점을 찾고 아래 출구 카드를 정리해요</p>
   <p class="lead">표의 제목 칸을 누르면 그 항목만 강조돼요. 춤 이름을 누르면 해당 페이지로 이동해요.</p>
   <div class="ctable-wrap" style="margin-top:1.4rem"><table class="ct"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
@@ -1853,13 +1849,12 @@ const QL=()=>qMode==='core'?QUIZ.filter(q=>q.core):QUIZ;
 const qModeHTML=()=>`<div class="qmode"><div class="seg"><button data-qm="core" class="${qMode==='core'?'on':''}">수업용 ${QUIZ.filter(q=>q.core).length}문항</button><button data-qm="all" class="${qMode==='all'?'on':''}">복습용 전체 ${QUIZ.length}문항</button></div><span>${qMode==='core'?'수업용은 듣고 보고 답하는 문제예요.':'외워야 하는 문제도 있어요. 집에서 복습할 때 풀어 보세요.'}</span></div>`;
 function pageQuiz(){
  const QS=QL();
- const chN=R_BY_ID.quiz.chNum;
  const allSubmitted=ST.submitted&&(ST.done?.s||2)>=2;
  if(qi>=QS.length){
   const sc=qAns.filter((a,i)=>a===QS[i].a).length;
   return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:2.2rem"><div class="quiz" id="quizBox">
    <div class="eyebrow">05 · 종합 퀴즈 · 결과</div>
-   <h2 class="sec ch-title" style="margin-bottom:.4rem"><span class="ch-num">${chN}장</span><span>종합 퀴즈 결과</span></h2>
+   <h2 class="sec" style="margin-bottom:.4rem">종합 퀴즈 결과</h2>
    <div style="display:flex;align-items:flex-end;gap:1.4rem;margin:1rem 0"><span class="score">${sc}</span><span style="font-size:1.6rem;color:var(--muted);padding-bottom:.6rem">/ ${QS.length}</span></div>
    <p class="lead">${sc>=Math.ceil(QS.length*.85)?'춤과 음악의 세계 여행을 완벽하게 마쳤어요!':sc>=Math.ceil(QS.length*.6)?'훌륭해요! 틀린 문제의 해설을 다시 확인해 볼까요?':'틀린 문제의 춤 페이지를 다시 둘러보고 도전해 봐요.'}</p>
    <ol class="review">${QS.map((q,i)=>`<li><b style="color:${qAns[i]===q.a?'#4cc38a':'#e5534b'}">${qAns[i]===q.a?'○':'✕'}</b><span>${esc(q.q)} — <b>${esc(q.o[q.a])}</b></span></li>`).join('')}</ol>
@@ -1873,7 +1868,7 @@ function pageQuiz(){
  if(q.video)media=`<div class="qmedia" style="max-width:760px">${videoHTML({id:q.video[0],title:'영상을 보고 답해 보세요',src:'',note:'',start:q.video[2],end:q.video[3]},q.video[1],true)}</div>`;
  return `<div class="wrap fade" style="padding-top:2.2rem;padding-bottom:2.4rem"><div class="quiz" id="quizBox">
   <div class="eyebrow">05 · 종합 퀴즈</div>
-  <h2 class="sec ch-title" style="margin-bottom:.4rem"><span class="ch-num">${chN}장</span><span>종합 퀴즈</span></h2>
+  <h2 class="sec" style="margin-bottom:.4rem">종합 퀴즈</h2>
   <p class="ch-guide">이 장: ${qMode==='core'?`수업용 ${QS.length}문항을 차례대로 풀어요`:`복습용 전체 ${QS.length}문항을 풀어 봐요`}</p>
   ${qModeHTML()}
   <div class="qbar">${QS.map((x,i)=>`<i class="${i===qi?'cur':qAns[i]==null?'':qAns[i]===x.a?'ok':'no'}"></i>`).join('')}</div>
@@ -1907,11 +1902,11 @@ function buildNav(){
  const num=t=>`<b style="color:var(--dim);font-size:.75rem;width:1.8rem;flex:none">${t}</b>`;
  ROUTES.forEach(r=>{
   if(!r.grp){h+=`<a href="#${r.id}" data-r="${r.id}">${num('▶')}${r.label}</a>`;return}
-  if(r.grp!=='02'){h+=`<a href="#${r.id}" data-r="${r.id}">${num(r.chNum?r.chNum+'장':r.grp)}${GRP[r.grp]}</a>`;return}
-  if(r.ws){h+=`<a class="sub wsl" href="#${r.id}" data-r="${r.id}" style="--c:${r.ws.color}"><span class="pen">✎</span>${r.chNum}장 · 학습지</a>`;return}
+  if(r.grp!=='02'){h+=`<a href="#${r.id}" data-r="${r.id}">${num(r.grp)}${GRP[r.grp]}</a>`;return}
+  if(r.ws){h+=`<a class="sub wsl" href="#${r.id}" data-r="${r.id}" style="--c:${r.ws.color}"><span class="pen">✎</span>학습지</a>`;return}
   if(r.dance.id==='tango')h+=`<div class="grp" style="margin-left:.7rem">${num('02')}춤의 세계 탐험</div><div class="lesson">1차시 · 세계의 춤</div>`;
   if(r.dance.id==='salpuri')h+=`<div class="lesson">2차시 · 한국의 춤</div>`;
-  h+=`<a class="sub" href="#${r.id}" data-r="${r.id}" style="--c:${r.dance.color}"><span class="dot"></span>${r.chNum}장 · ${r.label}</a>`;
+  h+=`<a class="sub" href="#${r.id}" data-r="${r.id}" style="--c:${r.dance.color}"><span class="dot"></span>${r.label}</a>`;
  });
  document.getElementById('nav').innerHTML=h;
 }
@@ -2050,7 +2045,7 @@ function syncPager(){
   return;
  }
  pgDo.hidden=true;where.hidden=false;
- where.textContent=r.chNum?`${r.chNum} / ${ROUTES.length-2}장`:'시작';
+ where.textContent=r.id==='home'?'시작':`${i+1} / ${ROUTES.length}`;
  nb.classList.add('is-ready');
 }
 function observeSheet(r){
@@ -2105,13 +2100,13 @@ function render(keepScroll){
  // 내비 상태
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===id));
  const burger=document.getElementById('burger');
- if(burger)burger.textContent=r.chNum?`☰ ${r.chNum}장 · 목차`:(id==='submit'?'☰ 제출 · 목차':'☰ 목차');
+ if(burger)burger.textContent='☰ 목차';
  const i=ROUTES.findIndex(x=>x.id===id),pv=ROUTES[i-1],nx=ROUTES[i+1];
  const pb=document.getElementById('prev'),nb=document.getElementById('next');
  pb.disabled=!pv;nb.disabled=!nx;
- const fmtTarget=t=>!t?'':t.ws?`학습지 · ${t.ws.name}`:(t.chNum?`${t.chNum}장 `:'')+(t.grp&&t.grp!=='02'?GRP[t.grp]:t.label);
+ const fmtTarget=t=>!t?'':t.ws?`학습지 · ${t.ws.name}`:(t.grp&&t.grp!=='02'?GRP[t.grp]:t.label);
  pb.innerHTML=pv?`<small>이전</small><b>${esc(fmtTarget(pv))}</b>`:'<small>&nbsp;</small><b>&nbsp;</b>';
- nb.innerHTML=nx?(r.dance&&nx.ws?`<small>학습지</small><b>${nx.chNum?nx.chNum+'장 ':''}${esc(nx.ws.name)}</b>`:`<small>다음</small><b>${esc(fmtTarget(nx))}</b>`):'<small>&nbsp;</small><b>&nbsp;</b>';
+ nb.innerHTML=nx?(r.dance&&nx.ws?`<small>학습지</small><b>${esc(nx.ws.name)}</b>`:`<small>다음</small><b>${esc(fmtTarget(nx))}</b>`):'<small>&nbsp;</small><b>&nbsp;</b>';
  observeSheet(r);
  syncPager();
  document.querySelectorAll('[data-vm]').forEach(b=>b.classList.toggle('on',b.dataset.vm===videoMode));
