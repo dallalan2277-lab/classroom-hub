@@ -19,7 +19,7 @@
 공통 자료는 선생님의 비공개 저장소 [worksheet-design-library](https://github.com/dallalan2277-lab/worksheet-design-library) 한 곳에 있다(이 PC: `~/projects/worksheet-design-library`, 읽기 전에 `git pull`). 아래 `라이브러리/`는 그 폴더다.
 
 - **바꾸지 않는 것**: 학습 목표·문항 id·정답·저장 이름·활동은 선생님이 정한 대로 둔다. 디자인이나 스킬 때문에 바꾸지 않는다.
-- **그림은 제미나이 네온 이미지 생성으로만** 만든다. CSS·SVG·PIL 같은 코드로 장면·사물 그림을 그리지 않고, 코드는 `<img>`로 붙이고 필요한 글자만 HTML로 얹는다. 원작 참고 이미지는 참고만 한다.
+- **그림은 이미지 생성 AI(제미나이 네온 또는 Codex)로만** 만든다. CSS·SVG·PIL 같은 코드로 장면·사물 그림을 그리지 않고, 코드는 `<img>`로 붙이고 필요한 글자만 HTML로 얹는다. 원작 참고 이미지는 참고만 한다.
 - 예전 자체 지침(`lesson-page-plus`·`lesson-page-design` 스킬, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 2026-11-29 중단하고 `_paused/`로 옮겼다. 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다.
 
 ### 디자인 (새로 만들거나 디자인을 크게 바꿀 때)
