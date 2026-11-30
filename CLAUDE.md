@@ -1,5 +1,7 @@
 # 학습지 허브 — 작업 메모 (Claude용)
 
+@AGENTS.md
+
 중학교 1학년 음악 수업용 학습지들이 **구글 시트 하나**(Apps Script 웹 앱 "학습지 허브")로
 시작·자리 비움·복귀·제출을 보내는 구조. 선생님용 설치·사용법은 [설치방법.md](설치방법.md),
 이 파일은 다른 컴퓨터에서 작업을 이어 갈 때 필요한 결정·절차·주의점.
@@ -72,30 +74,10 @@
 - 편집기에서 `getService().getUrl()`은 `/dev`를 주므로 Code.gs는 `/exec`로 바꿔 쓴다.
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
-### 수업 화면 설계·구현 지침 (2026-11-29 중단)
-자체 지침(스킬 `lesson-page-plus`·`lesson-page-design`, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 **중단**하고 `_paused/`로 옮겼다(2026-11-29 선생님 결정). 수업 화면 디자인은 아래 디자인 라이브러리와 설치된 디자인 플러그인(`impeccable`·`ui-taste`)으로 한다.
-
-**디자인 라이브러리 (2026-11-30 선생님)**: 학습지·수업 화면을 새로 만들거나 디자인을 크게 바꿀 때는 선생님의 비공개 저장소 [worksheet-design-library](https://github.com/dallalan2277-lab/worksheet-design-library)를 먼저 본다(`gh`로 읽음, `AGENTS.md`의 같은 절과 짝).
-- `README.md`·`ART_DIRECTION.md`를 읽고, `references/manifest.json`(또는 `moodboard.html`)에서 주제에 맞는 작품 2~3개를 골라 **실제 이미지를 열어 본다**. 목록·설명만 읽고 끝내지 않는다.
-- 고른 작품의 글꼴, 그림 크기·구도, 배치, 여백에서 원리를 가져와 실제 화면에 반영한다. 색만 바꾸고 개선했다고 하지 않는다. 원작 이미지는 참고만 하고, 화면에 쓰는 그림은 제미나이 네온 생성(전역 규칙)으로 만든다.
-- 학습 목표·문항 id·정답·활동은 바꾸지 않는다. 플러그인은 이 프로젝트의 화면 규칙을 지키며 가독성·배치·모바일 점검에 쓴다.
-- 끝나면 **참고한 작품 ID·라이브러리 커밋·바꾼 점**을 짧게 알리고, 브라우저에서 바꾸기 전·후를 비교해 본 범위를 적는다. 문구만 고치는 작은 수정에는 라이브러리를 열지 않는다. `_paused/` 안 문서는 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
-
-### 교육 설계 참고 스킬 (2026-11-30, `edu-history` 플러그인)
-`.claude/settings.json`으로 이 프로젝트에만 설치(GarethManning/education-agent-skills, CC BY-SA 4.0, 원본은 저장소에 복사하지 않음). 시대 흐름이 있는 단원(대중음악사·판소리·음악극·국악사 등)을 **새로 설계하거나 문항·자료를 다시 짤 때** 아래 표의 스킬을 먼저 불러 읽는다. 문구·영상 구간·버그만 고칠 때는 읽지 않는다.
-
-| 이럴 때 | 읽을 스킬 (`edu-history:` 뒤 이름) |
-|---|---|
-| 단원·차시의 '오늘의 질문'을 정하거나 점검 | `central-historical-question-evaluator` |
-| 영상·음원·사진 자료를 골라 '자료 보고 답하기' 장을 짤 때 | `document-based-lesson-designer`, `historical-document-set-curator` |
-| 시대 배경을 설명하는 장 | `contextualisation-skill-builder` |
-| 여러 자료를 견주는 활동(두 무대·두 시대 비교) | `corroboration-skill-builder` |
-| 옛 가사·기사·대본 같은 원자료를 학생 수준으로 다듬을 때 | `historical-source-adapter` |
-| 시대 흐름·인과를 묻는 문항을 낼 때 | `historical-thinking-assessment-designer` |
-
-- **참고만 한다.** 선생님 결정과 이 파일의 "정해 둔 것"·각 폴더 설명이 언제나 먼저다. 스킬이 미국 역사 수업 기준으로 쓰여 있으니 중1 음악·45분 수업에 맞게 줄여 쓴다. 문항 id·정답·저장 이름은 스킬 때문에 바꾸지 않는다.
-- 설계를 시작할 때 사용자에게 **`읽은 스킬: …`** 한 줄을 먼저 적는다(안 읽었으면 `읽은 스킬: 없음`과 이유).
-- 제미나이에게 맡길 때는 브릿지 의뢰서에 `읽을 스킬:` 줄로 파일 경로를 적는다(설치 위치: `~/.claude/plugins/cache/education-agent-skills/edu-history/…/skills/<이름>/SKILL.md`).
+### 학습지·수업 화면 제작 규칙 (디자인 라이브러리·교육 설계 스킬)
+**`AGENTS.md`의 "학습지·수업 화면 제작 공통 규칙" 절을 따른다**(맨 위 `@AGENTS.md`로 함께 읽힘). Codex·Gemini와 같은 규칙을 쓰려고 그 절 한 곳에만 둔다(2026-11-30). 규칙을 바꿀 때도 `AGENTS.md`만 고친다.
+- 디자인 참고 자료와 교육 설계 스킬(`edu-history` 10개, CC BY-SA 4.0 사본)은 모두 `~/projects/worksheet-design-library`에 있다. Claude용 플러그인으로는 설치하지 않는다(두 벌이 생기지 않게).
+- 예전 자체 지침은 `_paused/`에 있고 읽지 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
 
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
 학생이 "학습지가 어디냐, 어딜 눌러야 하냐"고 자주 물어서 쓰던 수업 화면에 제자리로 넣음(문항 id·정답·저장 이름 그대로): kpop-history-plus(처음 넣은 곳) · world-music · stage-plus · pansori-plus · music-festival · gugak-class · kpop-history(지움) · dance-class.
