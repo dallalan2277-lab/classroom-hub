@@ -15,3 +15,9 @@
 - 학습지는 `classroom.js` 를 학습지 코드보다 먼저 불러온다. 허브(`hub/Code.gs`)를 고치면 `node test/hub_harness.js` 로 확인.
 - Apps Script 배포는 "새 배포"가 아니라 "배포 관리 → 새 버전" (주소가 바뀌면 모든 학습지가 끊김). 이 작업은 선생님이 직접.
 - 수업 화면·학습지 디자인 자체 지침(`lesson-page-plus`·`lesson-page-design` 스킬, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 2026-11-29 중단하고 `_paused/`로 옮겼다. 읽거나 따르지 않는다. 디자인은 `impeccable`·`ui-taste` 플러그인으로 한다.
+
+## 학습지 디자인
+
+학습지를 새로 만들거나 디자인을 크게 수정할 때 [공통 디자인 라이브러리](https://github.com/dallalan2277-lab/worksheet-design-library)를 참고한다. 주제에 맞는 작품 이미지 2~3개를 직접 보고, 글꼴·이미지 배치·여백에서 가져온 원리를 실제 화면에 반영한다.
+
+기존 학습 목표와 문항은 유지한다. 디자인 플러그인은 프로젝트의 기존 화면 규칙을 지키면서 가독성·배치·모바일 화면을 점검하는 데 활용한다. 작업이 끝나면 참고한 작품 번호와 바꾼 점을 짧게 알린다.

@@ -73,7 +73,13 @@
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
 ### 수업 화면 설계·구현 지침 (2026-11-29 중단)
-자체 지침(스킬 `lesson-page-plus`·`lesson-page-design`, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 **중단**하고 `_paused/`로 옮겼다(2026-11-29 선생님 결정). 수업 화면 디자인은 설치된 디자인 플러그인(`impeccable`·`ui-taste`)으로 한다. `_paused/` 안 문서는 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
+자체 지침(스킬 `lesson-page-plus`·`lesson-page-design`, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 **중단**하고 `_paused/`로 옮겼다(2026-11-29 선생님 결정). 수업 화면 디자인은 아래 디자인 라이브러리와 설치된 디자인 플러그인(`impeccable`·`ui-taste`)으로 한다.
+
+**디자인 라이브러리 (2026-11-30 선생님)**: 학습지·수업 화면을 새로 만들거나 디자인을 크게 바꿀 때는 선생님의 비공개 저장소 [worksheet-design-library](https://github.com/dallalan2277-lab/worksheet-design-library)를 먼저 본다(`gh`로 읽음, `AGENTS.md`의 같은 절과 짝).
+- `README.md`·`ART_DIRECTION.md`를 읽고, `references/manifest.json`(또는 `moodboard.html`)에서 주제에 맞는 작품 2~3개를 골라 **실제 이미지를 열어 본다**. 목록·설명만 읽고 끝내지 않는다.
+- 고른 작품의 글꼴, 그림 크기·구도, 배치, 여백에서 원리를 가져와 실제 화면에 반영한다. 색만 바꾸고 개선했다고 하지 않는다. 원작 이미지는 참고만 하고, 화면에 쓰는 그림은 제미나이 네온 생성(전역 규칙)으로 만든다.
+- 학습 목표·문항 id·정답·활동은 바꾸지 않는다. 플러그인은 이 프로젝트의 화면 규칙을 지키며 가독성·배치·모바일 점검에 쓴다.
+- 끝나면 **참고한 작품 ID·라이브러리 커밋·바꾼 점**을 짧게 알리고, 브라우저에서 바꾸기 전·후를 비교해 본 범위를 적는다. 문구만 고치는 작은 수정에는 라이브러리를 열지 않는다. `_paused/` 안 문서는 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
 
 ### 교육 설계 참고 스킬 (2026-11-30, `edu-history` 플러그인)
 `.claude/settings.json`으로 이 프로젝트에만 설치(GarethManning/education-agent-skills, CC BY-SA 4.0, 원본은 저장소에 복사하지 않음). 시대 흐름이 있는 단원(대중음악사·판소리·음악극·국악사 등)을 **새로 설계하거나 문항·자료를 다시 짤 때** 아래 표의 스킬을 먼저 불러 읽는다. 문구·영상 구간·버그만 고칠 때는 읽지 않는다.
