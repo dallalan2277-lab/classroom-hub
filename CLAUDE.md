@@ -74,17 +74,15 @@
 - 편집기에서 `getService().getUrl()`은 `/dev`를 주므로 Code.gs는 `/exec`로 바꿔 쓴다.
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
-### 학습지·수업 화면 제작 규칙 (디자인 라이브러리)
-**`AGENTS.md`의 "학습지·수업 화면 제작 공통 규칙" 절을 따른다**(맨 위 `@AGENTS.md`로 함께 읽힘). Codex·Gemini와 같은 규칙을 쓰려고 그 절 한 곳에만 둔다(2026-11-30). 규칙을 바꿀 때도 `AGENTS.md`만 고친다.
-- 디자인 참고 자료는 `~/projects/worksheet-design-library`에 있다. (교육 설계 스킬 edu-history는 2026-11-30 선생님 요청으로 지움.)
-- 예전 자체 지침은 `_paused/`에 있고 읽지 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
+### 학습지·수업 화면 제작 규칙
+**[AGENTS.md](AGENTS.md)의 「학습지·수업 화면 제작 공통 규칙」 절을 따른다.** 이 절에서 연결한 기능 지침과 디자인 자료를 각 작업에 적용한다.
 
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
 학생이 "학습지가 어디냐, 어딜 눌러야 하냐"고 자주 물어서 쓰던 수업 화면에 제자리로 넣음(문항 id·정답·저장 이름 그대로): kpop-history-plus(처음 넣은 곳) · world-music · stage-plus · pansori-plus · music-festival · gugak-class · kpop-history(지움) · dance-class.
 - 아래 고정 바 가운데 '지금 할 일' 버튼 `#pgDo`(학습지로 ↓ / 학습지 n/N / N차시 제출하기 →). 학습지를 안 풀고 '다음'을 누르면 `confirm` 대신 인라인 띠(수업 모드·교사 모드에선 안 물음).
 - 차시 끝마다 제출 `#submit?s=N`(1~N차시 채점), 답에 `제출 차시`·`차시별 점수` 칸 추가. 행이 하나 더 쌓일 뿐이라 허브는 안 고침. 서명은 `answerSignature(s)`로 그 차시까지만 비교(예전 기록 호환).
 - 차시 경계 표시가 쪽마다 다름: stage-plus·world-music·kpop 계열은 `split`이 2차시 첫 장, pansori-plus·gugak-class는 1차시 마지막 장.
-- 흰 학습지 판·장 번호 배지·수업 모드 칠판 안내판·모양 4가지 규칙. (예전 자세한 규칙은 중단된 `_paused/PROGRESSIVE_LESSON_GUIDE.md` 1절.)
+- 2026-11-30 기능 지침 검토: 한국 대중음악사·세계 음악 여행·판소리 개선판·춤 수업 학습지는 앞 차시만 채점해도 이후 차시 답안이 전송 목록에 들어갈 수 있다(가상 답안으로 재현). 국악기 수업 학습지는 전체 차시 복습 요약을 전송 목록에 담는다(코드 확인). 수업 화면과 허브 수정은 각 기능을 다루는 작업에서 검토한다.
 
 ### 새 학습지 연결
 `<script src="../classroom.js" data-ws="영문-이름" data-title="제목"></script>` 한 줄 + 제출 때 `Classroom.submit({...})`.
