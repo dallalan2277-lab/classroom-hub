@@ -74,9 +74,9 @@
 - 편집기에서 `getService().getUrl()`은 `/dev`를 주므로 Code.gs는 `/exec`로 바꿔 쓴다.
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
-### 학습지·수업 화면 제작 규칙 (디자인 라이브러리·교육 설계 스킬)
+### 학습지·수업 화면 제작 규칙 (디자인 라이브러리)
 **`AGENTS.md`의 "학습지·수업 화면 제작 공통 규칙" 절을 따른다**(맨 위 `@AGENTS.md`로 함께 읽힘). Codex·Gemini와 같은 규칙을 쓰려고 그 절 한 곳에만 둔다(2026-11-30). 규칙을 바꿀 때도 `AGENTS.md`만 고친다.
-- 디자인 참고 자료와 교육 설계 스킬(`edu-history` 10개, CC BY-SA 4.0 사본)은 모두 `~/projects/worksheet-design-library`에 있다. Claude용 플러그인으로는 설치하지 않는다(두 벌이 생기지 않게).
+- 디자인 참고 자료는 `~/projects/worksheet-design-library`에 있다. (교육 설계 스킬 edu-history는 2026-11-30 선생님 요청으로 지움.)
 - 예전 자체 지침은 `_paused/`에 있고 읽지 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
 
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
