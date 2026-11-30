@@ -75,6 +75,22 @@
 ### 수업 화면 설계·구현 지침 (2026-11-29 중단)
 자체 지침(스킬 `lesson-page-plus`·`lesson-page-design`, `PROGRESSIVE_LESSON_GUIDE.md`, `LESSON_CASES.md`)은 **중단**하고 `_paused/`로 옮겼다(2026-11-29 선생님 결정). 수업 화면 디자인은 설치된 디자인 플러그인(`impeccable`·`ui-taste`)으로 한다. `_paused/` 안 문서는 선생님이 다시 쓰자고 할 때까지 읽지도 따르지도 않는다. 되살릴 때는 `git mv`로 제자리(`.claude/skills/`, 저장소 맨 위)에 돌려놓는다.
 
+### 교육 설계 참고 스킬 (2026-11-30, `edu-history` 플러그인)
+`.claude/settings.json`으로 이 프로젝트에만 설치(GarethManning/education-agent-skills, CC BY-SA 4.0, 원본은 저장소에 복사하지 않음). 시대 흐름이 있는 단원(대중음악사·판소리·음악극·국악사 등)을 **새로 설계하거나 문항·자료를 다시 짤 때** 아래 표의 스킬을 먼저 불러 읽는다. 문구·영상 구간·버그만 고칠 때는 읽지 않는다.
+
+| 이럴 때 | 읽을 스킬 (`edu-history:` 뒤 이름) |
+|---|---|
+| 단원·차시의 '오늘의 질문'을 정하거나 점검 | `central-historical-question-evaluator` |
+| 영상·음원·사진 자료를 골라 '자료 보고 답하기' 장을 짤 때 | `document-based-lesson-designer`, `historical-document-set-curator` |
+| 시대 배경을 설명하는 장 | `contextualisation-skill-builder` |
+| 여러 자료를 견주는 활동(두 무대·두 시대 비교) | `corroboration-skill-builder` |
+| 옛 가사·기사·대본 같은 원자료를 학생 수준으로 다듬을 때 | `historical-source-adapter` |
+| 시대 흐름·인과를 묻는 문항을 낼 때 | `historical-thinking-assessment-designer` |
+
+- **참고만 한다.** 선생님 결정과 이 파일의 "정해 둔 것"·각 폴더 설명이 언제나 먼저다. 스킬이 미국 역사 수업 기준으로 쓰여 있으니 중1 음악·45분 수업에 맞게 줄여 쓴다. 문항 id·정답·저장 이름은 스킬 때문에 바꾸지 않는다.
+- 설계를 시작할 때 사용자에게 **`읽은 스킬: …`** 한 줄을 먼저 적는다(안 읽었으면 `읽은 스킬: 없음`과 이유).
+- 제미나이에게 맡길 때는 브릿지 의뢰서에 `읽을 스킬:` 줄로 파일 경로를 적는다(설치 위치: `~/.claude/plugins/cache/education-agent-skills/edu-history/…/skills/<이름>/SKILL.md`).
+
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
 학생이 "학습지가 어디냐, 어딜 눌러야 하냐"고 자주 물어서 쓰던 수업 화면에 제자리로 넣음(문항 id·정답·저장 이름 그대로): kpop-history-plus(처음 넣은 곳) · world-music · stage-plus · pansori-plus · music-festival · gugak-class · kpop-history(지움) · dance-class.
 - 아래 고정 바 가운데 '지금 할 일' 버튼 `#pgDo`(학습지로 ↓ / 학습지 n/N / N차시 제출하기 →). 학습지를 안 풀고 '다음'을 누르면 `confirm` 대신 인라인 띠(수업 모드·교사 모드에선 안 물음).
