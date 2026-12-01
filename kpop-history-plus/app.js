@@ -281,12 +281,7 @@
       print.addEventListener('click', () => window.print());
       qr.before(print);
     }
-    document.addEventListener('click', event => {
-      const pop = byId('qdPop');
-      if (!pop || pop.hidden || !window.QrDock) return;
-      if (event.target.closest('#qdPop, #qdBtn')) return;
-      window.QrDock.close();
-    });
+    /* QR 카드는 바깥을 눌러도 닫지 않음: 옆에 띄워 둔 채 학습지를 넘김(닫기는 − 단추) */
     syncHead(renderedPage);
   }
 

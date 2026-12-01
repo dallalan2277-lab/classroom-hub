@@ -335,20 +335,20 @@ body .qd-bar :is(.qd-btn, .hd-btn) {
 }
 body .qd-bar :is(.qd-btn, .hd-btn):hover { background: var(--bg-subtle); border-color: var(--ink-secondary); }
 body .qd-bar .qd-btn :is(.qd-thumb, .qd-plus) { display: none; }
+/* 학생 QR 카드: 오른쪽 옆에 떠서 스크롤·장 넘김에도 그 자리를 지킴(학습지를 가리거나 막지 않음) */
 body .qd-pop.qd-light {
-  top: 50%;
-  left: 50%;
-  right: auto;
+  top: calc(var(--bar-height) + var(--ruler-height) + 12px);
+  right: 16px;
+  left: auto;
   bottom: auto;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - var(--bar-height) - var(--ruler-height) - 28px);
   overflow: auto;
-  transform: translate(-50%, -50%);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 100vmax rgba(24, 23, 21, .55);
-  animation: none;
+  box-shadow: 0 12px 32px rgba(24, 23, 21, .18);
 }
+body.lesson-pending .qd-pop.qd-light { top: calc(var(--bar-height) + 12px); }
 body .cr-chip:not(.cr-teacher) { background: transparent; border-color: var(--border-hairline); color: var(--ink-secondary); box-shadow: none; }
 
 /* 100년 시간 줄자: 머리띠 바로 아래 붙박이. 지나온 시대는 굵은 강조선·채운 점, 지금 시대는 강조색 알약 */
