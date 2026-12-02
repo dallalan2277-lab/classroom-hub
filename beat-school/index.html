@@ -85,7 +85,7 @@
             <div class="drum-stage-header">
               <div>
                 <h2 class="drum-stage-title">🥁 진짜 드럼 세트를 만져 보세요!</h2>
-                <p class="drum-stage-sub">드럼의 각 부위를 누르면 진짜 소리가 나고, 아래 비트를 재생하면 드럼이 직접 연주해요.</p>
+                <p class="drum-stage-sub">실제 드럼의 각 부위를 누르면 소리가 나고, 아래 비트를 재생하면 드럼이 리듬에 맞춰 빛나며 연주해요.</p>
               </div>
               <div class="drum-stage-controls">
                 <button type="button" class="tool-btn" id="drumLabelsToggleBtn" aria-pressed="true">
@@ -94,201 +94,145 @@
               </div>
             </div>
 
-            <div class="drum-svg-wrap">
-              <svg class="drum-kit-svg" id="drumKitSvg" viewBox="0 0 860 400" role="img" aria-label="클릭해서 소리 낼 수 있는 어쿠스틱 드럼 세트 일러스트">
-                <defs>
-                  <!-- 그라데이션 정의 -->
-                  <radialGradient id="stageFloor" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.35" />
-                  </radialGradient>
-                  <linearGradient id="cymbalGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fef08a" />
-                    <stop offset="45%" stop-color="#facc15" />
-                    <stop offset="100%" stop-color="#ca8a04" />
-                  </linearGradient>
-                  <linearGradient id="cymbalOpen" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fde68a" />
-                    <stop offset="50%" stop-color="#eab308" />
-                    <stop offset="100%" stop-color="#a16207" />
-                  </linearGradient>
-                  <radialGradient id="kickHead" cx="45%" cy="40%" r="60%">
-                    <stop offset="0%" stop-color="#fffdf7" />
-                    <stop offset="78%" stop-color="#f8f3e6" />
-                    <stop offset="100%" stop-color="#e5dcc5" />
-                  </radialGradient>
-                  <linearGradient id="chromeMetal" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#94a3b8" />
-                    <stop offset="50%" stop-color="#e2e8f0" />
-                    <stop offset="100%" stop-color="#64748b" />
-                  </linearGradient>
-                  <linearGradient id="kickShell" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#ef4444" />
-                    <stop offset="100%" stop-color="#b91c1c" />
-                  </linearGradient>
-                  <linearGradient id="snareShell" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#fbbf24" />
-                    <stop offset="100%" stop-color="#d97706" />
-                  </linearGradient>
-                  <linearGradient id="tomShell" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#0284c7" />
-                  </linearGradient>
-                </defs>
+            <!-- 실제 드럼 이미지 + 정밀 핫스팟 오버레이 -->
+            <div class="drum-visual-frame">
+              <div class="drum-photo-stage" id="drumPhotoStage">
+                <img
+                  src="img/drum-kit.png"
+                  alt="실제 어쿠스틱 드럼 세트 정면 일러스트"
+                  class="drum-kit-img"
+                  draggable="false"
+                />
 
-                <!-- 무대 바닥 매트 -->
-                <ellipse cx="430" cy="356" rx="365" ry="30" fill="url(#stageFloor)" />
-                <ellipse cx="430" cy="356" rx="355" ry="24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.5" />
+                <!-- 1. 크래시 심벌즈 (왼쪽 위) -->
+                <button
+                  type="button"
+                  class="drum-hotspot is-cymbal"
+                  data-drum="crash"
+                  style="left: 22%; top: 16.5%; width: 34%; height: 15%; z-index: 5; --part-color: #ca8a04;"
+                  aria-label="크래시 심벌즈 (쨍~!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">쨍~!</span>
+                  <span class="hotspot-label">크래시 심벌즈 · 쨍~!</span>
+                </button>
 
-                <!-- 뒤쪽 스탠드 파이프 (비클릭 배경) -->
-                <g class="drum-stands" stroke-linecap="round">
-                  <!-- 하이햇 스탠드 & 페달 -->
-                  <line x1="138" y1="88" x2="138" y2="345" stroke="url(#chromeMetal)" stroke-width="7" />
-                  <line x1="138" y1="305" x2="102" y2="352" stroke="#64748b" stroke-width="6" />
-                  <line x1="138" y1="305" x2="174" y2="352" stroke="#64748b" stroke-width="6" />
-                  <!-- 하이햇 왼발 페달 -->
-                  <path d="M124 342 L154 342 L160 364 L118 364 Z" fill="#475569" stroke="#1e293b" stroke-width="2" />
-                  <text x="139" y="379" text-anchor="middle" class="pedal-caption">왼발 페달</text>
+                <!-- 2. 높은 탐탐 (왼쪽 위 랙탐) -->
+                <button
+                  type="button"
+                  class="drum-hotspot"
+                  data-drum="tomHigh"
+                  style="left: 35%; top: 36.5%; width: 20%; height: 24%; z-index: 5; --part-color: #0891b2;"
+                  aria-label="높은 탐탐 (둥!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">둥!</span>
+                  <span class="hotspot-label">높은 탐탐 · 둥!</span>
+                </button>
 
-                  <!-- 스네어 스탠드 -->
-                  <line x1="278" y1="268" x2="278" y2="346" stroke="url(#chromeMetal)" stroke-width="7" />
-                  <line x1="278" y1="312" x2="246" y2="354" stroke="#64748b" stroke-width="6" />
-                  <line x1="278" y1="312" x2="310" y2="354" stroke="#64748b" stroke-width="6" />
+                <!-- 3. 중간 탐탐 (오른쪽 위 랙탐) -->
+                <button
+                  type="button"
+                  class="drum-hotspot"
+                  data-drum="tomMid"
+                  style="left: 63%; top: 35.5%; width: 19%; height: 23%; z-index: 5; --part-color: #0284c7;"
+                  aria-label="중간 탐탐 (덩!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">덩!</span>
+                  <span class="hotspot-label">중간 탐탐 · 덩!</span>
+                </button>
 
-                  <!-- 탐탐 마운트 (큰북과 연결) -->
-                  <line x1="445" y1="168" x2="445" y2="122" stroke="url(#chromeMetal)" stroke-width="9" />
-                  <line x1="402" y1="126" x2="488" y2="126" stroke="#64748b" stroke-width="7" />
+                <!-- 4. 플로어탐 (왼쪽 아래 낮은 탐탐) -->
+                <button
+                  type="button"
+                  class="drum-hotspot"
+                  data-drum="floorTom"
+                  style="left: 25.5%; top: 56.5%; width: 21%; height: 25%; z-index: 4; --part-color: #4f46e5;"
+                  aria-label="플로어탐 (통!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">통!</span>
+                  <span class="hotspot-label">플로어탐 · 통!</span>
+                </button>
 
-                  <!-- 크래시 심벌즈 스탠드 -->
-                  <line x1="628" y1="120" x2="628" y2="346" stroke="url(#chromeMetal)" stroke-width="7" />
-                  <line x1="628" y1="306" x2="594" y2="354" stroke="#64748b" stroke-width="6" />
-                  <line x1="628" y1="306" x2="662" y2="354" stroke="#64748b" stroke-width="6" />
+                <!-- 5. 킥 드럼 / 큰북 (정중앙) -->
+                <button
+                  type="button"
+                  class="drum-hotspot"
+                  data-drum="kick"
+                  style="left: 49.5%; top: 71.5%; width: 31.5%; height: 43%; z-index: 6; --part-color: #ef4444;"
+                  aria-label="킥 큰북 (쿵!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">쿵!</span>
+                  <span class="hotspot-label">킥(큰북) · 쿵!</span>
+                </button>
 
-                  <!-- 큰북(킥) 양쪽 받침 다리 -->
-                  <line x1="365" y1="296" x2="338" y2="352" stroke="#475569" stroke-width="7" />
-                  <line x1="525" y1="296" x2="552" y2="352" stroke="#475569" stroke-width="7" />
-                </g>
+                <!-- 6. 스네어 드럼 / 작은북 (오른쪽 중간) -->
+                <button
+                  type="button"
+                  class="drum-hotspot"
+                  data-drum="snare"
+                  style="left: 67.5%; top: 55%; width: 18%; height: 12%; z-index: 7; --part-color: #d97706;"
+                  aria-label="스네어 작은북 (딱!)"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop">딱!</span>
+                  <span class="hotspot-label">스네어(작은북) · 딱!</span>
+                </button>
 
-                <!-- 1. 탐탐 (Tom-Tom) -->
-                <g class="drum-part" data-drum="tom" tabindex="0" role="button" aria-label="탐탐 (둥!)" style="--part-color:#06b6d4">
-                  <!-- 왼쪽 랙탐 -->
-                  <g transform="translate(396, 122) rotate(-7)">
-                    <rect x="-42" y="-22" width="84" height="52" rx="10" fill="url(#tomShell)" stroke="#0369a1" stroke-width="3" />
-                    <ellipse cx="0" cy="-20" rx="42" ry="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
-                    <ellipse cx="0" cy="-20" rx="34" ry="8" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                  </g>
-                  <!-- 오른쪽 랙탐 -->
-                  <g transform="translate(494, 122) rotate(7)">
-                    <rect x="-42" y="-22" width="84" height="52" rx="10" fill="url(#tomShell)" stroke="#0369a1" stroke-width="3" />
-                    <ellipse cx="0" cy="-20" rx="42" ry="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3" />
-                    <ellipse cx="0" cy="-20" rx="34" ry="8" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
-                  </g>
-                  <g class="drum-label" transform="translate(445, 58)">
-                    <rect x="-56" y="-15" width="112" height="28" rx="14" fill="#0e7490" />
-                    <text x="0" y="4" text-anchor="middle">탐탐 · 둥!</text>
-                  </g>
-                </g>
+                <!-- 7. 하이햇 (오른쪽 두 겹 심벌즈 — 페달 상태에 따라 닫힌/열린 하이햇) -->
+                <button
+                  type="button"
+                  class="drum-hotspot is-cymbal"
+                  id="hihatHotspot"
+                  data-drum="hihat"
+                  style="left: 79.5%; top: 41.5%; width: 19%; height: 10%; z-index: 7; --part-color: #0ea5e9;"
+                  aria-label="하이햇 심벌즈"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-pop" id="hihatPopText">츠!</span>
+                  <span class="hotspot-label" id="hihatLabelText">닫힌 하이햇 · 츠!</span>
+                </button>
 
-                <!-- 2. 열린 하이햇 (Open Hi-Hat: 두 심벌즈가 벌어져 있음) -->
-                <g class="drum-part is-cymbal" data-drum="openHat" tabindex="0" role="button" aria-label="열린 하이햇 (치이~)" style="--part-color:#8b5cf6">
-                  <!-- 클릭 영역 확보용 투명 히트박스 -->
-                  <rect x="66" y="68" width="144" height="72" rx="14" fill="transparent" />
-                  <!-- 아래 심벌즈 -->
-                  <ellipse cx="138" cy="118" rx="64" ry="12" fill="url(#cymbalOpen)" stroke="#a16207" stroke-width="2.5" />
-                  <!-- 사이 틈새 강조선 -->
-                  <path d="M84 107 L192 107" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="4 4" opacity="0.85" />
-                  <!-- 위 심벌즈 (살짝 떠 있음) -->
-                  <ellipse cx="138" cy="96" rx="64" ry="12" fill="url(#cymbalGold)" stroke="#a16207" stroke-width="2.5" />
-                  <ellipse cx="138" cy="92" rx="16" ry="5" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8" />
-                  <!-- 보라색 시퀀서 컬러 점 -->
-                  <g class="drum-label" transform="translate(138, 48)">
-                    <rect x="-78" y="-15" width="156" height="28" rx="14" fill="#7c3aed" />
-                    <text x="0" y="4" text-anchor="middle">열린 하이햇 · 치이~</text>
-                  </g>
-                </g>
+                <!-- 8. 하이햇 발 페달 (닫힘 ↔ 열림 전환) -->
+                <button
+                  type="button"
+                  class="drum-hotspot pedal-hotspot"
+                  id="hihatPedalBtn"
+                  data-drum="pedal"
+                  style="left: 74.5%; top: 86.5%; width: 14%; height: 11%; z-index: 7; --part-color: #6366f1;"
+                  aria-label="하이햇 발 페달 (닫힘/열림 전환)"
+                  title="발 페달을 눌러 닫힌 하이햇과 열린 하이햇을 바꿔 보세요!"
+                >
+                  <span class="hotspot-ring"></span>
+                  <span class="hotspot-label pedal-label" id="pedalLabelText">🦶 페달: 닫힘</span>
+                </button>
+              </div>
 
-                <!-- 3. 닫힌 하이햇 (Closed Hi-Hat: 두 심벌즈가 딱 붙어 있음) -->
-                <g class="drum-part is-cymbal" data-drum="closedHat" tabindex="0" role="button" aria-label="닫힌 하이햇 (츠!)" style="--part-color:#0ea5e9">
-                  <rect x="66" y="168" width="144" height="58" rx="14" fill="transparent" />
-                  <!-- 딱 붙은 아래/위 두 겹 심벌즈 -->
-                  <ellipse cx="138" cy="201" rx="64" ry="12" fill="url(#cymbalOpen)" stroke="#a16207" stroke-width="2.5" />
-                  <ellipse cx="138" cy="195" rx="64" ry="12" fill="url(#cymbalGold)" stroke="#a16207" stroke-width="2.5" />
-                  <ellipse cx="138" cy="191" rx="16" ry="5" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8" />
-                  <g class="drum-label" transform="translate(138, 158)">
-                    <rect x="-74" y="-15" width="148" height="28" rx="14" fill="#0284c7" />
-                    <text x="0" y="4" text-anchor="middle">닫힌 하이햇 · 츠!</text>
-                  </g>
-                </g>
+              <!-- 드럼 하단 보조 바: 하이햇 닫힘/열림 원클릭 비교 + 드럼 밖 리듬 친구(박수) -->
+              <div class="drum-sidekick-bar">
+                <div class="hihat-switch-group">
+                  <span class="sidekick-caption">🦶 하이햇 페달 상태</span>
+                  <div class="segmented" role="group" aria-label="하이햇 닫힘/열림 선택">
+                    <button type="button" class="seg-btn active" id="hihatClosedModeBtn">닫힘 (츠!)</button>
+                    <button type="button" class="seg-btn" id="hihatOpenModeBtn">열림 (치이~)</button>
+                  </div>
+                </div>
 
-                <!-- 4. 스네어 (작은북 · Snare) -->
-                <g class="drum-part" data-drum="snare" tabindex="0" role="button" aria-label="스네어 작은북 (딱!)" style="--part-color:#f59e0b">
-                  <!-- 북통 -->
-                  <rect x="218" y="232" width="120" height="44" rx="10" fill="url(#snareShell)" stroke="#b45309" stroke-width="3" />
-                  <!-- 금속 러그 장식 -->
-                  <rect x="234" y="242" width="6" height="24" rx="3" fill="#e2e8f0" />
-                  <rect x="275" y="242" width="6" height="24" rx="3" fill="#e2e8f0" />
-                  <rect x="316" y="242" width="6" height="24" rx="3" fill="#e2e8f0" />
-                  <!-- 아래 스네어 와이어(쇠줄) 암시 -->
-                  <line x1="234" y1="278" x2="322" y2="278" stroke="#94a3b8" stroke-width="3" stroke-dasharray="3 3" />
-                  <!-- 북 윗면 -->
-                  <ellipse cx="278" cy="232" rx="60" ry="17" fill="#fffbeb" stroke="#cbd5e1" stroke-width="3.5" />
-                  <ellipse cx="278" cy="232" rx="48" ry="12" fill="none" stroke="#fde68a" stroke-width="1.5" />
-                  <!-- 드럼 스틱 -->
-                  <line x1="238" y1="204" x2="274" y2="232" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" />
-                  <circle cx="275" cy="233" r="4" fill="#92400e" />
-                  <g class="drum-label" transform="translate(278, 190)">
-                    <rect x="-72" y="-15" width="144" height="28" rx="14" fill="#d97706" />
-                    <text x="0" y="4" text-anchor="middle">스네어(작은북) · 딱!</text>
-                  </g>
-                </g>
+                <button type="button" class="clap-sidekick-btn" id="clapSidekickBtn" data-drum="clap">
+                  <span class="clap-emoji">👏</span>
+                  <span>
+                    <strong>박수 (클랩 · 짝!)</strong>
+                    <small>드럼은 아니지만 비트에 자주 쓰는 손뼉 친구</small>
+                  </span>
+                </button>
+              </div>
 
-                <!-- 5. 킥 (큰북 · Kick / Bass Drum) -->
-                <g class="drum-part" data-drum="kick" tabindex="0" role="button" aria-label="킥 큰북 (쿵!)" style="--part-color:#ef4444">
-                  <!-- 바깥 빨간 림 -->
-                  <circle cx="445" cy="258" r="90" fill="url(#kickShell)" stroke="#991b1b" stroke-width="4" />
-                  <!-- 안쪽 북면 -->
-                  <circle cx="445" cy="258" r="76" fill="url(#kickHead)" stroke="#cbd5e1" stroke-width="3" />
-                  <!-- 중앙 장식 링 & 텍스트 -->
-                  <circle cx="445" cy="258" r="56" fill="none" stroke="#fca5a5" stroke-width="2" stroke-dasharray="6 4" />
-                  <text x="445" y="253" text-anchor="middle" class="kick-logo">BEAT</text>
-                  <text x="445" y="274" text-anchor="middle" class="kick-sub">큰북 · 쿵!</text>
-                  <!-- 오른발 페달 & 비터 -->
-                  <path d="M430 342 L460 342 L466 368 L424 368 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
-                  <line x1="445" y1="342" x2="445" y2="308" stroke="#475569" stroke-width="4" />
-                  <circle cx="445" cy="305" r="7" fill="#ef4444" stroke="#fff" stroke-width="2" />
-                  <text x="445" y="384" text-anchor="middle" class="pedal-caption">오른발 페달</text>
-                  <g class="drum-label" transform="translate(445, 196)">
-                    <rect x="-66" y="-15" width="132" height="28" rx="14" fill="#dc2626" />
-                    <text x="0" y="4" text-anchor="middle">킥(큰북) · 쿵!</text>
-                  </g>
-                </g>
-
-                <!-- 6. 크래시 심벌즈 (Crash Cymbal) -->
-                <g class="drum-part is-cymbal" data-drum="crash" tabindex="0" role="button" aria-label="크래시 심벌즈 (쨍~!)" style="--part-color:#eab308">
-                  <g transform="translate(628, 126) rotate(11)">
-                    <ellipse cx="0" cy="0" rx="84" ry="18" fill="url(#cymbalGold)" stroke="#a16207" stroke-width="3" />
-                    <ellipse cx="0" cy="0" rx="62" ry="12" fill="none" stroke="#fef9c3" stroke-width="1.5" opacity="0.7" />
-                    <ellipse cx="0" cy="-4" rx="22" ry="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-                    <circle cx="0" cy="-5" r="4" fill="#475569" />
-                  </g>
-                  <g class="drum-label" transform="translate(628, 70)">
-                    <rect x="-78" y="-15" width="156" height="28" rx="14" fill="#ca8a04" />
-                    <text x="0" y="4" text-anchor="middle">크래시 심벌즈 · 쨍~!</text>
-                  </g>
-                </g>
-
-                <!-- 7. 박수 (클랩 · Clap — 드럼 옆 리듬 친구) -->
-                <g class="drum-part" data-drum="clap" tabindex="0" role="button" aria-label="박수 클랩 (짝!)" style="--part-color:#10b981">
-                  <circle cx="755" cy="264" r="56" fill="#ecfdf5" stroke="#10b981" stroke-width="4" />
-                  <circle cx="755" cy="264" r="46" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5 4" />
-                  <text x="755" y="276" text-anchor="middle" font-size="44">👏</text>
-                  <g class="drum-label" transform="translate(755, 192)">
-                    <rect x="-66" y="-15" width="132" height="28" rx="14" fill="#059669" />
-                    <text x="0" y="4" text-anchor="middle">박수(클랩) · 짝!</text>
-                  </g>
-                  <text x="755" y="340" text-anchor="middle" class="pedal-caption">손뼉 리듬 친구</text>
-                </g>
-              </svg>
+              <div class="drum-credit">
+                실제 드럼 세트 일러스트: Pbroks13 · Sertion (CC BY 3.0, Wikimedia Commons)
+              </div>
             </div>
 
             <!-- 방금 누른 드럼 부위 상세 설명 도감 -->
@@ -297,11 +241,11 @@
               <div class="drum-inspector-body">
                 <div class="drum-inspector-top">
                   <strong class="drum-inspector-name" id="drumInspectorName">드럼의 아무 부위나 눌러 보세요!</strong>
-                  <span class="drum-inspector-en" id="drumInspectorEn">Drum Kit</span>
+                  <span class="drum-inspector-en" id="drumInspectorEn">Acoustic Drum Kit</span>
                   <span class="drum-inspector-how" id="drumInspectorHow">👆 클릭 또는 터치</span>
                 </div>
                 <p class="drum-inspector-desc" id="drumInspectorDesc">
-                  큰북(킥), 작은북(스네어), 두 겹 심벌즈(하이햇), 탐탐, 크래시 심벌즈, 박수를 직접 눌러 보며 실제 드럼의 생김새와 소리를 익혀 보세요!
+                  정중앙 큰북(킥), 오른쪽 작은북(스네어), 발 페달로 열고 닫는 하이햇, 탐탐 3개, 크래시 심벌즈를 직접 두드리며 실제 드럼을 체험해 보세요!
                 </p>
               </div>
               <div class="drum-key-hints" aria-label="키보드로 드럼 치기">

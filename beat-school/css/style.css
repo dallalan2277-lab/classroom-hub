@@ -408,7 +408,7 @@ body.board-mode .pad {
 }
 
 /* ==========================================================================
-   인터랙티브 실제 드럼 세트 스테이지 (SVG + 도감)
+   인터랙티브 실제 드럼 세트 스테이지 (실제 일러스트 + 정밀 핫스팟 오버레이)
    ========================================================================== */
 
 .drum-kit-stage {
@@ -443,118 +443,237 @@ body.board-mode .pad {
   color: var(--text-muted);
 }
 
-.drum-svg-wrap {
-  background: radial-gradient(circle at 50% 25%, #ffffff 0%, #f1f5f9 100%);
+.drum-visual-frame {
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 100%);
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  padding: 10px 8px 6px;
-  overflow: hidden;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.drum-kit-svg {
+.drum-photo-stage {
+  position: relative;
   width: 100%;
-  height: auto;
-  display: block;
+  max-width: 740px;
+  margin: 0 auto;
+  aspect-ratio: 1280 / 966;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.drum-kit-svg.hide-labels .drum-label {
+.drum-kit-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.1));
+}
+
+.drum-photo-stage.hide-labels .hotspot-label {
+  opacity: 0;
+  transform: translate(-50%, -45%) scale(0.92);
+}
+
+.drum-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.drum-hotspot:hover,
+.drum-hotspot:focus-visible {
+  background: color-mix(in srgb, var(--part-color, #2563eb) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--part-color, #2563eb) 55%, transparent);
+}
+
+.drum-hotspot.selected {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--part-color, #2563eb) 72%, transparent);
+}
+
+.hotspot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid var(--part-color, #2563eb);
   opacity: 0;
   pointer-events: none;
 }
 
-.drum-label {
-  transition: opacity 0.2s ease;
+.drum-hotspot.is-hit .hotspot-ring {
+  animation: ripple-burst 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drum-hotspot.is-hit {
+  background: color-mix(in srgb, var(--part-color, #2563eb) 32%, transparent);
+}
+
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--part-color, #0f172a) 92%, #0f172a 8%);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.14s ease;
 }
 
-.drum-label text {
-  fill: #ffffff;
-  font-size: 12.5px;
-  font-weight: 800;
+.drum-hotspot:hover .hotspot-label {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.drum-hotspot.is-hit .hotspot-label {
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
+.pedal-label {
+  font-size: 0.74rem;
+  padding: 3px 9px;
+}
+
+.hotspot-pop {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -50%) scale(0.7);
   font-family: var(--font-sans);
-}
-
-.pedal-caption {
-  fill: #64748b;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--font-sans);
-}
-
-.kick-logo {
-  fill: #dc2626;
-  font-size: 20px;
+  font-size: 1.08rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
-  font-family: var(--font-sans);
+  color: #ffffff;
+  text-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.65),
+    0 0 12px var(--part-color, #ef4444);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
-.kick-sub {
-  fill: #475569;
-  font-size: 13px;
-  font-weight: 800;
-  font-family: var(--font-sans);
+.drum-hotspot.is-hit .hotspot-pop {
+  animation: pop-sound 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.drum-part {
-  cursor: pointer;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: filter 0.14s ease, transform 0.12s ease;
-  outline: none;
-}
-
-.drum-part:hover,
-.drum-part:focus-visible {
-  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.22)) brightness(1.04);
-}
-
-.drum-part.selected {
-  filter: drop-shadow(0 0 10px var(--part-color, #2563eb));
-}
-
-.drum-part.is-hit {
-  animation: drum-hit 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 0 16px var(--part-color, #2563eb)) brightness(1.12);
-}
-
-.drum-part.is-cymbal.is-hit {
-  animation: cymbal-wobble 0.32s ease-out;
-  filter: drop-shadow(0 0 16px var(--part-color, #eab308)) brightness(1.14);
-}
-
-@keyframes drum-hit {
+@keyframes ripple-burst {
   0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.09);
-  }
-  70% {
-    transform: scale(0.97);
+    opacity: 0.95;
+    transform: scale(0.75);
   }
   100% {
-    transform: scale(1);
+    opacity: 0;
+    transform: scale(1.38);
   }
 }
 
-@keyframes cymbal-wobble {
+@keyframes pop-sound {
   0% {
-    transform: rotate(0deg) scale(1);
+    opacity: 0;
+    transform: translate(-50%, 0%) scale(0.75);
   }
   25% {
-    transform: rotate(-5deg) scale(1.06);
-  }
-  55% {
-    transform: rotate(4deg) scale(1.03);
-  }
-  80% {
-    transform: rotate(-2deg) scale(1.01);
+    opacity: 1;
+    transform: translate(-50%, -95%) scale(1.18);
   }
   100% {
-    transform: rotate(0deg) scale(1);
+    opacity: 0;
+    transform: translate(-50%, -185%) scale(1);
+  }
+}
+
+/* 드럼 하단 보조 바 (하이햇 페달 스위치 + 박수 리듬 친구) */
+.drum-sidekick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.hihat-switch-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidekick-caption {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.clap-sidekick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #10b981;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  color: #065f46;
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.1s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.clap-sidekick-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(16, 185, 129, 0.25);
+}
+
+.clap-sidekick-btn.is-hit {
+  transform: scale(1.06);
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+}
+
+.clap-sidekick-btn strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.clap-sidekick-btn small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.clap-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.drum-credit {
+  text-align: right;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .hotspot-label {
+    font-size: 0.66rem;
+    padding: 2px 7px;
   }
 }
 

@@ -105,8 +105,8 @@ function stepsToBool(indices, total = 16) {
     showPlaygroundTools: false,
     visibleInstruments: ['openHat', 'closedHat', 'clap', 'snare', 'kick'],
     paragraphs: [
-      '드럼은 여러 개의 북과 심벌즈가 한곳에 모여 있는 악기예요! 아래 <strong>진짜 드럼 그림의 각 부위를 직접 눌러 보면서</strong> 어디를 어떻게 치는지, 어떤 소리가 나는지 탐험해 보세요.',
-      '<strong>킥(큰북 · 쿵!)</strong>은 오른발로 페달을 밟아 치고, <strong>스네어(작은북 · 딱!)</strong>는 채로 쳐서 경쾌한 소리를 내요. 왼쪽의 <strong>하이햇</strong>은 심벌즈 두 장이 겹쳐 있는데, 왼발 페달을 밟아 닫으면 <strong>“츠!”</strong>, 발을 떼어 열면 <strong>“치이~”</strong> 소리가 난답니다!',
+      '드럼은 여러 개의 북과 심벌즈가 한 세트로 조립된 악기예요! 아래 <strong>실제 드럼 그림의 각 부위를 직접 눌러 보면서</strong> 어디를 어떻게 치는지, 어떤 소리가 나는지 탐험해 보세요.',
+      '<strong>킥(큰북 · 쿵!)</strong>은 발로 페달을 밟아 치고, <strong>스네어(작은북 · 딱!)</strong>는 채로 쳐서 경쾌한 소리를 내요. 오른쪽의 <strong>하이햇</strong>은 두 장의 심벌즈가 겹쳐 있는데, 아래 <strong>발 페달을 눌러 닫으면 “츠!”</strong>, <strong>열면 “치이~”</strong> 소리가 난답니다!',
     ],
     keyPoint: '실제 드럼을 눌러 보며 이름과 소리를 익힌 뒤, 아래 시퀀서를 재생해 드럼이 연주하는 모습도 지켜보세요!',
     teacherTip: '실제 드럼을 처음 보는 아이들에게 그림의 "이름표 보기" 버튼을 껐다 켰다 하며 부위 이름 맞히기 퀴즈를 내 보세요! 탐탐과 크래시 심벌즈도 보너스로 직접 쳐볼 수 있습니다.',

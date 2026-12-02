@@ -177,7 +177,14 @@ class DrumAudioEngine {
         this._playHiHat(ctx, dest, noiseBuffer, time, true);
         break;
       case 'tom':
-        this._playTom(ctx, dest, time);
+      case 'tomHigh':
+        this._playTom(ctx, dest, time, 220, 125);
+        break;
+      case 'tomMid':
+        this._playTom(ctx, dest, time, 175, 96);
+        break;
+      case 'floorTom':
+        this._playTom(ctx, dest, time, 132, 68);
         break;
       case 'crash':
         this._playCrash(ctx, dest, noiseBuffer, time);
@@ -319,28 +326,28 @@ class DrumAudioEngine {
     noise.stop(time + duration + 0.01);
   }
 
-  _playTom(ctx, dest, time) {
+  _playTom(ctx, dest, time, startFreq = 195, endFreq = 98) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(195, time);
-    osc.frequency.exponentialRampToValueAtTime(102, time + 0.16);
-    osc.frequency.exponentialRampToValueAtTime(84, time + 0.34);
+    osc.frequency.setValueAtTime(startFreq, time);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, time + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(endFreq * 0.82, time + 0.36);
 
-    gain.gain.setValueAtTime(0.9, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.36);
+    gain.gain.setValueAtTime(0.92, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
 
     osc.connect(gain);
     gain.connect(dest);
     osc.start(time);
-    osc.stop(time + 0.38);
+    osc.stop(time + 0.4);
 
     // 스틱 타격감
     const stick = ctx.createOscillator();
     const stickGain = ctx.createGain();
     stick.type = 'triangle';
-    stick.frequency.setValueAtTime(420, time);
-    stick.frequency.exponentialRampToValueAtTime(140, time + 0.025);
+    stick.frequency.setValueAtTime(startFreq * 2.1, time);
+    stick.frequency.exponentialRampToValueAtTime(endFreq * 1.2, time + 0.025);
     stickGain.gain.setValueAtTime(0.28, time);
     stickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
     stick.connect(stickGain);

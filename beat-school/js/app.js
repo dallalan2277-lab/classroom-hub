@@ -66,15 +66,35 @@
       softBg: '#d1fae5',
       desc: '실제 드럼 세트에 달린 북은 아니지만, 팝·힙합·K-POP에서 스네어와 함께 빼놓을 수 없는 리듬 친구예요! 여러 사람이 함께 손뼉을 치는 듯한 신나는 "짝!" 소리랍니다.',
     },
-    tom: {
-      name: '탐탐 (보너스 드럼)',
-      en: 'Tom-Tom',
+    tomHigh: {
+      name: '높은 탐탐 (랙탐 · 보너스)',
+      en: 'High Tom',
       how: '🥢 채로 굴리듯 쳐요',
       sound: '둥!',
       emoji: '🔵',
-      color: '#06b6d4',
+      color: '#0891b2',
       softBg: '#cffafe',
-      desc: '큰북 위에 나란히 올라가 있는 둥근 북들이에요. 노래가 다음 구간으로 넘어갈 때 "두두두둥!" 하고 멋지게 꾸며 주는 필인(Fill-in) 연주에 자주 쓰여요!',
+      desc: '큰북 위에 올라가 있는 높은 음의 둥근 북이에요. 노래가 다음 구간으로 넘어갈 때 "두두두둥!" 하고 멋지게 꾸며 주는 필인(Fill-in) 연주에 쓰여요!',
+    },
+    tomMid: {
+      name: '중간 탐탐 (랙탐 · 보너스)',
+      en: 'Mid Tom',
+      how: '🥢 채로 굴리듯 쳐요',
+      sound: '덩!',
+      emoji: '💠',
+      color: '#0284c7',
+      softBg: '#e0f2fe',
+      desc: '높은 탐탐 옆에 나란히 달린 중간 높이의 북이에요. 높은 탐탐 → 중간 탐탐 → 플로어탐 순서로 두드리면 계단처럼 음이 내려가는 멋진 리듬이 나와요!',
+    },
+    floorTom: {
+      name: '플로어탐 (낮은 탐탐 · 보너스)',
+      en: 'Floor Tom',
+      how: '🥢 채로 깊게 쳐요',
+      sound: '통!',
+      emoji: '🟣',
+      color: '#4f46e5',
+      softBg: '#e0e7ff',
+      desc: '바닥에 다리를 세워 놓는 크고 낮은 음의 탐탐이에요. 큰북 다음으로 묵직한 울림을 만들어 주며 웅장한 리듬에 자주 쓰여요!',
     },
     crash: {
       name: '크래시 심벌즈 (보너스 드럼)',
@@ -82,9 +102,9 @@
       how: '🥢 채로 강하게 쳐요',
       sound: '쨍~!',
       emoji: '🌟',
-      color: '#eab308',
+      color: '#ca8a04',
       softBg: '#fef9c3',
-      desc: '오른쪽 위에 높게 세워진 반짝이는 놋쇠 심벌즈예요. 노래의 하이라이트가 시작되거나 곡이 끝날 때 "쨍~!" 하고 화려하게 터뜨려 주는 역할을 해요!',
+      desc: '높게 세워진 반짝이는 놋쇠 심벌즈예요. 노래의 하이라이트가 시작되거나 곡이 끝날 때 "쨍~!" 하고 화려하게 터뜨려 주는 역할을 해요!',
     },
   };
 
@@ -93,7 +113,7 @@
     KeyA: 'closedHat',
     KeyS: 'snare',
     KeyD: 'kick',
-    KeyF: 'tom',
+    KeyF: 'tomHigh',
     KeyG: 'crash',
     KeyH: 'clap',
   };
@@ -110,6 +130,7 @@
     showDrumKit: false,
     userToggledDrumKit: false,
     showDrumLabels: true,
+    hihatOpen: false,
     // 드래그 페인팅 상태
     isDragging: false,
     dragValue: true,
@@ -138,8 +159,16 @@
     teacherTipText: document.getElementById('teacherTipText'),
 
     drumKitStage: document.getElementById('drumKitStage'),
-    drumKitSvg: document.getElementById('drumKitSvg'),
+    drumPhotoStage: document.getElementById('drumPhotoStage'),
     drumLabelsToggleBtn: document.getElementById('drumLabelsToggleBtn'),
+    hihatHotspot: document.getElementById('hihatHotspot'),
+    hihatPopText: document.getElementById('hihatPopText'),
+    hihatLabelText: document.getElementById('hihatLabelText'),
+    hihatPedalBtn: document.getElementById('hihatPedalBtn'),
+    pedalLabelText: document.getElementById('pedalLabelText'),
+    hihatClosedModeBtn: document.getElementById('hihatClosedModeBtn'),
+    hihatOpenModeBtn: document.getElementById('hihatOpenModeBtn'),
+    clapSidekickBtn: document.getElementById('clapSidekickBtn'),
     drumInspector: document.getElementById('drumInspector'),
     drumInspectorBadge: document.getElementById('drumInspectorBadge'),
     drumInspectorName: document.getElementById('drumInspectorName'),
@@ -456,12 +485,32 @@
   }
 
   /* ========================================================================
-     실제 드럼 세트 인터랙션 & 도감 업데이트
+     실제 드럼 세트 인터랙션 & 도감 업데이트 (이미지 핫스팟 + 하이햇 페달)
      ======================================================================== */
 
   function syncDrumKitVisibility() {
     el.drumKitStage.classList.toggle('hidden', !state.showDrumKit);
     el.drumKitToggleBtn.setAttribute('aria-pressed', String(state.showDrumKit));
+  }
+
+  function setHiHatMode(isOpen, playSample = false) {
+    state.hihatOpen = Boolean(isOpen);
+    const modeId = state.hihatOpen ? 'openHat' : 'closedHat';
+    const color = state.hihatOpen ? '#8b5cf6' : '#0ea5e9';
+
+    el.hihatHotspot.style.setProperty('--part-color', color);
+    el.hihatLabelText.textContent = state.hihatOpen ? '열린 하이햇 · 치이~' : '닫힌 하이햇 · 츠!';
+    el.hihatPopText.textContent = state.hihatOpen ? '치이~' : '츠!';
+    el.pedalLabelText.textContent = state.hihatOpen ? '🦶 페달: 열림' : '🦶 페달: 닫힘';
+
+    el.hihatClosedModeBtn.classList.toggle('active', !state.hihatOpen);
+    el.hihatOpenModeBtn.classList.toggle('active', state.hihatOpen);
+
+    if (playSample) {
+      triggerDrumPart(modeId);
+    } else {
+      updateDrumInspector(modeId);
+    }
   }
 
   function updateDrumInspector(drumId) {
@@ -477,8 +526,9 @@
     el.drumInspectorHow.style.background = info.color;
     el.drumInspectorDesc.textContent = info.desc;
 
-    el.drumKitSvg.querySelectorAll('.drum-part').forEach((part) => {
-      part.classList.toggle('selected', part.dataset.drum === drumId);
+    const targetAttr = drumId === 'openHat' || drumId === 'closedHat' ? 'hihat' : drumId;
+    el.drumPhotoStage.querySelectorAll('.drum-hotspot').forEach((part) => {
+      part.classList.toggle('selected', part.dataset.drum === targetAttr);
     });
   }
 
@@ -489,20 +539,37 @@
     }
     if (!state.showDrumKit) return;
 
-    const part = el.drumKitSvg.querySelector(`.drum-part[data-drum="${drumId}"]`);
-    if (!part) return;
+    let targetNode = null;
+    if (drumId === 'clap') {
+      targetNode = el.clapSidekickBtn;
+    } else if (drumId === 'openHat' || drumId === 'closedHat') {
+      targetNode = el.hihatHotspot;
+      // 시퀀서 재생 중 열린/닫힌 하이햇 색과 말풍선 실시간 반영
+      const isOpen = drumId === 'openHat';
+      el.hihatHotspot.style.setProperty('--part-color', isOpen ? '#8b5cf6' : '#0ea5e9');
+      el.hihatPopText.textContent = isOpen ? '치이~' : '츠!';
+    } else {
+      targetNode = el.drumPhotoStage.querySelector(`.drum-hotspot[data-drum="${drumId}"]`);
+    }
 
-    part.classList.remove('is-hit');
-    // 연속 타격 시 애니메이션 재시작을 위한 리플로우
-    void part.getBoundingClientRect();
-    part.classList.add('is-hit');
+    if (!targetNode) return;
 
-    clearTimeout(drumHitTimers.get(drumId));
+    targetNode.classList.remove('is-hit');
+    void targetNode.getBoundingClientRect();
+    targetNode.classList.add('is-hit');
+
+    const timerKey = drumId === 'openHat' || drumId === 'closedHat' ? 'hihat' : drumId;
+    clearTimeout(drumHitTimers.get(timerKey));
     drumHitTimers.set(
-      drumId,
+      timerKey,
       setTimeout(() => {
-        part.classList.remove('is-hit');
-      }, 280)
+        targetNode.classList.remove('is-hit');
+        // 시퀀서 종료 후에는 사용자가 선택한 페달 색/문구로 복원
+        if (timerKey === 'hihat' && !audioEngine.isPlaying) {
+          el.hihatHotspot.style.setProperty('--part-color', state.hihatOpen ? '#8b5cf6' : '#0ea5e9');
+          el.hihatPopText.textContent = state.hihatOpen ? '치이~' : '츠!';
+        }
+      }, 360)
     );
   }
 
@@ -857,7 +924,7 @@
     el.drumLabelsToggleBtn.addEventListener('click', () => {
       state.showDrumLabels = !state.showDrumLabels;
       el.drumLabelsToggleBtn.setAttribute('aria-pressed', String(state.showDrumLabels));
-      el.drumKitSvg.classList.toggle('hide-labels', !state.showDrumLabels);
+      el.drumPhotoStage.classList.toggle('hide-labels', !state.showDrumLabels);
       showToast(
         state.showDrumLabels
           ? '🏷️ 드럼 이름표를 켰어요!'
@@ -865,20 +932,47 @@
       );
     });
 
-    // SVG 드럼 각 부위 클릭/터치 및 키보드(Enter) 바인딩
-    el.drumKitSvg.querySelectorAll('.drum-part').forEach((part) => {
+    // 실제 드럼 이미지 위 각 부위 핫스팟 클릭/터치 바인딩
+    el.drumPhotoStage.querySelectorAll('.drum-hotspot').forEach((part) => {
       const drumId = part.dataset.drum;
+      const activate = () => {
+        if (drumId === 'pedal') {
+          setHiHatMode(!state.hihatOpen, true);
+          showToast(
+            state.hihatOpen
+              ? '🦶 페달에서 발을 떼어 하이햇을 열었어요! (치이~)'
+              : '🦶 페달을 밟아 하이햇을 닫았어요! (츠!)'
+          );
+          return;
+        }
+        if (drumId === 'hihat') {
+          triggerDrumPart(state.hihatOpen ? 'openHat' : 'closedHat');
+          return;
+        }
+        triggerDrumPart(drumId);
+      };
+
       part.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        triggerDrumPart(drumId);
+        activate();
       });
       part.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           e.stopPropagation();
-          triggerDrumPart(drumId);
+          activate();
         }
       });
+    });
+
+    // 하이햇 페달 하단 전환 버튼
+    el.hihatClosedModeBtn.addEventListener('click', () => setHiHatMode(false, true));
+    el.hihatOpenModeBtn.addEventListener('click', () => setHiHatMode(true, true));
+
+    // 박수(클랩) 리듬 친구 패드
+    el.clapSidekickBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerDrumPart('clap');
     });
 
     // 템포 슬라이더
