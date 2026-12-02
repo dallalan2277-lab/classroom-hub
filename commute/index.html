@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>등교 방법 조사</title>
-<script src="../classroom.js" data-ws="commute-survey" data-title="등교 방법 조사"></script>
 <style>
   body { margin: 0; font-family: system-ui, "Malgun Gothic", sans-serif; background: #f5f7fa; color: #1d2733; }
   main { max-width: 520px; margin: 0 auto; padding: 28px 16px 60px; }
-  h1 { font-size: 1.5rem; margin: 0 0 6px; }
-  .who { color: #556; margin: 0 0 24px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: #556; margin: 0 0 18px; }
   h2 { font-size: 1.1rem; margin: 22px 0 10px; }
+  .row { display: flex; gap: 10px; }
+  select, input { font: inherit; font-size: 1.1rem; padding: 12px; border: 2px solid #c9d3df; border-radius: 10px; background: #fff; }
+  select { flex: 0 0 120px; } input { flex: 1; min-width: 0; }
   .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-  .opts button { font: inherit; font-size: 1.15rem; padding: 16px 10px; border: 2px solid #c9d3df; border-radius: 12px; background: #fff; cursor: pointer; }
+  .opts button { font: inherit; font-size: 1.15rem; padding: 16px 10px; border: 2px solid #c9d3df; border-radius: 12px; background: #fff; color: inherit; cursor: pointer; }
   .opts button.on { border-color: #1a6fd1; background: #1a6fd1; color: #fff; font-weight: 700; }
   #send { margin-top: 30px; width: 100%; font: inherit; font-size: 1.2rem; font-weight: 700; padding: 16px; border: 0; border-radius: 12px; background: #1d2733; color: #fff; cursor: pointer; }
   #send:disabled { background: #a9b3bf; cursor: default; }
@@ -24,28 +26,38 @@
 <body>
 <main>
   <h1>등교 방법 조사</h1>
-  <p class="who" id="who"></p>
+  <p class="sub">1학년 4반</p>
 
-  <h2>1. 학교에 어떻게 오나요?</h2>
+  <h2>번호와 이름</h2>
+  <div class="row">
+    <select id="no" aria-label="번호"><option value="">번호</option></select>
+    <input id="name" placeholder="이름" maxlength="20" autocomplete="off" aria-label="이름">
+  </div>
+
+  <h2>학교에 어떻게 오나요?</h2>
   <div class="opts" id="way"></div>
 
   <div id="busBox" hidden>
-    <h2>2. 버스를 어디서 타나요?</h2>
+    <h2>버스를 어디서 타나요?</h2>
     <div class="opts" id="area"></div>
   </div>
 
   <button id="send" disabled>보내기</button>
-  <p id="msg"></p>
+  <p id="msg" role="status"></p>
 </main>
 <script>
 (function () {
+  var HUB = 'https://script.google.com/macros/s/AKfycbyIvmwidYjUqyMIx5SdVP4NhY5tsqAhuWOGzOhtRUI4NSYAoQkKMt-6s7DFud7s5aMN/exec';
+  try { var qh = new URLSearchParams(location.search).get('hub'); if (qh && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) HUB = qh; } catch (e) {}
   var WAYS = ['도보', '자차', '버스'];
   var AREAS = ['성본리', 'SK 및 이안', '광혜원', '한양 밀알', '기타'];
   var pick = { way: '', area: '' };
+  var $ = function (id) { return document.getElementById(id); };
+
+  for (var i = 1; i <= 30; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i + '번'; $('no').appendChild(o); }
 
   function draw(boxId, list, key) {
-    var box = document.getElementById(boxId);
-    box.innerHTML = '';
+    var box = $(boxId); box.innerHTML = '';
     list.forEach(function (v) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = v;
@@ -54,29 +66,32 @@
       box.appendChild(b);
     });
   }
+  function ready() { return $('no').value && $('name').value.trim() && pick.way && (pick.way !== '버스' || pick.area); }
   function render() {
-    draw('way', WAYS, 'way');
-    draw('area', AREAS, 'area');
-    document.getElementById('busBox').hidden = pick.way !== '버스';
-    document.getElementById('send').disabled = !pick.way || (pick.way === '버스' && !pick.area);
-    document.getElementById('msg').textContent = ''; document.getElementById('msg').className = '';
+    draw('way', WAYS, 'way'); draw('area', AREAS, 'area');
+    $('busBox').hidden = pick.way !== '버스';
+    $('send').disabled = !ready();
+    $('msg').textContent = ''; $('msg').className = '';
   }
+  $('no').onchange = render; $('name').oninput = function () { $('send').disabled = !ready(); };
   render();
 
-  Classroom.ready.then(function (s) {
-    document.getElementById('who').textContent = s ? s.num + ' ' + s.name : '';
-  });
-  document.addEventListener('classroom:switch', function () { pick = { way: '', area: '' }; render(); });
-
-  document.getElementById('send').onclick = function () {
-    var btn = this, msg = document.getElementById('msg');
+  $('send').onclick = function () {
+    var btn = this, msg = $('msg');
+    var num = '14' + ('0' + $('no').value).slice(-2);
     btn.disabled = true; msg.className = ''; msg.textContent = '보내는 중…';
-    Classroom.submit({ score: 0, total: 0, wrong: [], answers: { '등교 방법': pick.way, '버스 지역': pick.area } })
+    var body = JSON.stringify({ v: 1, ws: 'commute-survey', title: '등교 방법 조사', type: 'submit',
+      sid: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      num: num, name: $('name').value.trim(), t: new Date().toISOString(), away: 0,
+      data: { score: 0, total: 0, wrong: [], minutes: 0, attempt: 1, answers: { '등교 방법': pick.way, '버스 지역': pick.area } } });
+    fetch(HUB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+      .then(function (r) { return r.json(); })
       .then(function (r) {
         if (r && r.ok) { msg.className = 'ok'; msg.textContent = '보냈어요! 고마워요. (잘못 골랐으면 다시 골라 보내면 돼요)'; }
         else { msg.className = 'err'; msg.textContent = '보내지 못했어요. 다시 눌러 주세요. ' + ((r && r.error) || ''); }
-        btn.disabled = false;
-      });
+      })
+      .catch(function () { msg.className = 'err'; msg.textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; })
+      .then(function () { btn.disabled = !ready(); });
   };
 })();
 </script>
