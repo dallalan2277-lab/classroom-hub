@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>국악기 수행평가</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="../classroom.js" data-ws="gugak-exam" data-title="국악기 수행평가"></script>
   <script src="items.js?v=1" defer></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="qr.js?v=2" defer></script>
 </head>
@@ -26,6 +26,31 @@
           <div class="qr-host" id="qrHost"></div>
         </div>
       </div>
+      <section class="bank-strip" id="wordBankWrap" aria-label="보기 20개">
+        <span class="bank-label" aria-hidden="true">보기</span>
+        <ul class="word-bank" id="wordBank">
+          <li>가야금</li>
+          <li>거문고</li>
+          <li>단소</li>
+          <li>대금</li>
+          <li>박</li>
+          <li>부</li>
+          <li>생황</li>
+          <li>소금</li>
+          <li>아쟁</li>
+          <li>양금</li>
+          <li>어</li>
+          <li>운라</li>
+          <li>장구</li>
+          <li>축</li>
+          <li>태평소</li>
+          <li>편경</li>
+          <li>편종</li>
+          <li>피리</li>
+          <li>해금</li>
+          <li>훈</li>
+        </ul>
+      </section>
       <div class="away-bar" id="awayBar" role="status" aria-live="polite">
         <span class="away-count">화면 이탈 <b id="awayCnt">0</b>/5회</span>
         <span class="away-note">5회가 되면 지금까지 쓴 답으로 자동 제출돼요</span>
@@ -45,34 +70,7 @@
   </header>
 
   <main class="exam-main">
-    <section class="card word-bank-card" id="wordBankWrap" aria-labelledby="bankHeading">
-      <div class="bank-head">
-        <h2 id="bankHeading">보기 (20개)</h2>
-        <p>아래 목록에서 알맞은 이름을 찾아 칸에 직접 쓰세요. 띄어쓰기 없이 써도 맞습니다.</p>
-      </div>
-      <ul class="word-bank" id="wordBank">
-        <li>가야금</li>
-        <li>거문고</li>
-        <li>단소</li>
-        <li>대금</li>
-        <li>박</li>
-        <li>부</li>
-        <li>생황</li>
-        <li>소금</li>
-        <li>아쟁</li>
-        <li>양금</li>
-        <li>어</li>
-        <li>운라</li>
-        <li>장구</li>
-        <li>축</li>
-        <li>태평소</li>
-        <li>편경</li>
-        <li>편종</li>
-        <li>피리</li>
-        <li>해금</li>
-        <li>훈</li>
-      </ul>
-    </section>
+    <p class="bank-guide" id="bankGuide">화면 위 <b>보기</b>에서 알맞은 이름을 찾아 칸에 직접 쓰세요. 띄어쓰기 없이 써도 맞습니다. 보기는 아래로 내려가도 계속 위에 보여요.</p>
 
     <section id="examSection" aria-label="시험 문항">
       <ol class="q-grid" id="qGrid"></ol>

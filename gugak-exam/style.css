@@ -291,17 +291,32 @@ button {
   min-width: 0;
 }
 
-.word-bank-card {
-  display: grid;
-  gap: 10px;
+/* 보기: 위쪽 고정 머리글 안에 있어서 아래로 내려가도 계속 보여요 */
+.bank-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
 }
 
-.bank-head h2 {
-  margin: 0 0 2px;
-  font-size: 16px;
+.bank-strip[hidden] {
+  display: none;
 }
 
-.bank-head p {
+.bank-label {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bank-guide {
   margin: 0;
   font-size: 13px;
   color: var(--muted);
@@ -313,16 +328,22 @@ button {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .word-bank li {
-  padding: 5px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--card);
   font-size: 14px;
   font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .title-row .eyebrow { display: none; }
+  .word-bank li { padding: 2px 8px; font-size: 13px; }
 }
 
 .q-grid {

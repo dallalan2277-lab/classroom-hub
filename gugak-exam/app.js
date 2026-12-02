@@ -20,6 +20,17 @@
   var $ = function (id) { return document.getElementById(id); };
   var examTop = document.querySelector('.exam-top');
   var examMain = document.querySelector('.exam-main');
+
+  // 위쪽 고정 머리글(보기 포함)에 입력 칸이 가려지지 않게 스크롤 여백을 머리글 높이에 맞춰요.
+  function syncScrollPad() {
+    if (!examTop) return;
+    document.documentElement.style.scrollPaddingTop = (examTop.offsetHeight + 12) + 'px';
+  }
+  if (examTop) {
+    syncScrollPad();
+    window.addEventListener('resize', syncScrollPad);
+    if (window.ResizeObserver) new ResizeObserver(syncScrollPad).observe(examTop);
+  }
   var qGrid = $('qGrid');
   var filledCnt = $('filledCnt');
   var awayCnt = $('awayCnt');
@@ -250,6 +261,7 @@
     confirmModal.hidden = true;
     zoomModal.hidden = true;
     wordBankWrap.hidden = true;
+    if ($('bankGuide')) $('bankGuide').hidden = true;
     examSection.hidden = true;
     lockedView.hidden = false;
 
