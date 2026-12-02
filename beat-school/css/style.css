@@ -1,0 +1,1458 @@
+/* ==========================================================================
+   비트 놀이터 (대한민국 아이들을 위한 인터랙티브 비트 교실)
+   깔끔한 스튜디오 감성 + 교실(PC / 태블릿 / 전자칠판) 최적화 스타일
+   ========================================================================== */
+
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #1e293b;
+  --text-muted: #526074;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --accent: #f97316;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --font-sans: "Pretendard", "SUIT", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+  --sidebar-width: 272px;
+  --header-height: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.board-mode {
+  font-size: 18px;
+}
+
+body.board-mode .lesson-container {
+  max-width: 1120px;
+}
+
+body.board-mode .pad {
+  height: 54px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   상단 바
+   ========================================================================== */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.top-bar-left,
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.brand-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--surface-alt);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+.progress-pill {
+  background: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fde047;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.pill-btn:hover {
+  background: var(--surface-alt);
+  border-color: #cbd5e1;
+}
+
+.pill-btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ==========================================================================
+   레이아웃: 사이드바 + 메인
+   ========================================================================== */
+
+.workspace {
+  display: flex;
+  min-height: calc(100vh - var(--header-height));
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100vh - var(--header-height));
+}
+
+.sidebar-header {
+  padding: 16px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-chapter {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--primary);
+}
+
+.sidebar-close {
+  display: none;
+}
+
+.lesson-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s;
+}
+
+.nav-item:hover {
+  background: var(--surface-alt);
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #bfdbfe;
+  font-weight: 800;
+}
+
+.nav-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-num {
+  background: var(--primary);
+  color: #fff;
+}
+
+.nav-item.completed .nav-num {
+  background: var(--success);
+  color: #fff;
+}
+
+.nav-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-check {
+  font-size: 0.85rem;
+}
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.shortcut-hint kbd {
+  background: var(--surface-alt);
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* ==========================================================================
+   메인 콘텐츠
+   ========================================================================== */
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 28px 60px;
+}
+
+.lesson-container {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lesson-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lesson-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.lesson-title {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.lesson-story {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-story p {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #2c3a4f;
+}
+
+.lesson-story strong {
+  color: #0f172a;
+}
+
+.key-point {
+  background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+  border: 1px solid #c7d2fe;
+  border-radius: var(--radius-md);
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.key-point-icon {
+  font-size: 1.25rem;
+}
+
+.teacher-tip {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 5px solid #f59e0b;
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  color: #78350f;
+}
+
+.teacher-tip-head {
+  font-weight: 800;
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+}
+
+.teacher-tip p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+/* ==========================================================================
+   인터랙티브 실제 드럼 세트 스테이지 (SVG + 도감)
+   ========================================================================== */
+
+.drum-kit-stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drum-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.drum-stage-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 850;
+  color: var(--text);
+}
+
+.drum-stage-sub {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.drum-svg-wrap {
+  background: radial-gradient(circle at 50% 25%, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 10px 8px 6px;
+  overflow: hidden;
+}
+
+.drum-kit-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drum-kit-svg.hide-labels .drum-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drum-label {
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.drum-label text {
+  fill: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: var(--font-sans);
+}
+
+.pedal-caption {
+  fill: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+
+.kick-logo {
+  fill: #dc2626;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+}
+
+.kick-sub {
+  fill: #475569;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: var(--font-sans);
+}
+
+.drum-part {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: filter 0.14s ease, transform 0.12s ease;
+  outline: none;
+}
+
+.drum-part:hover,
+.drum-part:focus-visible {
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.22)) brightness(1.04);
+}
+
+.drum-part.selected {
+  filter: drop-shadow(0 0 10px var(--part-color, #2563eb));
+}
+
+.drum-part.is-hit {
+  animation: drum-hit 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 16px var(--part-color, #2563eb)) brightness(1.12);
+}
+
+.drum-part.is-cymbal.is-hit {
+  animation: cymbal-wobble 0.32s ease-out;
+  filter: drop-shadow(0 0 16px var(--part-color, #eab308)) brightness(1.14);
+}
+
+@keyframes drum-hit {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.09);
+  }
+  70% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cymbal-wobble {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-5deg) scale(1.06);
+  }
+  55% {
+    transform: rotate(4deg) scale(1.03);
+  }
+  80% {
+    transform: rotate(-2deg) scale(1.01);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.drum-inspector {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  transition: border-left-color 0.18s ease, background 0.18s ease;
+}
+
+.drum-inspector-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.65rem;
+  flex-shrink: 0;
+}
+
+.drum-inspector-body {
+  flex: 1;
+  min-width: 220px;
+}
+
+.drum-inspector-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.drum-inspector-name {
+  font-size: 1.05rem;
+  font-weight: 850;
+  color: var(--text);
+}
+
+.drum-inspector-en {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.drum-inspector-how {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--primary);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.drum-inspector-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.drum-key-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.key-hint-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.key-hint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.key-hint-chips kbd {
+  background: var(--surface-alt);
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.72rem;
+  font-family: inherit;
+  margin-right: 2px;
+}
+
+/* ==========================================================================
+   2번 레슨: 드럼 악기 체험 카드
+   ========================================================================== */
+
+.instrument-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.inst-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inst-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.inst-card.hit {
+  transform: scale(0.96);
+}
+
+.inst-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inst-card-emoji {
+  font-size: 1.5rem;
+}
+
+.inst-card-sound {
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.inst-card-name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.inst-card-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   마디 / 박자 구조 가이드
+   ========================================================================== */
+
+.bar-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bar-guide-item {
+  flex: 1;
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bar-guide-badge {
+  background: #0f172a;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bar-guide-badge.alt {
+  background: var(--primary);
+}
+
+/* ==========================================================================
+   인터랙티브 시퀀서 카드
+   ========================================================================== */
+
+.sequencer-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seq-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seq-toolbar-left,
+.seq-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.play-btn {
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  min-width: 108px;
+  justify-content: center;
+}
+
+.play-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+.play-btn.playing {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3);
+}
+
+.beat-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.beat-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--surface);
+  transition: transform 0.08s, background 0.08s, color 0.08s;
+}
+
+.beat-num.active {
+  background: #0f172a;
+  color: #fff;
+  transform: scale(1.12);
+}
+
+.beat-num.active[data-beat="0"] {
+  background: #ef4444;
+}
+
+.tempo-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 12px;
+}
+
+.tempo-label {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tempo-label strong {
+  color: var(--text);
+  font-size: 1rem;
+  margin-left: 2px;
+}
+
+#bpmSlider {
+  width: 120px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.tool-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.tool-btn:hover {
+  background: var(--surface-alt);
+  border-color: #cbd5e1;
+}
+
+.tool-btn[aria-pressed="true"] {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+.tool-btn.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+.tool-btn.accent {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.tool-btn.accent:hover {
+  background: #dbeafe;
+}
+
+/* 놀이터 바 */
+.playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.playground-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.playground-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.segmented {
+  display: inline-flex;
+  background: #e2e8f0;
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+/* 프리셋 바 */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.preset-btn {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-btn:hover {
+  background: var(--primary-soft);
+  border-color: #93c5fd;
+  color: var(--primary);
+}
+
+/* ==========================================================================
+   시퀀서 그리드
+   ========================================================================== */
+
+.grid-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sequencer-grid {
+  min-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  user-select: none;
+  touch-action: pan-x;
+}
+
+.sequencer-grid.bars-2 {
+  min-width: 1160px;
+}
+
+.grid-header-row,
+.grid-row {
+  display: grid;
+  grid-template-columns: 152px repeat(var(--steps, 16), minmax(30px, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.grid-corner {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding-left: 8px;
+}
+
+.step-header {
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 4px 0;
+  border-radius: 6px;
+  transition: background 0.08s, color 0.08s;
+}
+
+.step-header.beat-start {
+  color: var(--text);
+  font-weight: 900;
+  font-size: 0.84rem;
+  background: #f1f5f9;
+}
+
+.step-header.bar-start {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.step-header.current {
+  background: #0f172a;
+  color: #fff;
+}
+
+.row-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-right: 6px;
+}
+
+.inst-preview-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text);
+  transition: transform 0.08s, background 0.12s;
+  text-align: left;
+  min-width: 0;
+}
+
+.inst-preview-btn:hover {
+  background: var(--surface-alt);
+}
+
+.inst-preview-btn:active {
+  transform: scale(0.96);
+}
+
+.inst-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.inst-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mute-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mute-btn.muted {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.grid-row.is-muted .pad {
+  opacity: 0.35;
+}
+
+/* 드럼 패드 버튼 */
+.pad {
+  height: 44px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background: #eef2f7;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.08s, background 0.1s, box-shadow 0.1s, border-color 0.1s;
+  padding: 0;
+}
+
+.pad.beat-group-odd {
+  background: #e2e8f0;
+}
+
+.pad.beat-start {
+  border-left-color: rgba(15, 23, 42, 0.12);
+}
+
+.pad.bar-divider {
+  margin-left: 4px;
+}
+
+.pad:hover {
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.pad.active {
+  background: var(--inst-color, #2563eb);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--inst-color, #2563eb) 38%, transparent);
+}
+
+.pad.active::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.pad.current {
+  box-shadow: inset 0 0 0 2.5px #0f172a;
+}
+
+.pad.active.current {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px #0f172a, 0 6px 14px color-mix(in srgb, var(--inst-color, #2563eb) 55%, transparent);
+  z-index: 2;
+}
+
+.grid-footnote {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   미션 카드
+   ========================================================================== */
+
+.mission-card {
+  background: var(--surface);
+  border: 2px solid #bfdbfe;
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mission-card.passed {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.mission-body {
+  flex: 1;
+  min-width: 240px;
+}
+
+.mission-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.mission-tag {
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.mission-card.passed .mission-tag {
+  background: #bbf7d0;
+  color: #15803d;
+}
+
+.mission-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+}
+
+.mission-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.mission-feedback {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.mission-feedback.ok {
+  background: var(--success-soft);
+  color: #166534;
+}
+
+.mission-feedback.retry {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.check-btn {
+  border: none;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.26);
+  transition: transform 0.1s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+
+.check-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.34);
+}
+
+/* ==========================================================================
+   이전 / 다음 레슨 네비게이션
+   ========================================================================== */
+
+.lesson-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.pager-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pager-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pager-btn.next {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+.pager-btn.next:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   토스트 & 폭죽 캔버스
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 90;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 80;
+}
+
+/* ==========================================================================
+   반응형 (태블릿 / 모바일)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .menu-toggle {
+    display: grid;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: var(--shadow-md);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close {
+    display: grid;
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 55;
+  }
+
+  .main-content {
+    padding: 18px 14px 48px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .lesson-title {
+    font-size: 1.38rem;
+  }
+
+  .sequencer-card {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .top-bar {
+    padding: 0 12px;
+  }
+
+  .progress-pill {
+    display: none;
+  }
+
+  .pill-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+}
