@@ -60,9 +60,15 @@
       <main class="main-content" id="mainContent">
         <div class="lesson-container">
           <!-- 레슨 헤더 -->
-          <div class="lesson-header">
-            <span class="lesson-badge" id="lessonBadge">입문</span>
-            <h1 class="lesson-title" id="lessonTitle">1. 첫 번째 비트 만들기</h1>
+          <div class="lesson-heading">
+            <div class="lesson-header">
+              <span class="lesson-badge" id="lessonBadge">입문</span>
+              <h1 class="lesson-title" id="lessonTitle">1. 첫 번째 비트 만들기</h1>
+            </div>
+            <div class="lesson-qr">
+              <img src="img/student-qr.png" alt="비트놀이터 접속용 QR 코드" width="328" height="328">
+              <button type="button" data-action="class-qr" onclick="QrDock.toggle()">학생용 QR</button>
+            </div>
           </div>
 
           <!-- 레슨 본문 설명 -->
@@ -388,5 +394,8 @@
   <script src="js/audioEngine.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/app.js"></script>
+  <script src="../qr-dock.js" data-mode="attach" data-theme="light"
+          data-title="비트놀이터" data-url="https://dallalan2277-lab.github.io/classroom-hub/beat-school/"
+          data-image="img/student-qr.png" defer></script>
 </body>
 </html>

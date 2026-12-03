@@ -326,6 +326,39 @@ body.board-mode .pad {
   gap: 18px;
 }
 
+.lesson-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-qr {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.lesson-qr img {
+  display: block;
+  width: 132px;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.lesson-qr button {
+  min-height: 44px;
+}
+
+.lesson-qr button:not(.qd-btn) {
+  display: none;
+}
+
+.lesson-qr button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .lesson-header {
   display: flex;
   align-items: center;
@@ -1573,5 +1606,28 @@ body.board-mode .pad {
   .pill-btn {
     padding: 6px 10px;
     font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 440px) {
+  :root {
+    --header-height: 96px;
+  }
+
+  .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 6px;
+  }
+
+  .top-bar-right {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title,
+  .lesson-title {
+    word-break: keep-all;
   }
 }

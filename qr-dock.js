@@ -6,6 +6,7 @@
  *   옵션: data-mode="bar"(기본, 상단 바 생성) | "attach"(기존 .topbar [data-action="class-qr"] 연결)
  *         data-theme="dark"(기본) | "light"
  *         data-pop-top="64" (확대 카드 top 위치 px)
+ *         data-image="img/student-qr.png" (data-url과 같은 주소를 담은 QR 이미지)
  */
 (function () {
   'use strict';
@@ -13,6 +14,7 @@
   var script = document.currentScript || document.querySelector('script[src*="qr-dock.js"]');
   var CFG = {
     url: (script && script.getAttribute('data-url')) || '',
+    image: (script && script.getAttribute('data-image')) || '',
     title: (script && script.getAttribute('data-title')) || '',
     mode: (script && script.getAttribute('data-mode')) || 'bar',
     theme: (script && script.getAttribute('data-theme')) || 'dark',
@@ -136,6 +138,15 @@
     if (state.renderedSize === sz && state.qrSlot.firstChild) return;
     state.renderedSize = sz;
     state.qrSlot.innerHTML = '';
+    if (CFG.image) {
+      var img = document.createElement('img');
+      img.src = CFG.image;
+      img.alt = '학생 접속용 QR 코드';
+      img.width = sz;
+      img.height = sz;
+      state.qrSlot.appendChild(img);
+      return;
+    }
     if (typeof window.QRCode === 'undefined') {
       state.qrSlot.innerHTML = '<div class="qd-qr-fail">QR 코드를 불러오지 못했어요.<br>아래 주소를 칠판에 적어 주세요.</div>';
       return;

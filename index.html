@@ -12,12 +12,37 @@ main{max-width:640px;margin:0 auto;padding:32px 16px}
 h1{font-size:24px;margin:0 0 6px}p{color:var(--muted);margin:0 0 20px}
 a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;color:inherit;text-decoration:none}
 a.card:hover{border-color:var(--accent)}a.card b{display:block;font-size:17px;margin-bottom:4px}a.card span{color:var(--muted);font-size:14px}
+.activity-qr{margin:0 0 26px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.activity-qr h2{margin:0 0 4px;font-size:20px}
+.activity-qr p{margin:0 0 16px;font-size:15px}
+.activity-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.activity-links a{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:12px;color:var(--accent);text-align:center;text-underline-offset:.2em}
+.activity-links a:hover{border-color:var(--accent)}
+.activity-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.activity-links img{display:block;width:100%;max-width:176px;height:auto}
+.activity-links small{color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
 <main>
   <h1>학습지 모음</h1>
   <p>선생님이 알려 준 학습지를 눌러 시작하세요.</p>
+  <section class="activity-qr" aria-labelledby="music-activities">
+    <h2 id="music-activities">음악 체험 바로 시작</h2>
+    <p>카메라로 QR을 찍거나 원하는 활동을 누르세요.</p>
+    <div class="activity-links">
+      <a href="beat-school/">
+        <img src="beat-school/img/student-qr.png" alt="" width="328" height="328">
+        <strong>비트놀이터</strong>
+        <small>드럼으로 리듬 만들기</small>
+      </a>
+      <a href="synth-guide/">
+        <img src="synth-guide/student-qr.png" alt="" width="328" height="328">
+        <strong>신디사이저 교실</strong>
+        <small>조절기 도움말과 자유 연주</small>
+      </a>
+    </div>
+  </section>
   <a class="card" href="kpop-history-plus/"><b>한국 대중음악사 · 개선판</b><span>일제강점기~K-POP 3차시 · 먼저 듣고 고르는 줄자 · 수업 모드</span></a>
   <a class="card" href="gugak-class/"><b>국악기 · 수업과 학습지</b><span>관악기·현악기·타악기 22종 2차시 · 장마다 종이 학습지 · 수업 모드</span></a>
   <a class="card" href="music-festival/"><b>사시사철 음악 축제 · 수업과 학습지</b><span>단계별 색·큰 번호 6장 · 티켓형 초대장·요약 정리 · 수업 모드</span></a>
