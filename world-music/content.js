@@ -19,7 +19,12 @@
     jambo: clip('mOw3FG3HmAU', '케냐의 노래', 15, 65, 'IFLC Tanzania · Sydney Opera House Live'),
     molihua: clip('LUnCaLHftLA', '중국의 노래', 0, 65, 'Taicang Youth Choir Live'),
     range: clip('hyg0CQrqE98', '미국의 노래', 8, 65, 'Kansas Tourism · Logan Mize Live'),
-    pokarekare: clip('4DsfVXh-H3w', '뉴질랜드의 노래', 10, 65, 'Hayley Westenra Live')
+    pokarekare: clip('4DsfVXh-H3w', '뉴질랜드의 노래', 10, 65, 'Hayley Westenra Live'),
+    // 보강 자료 영상
+    hakuna: clip('0MxulhivCvI', '라이온 킹 · 하쿠나 마타타', 86, 28, 'Disney · The Lion King (2019)'),
+    texasCattle: clip('0kbqrtnHLx4', '텍사스의 소 떼와 카우보이', 0, 98, 'HISTORY · America: Promised Land'),
+    texasRodeo: clip('sDBiBNpzMIg', '오늘날 텍사스의 로데오', 38, 214, 'Atlas Obscura x Travel Texas'),
+    hinemoa: clip('EBjMp42PoKU', '히네모아와 투타네카이', 40, 328, 'Te Papa · 뉴질랜드 국립박물관')
   };
   // 블라인드 소리 전용 원본(해설·박수 없이 악기 음색만 또렷한 구간)
   var SOLO_DIDG = clip('BvbSNhdvs8c', '소리', 0, 30, '');
@@ -273,11 +278,49 @@
   function songThought(id, name, vocab) {
     return writing('t-' + id, name + ' 생각 한 줄', '이 노래를 들으며 <b>가장 인상 깊었던 특징</b> 하나를 써요.', '위의 표현 칩을 눌러 문장에 넣거나 내 말로 자유롭게 써 봐요.', vocab);
   }
+  /* ---------- 2차시 노래 보강 자료 (접어 두고 필요할 때 펼침, 채점 없음) ---------- */
+  var EXTRA_HAKUNA = `<details class="more extra"><summary>보강 자료 · ‘하쿠나 마타타’는 무슨 뜻일까?</summary>
+      <div class="extra-body">
+        <p class="extra-lead">잠보 노래를 잘 들어 보면 <b>“하쿠나 마타타”</b>라는 말이 여러 번 나와요.</p>
+        <dl class="extra-word"><dt>하쿠나 마타타 <small>Hakuna matata · 스와힐리어</small></dt>
+          <dd><b>“걱정 없어요!”, “문제없어요!”</b><br><span class="word-split"><span><i>hakuna</i> = 없다</span><span><i>matata</i> = 걱정 · 골칫거리</span></span></dd></dl>
+        <p>케냐와 탄자니아 사람들이 “괜찮아, 걱정 마!” 하고 일상에서 자주 쓰는 말이에요. 잠보 노래에서는 멀리서 온 손님을 반기며 <b>“우리 나라에는 걱정이 없어요, 편히 쉬다 가세요!”</b> 하는 마음으로 불러요.</p>
+        <p>이 말은 디즈니 애니메이션 〈라이온 킹〉(1994)에서 미어캣 티몬과 멧돼지 품바가 아기 사자 심바에게 가르쳐 주는 노래 제목이 되면서 온 세계에 알려졌어요. 아래 영상은 2019년에 다시 만든 〈라이온 킹〉의 장면이에요.</p>
+        <div class="listen-grid">{vid:hakuna|28초 · 하쿠나 마타타가 걱정 없다는 뜻이라고 노래하는 부분}</div>
+        <div class="talk"><b>잠보와 견주기</b>두 노래에서 ‘하쿠나 마타타’는 어떤 기분으로 들리나요? 손님을 반기는 잠보와, 친구를 위로하는 라이온 킹을 견주어 짝에게 한 가지씩 말해 봐요.</div>
+      </div></details>`;
+  var EXTRA_TEXAS = `<details class="more extra"><summary>보강 자료 · 카우보이의 넓은 세계, 텍사스</summary>
+      <div class="extra-body">
+        <p class="extra-lead">〈언덕 위의 집〉이 그리는 <b>“들소와 사슴이 뛰노는 끝없는 들판”</b>은 어떤 곳일까요? 미국 남서부 텍사스로 떠나 봐요.</p>
+        <ul class="extra-facts">
+          <li><b>엄청나게 넓은 땅</b>텍사스는 미국에서 알래스카 다음으로 넓은 주예요. 한반도의 세 배쯤 되는 땅에 풀밭과 메마른 들판이 지평선까지 이어져요.</li>
+          <li><b>뿔이 긴 소, 롱혼</b>스페인 사람들이 들여온 소가 넓은 들판에서 퍼지며 뿔이 아주 긴 ‘롱혼’이 되었어요. 소를 돌보는 말 탄 일꾼을 ‘카우보이’라고 불러요. 말 타기와 밧줄 던지기 솜씨는 멕시코의 소몰이꾼 ‘바케로’에게서 이어받았어요.</li>
+          <li><b>몇 달 동안 걷는 소몰이 길</b>1860~1880년대 카우보이들은 수천 마리 소 떼를 몰고 텍사스에서 북쪽 캔자스의 기찻길 마을까지 몇 달 동안 걸었어요. 〈언덕 위의 집〉이 캔자스주의 노래인 것도 이 넓은 들판과 이어져 있어요.</li>
+          <li><b>모닥불 옆의 노래</b>밤이 되면 카우보이들은 모닥불 곁에서 노래를 부르며 쉬었어요. 그래서 카우보이 노래에는 넓은 하늘, 별, 말, 고향 집이 자주 나와요. 셋씩 흔들리는 박이 말 등에서 흔들리는 느낌과도 닮았지요.</li>
+        </ul>
+        <div class="listen-grid">{vid:texasCattle|약 1분 40초 · 텍사스 들판의 소 떼와 카우보이 (영어 해설·영어 자막)}</div>
+        <div class="talk"><b>들판을 떠올리며</b>영상 속 들판의 넓이와 하늘을 떠올리면서 〈언덕 위의 집〉을 다시 들어 봐요. 노래가 왜 서두르지 않고 여유롭게 흔들리는지 짝과 이야기해 봐요.</div>
+        <details class="more"><summary>더 알아보기 · 오늘날의 카우보이와 로데오</summary><p>로데오는 카우보이들이 말 타기와 소 다루기 솜씨를 겨루던 데서 시작한 경기예요. 지금도 텍사스 곳곳에서 열려요. 아래 영상은 말을 타고 통 세 개를 빠르게 돌아 나오는 ‘배럴 레이싱’을 처음 배워 보는 장면이에요.</p>{vid:texasRodeo|약 3분 30초 · 영어 해설·영어 자막}</details>
+      </div></details>`;
+  var EXTRA_LEGEND = `<details class="more extra"><summary>보강 자료 · 호수를 건넌 사랑, 히네모아와 투타네카이 이야기</summary>
+      <div class="extra-body">
+        <p class="extra-lead">포카레카레 아나는 1910년대 무렵 뉴질랜드에서 널리 퍼진 사랑 노래예요. 노래가 이 전설을 그대로 옮긴 것은 아니지만, <b>물결 건너 사랑하는 사람을 그리는 마음</b>이 닮아서 마오리의 유명한 사랑 이야기와 함께 자주 소개돼요. 뉴질랜드 로토루아 호수에 전해지는 이야기를 장면별로 들어 봐요.</p>
+        <ol class="legend">
+          <li><b>호수를 사이에 둔 두 사람</b><p>로토루아 호숫가 마을에는 추장의 딸 <b>히네모아</b>가 살았어요. 호수 한가운데 모코이아섬에는 청년 <b>투타네카이</b>가 살았지요. 두 사람은 서로 좋아했지만, 히네모아의 가족은 투타네카이의 집안이 낮다며 둘 사이를 반대했어요.</p></li>
+          <li><b>밤마다 물을 건너오는 피리 소리</b><p>투타네카이는 밤마다 섬 언덕에서 마오리 피리(코아우아우)를 불었어요. 바람을 타고 호수를 건너온 그 소리는 마치 <span class="say">“나 여기 있어요, 건너와요.”</span> 하고 부르는 것 같았어요.</p></li>
+          <li><b>사라진 카누</b><p>히네모아가 카누를 타고 갈까 봐, 가족들은 카누를 모두 물가 높이 끌어 올려 두었어요. 배를 띄울 수 없게 된 히네모아는 결심했어요. <span class="say">“그렇다면 헤엄쳐서 가겠어.”</span></p></li>
+          <li><b>어둠 속 3킬로미터</b><p>히네모아는 속이 빈 박(조롱박) 여러 개를 몸에 묶어 물에 뜨게 하고 깜깜한 밤 호수로 들어갔어요. 앞이 보이지 않을 때마다 멀리서 들리는 피리 소리를 길잡이 삼아 3킬로미터쯤을 헤엄쳤어요. 지치면 물 위로 솟은 곳을 붙잡고 숨을 골랐지요.</p></li>
+          <li><b>깨진 물동이의 비밀</b><p>섬에 닿은 히네모아는 차가워진 몸을 따뜻한 온천에 담갔어요. 그때 투타네카이의 심부름꾼이 물을 뜨러 오자, 히네모아는 남자 목소리를 흉내 내며 물동이를 깨뜨렸어요. 몇 번이나 물동이가 깨지자 화가 난 투타네카이가 직접 나왔다가, 그곳에서 히네모아를 만났어요.</p></li>
+          <li><b>호수를 건넌 사랑</b><p>다음 날 아침, 히네모아가 호수를 헤엄쳐 건너왔다는 이야기를 듣고 두 집안은 마침내 두 사람을 축복했어요. 그 용기는 지금도 로토루아에서 사랑 이야기로 전해져요.</p></li>
+        </ol>
+        <div class="listen-grid">{vid:hinemoa|약 5분 30초 · 마오리 피리 소리와 함께 듣는 영어 이야기 (영어 자막)}</div>
+        <div class="talk"><b>노래와 이어 듣기</b>이야기 속 히네모아의 마음을 떠올리며 포카레카레 아나를 다시 들어 봐요. 조금 느린 빠르기(Andantino)가 어떤 마음과 어울리는지 짝과 이야기해 봐요.</div>
+      </div></details>`;
   function songLesson(key, card, feel, opts) {
     opts = opts || {};
     return (opts.warmup ? '{warmup:' + key + '}' : '') +
       '{vid:' + key + '}{cue:' + key + '}<dl class="terms terms-one">' + card + '</dl>' +
-      (opts.more || '') + (opts.balance ? '{balance:' + opts.balance + '}' : '') +
+      (opts.more || '') + (opts.balance ? '{balance:' + opts.balance + '}' : '') + (opts.after || '') +
       '<div class="talk"><b>함께 느껴 보기</b>' + feel + '</div>';
   }
   var CHAPTERS = [
@@ -399,7 +442,7 @@
     {
       id: 'jambo', title: '잠보 · 케냐', time: '7분', task: '잠보 라이브를 보며 인사말과 리듬을 느껴요.',
       lead: '반갑게 손을 흔들며 건네는 인사의 리듬을 만나요.',
-      lesson: songLesson('jambo', '{term:잠보|케냐|스와힐리어로 인사를 나누는 노래예요. “잠보”는 “안녕하세요” 하고 건네는 인사말이에요. 빠르기말 Moderato는 보통 빠르게 부르라는 뜻이에요.|밝고 경쾌하게 인사를 주고받아요.}', '영상을 보며 “잠보” 인사말이 나올 때 짝과 가볍게 손을 흔들며 따라 흥얼거려 봐요.', { warmup: true }),
+      lesson: songLesson('jambo', '{term:잠보|케냐|스와힐리어로 인사를 나누는 노래예요. “잠보”는 “안녕하세요” 하고 건네는 인사말이에요. 빠르기말 Moderato는 보통 빠르게 부르라는 뜻이에요.|밝고 경쾌하게 인사를 주고받아요.}', '영상을 보며 “잠보” 인사말이 나올 때 짝과 가볍게 손을 흔들며 따라 흥얼거려 봐요.', { warmup: true, more: EXTRA_HAKUNA }),
       qs: [
         graded('w2-1', 'pick', '잠보', LANG, '스와힐리어', LANG_GROUP),
         graded('w2-2', 'radio', "'잠보'는 무슨 뜻일까요?", ['안녕하세요', '고마워요', '잘 가요'], '안녕하세요'),
@@ -419,7 +462,7 @@
     {
       id: 'range', title: '언덕 위의 집 · 미국', time: '7분', task: '들판을 떠올리며 3박자 흐름을 몸으로 느껴요.',
       lead: '노래의 흐름에 맞춰 어깨를 가볍게 흔들어 봐요.',
-      lesson: songLesson('range', '{term:언덕 위의 집|미국 · Home on the Range|19세기 미국 서부 개척 시대에 영어로 부르던 노래예요. 들소와 사슴이 뛰노는 넓은 들판의 집을 그려요. 셋씩 묶이는 3박 계통의 가락이 여유롭게 흔들려요. 빠르기말은 Moderato(보통 빠르게)예요.|셋을 세며 흔들리는 박을 느껴요.}', '영상을 들으며 “하나-둘-셋”에 맞춰 손이나 어깨를 옆으로 살며시 흔들어 봐요.', { more: '<details class="more"><summary>더 알아보기 · 캔자스주</summary><p>미국 캔자스주의 노래이기도 해요.</p></details>' }),
+      lesson: songLesson('range', '{term:언덕 위의 집|미국 · Home on the Range|19세기 미국 서부 개척 시대에 영어로 부르던 노래예요. 들소와 사슴이 뛰노는 넓은 들판의 집을 그려요. 셋씩 묶이는 3박 계통의 가락이 여유롭게 흔들려요. 빠르기말은 Moderato(보통 빠르게)예요.|셋을 세며 흔들리는 박을 느껴요.}', '영상을 들으며 “하나-둘-셋”에 맞춰 손이나 어깨를 옆으로 살며시 흔들어 봐요.', { more: EXTRA_TEXAS + '<details class="more"><summary>더 알아보기 · 캔자스주</summary><p>미국 캔자스주의 노래이기도 해요.</p></details>' }),
       qs: [
         graded('w2-5', 'pick', '언덕 위의 집', LANG, '영어', LANG_GROUP),
         graded('w2-6', 'radio', '15초 소리를 들으며 손으로 박을 세어 보고, <b>몇 박</b>씩 묶여 흐르는지 골라요.', ['2박', '3박', '4박'], '3박', null, 'quizRange'),
@@ -429,7 +472,7 @@
     {
       id: 'pokarekare', title: '포카레카레 아나 · 뉴질랜드', time: '7분', task: '빠르기말을 비교하며 그리운 감정을 감상해요.',
       lead: '물결 건너편에 마음을 전하는 목소리를 들어요.',
-      lesson: songLesson('pokarekare', '{term:포카레카레 아나|뉴질랜드 · Pokarekare Ana|뉴질랜드에서 널리 부르는 마오리어 사랑 노래예요. 거센 물결 너머에 있는 사랑하는 사람을 그리워해요. 네 곡 가운데 이 곡의 빠르기말만 Andantino(조금 느리게)예요.|물결 건너편의 사람을 떠올리며 조금 느리게 이어요.}', '앞의 세 곡(Moderato)과 다른 빠르기말 Andantino를 비교하며, 선율이 길게 이어지는 구간을 찾아 들어요.', { balance: 'pokarekare' }),
+      lesson: songLesson('pokarekare', '{term:포카레카레 아나|뉴질랜드 · Pokarekare Ana|뉴질랜드에서 널리 부르는 마오리어 사랑 노래예요. 거센 물결 너머에 있는 사랑하는 사람을 그리워해요. 네 곡 가운데 이 곡의 빠르기말만 Andantino(조금 느리게)예요.|물결 건너편의 사람을 떠올리며 조금 느리게 이어요.}', '앞의 세 곡(Moderato)과 다른 빠르기말 Andantino를 비교하며, 선율이 길게 이어지는 구간을 찾아 들어요.', { balance: 'pokarekare', after: EXTRA_LEGEND }),
       qs: [
         graded('w2-7', 'pick', '포카레카레 아나', LANG, '마오리어', LANG_GROUP),
         graded('w2-8', 'radio', '포카레카레 아나가 담은 마음은?', ['사랑하는 사람을 그리워하는 마음', '꽃을 자랑하는 마음', '손님을 맞이하는 반가움'], '사랑하는 사람을 그리워하는 마음'),

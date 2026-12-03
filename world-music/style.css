@@ -744,6 +744,32 @@ body.class-mode .cap-status { display: none; }
 .vid-play { background: var(--bg2); }
 
 /* ---------- A4 인쇄 ---------- */
+/* 2차시 노래 보강 자료 (잠보·언덕 위의 집·포카레카레 아나) */
+details.more.extra > summary { color: var(--acc2); font-size: 1rem; }
+details.more.extra > summary:hover { color: var(--text); }
+.extra-body { padding: 4px 0 8px; font-size: 1rem; line-height: 1.8; }
+.extra-body > p { margin: 0 0 1em; }
+.extra-body .extra-lead { font-family: var(--serif); font-size: 1.12rem; color: var(--text); }
+.extra-body .listen-grid { margin: 1.4em 0 0; }
+.extra-body details.more { margin-top: 1.6em; }
+.extra-word { margin: 0 0 1.2em; padding: 18px 22px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 10px; }
+.extra-word dt { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; line-height: 1.3; }
+.extra-word dt small { display: inline-block; margin-left: 6px; font-family: inherit; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.extra-word dd { margin: 8px 0 0; font-size: 1.05rem; }
+.word-split { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+.word-split > span { padding: 3px 12px; border-radius: 999px; background: var(--bg2); font-size: .9rem; color: var(--ink2); }
+.word-split i { font-style: normal; font-weight: 700; color: var(--text); }
+.extra-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.extra-facts li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; line-height: 1.75; }
+.extra-facts li b { display: block; margin-bottom: 4px; color: var(--text); font-size: 1.02rem; }
+.legend { list-style: none; margin: 1.4em 0 0; padding: 0; counter-reset: scene; }
+.legend li { counter-increment: scene; display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 2px 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+.legend li::before { content: counter(scene, decimal-leading-zero); grid-row: 1 / span 2; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; line-height: 1.1; color: var(--acc2); }
+.legend li > b { font-size: 1.08rem; color: var(--text); }
+.legend li > p { margin: 0; color: var(--ink2); line-height: 1.85; }
+.legend .say { font-family: var(--serif); font-weight: 700; color: var(--acc2); }
+@media (max-width: 760px) { .extra-facts { grid-template-columns: minmax(0, 1fr); } .legend li { grid-template-columns: 2.6em minmax(0, 1fr); } }
+
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; }
   html { font-size: 11pt; }
