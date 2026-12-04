@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우쿨렐레 손 모양 3D</title>
+<meta name="description" content="우쿨렐레 코드를 누르는 왼손 모양을 3D로 돌려 보며 익히는 연습 화면">
+<style>
+  :root{--bg:#f4f2ec;--card:#fff;--ink:#22261f;--muted:#5c6157;--line:#dcd8cc;--accent:#2f6b4f;--accent-ink:#fff;
+    --f1:#c0354e;--f2:#a95b00;--f3:#22704f;--f4:#3460c0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px 6px}
+  h1{margin:0;font-size:clamp(20px,3.4vw,28px);letter-spacing:-.02em}
+  header p{margin:0;color:var(--muted);font-size:15px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:8px 18px 18px;align-items:start}
+  @media (max-width:880px){main{grid-template-columns:1fr}}
+  .viewer{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  #stage{position:relative;width:100%;height:min(68vh,620px);min-height:340px;touch-action:none}
+  #stage canvas{display:block;width:100%;height:100%}
+  .labels{position:absolute;inset:0;pointer-events:none}
+  .chord-title{position:absolute;left:14px;top:10px;pointer-events:none}
+  .chord-title b{font-size:42px;line-height:1;letter-spacing:-.02em}
+  .chord-title span{display:block;color:var(--muted);font-size:14px}
+  .views{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .hint{position:absolute;left:12px;bottom:10px;right:12px;color:var(--muted);font-size:13px;pointer-events:none}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px}
+  button:hover{border-color:var(--accent)}
+  button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+  .legend i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:13px;margin-right:4px}
+  aside{display:grid;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .panel h2{margin:0 0 10px;font-size:20px;letter-spacing:-.01em}
+  .chords{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .chords button{font-weight:700;font-size:17px;padding:8px 4px}
+  .how{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+  .how li{display:flex;gap:8px;align-items:center}
+  .how i{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-style:normal;font-weight:700}
+  .how .open{background:#fff;color:var(--ink);border:2px solid var(--muted)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .play{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:10px}
+  .toggle input{width:20px;height:20px}
+  footer{padding:0 18px 20px;color:var(--muted);font-size:12.5px}
+  /* 3D 위 글자 */
+  .lbl-string{font-size:12px;font-weight:700;color:#2b2b2b;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .lbl-fret{font-size:12px;color:var(--muted);font-weight:700}
+  .lbl-finger{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .lbl-open{font-size:16px;font-weight:800;color:#2b2b2b;text-shadow:0 0 3px #fff}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:16px;background:rgba(244,242,236,.7)}
+  .loading[hidden]{display:none}
+  /* 2차: 코드 바꾸기 · 박자 연습 */
+  .left{display:grid;gap:14px;min-width:0}
+  .practice h2{margin-bottom:4px}
+  .practice .lead{margin:0 0 12px;color:var(--muted);font-size:15px}
+  .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:1100px){.pr-grid{grid-template-columns:1fr 1fr}.pr-grid>:last-child{grid-column:1/-1}}
+  @media (max-width:640px){.pr-grid{grid-template-columns:1fr}}
+  .practice h3{margin:0 0 8px;font-size:15px;color:var(--accent);letter-spacing:-.01em}
+  .pr-grid>section,.pr-grid>div{min-width:0}
+  .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+  .pick button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 11px;font-weight:700;transition:background .12s,border-color .12s}
+  .pick button:not([aria-pressed="true"]):hover{background:#f3f7f3}
+  .pick small{font-weight:500}
+  .pick small{font-size:12.5px;color:var(--muted)}
+  .pick button[aria-pressed="true"] small{color:#dfeee6}
+  .pick .mini{font-size:17px;letter-spacing:.04em;font-weight:700;white-space:nowrap}
+  #pats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  @media (max-width:480px){#pats{grid-template-columns:1fr}}
+  .custom{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf9f5}
+  .custom[hidden]{display:none}
+  .custom-add{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+  .custom-add button{padding:4px 2px;font-size:15px;font-weight:700;min-height:44px;white-space:nowrap}
+  .custom .row{margin-top:6px}
+  .bpm{display:flex;align-items:center;gap:8px}
+  .bpm button{width:44px;padding:0;font-size:20px;font-weight:700}
+  .bpm output{font-size:28px;font-weight:800;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+  #bpm{width:100%;accent-color:var(--accent);height:44px;margin:2px 0}
+  .bpm-say{font-size:13px;color:var(--muted);margin:0}
+  .pr-stage{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+  .track{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .track li{min-width:58px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;text-align:center;background:#faf9f5}
+  .track li b{font-size:20px}
+  .track li small{display:block;font-size:11px;color:var(--muted)}
+  .track li.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .track li.on small{color:#dfeee6}
+  .track .empty{border-style:dashed;color:var(--muted);font-size:14px}
+  .now{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px}
+  .now-next{font-size:20px}
+  .now-next b{font-size:30px}
+  .now-next .nx{margin-left:10px;font-size:17px;color:var(--muted)}
+  .now-next .ready{font-weight:800;color:var(--accent)}
+  .now .play{margin-left:auto;min-width:120px;font-size:17px}
+  .strum-row{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:6px;border-radius:14px;background:#f8f7f2;border:1px solid var(--line)}
+  .cell{display:grid;justify-items:center;padding:6px 0 4px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #e6e2d7;transition:background .06s,transform .06s}
+  .cell.off{background:transparent;box-shadow:none}
+  .cell .arrow{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.1}
+  .cell.d .arrow{color:var(--accent)}
+  .cell.u .arrow{color:#a95b00}
+  .cell.rest .arrow{color:#b9b5aa}
+  .cell .cnt{font-size:13px;color:var(--muted);font-weight:700}
+  .cell.on{background:#ffd55c;box-shadow:0 2px 8px rgba(169,120,0,.35);transform:translateY(-2px)}
+  @media (prefers-reduced-motion:reduce){.cell.on{transform:none}}
+  .pat-say{margin:0;color:var(--muted);font-size:14px}
+  .pr-status{margin:0;font-size:14px;color:var(--muted);min-height:1.5em}
+  button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header>
+  <h1>우쿨렐레 손 모양 3D</h1>
+  <p>코드를 고르면 왼손이 그 모양으로 움직여요. 끌어서 이리저리 돌려 보세요.</p>
+</header>
+<main>
+  <div class="left">
+  <section class="viewer" aria-label="3D 손 모양">
+    <div id="stage">
+      <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
+      <div class="views" role="group" aria-label="보는 방향">
+        <button type="button" data-view="front" aria-pressed="true">앞에서</button>
+        <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
+        <button type="button" data-view="close" aria-pressed="false">가까이</button>
+      </div>
+      <p class="hint">돌리기: 끌기 · 옮기기: 두 손가락(마우스 오른쪽) · 크게: 집기(휠)</p>
+      <div class="loading" id="loading">손 모양을 불러오는 중…</div>
+    </div>
+    <div class="pr-stage" role="region" aria-label="연습 진행">
+      <ol class="track" id="track" aria-label="진행 순서"></ol>
+      <div class="now">
+        <div class="now-next" id="nowNext"></div>
+        <button type="button" class="play" id="playBtn">▶ 시작</button>
+      </div>
+      <div class="strum-row" id="strumRow" aria-hidden="true"></div>
+      <p class="pat-say" id="patSay"></p>
+      <p class="pr-status" id="prStatus" aria-live="polite"></p>
+    </div>
+    <div class="legend" aria-label="손가락 번호">
+      <span><i style="background:var(--f1)">1</i>검지</span>
+      <span><i style="background:var(--f2)">2</i>중지</span>
+      <span><i style="background:var(--f3)">3</i>약지</span>
+      <span><i style="background:var(--f4)">4</i>새끼</span>
+      <span>○ 누르지 않는 줄</span>
+    </div>
+  </section>
+  <section class="panel practice" aria-labelledby="prH">
+    <h2 id="prH">코드 바꾸기 · 박자 연습</h2>
+    <p class="lead">진행·리듬·빠르기를 고르고 3D 화면 아래 <b>▶ 시작</b>을 누르세요. 손이 박에 맞춰 다음 코드로 옮겨 가요. 같이 쳐 보세요!</p>
+    <div class="pr-grid">
+      <div>
+        <h3>① 코드 진행</h3>
+        <div class="pick" id="progs" role="group" aria-label="코드 진행"></div>
+        <div class="custom" id="custom" hidden>
+          <div class="custom-add" id="customAdd" role="group" aria-label="진행에 코드 넣기"></div>
+          <div class="row"><button type="button" id="customBack">하나 지우기</button><button type="button" id="customClear">모두 지우기</button></div>
+        </div>
+      </div>
+      <div>
+        <h3>② 치는 리듬</h3>
+        <div class="pick" id="pats" role="group" aria-label="치는 리듬"></div>
+        <p class="bpm-say">↓ 내려치기 · ↑ 올려치기 · 쉼은 손만 움직여요</p>
+      </div>
+      <div>
+        <h3>③ 빠르기</h3>
+        <div class="bpm">
+          <button type="button" id="bpmDown" aria-label="5만큼 느리게">−</button>
+          <output id="bpmOut" for="bpm">70</output>
+          <button type="button" id="bpmUp" aria-label="5만큼 빠르게">＋</button>
+        </div>
+        <input type="range" id="bpm" min="40" max="140" step="1" value="70" aria-label="빠르기(1분에 몇 박)">
+        <p class="bpm-say">1분에 몇 박인지예요. 처음엔 60~70으로 천천히!</p>
+        <label class="toggle"><input type="checkbox" id="optChord" checked> 코드 소리 함께 듣기</label>
+        <label class="toggle"><input type="checkbox" id="optClick" checked> 똑딱(박자) 소리</label>
+        <label class="toggle"><input type="checkbox" id="optBars"> 한 코드를 2마디씩</label>
+      </div>
+    </div>
+  </section>
+  </div>
+  <aside>
+    <section class="panel">
+      <h2>코드 고르기</h2>
+      <div class="chords" id="chords" role="group" aria-label="코드"></div>
+    </section>
+    <section class="panel">
+      <h2>이렇게 눌러요</h2>
+      <ul class="how" id="how"></ul>
+      <div class="row">
+        <button type="button" class="play" id="strum">♪ 소리 듣기</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="markers" checked> 누르는 자리 번호 보이기</label>
+      <label class="toggle"><input type="checkbox" id="seethrough" checked> 손 반투명</label>
+    </section>
+  </aside>
+</main>
+<footer>
+  표준 조율(4번 줄부터 솔·도·미·라), 오른손잡이 기준, 콘서트 우쿨렐레 크기로 계산했어요.
+  3D 엔진 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>(MIT),
+  손 모형 <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a>(MIT, © 2019 Amazon).
+</footer>
+<!--APP-->
+</body>
+</html>
