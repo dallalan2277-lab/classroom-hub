@@ -511,6 +511,13 @@ function stepsToBool(indices, total = 16) {
       '전 세계 경기장에서 모두가 발을 구르고 박수를 치는 유명한 리듬 <strong>“쿵-쿵-짝! 쿵-쿵-짝!”</strong>(퀸의 ‘We Will Rock You’ 스타일)을 들어 본 적 있나요?',
       '아주 단순해 보이지만 엄청난 힘을 가진 리듬이에요! <strong>1박에서 킥을 두 번(“쿵-쿵”)</strong> 빠르게 밟고, <strong>2박에서 박수(“짝!”)</strong>를 한 번 쳐요. 그리고 3박과 4박에서도 똑같이 반복하면 완성된답니다. 직접 찍어서 만들어 볼까요?',
     ],
+    // 원곡 영상 (에이블톤 Learning Music "We Will Rock You" 쪽과 같은 영상·시작 초)
+    video: {
+      id: '-tJYN-eG1zk',
+      start: 5,
+      title: 'Queen – We Will Rock You (원곡)',
+      note: '원곡의 드럼 소리는 모두 몸으로 낸 소리예요. “쿵”은 나무 바닥을 발로 구른 소리, “짝”은 진짜 손뼉 소리랍니다.',
+    },
     keyPoint: '복잡한 악기가 없어도 킥 2번 + 박수 1번만으로 전 세계가 아는 명곡 비트를 만들 수 있어요.',
     teacherTip: '먼저 교실에서 발 구르기 2번 + 손뼉 1번으로 몸으로 쳐본 뒤, 그대로 화면의 격자에 옮겨 찍으면 리듬과 칸의 대응 관계를 완벽히 이해합니다.',
     mission: {
@@ -569,7 +576,15 @@ function stepsToBool(indices, total = 16) {
     paragraphs: [
       '지금까지는 주로 1·2·3·4 정박자에 맞춰 소리를 찍었어요. 그런데 최신 팝송이나 K-POP이 유독 <strong>통통 튀고 세련되게 들리는 이유</strong>는 바로 <strong>엇박자(당김음, Syncopation)</strong> 때문이에요!',
       '정박자(1, 5, 9, 13번째 칸)가 아닌 <strong>박자와 박자 사이의 빈칸</strong>에 킥이나 박수를 톡톡 넣어 보세요. 예상치 못한 타이밍에 소리가 나오면서 훨씬 춤추고 싶은 멋진 그루브가 생긴답니다!',
+      '대표적인 곡이 비욘세의 <strong>‘Single Ladies’</strong>예요. 아래 원곡을 먼저 들어 보고, 박자 사이에서 톡 튀어나오는 소리를 찾아보세요!',
     ],
+    // 원곡 영상 (에이블톤 Learning Music "Single Ladies" 쪽과 같은 영상)
+    video: {
+      id: '4m1EFMoRFvY',
+      start: 0,
+      title: 'Beyoncé – Single Ladies (Put a Ring on It) (원곡)',
+      note: '이 곡에는 하이햇이 없어요! 대신 박수가 반 박마다 꾸준히 울리고, 스네어는 박과 박 사이(엇박자)에 딱 한 번만 나와요. 귀 기울여 찾아보세요.',
+    },
     keyPoint: '정박자 사이의 작은 칸(엇박자)에 소리를 넣으면 리듬이 통통 튀며 힙해져요!',
     teacherTip: '박수가 정박(5, 13칸)뿐 아니라 사이 칸(8칸, 15칸 등)에 들어갈 때 느낌이 어떻게 달라지는지 들어보며, 아이들이 자유롭게 엇박자 칸을 탐험하게 해주세요.',
     mission: {

@@ -155,6 +155,7 @@
     lessonTitle: document.getElementById('lessonTitle'),
     lessonStory: document.getElementById('lessonStory'),
     keyPointText: document.getElementById('keyPointText'),
+    lessonVideo: document.getElementById('lessonVideo'),
     teacherTipBox: document.getElementById('teacherTipBox'),
     teacherTipText: document.getElementById('teacherTipText'),
 
@@ -631,6 +632,55 @@
      레슨 로드
      ======================================================================== */
 
+  // 명곡 비트 원곡 영상: 처음엔 썸네일만, 누르면 그 자리에서 유튜브(nocookie) 재생.
+  // 레슨을 바꾸면 iframe을 지워 소리도 함께 멈춘다.
+  function renderLessonVideo(video) {
+    const box = el.lessonVideo;
+    if (!box) return;
+    box.innerHTML = '';
+    box.classList.toggle('hidden', !video);
+    if (!video) return;
+
+    const params = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1' });
+    if (video.start) params.set('start', String(video.start));
+    const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.id)}?${params}`;
+
+    const head = document.createElement('div');
+    head.className = 'lesson-video-head';
+    head.innerHTML = '<span class="lesson-video-tag">🎧 원곡 듣기</span>';
+    const title = document.createElement('strong');
+    title.textContent = video.title;
+    head.appendChild(title);
+
+    const frame = document.createElement('div');
+    frame.className = 'lesson-video-frame';
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'lesson-video-play';
+    playBtn.setAttribute('aria-label', `${video.title} 영상 재생`);
+    playBtn.innerHTML = `<img src="https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg" alt="" loading="lazy"><span class="lesson-video-play-icon" aria-hidden="true">▶</span>`;
+    playBtn.addEventListener('click', () => {
+      // 드럼 머신과 원곡이 겹치지 않게 시퀀서를 멈춘다
+      audioEngine.stop();
+      syncPlayButton();
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = video.title;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+    });
+    frame.appendChild(playBtn);
+
+    box.append(head, frame);
+    if (video.note) {
+      const note = document.createElement('p');
+      note.className = 'lesson-video-note';
+      note.textContent = video.note;
+      box.appendChild(note);
+    }
+  }
+
   function loadLesson(index, options = {}) {
     if (index < 0 || index >= LESSONS.length) return;
     audioEngine.stop();
@@ -654,6 +704,7 @@
     el.lessonBadge.textContent = lesson.badge;
     el.lessonTitle.textContent = lesson.title;
     el.lessonStory.innerHTML = lesson.paragraphs.map((p) => `<p>${p}</p>`).join('');
+    renderLessonVideo(lesson.video);
     el.keyPointText.textContent = lesson.keyPoint;
     el.teacherTipText.textContent = lesson.teacherTip;
     el.teacherTipBox.classList.toggle('hidden', !state.teacherMode);

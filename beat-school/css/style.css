@@ -415,6 +415,102 @@ body.board-mode .pad {
   color: #0f172a;
 }
 
+/* 명곡 비트 원곡 영상 */
+.lesson-video {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+}
+
+.lesson-video-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.lesson-video-tag {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.lesson-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.lesson-video-frame iframe,
+.lesson-video-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lesson-video-play {
+  padding: 0;
+  cursor: pointer;
+  background: #0f172a;
+}
+
+.lesson-video-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.lesson-video-play:hover img,
+.lesson-video-play:focus-visible img {
+  opacity: 1;
+}
+
+.lesson-video-play:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.lesson-video-play-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.92);
+  color: #fff;
+  font-size: 1.6rem;
+  display: grid;
+  place-items: center;
+  padding-left: 5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.lesson-video-note {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
 .key-point {
   background: linear-gradient(135deg, #eff6ff, #f5f3ff);
   border: 1px solid #c7d2fe;
