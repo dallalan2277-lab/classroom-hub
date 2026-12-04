@@ -498,33 +498,19 @@
       el.sequencerGrid.appendChild(row);
     });
 
-    // 칸 이름표 (칸을 누르거나 마우스를 올리면 "킥 · 2박 첫째 칸 · 5번째 칸")
-    const tip = document.createElement('div');
-    tip.className = 'pad-tip';
-    tip.setAttribute('aria-hidden', 'true');
-    el.sequencerGrid.appendChild(tip);
     padTipStep = -1;
 
     decorateEarGrid();
     syncEarCheck();
   }
 
-  /* 칸 이름표 + 세로줄 번호 강조 */
-  const STEP_ORDINAL = ['첫째', '둘째', '셋째', '넷째'];
+  /* 누른 칸·마우스를 올린 칸의 세로줄 번호 강조 */
   let padTipStep = -1;
   let padTipTimer = null;
 
-  function stepWords(step) {
-    const bar = state.totalSteps === 32 ? `${Math.floor(step / 16) + 1}마디 ` : '';
-    const beat = Math.floor((step % 16) / 4) + 1;
-    return `${bar}${beat}박 ${STEP_ORDINAL[step % 4]} 칸 · ${step + 1}번째 칸`;
-  }
-
   function showPadTip(pad, autoHideMs = 0) {
-    const tip = el.sequencerGrid.querySelector('.pad-tip');
-    if (!tip || !pad) return;
+    if (!pad) return;
     const step = Number(pad.dataset.step);
-    const inst = INSTRUMENT_MAP[pad.dataset.inst];
     clearTimeout(padTipTimer);
     if (padTipStep !== step) {
       el.sequencerGrid.querySelectorAll('.col-hover').forEach((n) => n.classList.remove('col-hover'));
@@ -533,21 +519,11 @@
         .forEach((n) => n.classList.add('col-hover'));
       padTipStep = step;
     }
-    tip.textContent = `${inst ? inst.shortName : ''} · ${stepWords(step)}`;
-    tip.classList.add('show');
-    // 칸 바로 위 가운데에 두되, 격자 밖으로 나가지 않게 좌우를 맞춘다
-    const half = tip.offsetWidth / 2;
-    const gridW = el.sequencerGrid.scrollWidth;
-    const center = pad.offsetLeft + pad.offsetWidth / 2;
-    tip.style.left = `${Math.min(Math.max(center, half + 2), gridW - half - 2)}px`;
-    tip.style.top = `${pad.offsetTop - 6}px`;
     if (autoHideMs) padTipTimer = setTimeout(hidePadTip, autoHideMs);
   }
 
   function hidePadTip() {
     clearTimeout(padTipTimer);
-    const tip = el.sequencerGrid.querySelector('.pad-tip');
-    if (tip) tip.classList.remove('show');
     el.sequencerGrid.querySelectorAll('.col-hover').forEach((n) => n.classList.remove('col-hover'));
     padTipStep = -1;
   }
@@ -1444,7 +1420,7 @@
       state.isDragging = false;
     });
 
-    // 칸 이름표: 마우스는 올리면, 터치는 누르는 동안(떼고 1.5초 뒤 사라짐), 키보드는 칸에 가면 보인다
+    // 세로줄 번호 강조: 마우스는 올리면, 터치는 누르는 동안(떼고 1.5초 뒤 사라짐), 키보드는 칸에 가면 보인다
     let tipTouch = false;
     el.sequencerGrid.addEventListener('pointerover', (e) => {
       const pad = e.target.closest('.pad');

@@ -1389,34 +1389,9 @@ body.board-mode .pad {
   color: #fff;
 }
 
-.pad-tip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 5;
-  transform: translate(-50%, -100%);
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: #0f172a;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.1s;
-}
-
-.pad-tip.show {
-  opacity: 1;
-}
 
 body.board-mode .step-num {
   font-size: 0.95rem;
-}
-
-body.board-mode .pad-tip {
-  font-size: 1.05rem;
 }
 
 .row-label {
