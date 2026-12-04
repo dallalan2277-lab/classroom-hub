@@ -172,6 +172,17 @@ body.board-mode .pad {
   color: #fff;
 }
 
+.pill-btn.submit-pill {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.pill-btn.submit-pill:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* ==========================================================================
    레이아웃: 사이드바 + 메인
    ========================================================================== */

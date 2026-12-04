@@ -1114,8 +1114,71 @@
     });
   }
 
+  /* ========================================================================
+     학습지 허브 연결 (classroom.js): 제출 · 학생 바뀜 · 자리 비움
+     ======================================================================== */
+
+  function bindClassroom() {
+    const btn = document.getElementById('submitBtn');
+    const C = window.Classroom;
+    if (!btn) return;
+    if (!C) {
+      btn.hidden = true;
+      return;
+    }
+    let sending = false;
+    btn.addEventListener('click', async () => {
+      if (sending) return;
+      const missions = LESSONS.filter((l) => l.mission);
+      const done = missions.filter((l) => state.completedLessons.has(l.id));
+      const label = (l) => l.title.replace(/^\d+\.\s*/, '');
+      const answers = {};
+      missions.forEach((l) => {
+        answers[label(l)] = state.completedLessons.has(l.id) ? '완료' : '안 함';
+      });
+      sending = true;
+      btn.disabled = true;
+      try {
+        const res = await C.submit({
+          score: done.length,
+          total: missions.length,
+          wrong: missions.filter((l) => !state.completedLessons.has(l.id)).map(label),
+          answers,
+        });
+        if (res && res.ok) {
+          showToast(res.teacher ? '교사 모드라 기록은 보내지 않았어요.' : `📤 미션 ${done.length}/${missions.length}개를 선생님께 보냈어요!`);
+        } else {
+          showToast('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+        }
+      } catch {
+        showToast('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+      } finally {
+        sending = false;
+        btn.disabled = false;
+      }
+    });
+
+    // 다른 학생으로 바뀌면 이 기기의 미션 기록을 지우고 처음부터
+    document.addEventListener('classroom:switch', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      state.completedLessons = new Set();
+      loadLesson(0);
+    });
+
+    // 자리 비움이 생기면 연주를 멈춤
+    document.addEventListener('classroom:away', () => {
+      audioEngine.stop();
+      syncPlayButton();
+    });
+  }
+
   function init() {
     loadProgress();
+    bindClassroom();
     bindEvents();
     if (!tryLoadFromHash()) {
       loadLesson(0);
