@@ -398,6 +398,23 @@
     }
     el.sequencerGrid.appendChild(headerRow);
 
+    // 1-2) 칸 번호 행: 1~16(2마디면 32)까지, 박 첫 칸은 진하게. "5번째 칸" 같은 미션을 눈으로 바로 찾게 한다.
+    const numRow = document.createElement('div');
+    numRow.className = 'grid-header-row grid-num-row';
+    numRow.setAttribute('aria-hidden', 'true');
+    const numCorner = document.createElement('div');
+    numCorner.className = 'grid-corner grid-num-corner';
+    numCorner.textContent = '칸 번호';
+    numRow.appendChild(numCorner);
+    for (let s = 0; s < steps; s++) {
+      const num = document.createElement('div');
+      num.className = `step-num${s % 4 === 0 ? ' beat-start' : ''}`;
+      num.dataset.step = s;
+      num.textContent = s + 1;
+      numRow.appendChild(num);
+    }
+    el.sequencerGrid.appendChild(numRow);
+
     // 2) 악기별 행
     INSTRUMENTS.forEach((inst) => {
       if (!visibleIds.includes(inst.id)) return;
@@ -481,8 +498,58 @@
       el.sequencerGrid.appendChild(row);
     });
 
+    // 칸 이름표 (칸을 누르거나 마우스를 올리면 "킥 · 2박 첫째 칸 · 5번째 칸")
+    const tip = document.createElement('div');
+    tip.className = 'pad-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    el.sequencerGrid.appendChild(tip);
+    padTipStep = -1;
+
     decorateEarGrid();
     syncEarCheck();
+  }
+
+  /* 칸 이름표 + 세로줄 번호 강조 */
+  const STEP_ORDINAL = ['첫째', '둘째', '셋째', '넷째'];
+  let padTipStep = -1;
+  let padTipTimer = null;
+
+  function stepWords(step) {
+    const bar = state.totalSteps === 32 ? `${Math.floor(step / 16) + 1}마디 ` : '';
+    const beat = Math.floor((step % 16) / 4) + 1;
+    return `${bar}${beat}박 ${STEP_ORDINAL[step % 4]} 칸 · ${step + 1}번째 칸`;
+  }
+
+  function showPadTip(pad, autoHideMs = 0) {
+    const tip = el.sequencerGrid.querySelector('.pad-tip');
+    if (!tip || !pad) return;
+    const step = Number(pad.dataset.step);
+    const inst = INSTRUMENT_MAP[pad.dataset.inst];
+    clearTimeout(padTipTimer);
+    if (padTipStep !== step) {
+      el.sequencerGrid.querySelectorAll('.col-hover').forEach((n) => n.classList.remove('col-hover'));
+      el.sequencerGrid
+        .querySelectorAll(`.step-header[data-step="${step}"], .step-num[data-step="${step}"]`)
+        .forEach((n) => n.classList.add('col-hover'));
+      padTipStep = step;
+    }
+    tip.textContent = `${inst ? inst.shortName : ''} · ${stepWords(step)}`;
+    tip.classList.add('show');
+    // 칸 바로 위 가운데에 두되, 격자 밖으로 나가지 않게 좌우를 맞춘다
+    const half = tip.offsetWidth / 2;
+    const gridW = el.sequencerGrid.scrollWidth;
+    const center = pad.offsetLeft + pad.offsetWidth / 2;
+    tip.style.left = `${Math.min(Math.max(center, half + 2), gridW - half - 2)}px`;
+    tip.style.top = `${pad.offsetTop - 6}px`;
+    if (autoHideMs) padTipTimer = setTimeout(hidePadTip, autoHideMs);
+  }
+
+  function hidePadTip() {
+    clearTimeout(padTipTimer);
+    const tip = el.sequencerGrid.querySelector('.pad-tip');
+    if (tip) tip.classList.remove('show');
+    el.sequencerGrid.querySelectorAll('.col-hover').forEach((n) => n.classList.remove('col-hover'));
+    padTipStep = -1;
   }
 
   function setPadValue(instId, step, val, padEl, previewIfOn) {
@@ -1377,11 +1444,42 @@
       state.isDragging = false;
     });
 
+    // 칸 이름표: 마우스는 올리면, 터치는 누르는 동안(떼고 1.5초 뒤 사라짐), 키보드는 칸에 가면 보인다
+    let tipTouch = false;
+    el.sequencerGrid.addEventListener('pointerover', (e) => {
+      const pad = e.target.closest('.pad');
+      if (pad && (e.pointerType === 'mouse' || state.isDragging)) showPadTip(pad);
+    });
+    el.sequencerGrid.addEventListener('pointerdown', (e) => {
+      const pad = e.target.closest('.pad');
+      if (!pad) return;
+      tipTouch = e.pointerType !== 'mouse';
+      showPadTip(pad);
+    });
+    el.sequencerGrid.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') hidePadTip();
+    });
+    window.addEventListener('pointerup', () => {
+      if (tipTouch) {
+        tipTouch = false;
+        clearTimeout(padTipTimer);
+        padTipTimer = setTimeout(hidePadTip, 1500);
+      }
+    });
+    el.sequencerGrid.addEventListener('focusin', (e) => {
+      const pad = e.target.closest('.pad');
+      if (pad && pad.matches(':focus-visible')) showPadTip(pad);
+    });
+    el.sequencerGrid.addEventListener('focusout', (e) => {
+      if (e.target.closest('.pad') && !el.sequencerGrid.contains(e.relatedTarget)) hidePadTip();
+    });
+
     // 모바일 드래그 페인팅 보완 (pointermove로 터치 이동 중 칸 인식)
     el.sequencerGrid.addEventListener('pointermove', (e) => {
       if (!state.isDragging || e.pointerType === 'mouse') return;
       const target = document.elementFromPoint(e.clientX, e.clientY);
       if (target && target.classList.contains('pad')) {
+        showPadTip(target);
         const instId = target.dataset.inst;
         const step = Number(target.dataset.step);
         if (Boolean(state.pattern[instId][step]) !== state.dragValue) {
