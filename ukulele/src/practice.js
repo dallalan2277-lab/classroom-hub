@@ -1,6 +1,6 @@
 // 2차: 코드 바꾸기 · 박자(스트럼) 연습
 // 소리는 AudioContext 시계로 미리 예약하고(박이 흔들리지 않게), 화면은 그 시각이 되면 바꾼다.
-import { CHORDS, audio, strumAt, clickAt, silencePractice, warmChords } from './app.js';
+import { CHORDS, audio, strumAt, clickAt, brushAt, silencePractice, warmChords, strumSlot, strumStop } from './app.js';
 
 const byId = Object.fromEntries(CHORDS.map((c) => [c.id, c]));
 export const PROGRESSIONS = [
@@ -35,6 +35,8 @@ export function initPractice({ render, onStart }) {
     bars: saved.bars === 2 ? 2 : 1,
     chordSound: saved.chordSound ?? true,
     click: saved.click ?? true,
+    swing: saved.swing ?? false, // 통통 튀게(앞 칸 길게, 뒤 칸 짧게)
+    air: saved.air ?? false,     // 헛치기 칸에 '스윽' 소리
     custom: Array.isArray(saved.custom) ? saved.custom.filter((id) => byId[id]).slice(0, MAX_CUSTOM) : ['C', 'Am', 'F', 'G7'],
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 연습은 됨 */ } };
@@ -55,7 +57,7 @@ export function initPractice({ render, onStart }) {
   PATTERNS.forEach((p) => {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.id = p.id;
-    b.setAttribute('aria-label', `${p.name}: ${p.slots.map((s, i) => (s === 'D' ? '내려' : s === 'U' ? '올려' : '쉼')).join(' ')}`);
+    b.setAttribute('aria-label', `${p.name}: ${p.slots.map((s, i) => (s === 'D' ? '내려' : s === 'U' ? '올려' : '헛')).join(' ')}`);
     b.innerHTML = `<b>${p.name}</b><span class="mini" aria-hidden="true">${p.slots.map((s) => (s === 'D' ? '↓' : s === 'U' ? '↑' : '·')).join('')}</span>`;
     b.addEventListener('click', () => { st.pat = p.id; save(); paintPattern(); });
     patBox.appendChild(b);
@@ -90,6 +92,8 @@ export function initPractice({ render, onStart }) {
   bind('optChord', 'chordSound');
   bind('optClick', 'click');
   bind('optBars', 'bars', (on) => (on ? 2 : 1));
+  bind('optSwing', 'swing');
+  bind('optAir', 'air');
 
   // ── 리듬 줄(8칸) ──
   const row = $('strumRow');
@@ -98,7 +102,9 @@ export function initPractice({ render, onStart }) {
     pattern().slots.forEach((s, i) => {
       const cell = document.createElement('div');
       cell.className = `cell ${s ? s.toLowerCase() : 'rest'}${i % 2 ? ' off' : ''}`;
-      cell.innerHTML = `<span class="arrow" aria-hidden="true">${s === 'D' ? '↓' : s === 'U' ? '↑' : '·'}</span><span class="cnt">${COUNT[i] || '+'}</span>`;
+      // 쉬는 칸도 손은 흔들기 때문에(헛치기) 흐린 화살표와 '헛'을 보여 줌
+      const arrow = s === 'D' ? '↓' : s === 'U' ? '↑' : (i % 2 ? '↑' : '↓');
+      cell.innerHTML = `<span class="arrow" aria-hidden="true">${arrow}</span>${s ? '' : '<span class="air">헛</span>'}<span class="cnt">${COUNT[i] || '+'}</span>`;
       row.appendChild(cell);
     });
     $('patSay').textContent = `입으로: ${pattern().say}`;
@@ -133,18 +139,21 @@ export function initPractice({ render, onStart }) {
   const queue = []; // 화면 바꿀 일 {t, fn}
   const LOOK = 0.12;
   function eighth() { return 60 / st.bpm / 2; }
+  const slotLen = (s) => eighth() * (st.swing ? (((s % 2) + 2) % 2 === 0 ? 1.25 : 0.75) : 1);
   function schedule() {
     const ac = audio();
     const list = progChords();
     const slotsPerChord = 8 * st.bars;
     if (nextTime < ac.currentTime - 0.05) {
-      const behind = Math.ceil((ac.currentTime - nextTime) / eighth());
+      const behind = 2 * Math.ceil((ac.currentTime - nextTime) / (2 * eighth())); // 두 칸씩 건너뛰어 내려·올려 순서 유지
       nextTime += behind * eighth(); step += behind;
+      strumStop(); // 밀린 동안 예약된 손 동작은 버림
     }
     while (nextTime < ac.currentTime + LOOK) {
       const t = nextTime, s = step;
       if (s < 0) { // 준비: 한 마디 동안 박마다 똑
         const k = s + 8;
+        strumSlot(t, k % 2 === 0, false, slotLen(s), s === -1 && !!pattern().slots[0]); // 준비 동안 오른손은 줄에 안 닿게 흔들기만
         if (k % 2 === 0) {
           clickAt(t, k === 0);
           queue.push({ t, fn: () => { $('nowNext').innerHTML = `<span class="ready">준비 · ${SAY[k / 2]}</span>`; markCell(-1); } });
@@ -156,6 +165,8 @@ export function initPractice({ render, onStart }) {
         const dir = pattern().slots[slot];
         if (st.click && slot % 2 === 0) clickAt(t, slot === 0);
         if (st.chordSound && dir) strumAt(chord, t, dir === 'U' ? 'up' : 'down', slot === 0);
+        if (st.air && !dir) brushAt(t, slot % 2 === 0);
+        strumSlot(t, slot % 2 === 0, !!dir, slotLen(s), !!pattern().slots[(slot + 1) % 8]); // 오른손: 박마다 흔들고, 치는 칸에서만 줄에 닿음
         queue.push({ t, fn: () => {
           markCell(slot);
           if (inChord === 0) {
@@ -165,11 +176,11 @@ export function initPractice({ render, onStart }) {
         } });
         // 마디 마지막 반 박: 다음 코드로 손을 미리 옮김
         if (inChord === slotsPerChord - 1 && next !== chord) {
-          const dur = Math.max(160, Math.min(450, eighth() * 1000 * 0.95));
+          const dur = Math.max(160, Math.min(450, slotLen(s) * 1000 * 0.95));
           queue.push({ t, fn: () => render(next, dur) });
         }
       }
-      nextTime += eighth();
+      nextTime += slotLen(s);
       step++;
     }
   }
@@ -192,6 +203,7 @@ export function initPractice({ render, onStart }) {
     try { await ac.resume(); } catch { /* 소리 없이도 화면은 돎 */ }
     if (!playing) return;
     step = -8;
+    strumStop(); // 바로 전 '소리 듣기'로 예약된 손 동작 지우기
     nextTime = ac.currentTime + 0.15;
     queue.length = 0;
     schedule();
@@ -207,6 +219,7 @@ export function initPractice({ render, onStart }) {
     clearInterval(timer); cancelAnimationFrame(raf);
     queue.length = 0;
     silencePractice();
+    strumStop();
     title.setAttribute('aria-live', 'polite');
     markCell(-1); markTrack(-1);
     const b = $('playBtn');

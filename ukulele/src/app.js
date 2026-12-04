@@ -35,7 +35,6 @@ export const FINGER_COLORS = ['', '#c0354e', '#a95b00', '#22704f', '#3460c0'];
 
 // ── 악기 치수 ───────────────────────────────────────────────
 const SCALE = 0.38;            // 콘서트 우쿨렐레 줄 길이
-const FRETS = 15;
 const STR_Z_NUT = 0.0030, STR_Z_SADDLE = 0.0048;
 const NECK_BACK = -0.022;      // 목 뒷면
 const fretX = (n) => -SCALE * (1 - Math.pow(2, -n / 12));
@@ -73,12 +72,12 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 pmrem.dispose();
 scene.add(new THREE.HemisphereLight('#fff6ea', '#7a6a58', 0.7));
 const key = new THREE.DirectionalLight('#fff3e2', 2.0);
-key.position.set(0.25, 0.35, 0.8);
+key.position.set(0.13, 0.35, 0.8); key.target.position.set(-0.12, 0, 0); // 왼손·오른손 모두 그림자가 지게
 key.castShadow = true;
 const shadowSize = Math.min(innerWidth, innerHeight) < 600 ? 1024 : 2048; // 휴대폰은 가볍게
 key.shadow.mapSize.set(shadowSize, shadowSize);
-key.shadow.camera.left = -0.16; key.shadow.camera.right = 0.16;
-key.shadow.camera.top = 0.16; key.shadow.camera.bottom = -0.16;
+key.shadow.camera.left = -0.25; key.shadow.camera.right = 0.25;
+key.shadow.camera.top = 0.2; key.shadow.camera.bottom = -0.2;
 key.shadow.camera.near = 0.3; key.shadow.camera.far = 1.6;
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.0008; key.shadow.radius = 4;
 scene.add(key, key.target);
@@ -115,129 +114,28 @@ function woodMap(url, tileX, tileY, mats) {
 woodMap(IMG_BOARD, 0.16, 0.09, [woodDark, headWood]);
 woodMap(IMG_BODY, 0.15, 0.15, [woodTop]);
 woodMap(IMG_NECK, 0.11, 0.11, [neckWood]);
-const boardEnd = fretX(FRETS) - 0.006;
-
-function taper(x0, x1, h0, h1, depth, zTop, material) {
-  const s = new THREE.Shape();
-  s.moveTo(x0, -h0); s.lineTo(x1, -h1); s.lineTo(x1, h1); s.lineTo(x0, h0); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
-  const m = new THREE.Mesh(g, material);
-  m.position.z = zTop - depth;
-  uke.add(m);
-  return m;
-}
-// 지판과 목
-taper(0.004, boardEnd, boardHalf(0), boardHalf(boardEnd), 0.006, 0, woodDark).receiveShadow = true;
-{
-  const s = new THREE.Shape();
-  const h0 = boardHalf(0) - 0.001, h1 = boardHalf(fretX(14)) - 0.001;
-  s.moveTo(0.004, -h0); s.lineTo(fretX(14) - 0.02, -h1); s.lineTo(fretX(14) - 0.02, h1); s.lineTo(0.004, h0); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0035, bevelSegments: 4 });
-  const m = new THREE.Mesh(g, neckWood);
-  m.position.z = NECK_BACK + 0.004;
-  m.receiveShadow = true;
-  uke.add(m);
-}
-// 프렛
-for (let n = 1; n <= FRETS; n++) {
-  const x = fretX(n), h = boardHalf(x);
-  const f = new THREE.Mesh(new THREE.BoxGeometry(0.0016, h * 2, 0.0014), metal);
-  f.position.set(x, 0, 0.0007);
-  uke.add(f);
-}
-// 자리표 점(5·7·10·12프렛)
-for (const n of [5, 7, 10, 12]) {
-  const cx = (fretX(n - 1) + fretX(n)) / 2;
-  const ys = n === 12 ? [0.0094, -0.0094] : [0];
-  for (const y of ys) {
-    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.0004, 20), mat('#efe9dc', 0.4));
-    d.rotation.x = Math.PI / 2;
-    d.position.set(cx, y, 0.0002);
-    uke.add(d);
-  }
-}
-// 너트
-{
-  const nut = new THREE.Mesh(new THREE.BoxGeometry(0.004, boardHalf(0) * 2, 0.0036), mat('#f3efe4', 0.35));
-  nut.position.set(0.002, 0, -0.0002 + 0.0018);
-  uke.add(nut);
-}
-// 머리
-{
-  const s = new THREE.Shape();
-  s.moveTo(0.004, -0.019); s.lineTo(0.082, -0.026); s.quadraticCurveTo(0.09, 0, 0.082, 0.026); s.lineTo(0.004, 0.019); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.013, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 2 });
-  const m = new THREE.Mesh(g, headWood);
-  m.position.z = -0.016;
-  uke.add(m);
-  // 줄감개
-  [[0.030, 0.012], [0.058, 0.014], [0.030, -0.012], [0.058, -0.014]].forEach(([x, y]) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.012, 14), metal);
-    post.rotation.x = Math.PI / 2; post.position.set(x, y, 0.002);
-    uke.add(post);
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.005, 20), mat('#f1ede2', 0.4));
-    knob.rotation.x = Math.PI / 2; knob.position.set(x, y + Math.sign(y) * 0.000, -0.026);
-    uke.add(knob);
-  });
-}
-// 몸통(위·아래 둥근 부분을 부드럽게 이은 윤곽)
-const BODY_TOP = -0.006;
-{
-  const c1 = -0.285, r1 = 0.078, c2 = -0.425, r2 = 0.098, k = 0.035;
-  const xs0 = c1 + r1 - 0.0005, xs1 = c2 - r2 + 0.0005;
-  const half = (x) => {
-    const a = Math.sqrt(Math.max(0, r1 * r1 - (x - c1) ** 2));
-    const b = Math.sqrt(Math.max(0, r2 * r2 - (x - c2) ** 2));
-    // 부드러운 최댓값: 두 원이 만나는 허리를 V자 대신 둥글게 이음
-    const h = a > 0 && b > 0 ? Math.max(k - Math.abs(a - b), 0) / k : 0;
-    return Math.max(a, b) + h * h * k / 4;
+// 몸통·목·머리·프렛·줄받침은 Blender로 만든 모형(ukulele.glb). 좌표는 이 파일과 같음(너트 x=0, 지판 윗면 z=0).
+// 모형의 재질 이름이 위 재질 이름과 같아서, 불러온 뒤 이름대로 바꿔 끼운다.
+import UKE_GLB from './vendor/ukulele.glb';
+const BODY_TOP = -0.006; // 몸통 앞판 높이(줄 끝 높이 계산에 씀)
+const ukeMats = {
+  woodTop, woodDark, headWood, neckWood, binding, metal,
+  bone: mat('#f3efe4', 0.35), dot: mat('#efe9dc', 0.4), inside: mat('#1b120d', 0.9), bridgeWood: mat('#33211a', 0.55),
+};
+async function loadUke() {
+  const gltf = await new GLTFLoader().parseAsync(UKE_GLB.buffer.slice(UKE_GLB.byteOffset, UKE_GLB.byteOffset + UKE_GLB.byteLength), '');
+  // 내보낼 때 붙는 '.001' 같은 꼬리는 떼고 이름으로 찾음, 모르는 이름은 그대로 둠
+  const pick = (m) => {
+    const k = m && m.name ? m.name.replace(/(?:\.\d+)+$/, '') : '';
+    return Object.prototype.hasOwnProperty.call(ukeMats, k) ? ukeMats[k] : m;
   };
-  const s = new THREE.Shape();
-  const N = 80;
-  const top = [], bot = [];
-  for (let i = 0; i <= N; i++) {
-    const t = (1 - Math.cos(Math.PI * i / N)) / 2;
-    const x = xs0 + (xs1 - xs0) * t;
-    const h = Math.max(0.0005, half(x));
-    top.push([x, h]); bot.push([x, -h]);
-  }
-  s.moveTo(top[0][0], top[0][1]);
-  top.slice(1).forEach(([x, y]) => s.lineTo(x, y));
-  bot.reverse().forEach(([x, y]) => s.lineTo(x, y));
-  s.closePath();
-  const hole = new THREE.Path();
-  hole.absarc(-0.300, 0, 0.026, 0, Math.PI * 2, true);
-  s.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.070, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 3, curveSegments: 48 });
-  const body = new THREE.Mesh(g, [woodTop, neckWood]); // 앞·뒤판은 무늬 나무, 옆판은 마호가니
-  body.position.z = BODY_TOP - 0.003 - 0.070;
-  body.receiveShadow = true;
-  uke.add(body);
-  // 뒤판에는 구멍이 없다: 몸통을 통째로 뚫은 소리구멍의 뒤쪽을 같은 나무로 막음
-  {
-    const g2 = new THREE.CircleGeometry(0.0262, 48);
-    g2.rotateX(Math.PI); // 뒤쪽(-z)을 바라보게
-    g2.translate(-0.300, 0, 0);
-    const p = g2.attributes.position, uv = g2.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); // 뒤판 무늬와 같은 좌표로 이어지게
-    const backCap = new THREE.Mesh(g2, woodTop);
-    backCap.position.z = body.position.z - 0.003 - 0.0002;
-    uke.add(backCap);
-  }
-  // 소리구멍 둘레 장식 고리
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.0275, 0.0315, 64), binding);
-  ring.position.set(-0.300, 0, BODY_TOP + 0.0002);
-  uke.add(ring);
-  const inside = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.002, 40), mat('#1b120d', 0.9));
-  inside.rotation.x = Math.PI / 2; inside.position.set(-0.300, 0, BODY_TOP - 0.060);
-  uke.add(inside);
-  // 줄받침
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.060, 0.008), mat('#33211a', 0.55)); // 작은 상자라 나무결 그림은 안 입힘
-  bridge.position.set(-SCALE - 0.004, 0, BODY_TOP + 0.004);
-  uke.add(bridge);
-  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.0025, 0.048, 0.003), mat('#f3efe4', 0.35));
-  saddle.position.set(-SCALE, 0, BODY_TOP + 0.0095);
-  uke.add(saddle);
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(pick) : pick(o.material);
+    o.castShadow = true;
+    o.receiveShadow = true;
+  });
+  uke.add(gltf.scene);
 }
 // 줄
 const stringMeshes = [];
@@ -306,7 +204,8 @@ import HAND_GLB from './vendor/left.glb'; // WebXR Input Profiles generic-hand (
 const FINGERS = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
 const PH = ['phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const hand = { ready: false };
+const hand = { ready: false };  // 왼손: 코드를 누름
+const rhand = { ready: false }; // 오른손: 줄을 침. 같은 왼손 모형을 거울에 비춰(z 뒤집기) 만듦
 
 function basis(f, a) { // f: 손가락 방향, a: 새끼→검지 방향 → 정규 직교 기저
   const F = f.clone().normalize();
@@ -332,7 +231,7 @@ export function setHandSeeThrough(on) {
 }
 setHandSeeThrough(true);
 
-async function loadHand() {
+async function loadHandInto(h, mirror) {
   const gltf = await new GLTFLoader().parseAsync(HAND_GLB.buffer.slice(HAND_GLB.byteOffset, HAND_GLB.byteOffset + HAND_GLB.byteLength), '');
   const root = gltf.scene;
   root.updateMatrixWorld(true);
@@ -357,17 +256,23 @@ async function loadHand() {
   // 마디 길이
   const segLen = FINGERS.map((f) => [0, 1, 2].map((k) => P(`${f}-${PH[k]}`).distanceTo(P(`${f}-${PH[k + 1]}`))));
   // 손등 방향 = 뼈의 local +Y 인지 확인(굽는 방향의 반대)
-  const ip = bones['index-finger-phalanx-proximal'];
   const yIdx = V(0, 1, 0).applyQuaternion(rest['index-finger-phalanx-proximal'].q);
-  const curl = P('index-finger-tip').clone().sub(P('index-finger-phalanx-proximal'))
-    .sub(P('index-finger-phalanx-intermediate').clone().sub(P('index-finger-phalanx-proximal')).normalize()
-      .multiplyScalar(P('index-finger-tip').clone().sub(P('index-finger-phalanx-proximal')).dot(
-        P('index-finger-phalanx-intermediate').clone().sub(P('index-finger-phalanx-proximal')).normalize())));
+  const pp = P('index-finger-phalanx-proximal'), pt = P('index-finger-tip');
+  const ax = P('index-finger-phalanx-intermediate').clone().sub(pp).normalize();
+  const curl = pt.clone().sub(pp).sub(ax.clone().multiplyScalar(pt.clone().sub(pp).dot(ax)));
   const ySign = yIdx.dot(curl) < 0 ? 1 : -1; // 1이면 +Y = 손등
-  scene.add(root);
-  Object.assign(hand, { ready: true, root, bones, rest, mid, B0, segLen, ySign });
-  void ip;
+  // 손가락 뿌리가 손 가운데에서 새끼→검지 방향으로 얼마나 떨어졌는지(실제 손 모형 기준)
+  const B0t = B0.clone().transpose();
+  const slots = mcp.map((p) => p.clone().sub(mid).applyMatrix4(B0t).y);
+  // 거울 손: 이 묶음 안에서는 왼손처럼 자세를 잡고, 묶음을 z로 뒤집어 오른손으로 보이게 함
+  const holder = new THREE.Group();
+  if (mirror) holder.scale.z = -1;
+  holder.add(root);
+  scene.add(holder);
+  Object.assign(h, { ready: true, root, bones, rest, mid, B0, segLen, ySign, slots, mirror: !!mirror });
 }
+const loadHand = () => loadHandInto(hand, false);
+const loadRightHand = () => loadHandInto(rhand, true);
 
 // 평면 3마디 IK: 시작점 O에서 목표 T까지, 손바닥 쪽(palm)으로 굽힘. 끝 마디는 가운데 마디의 0.75배만큼 더 굽힘.
 function solveFinger(O, T, side, palm, L) {
@@ -405,57 +310,59 @@ function solveFinger(O, T, side, palm, L) {
   return { pts, dirs, backs };
 }
 
-function setBone(name, pos, dirMinusZ, yAxis) {
-  const b = hand.bones[name];
+function setBone(h, name, pos, dirMinusZ, yAxis) {
+  const b = h.bones[name];
   const Z = dirMinusZ.clone().normalize().negate();
-  let Y = yAxis.clone().sub(Z.clone().multiplyScalar(yAxis.dot(Z))).normalize().multiplyScalar(hand.ySign);
+  let Y = yAxis.clone().sub(Z.clone().multiplyScalar(yAxis.dot(Z))).normalize().multiplyScalar(h.ySign);
   const X = new THREE.Vector3().crossVectors(Y, Z);
   b.position.copy(pos);
   b.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
 }
 
-// 손 자세 계산: anchorX = 손가락 뿌리 가운데의 x, tips = 손가락별 끝 목표(4개)
-const HAND_A = V(1, 0, 0);              // 새끼→검지 = 머리 쪽
-const tune = { mcpY: -0.038, mcpZ: -0.016, fz: 1.2, curlMax: 2.1, dip: 0.75, idleY: 0.022, idleZ: 0.03 }; // 손가락 뿌리 줄의 높이·깊이, 손 기울기, 굽힘 한계, 쉬는 손가락 자리
-const handF = () => V(0, 1, tune.fz);   // 손가락이 뻗는 방향(위, 관객 쪽으로 fz만큼)
-function calcSlots() {
-  const R = basis(handF(), HAND_A).multiply(hand.B0.clone().transpose());
-  slotOffset = FINGERS.map((f) => hand.rest[`${f}-phalanx-proximal`].p.clone().sub(hand.mid).applyMatrix4(R).x);
-}
-
-function poseHand(anchorX, tips, thumbTarget) {
-  const { rest, mid, B0, segLen } = hand;
-  const B1 = basis(handF(), HAND_A);
+// 손 하나의 자세: anchor = 손가락 뿌리 가운데, F = 손가락이 뻗는 방향, A = 새끼→검지 방향,
+// tips = 손가락별 끝 목표(4개), thumbTarget = 엄지 끝이 향할 곳. 모두 장면(세계) 좌표로 받음.
+function poseHandGeneric(h, anchor0, F0, A0, tips0, thumb0) {
+  const L = (v) => (h.mirror ? V(v.x, v.y, -v.z) : v.clone()); // 세계 → 손 묶음 안 좌표
+  const anchor = L(anchor0), tips = tips0.map(L), thumbTarget = L(thumb0);
+  const B1 = basis(L(F0), L(A0));
+  const Fn = V().setFromMatrixColumn(B1, 0), An = V().setFromMatrixColumn(B1, 1);
+  const { rest, mid, B0, segLen } = h;
   const R = B1.clone().multiply(B0.clone().transpose());
   const Rq = new THREE.Quaternion().setFromRotationMatrix(R);
-  const anchor = V(anchorX, tune.mcpY, tune.mcpZ);
   const rig = (p) => p.clone().sub(mid).applyMatrix4(R).add(anchor);
   // 손목·손바닥뼈: 통째로 옮김
   for (const n of ['wrist', ...FINGERS.map((f) => `${f}-metacarpal`), 'thumb-metacarpal']) {
-    const b = hand.bones[n];
+    const b = h.bones[n];
     b.position.copy(rig(rest[n].p));
     b.quaternion.copy(Rq).multiply(rest[n].q);
   }
-  // 쉬는 자세에서 F0×A0 = 손바닥 쪽이므로 F×A 도 손바닥 쪽(지판을 향함)
-  const palm = new THREE.Vector3().crossVectors(handF().normalize(), HAND_A).normalize();
+  // 쉬는 자세에서 F0×A0 = 손바닥 쪽이므로 F×A 도 손바닥 쪽
+  const palm = new THREE.Vector3().crossVectors(Fn, An);
   FINGERS.forEach((f, i) => {
     const O = rig(rest[`${f}-phalanx-proximal`].p);
-    const s = solveFinger(O, tips[i], HAND_A, palm, segLen[i]);
-    for (let k = 0; k < 3; k++) setBone(`${f}-${PH[k]}`, s.pts[k], s.dirs[k], s.backs[k]);
-    setBone(`${f}-tip`, s.pts[3], s.dirs[2], s.backs[2]);
+    const s = solveFinger(O, tips[i], An, palm, segLen[i]);
+    for (let k = 0; k < 3; k++) setBone(h, `${f}-${PH[k]}`, s.pts[k], s.dirs[k], s.backs[k]);
+    setBone(h, `${f}-tip`, s.pts[3], s.dirs[2], s.backs[2]);
   });
-  // 엄지: 쉬는 모양 그대로, 손바닥뼈 마디를 중심으로 끝이 목 뒤 목표를 향하게 돌림
+  // 엄지: 쉬는 모양 그대로, 손바닥뼈 마디를 중심으로 끝이 목표를 향하게 돌림
   const tn = ['thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'];
   const base = rig(rest['thumb-metacarpal'].p);
   const tipNow = rig(rest['thumb-tip'].p);
   const turn = new THREE.Quaternion().setFromUnitVectors(tipNow.clone().sub(base).normalize(), thumbTarget.clone().sub(base).normalize());
-  const tb = hand.bones['thumb-metacarpal'];
-  tb.quaternion.premultiply(turn);
+  h.bones['thumb-metacarpal'].quaternion.premultiply(turn);
   for (const n of tn) {
-    const b = hand.bones[n];
+    const b = h.bones[n];
     b.position.copy(rig(rest[n].p).sub(base).applyQuaternion(turn).add(base));
     b.quaternion.copy(Rq).multiply(rest[n].q).premultiply(turn);
   }
+}
+
+// 왼손 자세: anchorX = 손가락 뿌리 가운데의 x
+const HAND_A = V(1, 0, 0);              // 새끼→검지 = 머리 쪽
+const tune = { mcpY: -0.038, mcpZ: -0.016, fz: 1.2, curlMax: 2.1, dip: 0.75, idleY: 0.001, idleZ: 0.012 }; // 손가락 뿌리 줄의 높이·깊이, 손 기울기, 굽힘 한계, 쉬는 손가락 자리(줄 위)
+const handF = () => V(0, 1, tune.fz);   // 손가락이 뻗는 방향(위, 관객 쪽으로 fz만큼)
+function poseHand(anchorX, tips, thumbTarget) {
+  poseHandGeneric(hand, V(anchorX, tune.mcpY, tune.mcpZ), handF(), HAND_A, tips, thumbTarget);
 }
 
 // 코드 → 목표 자세
@@ -467,23 +374,65 @@ function targetsFor(chord) {
     const f = chord.frets[si];
     const x = pressX(f);
     tips[fg - 1] = V(x, stringY(si, x) - 0.0010, stringZ(x) + 0.0062);
-    pressed.push({ fg, x });
+    pressed.push({ fg, x, f });
   });
   // 손 위치: 누르는 손가락이 자기 뿌리 바로 위에 오도록 평균
-  const slot = (fg) => slotOffset[fg - 1];
+  const slot = (fg) => hand.slots[fg - 1];
   let anchorX;
   if (pressed.length) anchorX = pressed.reduce((s, p) => s + (p.x - slot(p.fg)), 0) / pressed.length;
   else anchorX = pressX(1) - slot(1);
-  // 안 누르는 손가락은 줄 위에 살짝 띄움
+  // 한 손가락이 한 프렛을 맡음: 안 누르는 손가락은 자기 프렛 위에서 줄에 닿기 직전처럼 둥글게 대기
+  const base = pressed.length ? Math.max(1, Math.min(...pressed.map((p) => p.f - (p.fg - 1)))) : 1;
   for (let i = 0; i < 4; i++) {
     if (tips[i]) continue;
-    const x = anchorX + slot(i + 1) - 0.002;
-    tips[i] = V(x, tune.mcpY + tune.idleY - i * 0.003, tune.mcpZ + tune.idleZ);
+    const x = 0.5 * pressX(base + i) + 0.5 * (anchorX + slot(i + 1));
+    tips[i] = V(x, tune.idleY - i * 0.002, stringZ(x) + tune.idleZ);
   }
   const thumb = V(anchorX + slot(2) * 0.4 + 0.008, 0.002, NECK_BACK - 0.012);
   return { anchorX, tips, thumb };
 }
-let slotOffset = [0.03, 0.01, -0.01, -0.03];
+
+// ── 오른손(치기) ────────────────────────────────────────────
+// 치는 자리: 지판 끝 근처(14프렛쯤). 손은 박마다 쉬지 않고 위아래로 흔들고,
+// 치는 칸에서만 검지 손톱이 줄을 스침. 헛치기 칸은 줄에서 띄워 그냥 지나감.
+const STRUM_X = -0.222;
+const RH = { amp: 0.032, hitZ: 0.0088, airZ: 0.016, restY: 0.024, restLift: 0.02, tilt: 0.28 };
+const strokes = []; // 예약된 칸 {t, down, hit} (소리 시계 기준 시각)
+const rs = { y: RH.restY, lift: RH.restLift };
+// dur: 이 칸 길이(초), nextHit: 다음 칸에서 줄을 치는지. 다음 칸이 아직 예약 전이어도 손이 끊기지 않게 함께 받음
+export function strumSlot(t, down, hit, dur, nextHit = hit) { if (rhand.ready) strokes.push({ t, down, hit, dur, nextHit }); }
+export function strumStop() { strokes.length = 0; }
+const audioNow = () => (ctx ? ctx.currentTime : 0);
+function rightTarget(now) {
+  while (strokes.length > 1 && strokes[1].t <= now) strokes.shift();
+  const a = strokes[0];
+  if (!a || now < a.t) return null;
+  const end = strokes[1] ? strokes[1].t : a.t + (a.dur || 0);
+  if (now >= end || end - a.t > 1.5) { if (!strokes[1]) strokes.shift(); return null; }
+  const b = strokes[1] || { hit: a.nextHit };
+  const u = (now - a.t) / (end - a.t);
+  // a.t 에 줄 한가운데를 지나고, 내려치기면 아래로 갔다가 b.t 에 다시 한가운데로 올라옴
+  const y = (a.down ? -1 : 1) * RH.amp * Math.sin(Math.PI * u);
+  const la = a.hit ? 0 : RH.airZ, lb = b.hit ? 0 : RH.airZ;
+  const k = Math.min(1, Math.max(0, (u - 0.25) / 0.5));
+  return { y, lift: la + (lb - la) * k * k * (3 - 2 * k) };
+}
+function poseRight(dt, now = audioNow()) {
+  const tgt = rightTarget(now);
+  const goal = tgt || { y: RH.restY, lift: RH.restLift };
+  const k = 1 - Math.exp(-dt * (tgt ? 40 : 6));
+  rs.y += (goal.y - rs.y) * k;
+  rs.lift += (goal.lift - rs.lift) * k;
+  const F = V(0, -1, -0.55).normalize().applyAxisAngle(V(1, 0, 0), RH.tilt * (rs.y / RH.amp)); // 손목을 살짝 꺾음
+  const A = V(1, 0, 0);
+  const palm = new THREE.Vector3().crossVectors(F, A).negate(); // 거울 손이라 손바닥 = -(F×A): 줄 쪽
+  const P = V(STRUM_X, rs.y, RH.hitZ + rs.lift); // 검지 끝(줄을 스치는 자리)
+  const anchor = P.clone().addScaledVector(F, -0.042).addScaledVector(palm, -0.03).addScaledVector(A, -rhand.slots[0]);
+  const tips = rhand.slots.map((sl, i) => (i === 0 ? P
+    : anchor.clone().addScaledVector(A, sl).addScaledVector(F, 0.03 - i * 0.002).addScaledVector(palm, 0.03)));
+  const thumb = P.clone().addScaledVector(A, 0.016).addScaledVector(F, -0.018).addScaledVector(palm, -0.004);
+  poseHandGeneric(rhand, anchor, F, A, tips, thumb);
+}
 
 // ── 애니메이션 ──────────────────────────────────────────────
 let cur = null, from = null, to = null, t0 = 0;
@@ -528,11 +477,12 @@ const VIEWS = {
   front:  { pos: [-0.02, -0.02, 0.36], look: [-0.03, 0, 0] },
   player: { pos: [-0.06, 0.24, 0.13], look: [-0.03, 0, 0], up: [0, 0, 1] },
   close:  { pos: [-0.13, 0.07, 0.16], look: [-0.035, -0.01, 0] },
+  both:   { pos: [-0.10, -0.05, 0.62], look: [-0.12, 0, 0], fixed: true }, // 두 손이 다 보이게
 };
 let viewAnim = null;
 export function setView(name) {
   const v = VIEWS[name];
-  const ax = cur ? cur.anchorX + 0.005 : -0.03;
+  const ax = v.fixed ? v.look[0] : cur ? cur.anchorX + 0.005 : -0.03;
   const look = V(...v.look).setX(ax);
   const pos = V(...v.pos).setX(ax + (v.pos[0] - v.look[0]));
   viewAnim = { p0: camera.position.clone(), p1: pos, l0: controls.target.clone(), l1: look,
@@ -549,6 +499,7 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage);
 
+let lastNow = 0;
 function frame(now) {
   if (viewAnim) {
     let t = Math.min(1, (now - viewAnim.t0) / 600);
@@ -563,6 +514,8 @@ function frame(now) {
     cur = lerpPose(from, to, t);
     poseHand(cur.anchorX, cur.tips, cur.thumb);
   }
+  if (rhand.ready) poseRight(Math.min(0.05, (now - (lastNow || now)) / 1000));
+  lastNow = now;
   controls.update();
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
@@ -631,7 +584,12 @@ function pluck(midi, when, gain = 0.5, si = -1, toBus = false) {
 export function strum(chord) {
   audio();
   const now = ctx.currentTime + 0.03;
-  chord.frets.forEach((f, si) => pluck(STRINGS[si].midi + f, now + si * 0.045, 0.45, si));
+  const hit = now + 0.2; // 오른손이 위에서 내려와 줄에 닿는 때
+  if (!strokes.length || strokes[strokes.length - 1].t < ctx.currentTime) {
+    strumStop();
+    strumSlot(now - 0.2, false, false, 0.2 + hit - now, true); strumSlot(hit, true, true, 0.4, false); strumSlot(hit + 0.4, false, false, 0.4, false);
+  }
+  chord.frets.forEach((f, si) => pluck(STRINGS[si].midi + f, hit + si * 0.045, 0.45, si));
 }
 // 박자 연습용: 정해진 시각에 내려치기(down: 4번 줄→1번 줄) / 올려치기(1번 줄→4번 줄)
 export function strumAt(chord, when, dir = 'down', accent = false) {
@@ -640,6 +598,25 @@ export function strumAt(chord, when, dir = 'down', accent = false) {
   const gap = dir === 'up' ? 0.018 : 0.022;
   const gain = (dir === 'up' ? 0.26 : 0.36) * (accent ? 1.25 : 1);
   order.forEach((si, k) => pluck(STRINGS[si].midi + chord.frets[si], when + k * gap, gain, si, true));
+}
+// 헛치기 '스윽' 소리: 손이 줄 위를 스치듯 지나가는 작은 바람 소리
+let noiseBuf = null;
+export function brushAt(when, down = true) {
+  audio();
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noiseBuf;
+  f.type = 'bandpass'; f.frequency.value = down ? 2400 : 3200; f.Q.value = 0.8;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.05, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.1);
+  src.connect(f).connect(g).connect(out(true));
+  src.onended = () => g.disconnect();
+  src.start(when); src.stop(when + 0.12);
 }
 // 메트로놈 '똑' 소리
 export function clickAt(when, accent = false) {
@@ -666,8 +643,7 @@ export const ready = (async () => {
   const v = VIEWS.front;
   camera.position.set(...v.pos); controls.target.set(...v.look);
   requestAnimationFrame(frame);
-  await loadHand();
-  calcSlots(); // 손가락 뿌리 사이 간격(실제 손 모형 기준)
+  await Promise.all([loadUke(), loadHand(), loadRightHand()]);
   if (currentChord) goTo(currentChord);
   setView('front');
 })();
@@ -686,4 +662,4 @@ function checkAll() {
   }
   return res;
 }
-export const debug = { checkAll, calcSlots, goTo: (c) => goTo(c), tune, hand, scene, camera, controls, targetsFor, poseHand, fretX, pressX, stringY };
+export const debug = { checkAll, rhand, strokes, poseRight, strumSlot, strumStop, goTo: (c) => goTo(c), tune, hand, scene, camera, controls, targetsFor, poseHand, fretX, pressX, stringY };

@@ -23,6 +23,7 @@
   .chord-title b{font-size:42px;line-height:1;letter-spacing:-.02em}
   .chord-title span{display:block;color:var(--muted);font-size:14px}
   .views{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  @media (max-width:520px){.views{left:auto;max-width:calc(100% - 90px)}.views button{padding:6px 9px;font-size:14px}}
   .hint{position:absolute;left:12px;bottom:10px;right:12px;color:var(--muted);font-size:13px;pointer-events:none}
   button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px}
   button:hover{border-color:var(--accent)}
@@ -99,7 +100,10 @@
   .cell .arrow{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.1}
   .cell.d .arrow{color:var(--accent)}
   .cell.u .arrow{color:#a95b00}
-  .cell.rest .arrow{color:#b9b5aa}
+  .cell.rest .arrow{color:#8f8a7e}
+  .cell .air{font-size:11px;font-weight:700;color:var(--muted);line-height:1;margin-top:-2px}
+  .cell.rest{box-shadow:inset 0 0 0 1.5px #d9d4c7;background:repeating-linear-gradient(135deg,#fff 0 6px,#f6f4ee 6px 12px)}
+  .cell.rest.off{background:transparent;box-shadow:inset 0 0 0 1.5px #e3dfd3}
   .cell .cnt{font-size:13px;color:var(--muted);font-weight:700}
   .cell.on{background:#ffd55c;box-shadow:0 2px 8px rgba(169,120,0,.35);transform:translateY(-2px)}
   @media (prefers-reduced-motion:reduce){.cell.on{transform:none}}
@@ -111,7 +115,7 @@
 <body>
 <header>
   <h1>우쿨렐레 손 모양 3D</h1>
-  <p>코드를 고르면 왼손이 그 모양으로 움직여요. 끌어서 이리저리 돌려 보세요.</p>
+  <p>코드를 고르면 왼손이 그 모양으로 움직이고, 연습을 시작하면 오른손이 박자에 맞춰 줄을 쳐요. 끌어서 이리저리 돌려 보세요.</p>
 </header>
 <main>
   <div class="left">
@@ -119,6 +123,7 @@
     <div id="stage">
       <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
       <div class="views" role="group" aria-label="보는 방향">
+        <button type="button" data-view="both" aria-pressed="false">두 손</button>
         <button type="button" data-view="front" aria-pressed="true">앞에서</button>
         <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
         <button type="button" data-view="close" aria-pressed="false">가까이</button>
@@ -173,6 +178,8 @@
         <label class="toggle"><input type="checkbox" id="optChord" checked> 코드 소리 함께 듣기</label>
         <label class="toggle"><input type="checkbox" id="optClick" checked> 똑딱(박자) 소리</label>
         <label class="toggle"><input type="checkbox" id="optBars"> 한 코드를 2마디씩</label>
+        <label class="toggle"><input type="checkbox" id="optSwing"> 통통 튀게(스윙)</label>
+        <label class="toggle"><input type="checkbox" id="optAir"> 헛치기 소리(스윽)</label>
       </div>
     </div>
   </section>
