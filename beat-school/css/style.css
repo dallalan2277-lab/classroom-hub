@@ -587,6 +587,12 @@ body.board-mode .pad {
   transform: translate(-50%, -50%) scale(1.16);
 }
 
+/* 하이햇 이름표는 심벌즈를 가리지 않도록 오른쪽 위로 비켜 둔다 (중간 탐탐 이름표와도 겹치지 않게) */
+#hihatHotspot .hotspot-label {
+  left: 80%;
+  top: -55%;
+}
+
 .pedal-label {
   font-size: 0.74rem;
   padding: 3px 9px;
@@ -718,6 +724,12 @@ body.board-mode .pad {
   .hotspot-label {
     font-size: 0.66rem;
     padding: 2px 7px;
+  }
+
+  /* 좁은 화면: 하이햇 이름표를 더 위로 올려 중간 탐탐 이름표와 겹치지 않게 */
+  #hihatHotspot .hotspot-label {
+    left: 66%;
+    top: -130%;
   }
 }
 
