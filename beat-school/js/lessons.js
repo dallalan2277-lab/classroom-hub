@@ -1,5 +1,5 @@
 /**
- * 대한민국 아이들을 위한 10단계 인터랙티브 비트 학습 커리큘럼
+ * 대한민국 아이들을 위한 12단계 인터랙티브 비트 학습 커리큘럼
  * Ableton Learning Music - Beats 단원의 교육 흐름을 우리말과 초등·청소년 눈높이로 재구성했습니다.
  */
 
@@ -432,12 +432,97 @@ function stepsToBool(indices, total = 16) {
     ],
   },
 
-  // 7. 록과 하우스
+  // 7. 귀로 찾기: 사라진 소리 (복습 · 듣고 비교하기)
+  {
+    id: 'ear-missing',
+    number: 7,
+    shortTitle: '사라진 소리 찾기',
+    title: '7. 귀로 찾기: 사라진 소리',
+    badge: '귀로 듣기',
+    bpm: 92,
+    totalSteps: 16,
+    showTempoControl: false,
+    showInstrumentCards: false,
+    showBarGuide: false,
+    showPlaygroundTools: false,
+    visibleInstruments: ['closedHat', 'snare', 'kick'],
+    paragraphs: [
+      '이번에는 눈 대신 <strong>귀</strong>로 비트를 살펴볼 차례예요. 격자의 비트 표시는 답할 때까지 숨겨 두었어요.',
+      '<strong>원래 비트</strong>와 <strong>바뀐 비트</strong>를 번갈아 들어 보세요. 바뀐 비트에서는 소리 <strong>한 개</strong>가 사라졌어요. 격자 위 <strong>1 · 2 · 3 · 4 박자 불빛</strong>을 보며 몇 번째 박에서, 어떤 악기 소리가 사라졌는지 찾아보세요!',
+    ],
+    keyPoint: '박을 세면서 두 비트를 번갈아 들으면, 사라진 소리가 들려요.',
+    teacherTip: '처음 한 문제는 다 같이 박을 소리 내어 세며 칠판에서 풀어 보세요. 악기 이름 오른쪽 🔊 버튼으로 한 악기만 꺼 두고 들으면 찾기가 쉬워진다는 것도 알려 주세요.',
+    ear: {
+      type: 'missing',
+      rounds: [
+        {
+          pattern: makePattern({ closedHat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12], kick: [0, 8] }),
+          remove: { inst: 'snare', step: 12 },
+        },
+        {
+          pattern: makePattern({ closedHat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12], kick: [0, 8] }),
+          remove: { inst: 'kick', step: 8 },
+        },
+        {
+          pattern: makePattern({ closedHat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12], kick: [0, 6, 8] }),
+          remove: { inst: 'kick', step: 6 },
+        },
+        {
+          pattern: makePattern({ closedHat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12], kick: [0, 8] }),
+          remove: { inst: 'closedHat', step: 10 },
+        },
+      ],
+    },
+    mission: {
+      title: '미션: 사라진 소리 4문제 풀기',
+      description: '네 문제를 끝까지 풀면 미션 완료예요. 틀려도 정답을 확인하고 다음 문제로 넘어갈 수 있어요.',
+      check: () => ({ passed: false, message: '위쪽 활동 상자에서 문제를 풀어 주세요.' }),
+    },
+    initialPattern: emptyPattern(16),
+  },
+
+  // 8. 귀로 비트 따라 만들기 (복습 · 듣고 그대로 찍기)
+  {
+    id: 'ear-copy',
+    number: 8,
+    shortTitle: '귀로 따라 만들기',
+    title: '8. 귀로 비트 따라 만들기',
+    badge: '귀로 듣기',
+    bpm: 88,
+    totalSteps: 16,
+    showTempoControl: false,
+    showInstrumentCards: false,
+    showBarGuide: false,
+    showPlaygroundTools: false,
+    visibleInstruments: ['closedHat', 'snare', 'kick'],
+    paragraphs: [
+      '이번에는 정답 칸이 보이지 않아요. <strong>문제 비트</strong>를 잘 듣고, 아래 빈 격자에 <strong>똑같이</strong> 찍어 보세요.',
+      '<strong>내 비트</strong> 버튼으로 내가 만든 비트와 번갈아 들으며 다른 곳을 찾으면 돼요. 다 됐다고 생각하면 <strong>확인하기</strong>를 누르세요. 틀린 칸은 “3박 킥”처럼 말로 알려 줄게요.',
+    ],
+    keyPoint: '킥(쿵) → 스네어(딱) → 하이햇(츠) 순서로 한 악기씩 들으면 쉬워요.',
+    teacherTip: '킥만 먼저 찾고, 다음에 스네어, 마지막에 하이햇을 찾게 하면 어려워하는 학생도 따라옵니다. 첫 확인에서는 빠진 칸의 줄과 개수만, 두 번째 확인부터는 정확한 박까지 알려 줍니다.',
+    ear: {
+      type: 'copy',
+      rounds: [
+        { pattern: makePattern({ snare: [4, 12], kick: [0, 8] }) },
+        { pattern: makePattern({ closedHat: [0, 4, 8, 12], snare: [4, 12], kick: [0, 8, 10] }) },
+        { pattern: makePattern({ closedHat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12], kick: [0, 6, 10] }) },
+      ],
+    },
+    mission: {
+      title: '미션: 들은 비트 3개 똑같이 만들기',
+      description: '세 문제를 모두 맞히면 미션 완료예요. 몇 번이든 고쳐서 다시 확인할 수 있어요.',
+      check: () => ({ passed: false, message: '위쪽 활동 상자에서 확인해 주세요.' }),
+    },
+    initialPattern: emptyPattern(16),
+  },
+
+  // 9. 록과 하우스
   {
     id: 'rock-and-house',
-    number: 7,
+    number: 9,
     shortTitle: '록과 하우스',
-    title: '7. 두 가지 대표 비트: 록 vs 하우스',
+    title: '9. 두 가지 대표 비트: 록 vs 하우스',
     badge: '비교 학습',
     bpm: 120,
     totalSteps: 16,
@@ -496,9 +581,9 @@ function stepsToBool(indices, total = 16) {
   // 8. 유명한 비트 ① "We Will Rock You" 스타일
   {
     id: 'we-will-rock-you',
-    number: 8,
+    number: 10,
     shortTitle: '명곡 비트 ① 쿵쿵짝',
-    title: '8. 전설의 리듬 따라 만들기: “쿵-쿵-짝!”',
+    title: '10. 전설의 리듬 따라 만들기: “쿵-쿵-짝!”',
     badge: '도전 1',
     bpm: 84,
     totalSteps: 16,
@@ -562,9 +647,9 @@ function stepsToBool(indices, total = 16) {
   // 9. 유명한 비트 ② 엇박자 팝 리듬 (Single Ladies 스타일 개념)
   {
     id: 'syncopation-pop',
-    number: 9,
+    number: 11,
     shortTitle: '명곡 비트 ② 엇박자 팝',
-    title: '9. 통통 튀는 팝 리듬: 엇박자의 마법',
+    title: '11. 통통 튀는 팝 리듬: 엇박자의 마법',
     badge: '도전 2',
     bpm: 97,
     totalSteps: 16,
@@ -638,9 +723,9 @@ function stepsToBool(indices, total = 16) {
   // 10. 나만의 비트 놀이터 (종합 스튜디오)
   {
     id: 'playground',
-    number: 10,
+    number: 12,
     shortTitle: '비트 놀이터 (스튜디오)',
-    title: '10. 나만의 비트 놀이터 🎉',
+    title: '12. 나만의 비트 놀이터 🎉',
     badge: '자유 창작',
     bpm: 114,
     totalSteps: 16,

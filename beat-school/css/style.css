@@ -1477,6 +1477,383 @@ body.board-mode .pad {
   color: var(--text-muted);
 }
 
+.pad:disabled {
+  cursor: default;
+}
+
+.pad:disabled:not(.ear-gone):hover {
+  border-color: transparent;
+  transform: none;
+}
+
+/* 귀로 듣기: 격자 표시 (색 + 기호 + 점선, 색만으로 구분하지 않음) */
+.pad.ear-ok::after {
+  content: "✓";
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.6);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+.pad.ear-extra {
+  background: repeating-linear-gradient(45deg, #fecaca 0 5px, #fff 5px 10px);
+  border: 2.5px solid var(--danger);
+  box-shadow: none;
+}
+
+.pad.ear-extra::after {
+  content: "✕";
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--danger);
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+.pad.ear-miss {
+  background: #fff;
+  border: 2.5px dashed #b45309;
+}
+
+.pad.ear-miss::after {
+  content: "?";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #b45309;
+  font-weight: 900;
+}
+
+.pad.ear-gone {
+  background: #fff;
+  border: 2.5px dashed var(--danger);
+}
+
+.pad.ear-gone::after {
+  content: "✕";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--danger);
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+/* 귀로 듣기 활동에서는 원래 재생 버튼 대신 패널의 두 버튼으로 듣는다 */
+.sequencer-card.ear-mode #playBtn {
+  display: none;
+}
+
+.sequencer-card.ear-missing #clearBtn,
+.sequencer-card.ear-missing .grid-footnote {
+  display: none;
+}
+
+/* ==========================================================================
+   귀로 듣기 패널 (사라진 소리 찾기 · 귀로 따라 만들기)
+   ========================================================================== */
+
+.ear-panel {
+  background: var(--surface);
+  border: 2px solid #c7d2fe;
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 14px;
+}
+
+.ear-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  font-size: 1.05rem;
+}
+
+.ear-tag {
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ear-done-note {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.ear-instr {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.ear-play-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ear-play {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.08s;
+}
+
+.ear-play:hover {
+  border-color: #94a3b8;
+}
+
+.ear-play:active {
+  transform: scale(0.98);
+}
+
+.ear-play-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1rem;
+  background: var(--primary);
+}
+
+.ear-play-b .ear-play-icon,
+.ear-play-mine .ear-play-icon {
+  background: var(--accent);
+}
+
+.ear-play-text {
+  display: grid;
+  gap: 1px;
+}
+
+.ear-play-text strong {
+  font-size: 1.02rem;
+}
+
+.ear-play-text small {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ear-play.playing {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ear-play-b.playing,
+.ear-play-mine.playing {
+  border-color: var(--accent);
+  background: #ffedd5;
+}
+
+.ear-play.playing .ear-play-text small {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.ear-choices {
+  display: grid;
+  gap: 12px;
+}
+
+.ear-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ear-choice legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ear-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.ear-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.ear-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.ear-chip:hover span {
+  border-color: #94a3b8;
+}
+
+.ear-chip input:checked + span {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.ear-chip input:checked + span::before {
+  content: "✓";
+}
+
+.ear-chip input:focus-visible + span {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.ear-chip input:disabled + span {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.ear-chip input:checked:disabled + span {
+  opacity: 1;
+}
+
+.ear-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.ear-btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ear-btn.primary {
+  border-color: transparent;
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.24);
+}
+
+.ear-btn:disabled {
+  cursor: not-allowed;
+  background: #e2e8f0;
+  color: #64748b;
+  box-shadow: none;
+}
+
+.ear-btn:focus-visible,
+.ear-play:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.ear-hint {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.ear-feedback {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.ear-feedback.ok {
+  background: var(--success-soft);
+  color: #166534;
+}
+
+.ear-feedback.retry {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ear-feedback-sub,
+.ear-line {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.ear-gone-key {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border: 2px dashed var(--danger);
+  border-radius: 4px;
+  color: var(--danger);
+  font-weight: 900;
+  background: #fff;
+}
+
+body.board-mode .ear-panel {
+  font-size: 1.1rem;
+}
+
+body.board-mode .ear-play {
+  min-height: 76px;
+}
+
+@media (max-width: 560px) {
+  .ear-panel {
+    padding: 14px;
+  }
+
+  .ear-play-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ==========================================================================
    미션 카드
    ========================================================================== */
@@ -1749,4 +2126,21 @@ body.board-mode .pad {
   .lesson-title {
     word-break: keep-all;
   }
+}
+
+/* 화면 읽기 프로그램에만 들리는 알림 칸 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ear-btn.primary:not(:disabled) {
+  background: #15803d;
 }

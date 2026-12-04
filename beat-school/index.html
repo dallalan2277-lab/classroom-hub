@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>비트 놀이터 | 우리말 음악 비트 교실</title>
   <meta name="description" content="대한민국 아이들을 위한 무료 체험형 드럼 비트 학습 사이트. 브라우저에서 직접 두드리며 리듬, 템포, 백비트, 마디를 쉽고 재미있게 배워요." />
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
   <!-- 학습지 허브 연결: 학번·이름 받기, 자리 비움 감지, 제출 (앱 코드보다 먼저) -->
   <script src="../classroom.js" data-ws="beat-school" data-title="비트 놀이터"></script>
 </head>
@@ -28,7 +28,7 @@
 
       <div class="top-bar-right">
         <div class="progress-pill" id="progressPill" title="완료한 미션 수">
-          ⭐ 미션 <span id="progressCount">0</span> / <span id="progressTotal">9</span>
+          ⭐ 미션 <span id="progressCount">0</span> / <span id="progressTotal">11</span>
         </div>
         <button class="pill-btn submit-pill" id="submitBtn" type="button" title="완료한 미션을 선생님께 보내기">
           📤 선생님께 보내기
@@ -292,8 +292,12 @@
             </div>
           </section>
 
+          <!-- 7·8번 귀로 듣기 활동 (사라진 소리 찾기 · 귀로 따라 만들기) -->
+          <section class="ear-panel hidden" id="earPanel" aria-label="귀로 듣기 활동"></section>
+          <div class="sr-only" id="earLive" role="status" aria-live="polite"></div>
+
           <!-- 인터랙티브 드럼 시퀀서 카드 -->
-          <section class="sequencer-card" aria-label="드럼 머신 시퀀서">
+          <section class="sequencer-card" id="sequencerCard" aria-label="드럼 머신 시퀀서">
             <!-- 상단 컨트롤 바 -->
             <div class="seq-toolbar">
               <div class="seq-toolbar-left">
@@ -332,7 +336,7 @@
               </div>
             </div>
 
-            <!-- 10번 놀이터 전용 추가 도구 바 -->
+            <!-- 12번 놀이터 전용 추가 도구 바 -->
             <div class="playground-bar hidden" id="playgroundBar">
               <div class="playground-group">
                 <span class="playground-label">마디 길이</span>
@@ -400,8 +404,8 @@
   <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
 
   <script src="js/audioEngine.js"></script>
-  <script src="js/lessons.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/lessons.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
   <script src="../qr-dock.js" data-mode="attach" data-theme="light"
           data-title="비트놀이터" data-url="https://dallalan2277-lab.github.io/classroom-hub/beat-school/"
           data-image="img/student-qr.png" defer></script>

@@ -1,6 +1,6 @@
 /**
  * 비트 놀이터 메인 앱 컨트롤러
- * - 10단계 레슨 전환 및 진행률 저장 (localStorage)
+ * - 12단계 레슨 전환 및 진행률 저장 (localStorage)
  * - 인터랙티브 드럼 시퀀서 + 포인터 드래그 페인팅 (PC / 태블릿 / 전자칠판)
  * - 1·2·3·4 박자 실시간 시각화
  * - 미션 자동 검사 + 축하 폭죽 애니메이션
@@ -197,6 +197,8 @@
     shareLinkBtn: document.getElementById('shareLinkBtn'),
 
     presetBar: document.getElementById('presetBar'),
+    sequencerCard: document.getElementById('sequencerCard'),
+    earPanel: document.getElementById('earPanel'),
     sequencerGrid: document.getElementById('sequencerGrid'),
 
     missionCard: document.getElementById('missionCard'),
@@ -460,6 +462,12 @@
           setPadValue(inst.id, s, state.dragValue, pad, true);
         });
 
+        // 키보드(Enter·Space)로 누른 칸도 켜고 끈다 (마우스·터치는 위 pointerdown이 처리)
+        pad.addEventListener('click', (e) => {
+          if (e.detail !== 0) return;
+          setPadValue(inst.id, s, !state.pattern[inst.id][s], pad, true);
+        });
+
         pad.addEventListener('pointerenter', () => {
           if (!state.isDragging) return;
           if (Boolean(state.pattern[inst.id][s]) !== state.dragValue) {
@@ -472,9 +480,14 @@
 
       el.sequencerGrid.appendChild(row);
     });
+
+    decorateEarGrid();
+    syncEarCheck();
   }
 
   function setPadValue(instId, step, val, padEl, previewIfOn) {
+    if (earGridLocked()) return;
+    clearEarMarks();
     state.pattern[instId][step] = val;
     if (padEl) {
       padEl.classList.toggle('active', val);
@@ -483,6 +496,7 @@
     if (val && previewIfOn && !audioEngine.isPlaying) {
       audioEngine.triggerPreview(instId);
     }
+    syncEarCheck();
   }
 
   /* ========================================================================
@@ -609,7 +623,7 @@
     });
 
     // 시퀀서 재생에 맞춰 실제 드럼 세트 실시간 연주 애니메이션
-    if (state.showDrumKit && Array.isArray(fired)) {
+    if (state.showDrumKit && Array.isArray(fired) && !earHidesSound()) {
       fired.forEach((instId) => hitDrumVisual(instId, false));
     }
   }
@@ -619,6 +633,7 @@
     el.playBtn.classList.toggle('playing', playing);
     el.playIcon.textContent = playing ? '⏹' : '▶';
     el.playLabel.textContent = playing ? '멈추기' : '재생';
+    syncEarButtons();
   }
 
   function updateBpmUI(bpm) {
@@ -626,6 +641,446 @@
     audioEngine.setBpm(bpm);
     el.bpmSlider.value = bpm;
     el.bpmValue.textContent = bpm;
+  }
+
+  /* ========================================================================
+     귀로 듣기 활동: 7 사라진 소리 찾기 · 8 귀로 비트 따라 만들기
+     - 레슨에 ear: {type: 'missing'|'copy', rounds: [...]} 가 있으면 켜진다.
+     - 소리는 audioEngine.getPattern이 earAudioPattern()을 먼저 보므로,
+       재생을 멈추지 않고 원래/바뀐(문제/내) 비트를 바꿔 들을 수 있다.
+     ======================================================================== */
+
+  const EAR_KEY = 'beat-school-ear-v1';
+  const EAR_INST_NAME = {
+    kick: '킥(큰북)',
+    snare: '스네어(작은북)',
+    clap: '박수',
+    closedHat: '닫힌 하이햇',
+    openHat: '열린 하이햇',
+  };
+  const EAR_STEP_PART = ['', ' 둘째 칸', ' 셋째 칸', ' 넷째 칸'];
+  let ear = null;
+
+  // 숨은 비트(사라진 소리 문제·따라 만들기 문제 비트)를 트는 동안에는 드럼 그림이 답을 알려 주지 않게 한다
+  function earHidesSound() {
+    if (!ear || ear.done) return false;
+    if (ear.type === 'missing') return !ear.answered;
+    return ear.source === 'target' && !ear.correct;
+  }
+
+  function cellWords(instId, step) {
+    const beat = Math.floor((step % 16) / 4) + 1;
+    return `${beat}박${EAR_STEP_PART[step % 4]} ${EAR_INST_NAME[instId] || instId}`;
+  }
+
+  function loadEarRecord() {
+    try {
+      const rec = JSON.parse(localStorage.getItem(EAR_KEY) || '{}');
+      return rec && typeof rec === 'object' ? rec : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveEarRecord(patch) {
+    try {
+      localStorage.setItem(EAR_KEY, JSON.stringify({ ...loadEarRecord(), ...patch }));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function earRound() {
+    return ear.lesson.ear.rounds[ear.round];
+  }
+
+  function earDefaultSource() {
+    return ear.type === 'missing' ? 'a' : 'target';
+  }
+
+  // 지금 재생해야 할 비트. null이면 학생이 찍은 state.pattern을 재생한다.
+  function earAudioPattern() {
+    if (!ear || ear.done || !ear.source) return null;
+    if (ear.type === 'missing') return ear.source === 'b' ? ear.changed : earRound().pattern;
+    return ear.source === 'target' ? earRound().pattern : null;
+  }
+
+  function setupEar(lesson) {
+    el.sequencerCard.classList.toggle('ear-mode', Boolean(lesson.ear));
+    el.sequencerCard.classList.toggle('ear-missing', Boolean(lesson.ear && lesson.ear.type === 'missing'));
+    el.earPanel.classList.toggle('hidden', !lesson.ear);
+    if (!lesson.ear) {
+      ear = null;
+      el.earPanel.innerHTML = '';
+      return;
+    }
+    ear = {
+      lesson,
+      type: lesson.ear.type,
+      round: 0,
+      source: null,
+      results: [],
+      done: false,
+    };
+    startEarRound();
+  }
+
+  function startEarRound() {
+    audioEngine.stop();
+    const r = earRound();
+    ear.source = earDefaultSource();
+    ear.answered = false;
+    ear.correct = false;
+    ear.tries = 0;
+    ear.pick = { beat: null, inst: null };
+    ear.marks = null;
+    ear.feedback = '';
+    state.muted = {};
+    if (ear.type === 'missing') {
+      ear.changed = clonePattern(r.pattern, 16);
+      ear.changed[r.remove.inst][r.remove.step] = false;
+    }
+    // 사라진 소리: 답하기 전에는 격자를 비워 귀로만 찾게 한다. 따라 만들기: 빈 격자에서 시작.
+    state.pattern = emptyPattern(state.totalSteps);
+    renderEarPanel();
+    renderGrid();
+    syncPlayButton();
+  }
+
+  function earPlay(source) {
+    if (!ear || ear.done) return;
+    if (audioEngine.isPlaying && ear.source === source) {
+      audioEngine.stop();
+    } else {
+      ear.source = source;
+      if (!audioEngine.isPlaying) audioEngine.start();
+    }
+    syncPlayButton();
+  }
+
+  function syncEarButtons() {
+    if (!ear) return;
+    el.earPanel.querySelectorAll('[data-ear-src]').forEach((btn) => {
+      const on = audioEngine.isPlaying && ear.source === btn.dataset.earSrc;
+      btn.classList.toggle('playing', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.querySelector('.ear-play-icon').textContent = on ? '⏹' : '▶';
+      btn.querySelector('.ear-play-state').textContent = on ? '나오는 중 · 누르면 멈춤' : '눌러서 듣기';
+    });
+  }
+
+  function earPlayButtonsHTML() {
+    const pair = ear.type === 'missing'
+      ? [['a', '원래 비트'], ['b', '바뀐 비트']]
+      : [['target', '문제 비트'], ['mine', '내 비트']];
+    return `<div class="ear-play-row">${pair
+      .map(
+        ([src, label]) => `
+        <button type="button" class="ear-play ear-play-${src}" data-ear-src="${src}" aria-pressed="false">
+          <span class="ear-play-icon" aria-hidden="true">▶</span>
+          <span class="ear-play-text"><strong>${label}</strong><small class="ear-play-state">눌러서 듣기</small></span>
+        </button>`
+      )
+      .join('')}</div>`;
+  }
+
+  // 화면 읽기 프로그램용: 늘 있는 알림 칸에 결과 글을 넣어 읽어 주게 한다
+  function earAnnounce(node) {
+    const live = document.getElementById('earLive');
+    if (!live) return;
+    const text = node ? node.textContent.replace(/\s+/g, ' ').trim() : '';
+    live.textContent = '';
+    if (text) setTimeout(() => { live.textContent = text; }, 50);
+  }
+
+  function renderEarPanel() {
+    const total = ear.lesson.ear.rounds.length;
+    const already = state.completedLessons.has(ear.lesson.id);
+    let html = '';
+
+    if (ear.done) {
+      html = `
+        <div class="ear-head"><span class="ear-tag">🎧 귀로 듣기</span><strong>다 풀었어요!</strong></div>
+        <div class="ear-feedback ok">${earSummaryText()}</div>
+        <div class="ear-actions"><button type="button" class="ear-btn" data-ear-act="restart">처음부터 다시 풀기</button></div>`;
+      el.earPanel.innerHTML = html;
+      earAnnounce(el.earPanel.querySelector('.ear-feedback'));
+      el.earPanel.querySelector('[data-ear-act="restart"]').addEventListener('click', () => {
+        ear.round = 0;
+        ear.results = [];
+        ear.done = false;
+        startEarRound();
+        el.earPanel.querySelector('[data-ear-src]').focus();
+      });
+      return;
+    }
+
+    const head = `
+      <div class="ear-head">
+        <span class="ear-tag">🎧 귀로 듣기</span>
+        <strong>문제 ${ear.round + 1} / ${total}</strong>
+        ${already ? '<span class="ear-done-note">✓ 이미 완료한 미션 · 다시 풀어도 돼요</span>' : ''}
+      </div>`;
+
+    if (ear.type === 'missing') {
+      const r = earRound();
+      const insts = ear.lesson.visibleInstruments.slice().reverse();
+      const locked = ear.answered ? ' disabled' : '';
+      html = `${head}
+        <p class="ear-instr">두 비트를 번갈아 들어 보세요. <strong>바뀐 비트</strong>에서 사라진 소리는 <strong>몇 박</strong>의 <strong>어떤 악기</strong>일까요? 격자는 답한 뒤에 보여요.</p>
+        ${earPlayButtonsHTML()}
+        <div class="ear-choices">
+          <fieldset class="ear-choice">
+            <legend>① 몇 박에서 사라졌나요?</legend>
+            ${[1, 2, 3, 4]
+              .map(
+                (b) => `<label class="ear-chip"><input type="radio" name="earBeat" value="${b}"${ear.pick.beat === b ? ' checked' : ''}${locked}><span>${b}박</span></label>`
+              )
+              .join('')}
+          </fieldset>
+          <fieldset class="ear-choice">
+            <legend>② 어떤 악기 소리인가요?</legend>
+            ${insts
+              .map(
+                (id) => `<label class="ear-chip"><input type="radio" name="earInst" value="${id}"${ear.pick.inst === id ? ' checked' : ''}${locked}><span>${EAR_INST_NAME[id]}</span></label>`
+              )
+              .join('')}
+          </fieldset>
+        </div>`;
+
+      if (!ear.answered) {
+        html += `
+          <div class="ear-actions">
+            <button type="button" class="ear-btn primary" data-ear-act="check" aria-describedby="earHint" disabled>확인하기</button>
+            <span class="ear-hint" id="earHint">박과 악기를 둘 다 고르면 확인할 수 있어요.</span>
+          </div>`;
+      } else {
+        const answerWords = cellWords(r.remove.inst, r.remove.step);
+        const pickWords = `${ear.pick.beat}박 ${EAR_INST_NAME[ear.pick.inst]}`;
+        const last = ear.round === total - 1;
+        html += `
+          <div class="ear-feedback ${ear.correct ? 'ok' : 'retry'}">
+            ${ear.correct
+              ? `<strong>⭕ 맞았어요!</strong> 사라진 소리는 <strong>${answerWords}</strong> 자리예요.`
+              : `<strong>✖ 아쉬워요.</strong> 고른 답: ${pickWords} · 정답: <strong>${answerWords}</strong>`}
+            <span class="ear-feedback-sub">아래 격자에서 <span class="ear-gone-key" aria-hidden="true">✕</span> 점선 칸이 사라진 소리예요. 두 비트를 다시 들어 확인해 보세요.</span>
+          </div>
+          <div class="ear-actions">
+            <button type="button" class="ear-btn primary" data-ear-act="next">${last ? '결과 보기' : '다음 문제 →'}</button>
+          </div>`;
+      }
+    } else {
+      html = `${head}
+        <p class="ear-instr"><strong>문제 비트</strong>를 듣고 아래 빈 격자에 <strong>똑같이</strong> 찍어 보세요. <strong>내 비트</strong>와 번갈아 들으며 다른 곳을 찾으면 돼요.</p>
+        ${earPlayButtonsHTML()}`;
+      if (!ear.correct) {
+        html += `
+          <div class="ear-actions">
+            <button type="button" class="ear-btn primary" data-ear-act="check" aria-describedby="earHint">확인하기</button>
+            <span class="ear-hint" id="earHint">칸을 하나 이상 찍으면 확인할 수 있어요.</span>
+          </div>`;
+      }
+      if (ear.feedback) {
+        html += `<div class="ear-feedback ${ear.correct ? 'ok' : 'retry'}">${ear.feedback}</div>`;
+      } else {
+        html += '<div class="ear-feedback hidden"></div>';
+      }
+      if (ear.correct) {
+        const last = ear.round === total - 1;
+        html += `<div class="ear-actions"><button type="button" class="ear-btn primary" data-ear-act="next">${last ? '결과 보기' : '다음 문제 →'}</button></div>`;
+      }
+    }
+
+    el.earPanel.innerHTML = html;
+    earAnnounce(ear.answered || ear.feedback ? el.earPanel.querySelector('.ear-feedback') : null);
+
+    el.earPanel.querySelectorAll('[data-ear-src]').forEach((btn) => {
+      btn.addEventListener('click', () => earPlay(btn.dataset.earSrc));
+    });
+    el.earPanel.querySelectorAll('input[name="earBeat"], input[name="earInst"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (input.name === 'earBeat') ear.pick.beat = Number(input.value);
+        else ear.pick.inst = input.value;
+        syncEarCheck();
+      });
+    });
+    const checkBtn = el.earPanel.querySelector('[data-ear-act="check"]');
+    if (checkBtn) checkBtn.addEventListener('click', earCheck);
+    const nextBtn = el.earPanel.querySelector('[data-ear-act="next"]');
+    if (nextBtn) nextBtn.addEventListener('click', earNext);
+
+    syncEarCheck();
+    syncEarButtons();
+  }
+
+  // 확인 버튼: 고르기 전(사라진 소리) / 칸을 찍기 전(따라 만들기)에는 꺼 두고 이유를 보여 준다.
+  function syncEarCheck() {
+    if (!ear) return;
+    const btn = el.earPanel.querySelector('[data-ear-act="check"]');
+    const hint = el.earPanel.querySelector('#earHint');
+    if (!btn) return;
+    const ready = ear.type === 'missing'
+      ? ear.pick.beat !== null && ear.pick.inst !== null
+      : ear.lesson.visibleInstruments.some((id) => state.pattern[id].some(Boolean));
+    btn.disabled = !ready;
+    if (hint) hint.classList.toggle('hidden', ready);
+  }
+
+  function earCheck() {
+    if (!ear) return;
+    if (ear.type === 'missing') {
+      if (ear.pick.beat === null || ear.pick.inst === null || ear.answered) return;
+      const r = earRound();
+      const beat = Math.floor(r.remove.step / 4) + 1;
+      ear.correct = ear.pick.beat === beat && ear.pick.inst === r.remove.inst;
+      ear.answered = true;
+      ear.results[ear.round] = ear.correct;
+      // 답한 뒤에는 원래 비트를 보여 주고, 사라진 칸을 표시한다
+      state.pattern = clonePattern(r.pattern, state.totalSteps);
+      ear.marks = { gone: [[r.remove.inst, r.remove.step]] };
+      renderEarPanel();
+      renderGrid();
+      el.earPanel.querySelector('[data-ear-act="next"]').focus();
+      return;
+    }
+
+    const target = earRound().pattern;
+    const ok = [];
+    const extra = [];
+    const miss = [];
+    ear.lesson.visibleInstruments.forEach((id) => {
+      for (let s = 0; s < 16; s++) {
+        const want = Boolean(target[id][s]);
+        const have = Boolean(state.pattern[id][s]);
+        if (want && have) ok.push([id, s]);
+        else if (have) extra.push([id, s]);
+        else if (want) miss.push([id, s]);
+      }
+    });
+    ear.tries += 1;
+
+    if (!extra.length && !miss.length) {
+      ear.correct = true;
+      ear.results[ear.round] = ear.tries;
+      ear.marks = { ok };
+      ear.feedback = `<strong>⭕ 똑같아요!</strong> ${ear.tries === 1 ? '한 번에' : `${ear.tries}번 만에`} 맞혔어요.`;
+      renderEarPanel();
+      renderGrid();
+      el.earPanel.querySelector('[data-ear-act="next"]').focus();
+      return;
+    }
+
+    // 첫 확인: 없어야 할 칸은 정확히, 빠진 칸은 줄과 개수만. 두 번째부터: 빠진 칸도 정확히.
+    const exact = ear.tries >= 2;
+    const lines = [`<strong>✖ 아직 달라요.</strong> 맞은 칸 ${ok.length}개 ✓`];
+    if (extra.length) {
+      lines.push(`없어야 하는 칸 ✕: ${extra.map(([id, s]) => cellWords(id, s)).join(', ')}`);
+    }
+    if (miss.length) {
+      if (exact) {
+        lines.push(`빠진 칸 (? 점선): ${miss.map(([id, s]) => cellWords(id, s)).join(', ')}`);
+      } else {
+        const byInst = {};
+        miss.forEach(([id]) => {
+          byInst[id] = (byInst[id] || 0) + 1;
+        });
+        lines.push(
+          `빠진 칸: ${Object.entries(byInst)
+            .map(([id, n]) => `${EAR_INST_NAME[id]} 줄에 ${n}개`)
+            .join(', ')} — 어느 박인지 다시 들어 보세요.`
+        );
+      }
+    }
+    lines.push('고친 뒤 다시 확인해 보세요.');
+    ear.feedback = lines.map((l) => `<span class="ear-line">${l}</span>`).join(' ');
+    ear.marks = { ok, extra, miss: exact ? miss : [] };
+    renderEarPanel();
+    renderGrid();
+    const again = el.earPanel.querySelector('[data-ear-act="check"]');
+    if (again) again.focus();
+  }
+
+  function earNext() {
+    const total = ear.lesson.ear.rounds.length;
+    ear.feedback = '';
+    if (ear.round < total - 1) {
+      ear.round += 1;
+      startEarRound();
+      el.earPanel.querySelector('[data-ear-src]').focus();
+      return;
+    }
+    finishEar();
+  }
+
+  function earSummaryText() {
+    const total = ear.lesson.ear.rounds.length;
+    if (ear.type === 'missing') {
+      const score = ear.results.filter(Boolean).length;
+      return `<strong>🎉 미션 완료!</strong> ${total}문제 중 <strong>${score}개</strong>를 맞혔어요.`;
+    }
+    const tries = ear.results.map((n, i) => `${i + 1}번 문제 ${n}번 만에`).join(' · ');
+    return `<strong>🎉 미션 완료!</strong> 비트 ${total}개를 모두 똑같이 만들었어요. (확인 횟수: ${tries})`;
+  }
+
+  function finishEar() {
+    audioEngine.stop();
+    ear.done = true;
+    ear.marks = null;
+    const total = ear.lesson.ear.rounds.length;
+    if (ear.type === 'missing') {
+      saveEarRecord({ missing: { score: ear.results.filter(Boolean).length, total } });
+    } else {
+      saveEarRecord({ copy: { tries: ear.results.slice() } });
+    }
+    state.completedLessons.add(ear.lesson.id);
+    saveProgress();
+    renderEarPanel();
+    renderGrid();
+    renderNav();
+    syncPlayButton();
+    launchConfetti();
+    el.earPanel.querySelector('[data-ear-act="restart"]').focus();
+  }
+
+  // 사라진 소리는 늘, 따라 만들기는 맞힌 뒤·다 푼 뒤 칸을 잠근다
+  function earGridLocked() {
+    return Boolean(ear) && (ear.type === 'missing' || ear.correct || ear.done);
+  }
+
+  // renderGrid 뒤에 부른다: 사라진 소리는 칸을 잠그고, 채점 표시(✓ ✕ 점선)를 붙인다.
+  function decorateEarGrid() {
+    const lockAll = earGridLocked();
+    el.clearBtn.disabled = lockAll;
+    if (!ear) return;
+    el.sequencerGrid.querySelectorAll('.pad').forEach((pad) => {
+      pad.classList.remove('ear-ok', 'ear-extra', 'ear-miss', 'ear-gone');
+      if (lockAll) pad.disabled = true;
+    });
+    const m = ear.marks;
+    if (!m) return;
+    const tag = (list, cls, suffix) => {
+      (list || []).forEach(([id, s]) => {
+        const pad = el.sequencerGrid.querySelector(`.pad[data-inst="${id}"][data-step="${s}"]`);
+        if (!pad) return;
+        pad.classList.add(cls);
+        pad.setAttribute('aria-label', `${cellWords(id, s)}, ${suffix}`);
+      });
+    };
+    tag(m.ok, 'ear-ok', '맞은 칸');
+    tag(m.extra, 'ear-extra', '없어야 하는 칸');
+    tag(m.miss, 'ear-miss', '빠진 칸');
+    tag(m.gone, 'ear-gone', '바뀐 비트에서 사라진 칸');
+  }
+
+  // 따라 만들기에서 칸을 고치면 채점 표시를 지운다
+  function clearEarMarks() {
+    if (!ear || ear.type !== 'copy' || !ear.marks) return;
+    ear.marks = null;
+    el.sequencerGrid.querySelectorAll('.pad.ear-ok, .pad.ear-extra, .pad.ear-miss').forEach((pad) => {
+      pad.classList.remove('ear-ok', 'ear-extra', 'ear-miss');
+      const inst = INSTRUMENT_MAP[pad.dataset.inst];
+      pad.setAttribute('aria-label', `${inst ? inst.name : pad.dataset.inst} ${Number(pad.dataset.step) + 1}번째 칸`);
+    });
   }
 
   /* ========================================================================
@@ -761,8 +1216,8 @@
       el.presetBar.classList.add('hidden');
     }
 
-    // 미션 카드
-    if (lesson.mission) {
+    // 미션 카드 (귀로 듣기 레슨은 위쪽 활동 상자가 미션을 대신한다)
+    if (lesson.mission && !lesson.ear) {
       el.missionCard.classList.remove('hidden');
       const alreadyDone = state.completedLessons.has(lesson.id);
       el.missionCard.classList.toggle('passed', alreadyDone);
@@ -785,7 +1240,9 @@
     el.nextLessonBtn.textContent =
       index === LESSONS.length - 2 ? '🎉 비트 놀이터로 가기 →' : '다음 레슨 →';
 
-    renderGrid();
+    ear = null;
+    setupEar(lesson);
+    if (!ear) renderGrid();
     renderNav();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -911,7 +1368,7 @@
 
   function bindEvents() {
     // 오디오 엔진 콜백 연결
-    audioEngine.getPattern = () => state.pattern;
+    audioEngine.getPattern = () => earAudioPattern() || state.pattern;
     audioEngine.getMuted = () => state.muted;
     audioEngine.onStepVisual = updateStepVisual;
 
@@ -943,8 +1400,12 @@
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
 
-      if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+      if (e.code === 'Space' && !['BUTTON', 'SELECT'].includes(document.activeElement.tagName) && document.activeElement.type !== 'radio') {
         e.preventDefault();
+        if (ear) {
+          if (!ear.done) earPlay(audioEngine.isPlaying ? ear.source : ear.source || earDefaultSource());
+          return;
+        }
         audioEngine.toggle();
         syncPlayButton();
         return;
@@ -1041,6 +1502,8 @@
 
     // 모두 지우기
     el.clearBtn.addEventListener('click', () => {
+      if (earGridLocked()) return;
+      clearEarMarks();
       state.pattern = emptyPattern(state.totalSteps);
       renderGrid();
       showToast('모든 칸을 깨끗이 비웠어요!');
@@ -1187,6 +1650,11 @@
       missions.forEach((l) => {
         answers[label(l)] = state.completedLessons.has(l.id) ? '완료' : '안 함';
       });
+      const earRec = loadEarRecord();
+      if (earRec.missing) answers['사라진 소리 맞힌 수'] = `${earRec.missing.score}/${earRec.missing.total}`;
+      if (earRec.copy && Array.isArray(earRec.copy.tries)) {
+        answers['따라 만들기 확인 횟수'] = earRec.copy.tries.map((n, i) => `${i + 1}번 문제 ${n}회`).join(', ');
+      }
       sending = true;
       btn.disabled = true;
       try {
@@ -1197,7 +1665,13 @@
           answers,
         });
         if (res && res.ok) {
-          showToast(res.teacher ? '교사 모드라 기록은 보내지 않았어요.' : `📤 미션 ${done.length}/${missions.length}개를 선생님께 보냈어요!`);
+          showToast(
+            res.teacher
+              ? '교사 모드라 기록은 보내지 않았어요.'
+              : res.offline
+                ? '허브에 연결되지 않아 기록은 보내지 않았어요.'
+                : `📤 미션 ${done.length}/${missions.length}개를 선생님께 보냈어요!`
+          );
         } else {
           showToast('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
         }
@@ -1213,6 +1687,7 @@
     document.addEventListener('classroom:switch', () => {
       try {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(EAR_KEY);
       } catch {
         // ignore storage errors
       }
