@@ -49,6 +49,7 @@
     gap: 4px 12px;
     padding-block: 16px 12px;
   }
+  header [data-action="class-qr"] { margin-left: auto; align-self: center; }
   h1 { margin: 0; color: var(--accent-dark); font-size: 1.375rem; letter-spacing: -.03em; }
   header p, footer { margin-block: 0; color: var(--muted); font-size: .8125rem; }
   footer { padding-block: 12px 16px; overflow-wrap: anywhere; }
@@ -397,11 +398,13 @@
     .cell.on { transform: none; }
   }
 </style>
+<script src="../qr-dock.js?v=1" data-mode="attach" data-theme="light" data-title="우쿨렐레 손 모양 3D" data-url="https://dallalan2277-lab.github.io/classroom-hub/ukulele/" data-image="student-qr.png" data-pop-top="60" defer></script>
 </head>
 <body>
 <header>
   <h1>우쿨렐레 손 모양 3D</h1>
   <p>코드 운지와 오른손 스트럼을 한눈에</p>
+  <button type="button" data-action="class-qr" onclick="window.QrDock &amp;&amp; QrDock.toggle()">학생용 QR</button>
 </header>
 <main>
   <section class="viewer card" aria-label="3D 손 모양">
