@@ -64,7 +64,7 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 5);
 // 벽 없는 360° 자유 회전 카메라(수직 극점에서도 걸리지 않고 연주자 시점까지 자연스럽게 넘어감)
 function createFreeControls(cam, dom) {
   const target = new THREE.Vector3();
-  const ctrl = { target, minDistance: 0.08, maxDistance: 1.2, rotateSpeed: 1, damping: 0.14, onInteract: null };
+  const ctrl = { target, minDistance: 0.08, maxDistance: 1.2, rotateSpeed: 1, touchRotateBoost: 1.2, damping: 0.14, onInteract: null };
   const pointers = new Map();
   let mode = 0; // 0: 없음, 1: 회전, 2: 이동, 3: 두 손가락(확대+이동)
   let prevX = 0, prevY = 0, prevDist = 0;
@@ -117,6 +117,8 @@ function createFreeControls(cam, dom) {
   }
   function stopInertia() { velYaw = 0; velPitch = 0; velZoom = 1; velPan.set(0, 0, 0); }
 
+  // 폰에서 끄는 동작을 브라우저가 스크롤로 가로채지 않게(가로채면 pointercancel로 회전이 끊김)
+  dom.style.touchAction = 'none';
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerdown', (e) => {
     dom.setPointerCapture?.(e.pointerId);
@@ -138,7 +140,9 @@ function createFreeControls(cam, dom) {
     if (mode === 1 && pointers.size === 1) {
       const dx = e.clientX - prevX, dy = e.clientY - prevY;
       prevX = e.clientX; prevY = e.clientY;
-      const s = (2 * Math.PI * ctrl.rotateSpeed) / h;
+      // 스마트폰(터치)은 손가락으로 끄는 거리가 짧아 느리게 느껴지므로 감도를 조금 올린다
+      const boost = e.pointerType === 'touch' ? ctrl.touchRotateBoost : 1;
+      const s = (2 * Math.PI * ctrl.rotateSpeed * boost) / h;
       velYaw -= dx * s;
       velPitch -= dy * s;
     } else if (mode === 2 && pointers.size === 1) {
