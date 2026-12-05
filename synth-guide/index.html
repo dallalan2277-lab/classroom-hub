@@ -1,192 +1,49 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>신디사이저 교실</title>
-<style>
-  :root{color-scheme:light dark;--bg:#f5f6f3;--card:#fff;--ink:#1f2a24;--muted:#5d6a63;--line:#dde3de;--accent:#244b3a;--button-text:#fff}
-  @media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2420;--ink:#e8eee9;--muted:#a3b0a8;--line:#2e3833;--accent:#a4d8b8;--button-text:#17271e}}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6}
-  main{max-width:860px;margin:auto;padding:24px 16px 40px}
-  a{color:var(--accent);text-underline-offset:.2em}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,160px);align-items:center;gap:16px;margin:16px 0 24px;padding:clamp(12px,4vw,24px);background:var(--card);border:1px solid var(--line);border-radius:14px}
-  h1,h2{line-height:1.2;letter-spacing:-.025em;word-break:keep-all}
-  h1{font-size:clamp(24px,5vw,38px);margin:0 0 10px}
-  h2{font-size:22px;margin:0 0 10px}
-  p{margin:0 0 14px}
-  .intro img{width:100%;height:auto;display:block}
-  .studio{margin-bottom:24px;padding:clamp(12px,3vw,22px);background:var(--card);border:1px solid var(--line);border-radius:14px}
-  .actions,.recording{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-  .actions label{display:grid;gap:4px;font-weight:700}
-  button,select{min-height:44px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
-  button{cursor:pointer}
-  button:disabled{opacity:.6;cursor:default}
-  button[aria-pressed="true"],.pad,.keys button.active{color:var(--button-text);background:var(--accent)}
-  .status{min-height:1.6em;color:var(--muted);margin:8px 0}
-  .touch{display:grid;grid-template-columns: minmax(120px,1fr) minmax(0,1.65fr);gap:12px;align-items:stretch;margin:12px 0}
-  .pad{min-height:112px;touch-action:none;font-weight:700}
-  .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;touch-action:manipulation}
-  .keys button{display:grid;justify-items:center;align-content:center;padding:2px;font-size:1rem}
-  .keys kbd{font-size:.8em}
-  .studio details{margin:12px 0}
-  .studio details div.controls{padding:4px 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-  .controls label{display:grid;gap:2px;font-weight:600}
-  input[type=range]{width:100%;min-height:30px;accent-color:var(--accent);margin:0}
-  .recording audio{width:min(100%,320px)}
-  .recording[hidden]{display:none}
-  .source{margin:24px 0 0;color:var(--muted)}
-  .help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px 12px}
-  details{border-bottom:1px solid var(--line)}
-  summary{padding:10px 4px;cursor:pointer;font-weight:700}
-  summary small{color:var(--muted);font-size:14px;font-weight:400}
-  details div{padding:0 4px 12px 18px}
-  details p{margin-bottom:6px}
-  @media(max-width:540px){.help{grid-template-columns:1fr}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>자유 연주 공간 · 신디사이저 교실</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../classroom.js" data-ws="synth-guide" data-title="신디사이저 교실"></script>
+  <script src="../qr-dock.js" data-mode="attach" data-theme="light" data-title="신디사이저 교실" data-image="student-qr.png" defer></script>
+  <script src="app/main.js" type="module"></script>
 </head>
 <body>
-<main>
-<a href="../">학습지 모음</a>
-<header class="intro">
-  <div>
-    <h1>신디사이저 교실</h1>
-    <p>건반을 누르거나 시퀀스를 재생한 뒤, 조절기를 움직여 소리가 어떻게 바뀌는지 들어 보세요.</p>
-  </div>
-  <img src="student-qr.png" alt="신디사이저 교실 접속용 QR 코드" width="328" height="328">
-</header>
-<section class="studio" aria-labelledby="play-title">
-  <h2 id="play-title">자유 연주</h2>
-  <p>화면 건반을 누르거나 컴퓨터 키보드의 A부터 K까지 눌러 보세요.</p>
-  <div class="actions">
-    <label>프리셋
-      <select id="preset">
-        <option value="warm">부드러운 시작</option>
-        <option value="bright">밝은 톱니파</option>
-        <option value="pulse">흔들리는 사각파</option>
-        <option value="noise">바람 소리</option>
-      </select>
-    </label>
-    <button id="sequence" type="button" aria-pressed="false">시퀀스 재생</button>
-    <button id="record" type="button" aria-pressed="false">녹음 시작</button>
-  </div>
-  <p class="status" id="studio-status" role="status"></p>
-  <div class="touch">
-    <button type="button" class="pad" id="play-pad" aria-label="연주 패드. 좌우로 음높이, 위아래로 필터가 바뀝니다.">연주 패드<br><small>누르고 움직이기</small></button>
-    <div class="keys" aria-label="한 옥타브 건반">
-      <button type="button" data-note="60" aria-label="도, A 키">도<kbd>A</kbd></button>
-      <button type="button" data-note="62" aria-label="레, S 키">레<kbd>S</kbd></button>
-      <button type="button" data-note="64" aria-label="미, D 키">미<kbd>D</kbd></button>
-      <button type="button" data-note="65" aria-label="파, F 키">파<kbd>F</kbd></button>
-      <button type="button" data-note="67" aria-label="솔, G 키">솔<kbd>G</kbd></button>
-      <button type="button" data-note="69" aria-label="라, H 키">라<kbd>H</kbd></button>
-      <button type="button" data-note="71" aria-label="시, J 키">시<kbd>J</kbd></button>
-      <button type="button" data-note="72" aria-label="높은 도, K 키">도<kbd>K</kbd></button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="menu-button" class="icon-button menu-toggle" type="button" aria-label="목차 열기" aria-haspopup="dialog" aria-controls="contents"><span aria-hidden="true"></span></button>
+      <a class="collection" href="../">← 학습지 모음</a>
+      <span class="site-name">신디사이저 교실</span>
+      <button type="button" id="student-qr" data-action="class-qr" class="qr-button">학생 QR</button>
     </div>
-  </div>
-  <details open>
-    <summary>파형 · 음높이 · 진폭</summary>
-    <div class="controls">
-      <label>사각파 크기 <input id="square" type="range" min="0" max="100" value="65"></label>
-      <label>사각파 펄스 폭 <input id="width" type="range" min="10" max="90" value="50"></label>
-      <label>톱니파 크기 <input id="saw" type="range" min="0" max="100" value="15"></label>
-      <label>잡음 크기 <input id="noise" type="range" min="0" max="100" value="0"></label>
-      <label>음높이 (반음) <input id="pitch" type="range" min="-12" max="12" value="0"></label>
-      <label>활주 시간 <input id="glide" type="range" min="0" max="80" value="0"></label>
-      <label>전체 음량 <input id="volume" type="range" min="0" max="100" value="55"></label>
+  </header>
+  <main>
+    <div class="page-heading">
+      <h1>자유 연주 공간</h1>
+      <p id="app-status" role="status">연주를 시작하려면 먼저 학생 정보를 확인해요.</p>
+      <div id="session-state"></div>
     </div>
-  </details>
-  <details>
-    <summary>필터 · 저주파 발진기</summary>
-    <div class="controls">
-      <label>필터 주파수 <input id="cutoff" type="range" min="0" max="100" value="55"></label>
-      <label>필터 공명 <input id="resonance" type="range" min="0" max="80" value="12"></label>
-      <label>저주파 발진기 빠르기 <input id="lfo-rate" type="range" min="1" max="100" value="25"></label>
-      <label>저주파 발진기 크기 <input id="lfo-depth" type="range" min="0" max="100" value="0"></label>
-      <label>저주파 발진기 대상 <select id="lfo-target"><option value="filter">필터</option><option value="pitch">음높이</option></select></label>
-    </div>
-  </details>
-  <details>
-    <summary>음량 엔벨로프 · 필터 엔벨로프</summary>
-    <div class="controls">
-      <label>어택 (커지는 속도) <input id="attack" type="range" min="0" max="100" value="5"></label>
-      <label>디케이 (줄어드는 속도) <input id="decay" type="range" min="0" max="100" value="30"></label>
-      <label>서스테인 (유지되는 높이) <input id="sustain" type="range" min="0" max="100" value="65"></label>
-      <label>릴리즈 (사라지는 속도) <input id="release" type="range" min="0" max="100" value="18"></label>
-      <label>필터 엔벨로프 크기 <input id="mod" type="range" min="0" max="100" value="0"></label>
-    </div>
-  </details>
-  <div class="recording" id="recording" hidden>
-    <audio id="recorded-audio" controls></audio>
-    <a id="download-recording" download>녹음 파일 저장</a>
-  </div>
-  <noscript>연주하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
-</section>
-<section aria-labelledby="guide-title">
-  <h2 id="guide-title">조절기 도움말</h2>
-  <p>궁금한 기능을 누르면 설명을 볼 수 있어요.</p>
-  <div class="help">
-<details>
-  <summary>연주하기 <small>XY Pad</small></summary>
-  <div><p>네모 안의 점을 끌어 보세요. 위아래·좌우로 움직이면 소리가 바로 바뀌어요.</p><a href="https://learningsynths.ableton.com/ko/synth-basics/making-many-changes" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>녹음 <small>Record</small></summary>
-  <div><p>녹음 시작을 누르면 내 연주를 최대 60초까지 녹음할 수 있어요.</p></div>
-</details>
-<details>
-  <summary>시퀀스 <small>Sequencer</small></summary>
-  <div><p>시퀀스 재생을 누르면 정해진 멜로디가 되풀이돼요. 멜로디를 들으면서 조절기만 바꿔 보세요.</p><a href="https://learningsynths.ableton.com/ko/synth-basics/changing-the-sound" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>프리셋 <small>Preset</small></summary>
-  <div><p>미리 만들어 둔 소리 설정이에요. 하나 골라 들어 보고, 조절기를 바꿔 나만의 소리로 만들어 보세요.</p><a href="https://learningsynths.ableton.com/ko/synth-basics/what-can-synthesizers-sound-like" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>사각파 발진기 <small>Square Oscillator</small></summary>
-  <div><p>네모 모양 파형으로 소리를 만들어요. 펄스 폭(Pulse Width)을 바꾸면 소리가 얇아지거나 두꺼워져요.</p><a href="https://learningsynths.ableton.com/ko/oscillators/pulse-width" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>톱니파 발진기 <small>Sawtooth Oscillator</small></summary>
-  <div><p>톱니 모양 파형이라 밝고 지글거리는 소리가 나요. 진폭을 올려야 소리가 들려요.</p><a href="https://learningsynths.ableton.com/ko/oscillators/waveforms-you-can-hear" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>음높이 <small>Pitch</small></summary>
-  <div><p>소리가 얼마나 높고 낮은지 정해요. 활주 시간(Glide)을 늘리면 음이 미끄러지듯 이어져요.</p><a href="https://learningsynths.ableton.com/ko/making-changes/pitch" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>잡음 <small>Noise</small></summary>
-  <div><p>&#x27;쉬이—&#x27; 하는 바람 같은 소리예요. 하이햇이나 파도 소리를 만들 때 써요.</p><a href="https://learningsynths.ableton.com/ko/recipes/hihat" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>음량 엔벨로프 <small>Amp Envelope · ADSR</small></summary>
-  <div><p>건반을 누른 뒤 소리가 커졌다 작아지는 모양이에요. 어택(Attack)·디케이(Decay)·서스테인(Sustain)·릴리즈(Release) 네 단계로 정해요.</p><a href="https://learningsynths.ableton.com/ko/envelopes/synthesizer-envelopes" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>진폭 <small>Amplitude · Volume</small></summary>
-  <div><p>소리의 크기예요. 올리면 소리가 커지고, 내리면 작아져요.</p><a href="https://learningsynths.ableton.com/ko/making-changes/amplitude" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>저역 통과 필터 <small>Low-pass Filter</small></summary>
-  <div><p>주파수(Cutoff)를 내리면 높은 소리가 깎여서 소리가 둥글고 어두워져요. 공명(Resonance)을 올리면 &#x27;뾰옹&#x27; 하는 소리가 나요.</p><a href="https://learningsynths.ableton.com/ko/filters/filters-in-synthesizers" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>저주파 발진기 <small>LFO</small></summary>
-  <div><p>아주 느리게 흔들리는 손 같은 거예요. 음높이나 필터를 저절로 왔다 갔다 하게 만들어요.</p><a href="https://learningsynths.ableton.com/ko/lfos/change-that-repeats" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>엔벨로프 <small>Mod Envelope</small></summary>
-  <div><p>음량이 아닌 다른 것(음높이·필터 등)을 시간에 따라 바꿔 주는 엔벨로프예요.</p><a href="https://learningsynths.ableton.com/ko/envelopes/change-over-time" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-<details>
-  <summary>키보드 <small>Keyboard</small></summary>
-  <div><p>화면 건반을 누르거나 컴퓨터 키보드로 연주해요.</p><a href="https://learningsynths.ableton.com/ko/synth-basics/playing-different-pitches" target="_blank" rel="noopener">관련 수업 열기 (새 탭)</a></div>
-</details>
-  </div>
-</section>
-<p class="source"><a href="https://learningsynths.ableton.com/ko/playground" target="_blank" rel="noopener">Ableton 공식 한국어판 자유 연주 (새 탭)</a></p>
-</main>
-<script src="synth.js" defer></script>
+    <div id="board" class="board" aria-label="신디사이저 조작판"></div>
+  </main>
+  <dialog id="contents" aria-labelledby="contents-title">
+    <div class="drawer-head"><h2 id="contents-title">수업 목차</h2><button type="button" id="contents-close" aria-label="목차 닫기">×</button></div>
+    <nav aria-label="수업 목차">
+      <a href="#/ko/playground" aria-current="page">자유 연주 공간</a>
+      <p>2차 수업에서 만나요</p>
+      <ol>
+        <li>신디사이저 첫 만남</li><li>소리의 높이와 크기</li><li>음색을 만드는 손잡이</li>
+        <li>시간에 따라 달라지는 소리</li><li>반복되는 움직임</li><li>파형과 펄스 폭</li>
+        <li>필터로 소리 깎기</li><li>나만의 소리 만들기</li><li>더 넓은 소리 탐구</li>
+      </ol>
+    </nav>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title" aria-describedby="help-description">
+    <div class="drawer-head"><div><h2 id="help-title"></h2><p id="help-english" lang="en"></p></div><button id="help-close" type="button" aria-label="도움말 닫기">×</button></div>
+    <p id="help-description"></p>
+    <p class="future">이 개념은 2차 수업에서 더 자세히 실습해요.</p>
+  </dialog>
 </body>
 </html>
