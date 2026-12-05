@@ -2,7 +2,6 @@
 // 좌표(미터): x = 지판 방향(머리 +x, 몸통 -x, 너트 x=0), y = 줄 방향(4번 줄 솔 +y, 1번 줄 라 -y),
 // z = 지판 앞면 방향(관객 쪽 +z, 지판 윗면 z=0). 연주자는 -z 쪽에 앉아 +z를 본다(오른손잡이).
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -61,10 +60,133 @@ stage.appendChild(labelRenderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#eef1ec');
 const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 5);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.minDistance = 0.08;
-controls.maxDistance = 1.2;
+
+// 벽 없는 360° 자유 회전 카메라(수직 극점에서도 걸리지 않고 연주자 시점까지 자연스럽게 넘어감)
+function createFreeControls(cam, dom) {
+  const target = new THREE.Vector3();
+  const ctrl = { target, minDistance: 0.08, maxDistance: 1.2, rotateSpeed: 1, damping: 0.14, onInteract: null };
+  const pointers = new Map();
+  let mode = 0; // 0: 없음, 1: 회전, 2: 이동, 3: 두 손가락(확대+이동)
+  let prevX = 0, prevY = 0, prevDist = 0;
+  let velYaw = 0, velPitch = 0, velZoom = 1;
+  const velPan = new THREE.Vector3();
+  const off = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3();
+  const qYaw = new THREE.Quaternion(), qPitch = new THREE.Quaternion();
+
+  function frameAxes() {
+    off.copy(cam.position).sub(target);
+    const dist = Math.max(1e-5, off.length());
+    fwd.copy(off).divideScalar(-dist);
+    up.copy(cam.up);
+    up.addScaledVector(fwd, -up.dot(fwd));
+    if (up.lengthSq() < 1e-8) {
+      up.set(0, Math.abs(fwd.y) < 0.9 ? 1 : 0, Math.abs(fwd.y) < 0.9 ? 0 : 1);
+      up.addScaledVector(fwd, -up.dot(fwd));
+    }
+    up.normalize();
+    right.crossVectors(fwd, up).normalize();
+    up.crossVectors(right, fwd).normalize();
+    return dist;
+  }
+  function applyStep(yaw, pitch, zoomScale, panVec) {
+    let dist = frameAxes();
+    if (yaw || pitch) {
+      qYaw.setFromAxisAngle(up, yaw);
+      qPitch.setFromAxisAngle(right, pitch);
+      qYaw.multiply(qPitch);
+      off.applyQuaternion(qYaw);
+      cam.up.copy(up).applyQuaternion(qYaw).normalize();
+    } else {
+      cam.up.copy(up);
+    }
+    if (zoomScale !== 1) dist = Math.max(ctrl.minDistance, Math.min(ctrl.maxDistance, dist * zoomScale));
+    off.setLength(dist);
+    if (panVec && panVec.lengthSq() > 0) target.add(panVec);
+    cam.position.copy(target).add(off);
+    cam.lookAt(target);
+  }
+  function addPan(dx, dy) {
+    const dist = frameAxes();
+    const h = Math.max(1, dom.clientHeight);
+    const px = 2 * dist * Math.tan(THREE.MathUtils.degToRad(cam.fov * 0.5)) / h;
+    velPan.addScaledVector(right, -dx * px).addScaledVector(up, dy * px);
+  }
+  function touchPair() {
+    const [a, b] = [...pointers.values()];
+    return { mx: (a.x + b.x) * 0.5, my: (a.y + b.y) * 0.5, d: Math.hypot(a.x - b.x, a.y - b.y) };
+  }
+  function stopInertia() { velYaw = 0; velPitch = 0; velZoom = 1; velPan.set(0, 0, 0); }
+
+  dom.addEventListener('contextmenu', (e) => e.preventDefault());
+  dom.addEventListener('pointerdown', (e) => {
+    dom.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    ctrl.onInteract?.();
+    if (pointers.size === 1) {
+      mode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 2 : 1;
+      prevX = e.clientX; prevY = e.clientY;
+    } else if (pointers.size === 2) {
+      mode = 3;
+      const p = touchPair();
+      prevX = p.mx; prevY = p.my; prevDist = Math.max(1, p.d);
+    }
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const h = Math.max(1, dom.clientHeight);
+    if (mode === 1 && pointers.size === 1) {
+      const dx = e.clientX - prevX, dy = e.clientY - prevY;
+      prevX = e.clientX; prevY = e.clientY;
+      const s = (2 * Math.PI * ctrl.rotateSpeed) / h;
+      velYaw -= dx * s;
+      velPitch -= dy * s;
+    } else if (mode === 2 && pointers.size === 1) {
+      const dx = e.clientX - prevX, dy = e.clientY - prevY;
+      prevX = e.clientX; prevY = e.clientY;
+      addPan(dx, dy);
+    } else if (mode === 3 && pointers.size >= 2) {
+      const p = touchPair();
+      addPan(p.mx - prevX, p.my - prevY);
+      if (p.d > 1 && prevDist > 1) velZoom *= prevDist / p.d;
+      prevX = p.mx; prevY = p.my; prevDist = Math.max(1, p.d);
+    }
+  });
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) mode = 0;
+    else if (pointers.size === 1) {
+      const [only] = pointers.values();
+      mode = 1; prevX = only.x; prevY = only.y;
+    }
+  }
+  dom.addEventListener('pointerup', endPointer);
+  dom.addEventListener('pointercancel', endPointer);
+  dom.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    ctrl.onInteract?.();
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    velZoom *= Math.pow(0.95, -Math.max(-300, Math.min(300, dy)) / 100);
+  }, { passive: false });
+
+  ctrl.stop = stopInertia;
+  ctrl.update = () => {
+    const f = ctrl.damping;
+    const stepYaw = velYaw * f, stepPitch = velPitch * f;
+    const stepZoom = Math.pow(velZoom, f);
+    const stepPan = velPan.clone().multiplyScalar(f);
+    velYaw -= stepYaw; velPitch -= stepPitch;
+    velZoom /= stepZoom;
+    velPan.sub(stepPan);
+    if (Math.abs(velYaw) < 1e-5) velYaw = 0;
+    if (Math.abs(velPitch) < 1e-5) velPitch = 0;
+    if (Math.abs(velZoom - 1) < 1e-5) velZoom = 1;
+    if (velPan.lengthSq() < 1e-10) velPan.set(0, 0, 0);
+    applyStep(stepYaw, stepPitch, stepZoom, stepPan);
+  };
+  return ctrl;
+}
+const controls = createFreeControls(camera, renderer.domElement);
 
 // 방 안 조명을 흉내 낸 반사 환경: 광택·금속이 자연스럽게 빛남
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -683,13 +805,26 @@ const VIEWS = {
   both:   { pos: [-0.10, -0.05, 0.62], look: [-0.12, 0, 0], fixed: true }, // 두 손이 다 보이게
 };
 let viewAnim = null;
+controls.onInteract = () => { viewAnim = null; };
+function lookQuat(pos, look, up) {
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, look, up));
+}
 export function setView(name) {
   const v = VIEWS[name];
   const ax = v.fixed ? v.look[0] : cur ? cur.anchor.x + 0.005 : -0.03;
   const look = V(...v.look).setX(ax);
   const pos = V(...v.pos).setX(ax + (v.pos[0] - v.look[0]));
-  viewAnim = { p0: camera.position.clone(), p1: pos, l0: controls.target.clone(), l1: look,
-    u0: camera.up.clone(), u1: V(...(v.up || [0, 1, 0])), t0: performance.now() };
+  const u1 = V(...(v.up || [0, 1, 0])).normalize();
+  controls.stop();
+  viewAnim = {
+    q0: lookQuat(camera.position, controls.target, camera.up),
+    q1: lookQuat(pos, look, u1),
+    d0: camera.position.distanceTo(controls.target),
+    d1: pos.distanceTo(look),
+    l0: controls.target.clone(),
+    l1: look,
+    t0: performance.now(),
+  };
 }
 
 // ── 크기·반복 ──────────────────────────────────────────────
@@ -707,10 +842,15 @@ function frame(now) {
   if (viewAnim) {
     let t = Math.min(1, (now - viewAnim.t0) / 600);
     const e = 1 - Math.pow(1 - t, 3);
-    camera.position.lerpVectors(viewAnim.p0, viewAnim.p1, e);
+    const q = viewAnim.q0.clone().slerp(viewAnim.q1, e);
+    const d = viewAnim.d0 + (viewAnim.d1 - viewAnim.d0) * e;
     controls.target.lerpVectors(viewAnim.l0, viewAnim.l1, e);
-    camera.up.lerpVectors(viewAnim.u0, viewAnim.u1, e).normalize();
+    camera.position.copy(controls.target).add(V(0, 0, d).applyQuaternion(q));
+    camera.up.copy(V(0, 1, 0).applyQuaternion(q)).normalize();
+    camera.lookAt(controls.target);
     if (t >= 1) viewAnim = null;
+  } else {
+    controls.update();
   }
   if (hand.ready && to) {
     const t = Math.max(0, Math.min(1, (now - t0) / DUR));
@@ -719,7 +859,6 @@ function frame(now) {
   }
   if (rhand.ready) poseRight(Math.min(0.05, (now - (lastNow || now)) / 1000));
   lastNow = now;
-  controls.update();
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
   requestAnimationFrame(frame);
