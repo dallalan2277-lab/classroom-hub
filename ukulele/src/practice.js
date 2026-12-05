@@ -2,7 +2,7 @@
 // 소리는 AudioContext 시계로 미리 예약하고(박이 흔들리지 않게), 화면은 그 시각이 되면 바꾼다.
 import { CHORDS, audio, strumAt, clickAt, brushAt, silencePractice, warmChords, strumSlot, strumStop } from './app.js';
 
-const byId = Object.fromEntries(CHORDS.map((c) => [c.id, c]));
+const byId = new Map(CHORDS.map((c) => [c.id, c]));
 export const PROGRESSIONS = [
   { id: 'basic', name: '기본 네 코드', chords: ['C', 'Am', 'F', 'G7'] },
   { id: 'three', name: '세 코드', chords: ['C', 'F', 'G7', 'C'] },
@@ -24,9 +24,11 @@ const SAY = ['하나', '둘', '셋', '넷'];
 const KEY = 'ukulele-practice-v1';
 const MAX_CUSTOM = 8;
 
-export function initPractice({ render, onStart }) {
+export function initPractice({ render, onPhase }) {
   const $ = (id) => document.getElementById(id);
   const title = document.querySelector('.chord-title');
+  const status = $('prStatus');
+  const playButton = $('playBtn');
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
   const st = {
     prog: PROGRESSIONS.some((p) => p.id === saved.prog) ? saved.prog : 'basic',
@@ -37,30 +39,34 @@ export function initPractice({ render, onStart }) {
     click: saved.click ?? true,
     swing: saved.swing ?? false, // 통통 튀게(앞 칸 길게, 뒤 칸 짧게)
     air: saved.air ?? false,     // 헛치기 칸에 '스윽' 소리
-    custom: Array.isArray(saved.custom) ? saved.custom.filter((id) => byId[id]).slice(0, MAX_CUSTOM) : ['C', 'Am', 'F', 'G7'],
+    custom: Array.isArray(saved.custom) ? saved.custom.filter((id) => byId.has(id)).slice(0, MAX_CUSTOM) : ['C', 'Am', 'F', 'G7'],
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 연습은 됨 */ } };
   function clampBpm(v) { return Math.max(40, Math.min(140, Math.round(Number(v) || 70))); }
-  const progChords = () => (st.prog === 'custom' ? st.custom : PROGRESSIONS.find((p) => p.id === st.prog).chords).map((id) => byId[id]);
+  const progChords = () => (st.prog === 'custom' ? st.custom : PROGRESSIONS.find((p) => p.id === st.prog).chords).map((id) => byId.get(id));
   const pattern = () => PATTERNS.find((p) => p.id === st.pat);
 
-  // ── 고르기 버튼 ──
-  const progBox = $('progs');
+  // ── 진행과 리듬 고르기 ──
+  const progSelect = $('progs');
   PROGRESSIONS.forEach((p) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.id = p.id;
-    b.innerHTML = p.id === 'custom' ? `<b>${p.name}</b>` : `<b>${p.name}</b><small>${p.chords.join(' – ')}</small>`;
-    b.addEventListener('click', () => { st.prog = p.id; save(); stop(); paint(); });
-    progBox.appendChild(b);
+    const preview = p.chords.slice(0, 4).join('–') + (p.chords.length > 4 ? '…' : '');
+    progSelect.add(new Option(p.id === 'custom' ? `✏️ ${p.name}` : `${p.name} (${preview})`, p.id));
   });
-  const patBox = $('pats');
-  PATTERNS.forEach((p) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.id = p.id;
-    b.setAttribute('aria-label', `${p.name}: ${p.slots.map((s, i) => (s === 'D' ? '내려' : s === 'U' ? '올려' : '헛')).join(' ')}`);
-    b.innerHTML = `<b>${p.name}</b><span class="mini" aria-hidden="true">${p.slots.map((s) => (s === 'D' ? '↓' : s === 'U' ? '↑' : '·')).join('')}</span>`;
-    b.addEventListener('click', () => { st.pat = p.id; save(); paintPattern(); });
-    patBox.appendChild(b);
+  progSelect.value = st.prog;
+  progSelect.addEventListener('change', () => {
+    st.prog = progSelect.value;
+    save();
+    stop();
+    paint();
+  });
+
+  const patSelect = $('pats');
+  PATTERNS.forEach((p) => patSelect.add(new Option(p.name, p.id)));
+  patSelect.value = st.pat;
+  patSelect.addEventListener('change', () => {
+    st.pat = patSelect.value;
+    save();
+    paintPattern();
   });
   // 직접 만들기
   const addBox = $('customAdd');
@@ -69,13 +75,25 @@ export function initPractice({ render, onStart }) {
     b.type = 'button'; b.textContent = `+ ${c.name}`;
     b.setAttribute('aria-label', `${c.name} 넣기`);
     b.addEventListener('click', () => {
-      if (st.custom.length >= MAX_CUSTOM) { $('prStatus').textContent = `코드는 ${MAX_CUSTOM}개까지 넣을 수 있어요.`; return; }
-      st.custom.push(c.id); save(); stop(); paint();
+      if (st.custom.length >= MAX_CUSTOM) return;
+      st.custom.push(c.id);
+      save();
+      stop();
+      paint();
+      if (b.disabled) $('customBack').focus();
     });
     addBox.appendChild(b);
   });
-  $('customBack').addEventListener('click', () => { st.custom.pop(); save(); stop(); paint(); });
-  $('customClear').addEventListener('click', () => { st.custom = []; save(); stop(); paint(); });
+  function removeCustom(clear) {
+    if (clear) st.custom.length = 0;
+    else st.custom.pop();
+    save();
+    stop();
+    paint();
+    if (!st.custom.length) addBox.querySelector('button').focus();
+  }
+  $('customBack').addEventListener('click', () => removeCustom(false));
+  $('customClear').addEventListener('click', () => removeCustom(true));
 
   // 빠르기
   const bpmIn = $('bpm');
@@ -92,49 +110,73 @@ export function initPractice({ render, onStart }) {
   bind('optChord', 'chordSound');
   bind('optClick', 'click');
   bind('optBars', 'bars', (on) => (on ? 2 : 1));
-  bind('optSwing', 'swing');
-  bind('optAir', 'air');
+  function bindPill(id, key) {
+    const button = $(id);
+    button.setAttribute('aria-pressed', String(st[key]));
+    button.addEventListener('click', () => {
+      st[key] = !st[key];
+      button.setAttribute('aria-pressed', String(st[key]));
+      save();
+    });
+  }
+  bindPill('optSwing', 'swing');
+  bindPill('optAir', 'air');
 
   // ── 리듬 줄(8칸) ──
   const row = $('strumRow');
   function paintPattern() {
-    row.innerHTML = '';
-    pattern().slots.forEach((s, i) => {
+    const previousSlot = [...row.children].findIndex((cell) => cell.classList.contains('on'));
+    const { slots, say } = pattern();
+    row.replaceChildren();
+    slots.forEach((s, i) => {
       const cell = document.createElement('div');
-      cell.className = `cell ${s ? s.toLowerCase() : 'rest'}${i % 2 ? ' off' : ''}`;
+      cell.className = `cell ${s ? s.toLowerCase() : 'rest'}`;
       // 쉬는 칸도 손은 흔들기 때문에(헛치기) 흐린 화살표와 '헛'을 보여 줌
       const arrow = s === 'D' ? '↓' : s === 'U' ? '↑' : (i % 2 ? '↑' : '↓');
-      cell.innerHTML = `<span class="arrow" aria-hidden="true">${arrow}</span>${s ? '' : '<span class="air">헛</span>'}<span class="cnt">${COUNT[i] || '+'}</span>`;
+      const syllable = s === 'D' ? '쿵' : s === 'U' ? '짝' : '헛';
+      cell.innerHTML = `<span class="arrow">${arrow}</span><span>${syllable}</span><span class="cnt">${COUNT[i] || '+'}</span>`;
       row.appendChild(cell);
     });
-    $('patSay').textContent = `입으로: ${pattern().say}`;
-    patBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.pat)));
+    markCell(previousSlot);
+    row.setAttribute('aria-label', `8칸 리듬: ${slots.map((s) => s === 'D' ? '내려치기' : s === 'U' ? '올려치기' : '헛치기').join(', ')}`);
+    $('patSay').textContent = `입으로: ${say}`;
   }
 
   // ── 진행 줄 ──
   const track = $('track');
   function paint() {
-    progBox.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.prog)));
     $('custom').hidden = st.prog !== 'custom';
     const list = progChords();
-    track.innerHTML = '';
+    track.replaceChildren();
     if (!list.length) {
-      track.innerHTML = '<li class="empty">연습 칸의 「직접 만들기」에서 코드를 눌러 넣어요(8개까지)</li>';
+      track.innerHTML = '<li class="empty">아래에서 코드를 눌러 진행을 만들어요.</li>';
     }
     list.forEach((c, i) => {
       const li = document.createElement('li');
-      li.dataset.i = i;
-      li.innerHTML = `<b>${c.name}</b>${st.bars === 2 ? '<small>2마디</small>' : ''}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `${c.name}${st.bars === 2 ? '<small>2마디</small>' : ''}`;
+      button.setAttribute('aria-label', `${i + 1}번째 코드 ${c.name} 미리 보기`);
+      button.addEventListener('click', () => {
+        if (playing) return;
+        render(c);
+        markTrack(i);
+        status.textContent = `${c.name} 코드 모양을 보고 있어요.`;
+      });
+      li.appendChild(button);
       track.appendChild(li);
     });
-    $('playBtn').disabled = !list.length;
+    playButton.disabled = !list.length;
     $('customBack').disabled = $('customClear').disabled = !st.custom.length;
     addBox.querySelectorAll('button').forEach((b) => { b.disabled = st.custom.length >= MAX_CUSTOM; });
-    if (!playing) $('nowNext').innerHTML = list.length ? `처음 코드 <b>${list[0].name}</b>` : '';
+    status.textContent = st.prog === 'custom'
+      ? `코드 ${st.custom.length}/${MAX_CUSTOM}개`
+      : `처음 코드 ${list[0].name}`;
   }
 
   // ── 재생(예약 방식) ──
   let playing = false, timer = 0, raf = 0;
+  let playRun = 0;
   let nextTime = 0, step = 0; // step: 준비 칸(-8~-1) → 0부터 연주 칸
   const queue = []; // 화면 바꿀 일 {t, fn}
   const LOOK = 0.12;
@@ -156,7 +198,7 @@ export function initPractice({ render, onStart }) {
         strumSlot(t, k % 2 === 0, false, slotLen(s), s === -1 && !!pattern().slots[0]); // 준비 동안 오른손은 줄에 안 닿게 흔들기만
         if (k % 2 === 0) {
           clickAt(t, k === 0);
-          queue.push({ t, fn: () => { $('nowNext').innerHTML = `<span class="ready">준비 · ${SAY[k / 2]}</span>`; markCell(-1); } });
+          queue.push({ t, fn: () => showPhase(`준비 · ${SAY[k / 2]}`) });
         }
       } else {
         const ci = Math.floor(s / slotsPerChord) % list.length;
@@ -171,7 +213,7 @@ export function initPractice({ render, onStart }) {
           markCell(slot);
           if (inChord === 0) {
             markTrack(ci);
-            $('nowNext').innerHTML = `지금 <b>${chord.name}</b> <span class="nx">다음 ${next.name}</span>`;
+            showPhase(`지금 ${chord.name} · 다음 ${next.name}`);
           }
         } });
         // 마디 마지막 반 박: 다음 코드로 손을 미리 옮김
@@ -184,8 +226,18 @@ export function initPractice({ render, onStart }) {
       step++;
     }
   }
+  function showPhase(text) {
+    status.textContent = text;
+    onPhase(text);
+  }
   function markCell(i) { row.querySelectorAll('.cell').forEach((c, k) => c.classList.toggle('on', k === i)); }
-  function markTrack(i) { track.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === i)); }
+  function markTrack(i) {
+    track.querySelectorAll('li').forEach((li, k) => {
+      li.classList.toggle('on', k === i);
+      if (k === i) li.setAttribute('aria-current', 'true');
+      else li.removeAttribute('aria-current');
+    });
+  }
   function tick() {
     const now = audio().currentTime;
     while (queue.length && queue[0].t <= now) queue.shift().fn();
@@ -194,14 +246,27 @@ export function initPractice({ render, onStart }) {
   async function start() {
     const list = progChords();
     if (!list.length || playing) return;
-    onStart?.();
-    const ac = audio();
+    const run = ++playRun;
     playing = true;
+    markTrack(-1);
+    track.querySelectorAll('button').forEach((button) => button.setAttribute('aria-disabled', 'true'));
+    playButton.textContent = '■ 멈추기';
+    showPhase('준비 중…');
     title.setAttribute('aria-live', 'off'); // 연주 중에는 마디마다 읽어 주지 않음
-    render(list[0]);
-    warmChords(list); // 소리를 미리 만들어 두어 첫 박이 늦지 않게
-    try { await ac.resume(); } catch { /* 소리 없이도 화면은 돎 */ }
-    if (!playing) return;
+    let ac;
+    try {
+      ac = audio();
+      render(list[0]);
+      warmChords(list); // 소리를 미리 만들어 두어 첫 박이 늦지 않게
+      await ac.resume();
+    } catch {
+      if (playing && run === playRun) {
+        stop();
+        status.textContent = '소리를 시작하지 못했어요. 시작 버튼을 다시 눌러 보세요.';
+      }
+      return;
+    }
+    if (!playing || run !== playRun) return;
     step = -8;
     strumStop(); // 바로 전 '소리 듣기'로 예약된 손 동작 지우기
     nextTime = ac.currentTime + 0.15;
@@ -209,9 +274,6 @@ export function initPractice({ render, onStart }) {
     schedule();
     timer = setInterval(schedule, 25);
     raf = requestAnimationFrame(tick);
-    const b = $('playBtn');
-    b.textContent = '■ 멈추기';
-    $('prStatus').textContent = `${st.bpm} 빠르기로 시작해요. 한 마디 똑딱 소리 뒤에 같이 쳐요.`;
   }
   function stop() {
     if (!playing) return;
@@ -222,16 +284,16 @@ export function initPractice({ render, onStart }) {
     strumStop();
     title.setAttribute('aria-live', 'polite');
     markCell(-1); markTrack(-1);
-    const b = $('playBtn');
-    b.textContent = '▶ 시작';
-    $('prStatus').textContent = '멈췄어요.';
-    paint();
+    track.querySelectorAll('button').forEach((button) => button.removeAttribute('aria-disabled'));
+    playButton.textContent = '▶ 시작';
+    status.textContent = '멈췄어요.';
+    onPhase('');
   }
-  $('playBtn').addEventListener('click', () => (playing ? stop() : start()));
+  playButton.addEventListener('click', () => (playing ? stop() : start()));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
   setBpm(st.bpm);
   paintPattern();
   paint();
-  return { stop, isPlaying: () => playing };
+  return { stop };
 }
