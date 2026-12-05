@@ -200,7 +200,7 @@ const openMarks = STRINGS.map((s, i) => {
 });
 
 // ── 손 ─────────────────────────────────────────────────────
-import HAND_GLB from './vendor/left.glb'; // WebXR Input Profiles generic-hand (MIT) 사본, 빌드 때 페이지 안에 넣음
+import HAND_GLB from './vendor/left-smooth.glb'; // WebXR Input Profiles generic-hand (MIT)를 Blender로 다듬은 판(뼈·역바인드는 원본 그대로), 빌드 때 페이지 안에 넣음
 const FINGERS = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
 const PH = ['phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -214,13 +214,40 @@ function basis(f, a) { // f: 손가락 방향, a: 새끼→검지 방향 → 정
   return new THREE.Matrix4().makeBasis(F, A, N);
 }
 
-// 손 재질: 반투명이면 손 뒤의 지판·줄이 비쳐 보임(기본 켬)
+// 손 재질: 반투명이면 손 뒤의 지판·줄이 비쳐 보임(기본 끔, 2026-12-05 선생님)
 // 살갗: 가장자리에 붉은 빛이 도는 sheen(속살이 비치는 느낌) + 덜 번들거리게
 const handMat = new THREE.MeshPhysicalMaterial({
   color: '#e4ab88', roughness: 0.62, metalness: 0,
   sheen: 1, sheenColor: new THREE.Color('#ff8f73'), sheenRoughness: 0.45,
   specularIntensity: 0.45,
 });
+handMat.vertexColors = true; // 모형의 정점 색(손끝·마디 붉은 기, 손가락 사이 그늘)
+// 가짜 속살 산란(SSS): 빛과 그늘의 경계(빛이 비스듬히 닿는 띠)에 살구빛을 은은하게 더하고,
+// 그늘 쪽 주변광을 조금 따뜻하게 → 어두운 면이 회갈색 찰흙처럼 탁해지지 않게
+const skinSSS = {
+  uSssColor: { value: new THREE.Color('#ff6a45') }, // 띠에 더할 살구·붉은 빛
+  uSssWrap: { value: 0.5 },   // 경계 너머로 빛이 번지는 폭(0~1)
+  uSssAmount: { value: 0.55 }, // 띠 세기
+  uSkinAmbient: { value: new THREE.Color(1.06, 0.97, 0.92) }, // 주변광(그늘 쪽) 색 보정
+};
+handMat.userData.sss = skinSSS;
+handMat.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, skinSSS);
+  const direct = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}';
+  const indirect = 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
+  let chunk = THREE.ShaderChunk.lights_physical_pars_fragment;
+  if (!chunk.includes(direct) || !chunk.includes(indirect)) return; // three.js가 바뀌면 그냥 기본 살갗
+  chunk = chunk.replace(direct, `reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+	{ // 가짜 SSS: (n·l + w)/(1 + w) − max(n·l, 0) = 경계 둘레에서 가장 큰 띠, 그림자(directLight.color)도 그대로 따름
+		float nl = dot( geometryNormal, directLight.direction );
+		float band = saturate( ( nl + uSssWrap ) / ( 1.0 + uSssWrap ) ) - saturate( nl );
+		reflectedLight.directDiffuse += band * uSssAmount * directLight.color * uSssColor * BRDF_Lambert( material.diffuseColor );
+	}
+}`).replace(indirect, 'reflectedLight.indirectDiffuse += irradiance * uSkinAmbient * BRDF_Lambert( material.diffuseColor );');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',
+    `uniform vec3 uSssColor;\nuniform float uSssWrap;\nuniform float uSssAmount;\nuniform vec3 uSkinAmbient;\n${chunk}`);
+};
+handMat.customProgramCacheKey = () => 'skin-sss-1';
 export function setHandSeeThrough(on) {
   for (const [m, a] of [[handMat, 0.55]]) {
     m.transparent = on;
@@ -229,7 +256,7 @@ export function setHandSeeThrough(on) {
     m.needsUpdate = true;
   }
 }
-setHandSeeThrough(true);
+setHandSeeThrough(false);
 
 async function loadHandInto(h, mirror) {
   const gltf = await new GLTFLoader().parseAsync(HAND_GLB.buffer.slice(HAND_GLB.byteOffset, HAND_GLB.byteOffset + HAND_GLB.byteLength), '');
@@ -242,6 +269,7 @@ async function loadHandInto(h, mirror) {
       o.frustumCulled = false;
       o.material = handMat;
       o.castShadow = true;
+      o.receiveShadow = true; // 손가락 사이·손바닥에 스스로 지는 그늘
       o.renderOrder = 2;
     }
   });
@@ -274,21 +302,23 @@ async function loadHandInto(h, mirror) {
 const loadHand = () => loadHandInto(hand, false);
 const loadRightHand = () => loadHandInto(rhand, true);
 
-// 평면 3마디 IK: 시작점 O에서 목표 T까지, 손바닥 쪽(palm)으로 굽힘. 끝 마디는 가운데 마디의 0.75배만큼 더 굽힘.
-function solveFinger(O, T, side, palm, L) {
+// 3마디를 t2(가운데)·t2*dip(끝)만큼 굽혔을 때 뿌리→끝 거리 r 과 그 방향 beta
+function chainOf(L, t2, dip) {
+  let ang = 0, x = 0, y = 0;
+  const angs = [0, t2, t2 * dip];
+  for (let k = 0; k < 3; k++) { ang += angs[k]; x += L[k] * Math.cos(ang); y += L[k] * Math.sin(ang); }
+  return { r: Math.hypot(x, y), beta: Math.atan2(y, x) };
+}
+// 평면 3마디 IK: 시작점 O에서 목표 T까지, 손바닥 쪽(palm)으로 굽힘. 끝 마디는 가운데 마디의 dip배만큼 더 굽힘.
+function solveFinger(O, T, side, palm, L, dip = tune.dip, curlMax = tune.curlMax) {
   const d = T.clone().sub(O);
   const dist = d.length();
   const u = d.clone().normalize();
   let n = side.clone().sub(u.clone().multiplyScalar(side.dot(u))).normalize();
   let v = new THREE.Vector3().crossVectors(n, u);
   if (v.dot(palm) < 0) { v.negate(); n.negate(); }
-  const chain = (t2) => {
-    let ang = 0, x = 0, y = 0;
-    const angs = [0, t2, t2 * tune.dip];
-    for (let k = 0; k < 3; k++) { ang += angs[k]; x += L[k] * Math.cos(ang); y += L[k] * Math.sin(ang); }
-    return { r: Math.hypot(x, y), beta: Math.atan2(y, x) };
-  };
-  let lo = 0, hi = tune.curlMax;
+  const chain = (t2) => chainOf(L, t2, dip);
+  let lo = 0, hi = curlMax;
   if (chain(0).r <= dist) hi = 0;
   else if (chain(hi).r >= dist) lo = hi;
   else for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (chain(m).r > dist) lo = m; else hi = m; }
@@ -296,7 +326,7 @@ function solveFinger(O, T, side, palm, L) {
   const alpha = -chain(t2).beta;
   const pts = [O.clone()], dirs = [], backs = [];
   let ang = alpha, p = O.clone();
-  const angs = [0, t2, t2 * tune.dip];
+  const angs = [0, t2, t2 * dip];
   for (let k = 0; k < 3; k++) {
     ang += angs[k];
     const c = Math.cos(ang), sn = Math.sin(ang);
@@ -321,7 +351,8 @@ function setBone(h, name, pos, dirMinusZ, yAxis) {
 
 // 손 하나의 자세: anchor = 손가락 뿌리 가운데, F = 손가락이 뻗는 방향, A = 새끼→검지 방향,
 // tips = 손가락별 끝 목표(4개), thumbTarget = 엄지 끝이 향할 곳. 모두 장면(세계) 좌표로 받음.
-function poseHandGeneric(h, anchor0, F0, A0, tips0, thumb0) {
+// opt.thumbFlex = 엄지 가운데 마디(MCP) 굽힘(라디안, 0이면 예전처럼 통째로 돌림), opt.thumbDip = 끝 마디는 그 몇 배
+function poseHandGeneric(h, anchor0, F0, A0, tips0, thumb0, opt = {}) {
   const L = (v) => (h.mirror ? V(v.x, v.y, -v.z) : v.clone()); // 세계 → 손 묶음 안 좌표
   const anchor = L(anchor0), tips = tips0.map(L), thumbTarget = L(thumb0);
   const B1 = basis(L(F0), L(A0));
@@ -344,25 +375,61 @@ function poseHandGeneric(h, anchor0, F0, A0, tips0, thumb0) {
     for (let k = 0; k < 3; k++) setBone(h, `${f}-${PH[k]}`, s.pts[k], s.dirs[k], s.backs[k]);
     setBone(h, `${f}-tip`, s.pts[3], s.dirs[2], s.backs[2]);
   });
-  // 엄지: 쉬는 모양 그대로, 손바닥뼈 마디를 중심으로 끝이 목표를 향하게 돌림
-  const tn = ['thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'];
-  const base = rig(rest['thumb-metacarpal'].p);
-  const tipNow = rig(rest['thumb-tip'].p);
-  const turn = new THREE.Quaternion().setFromUnitVectors(tipNow.clone().sub(base).normalize(), thumbTarget.clone().sub(base).normalize());
-  h.bones['thumb-metacarpal'].quaternion.premultiply(turn);
-  for (const n of tn) {
-    const b = h.bones[n];
-    b.position.copy(rig(rest[n].p).sub(base).applyQuaternion(turn).add(base));
-    b.quaternion.copy(Rq).multiply(rest[n].q).premultiply(turn);
+  // 엄지: 손바닥뼈 뿌리에서 끝이 목표 쪽을 향하게 함
+  const tn = ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'];
+  const tp = tn.map((n) => rig(rest[n].p));
+  const base = tp[0];
+  const aim = thumbTarget.clone().sub(base).normalize();
+  // 먼저 쉬는 모양 그대로 통째로 돌려 끝이 목표 쪽을 향하게 함
+  const turn = new THREE.Quaternion().setFromUnitVectors(tp[3].clone().sub(base).normalize(), aim);
+  const flex = opt.thumbFlex || 0;
+  if (!flex) { // 예전 방식: 여기서 끝
+    h.bones[tn[0]].quaternion.premultiply(turn);
+    for (let k = 1; k < 4; k++) {
+      h.bones[tn[k]].position.copy(tp[k].clone().sub(base).applyQuaternion(turn).add(base));
+      h.bones[tn[k]].quaternion.copy(Rq).multiply(rest[tn[k]].q).premultiply(turn);
+    }
+    return;
+  }
+  // 그다음 마디마다 나눠 굽힘: 같은 평면(쉬는 엄지가 휜 평면) 안에서 손바닥뼈는 방향만 잡고,
+  // 가운데 마디 flex·끝 마디 flex*dip 만큼 엄지 살 쪽으로 굽힘(평면이 같아 마디끼리 비틀리지 않음).
+  // 끝은 목표 방향 위, 그만큼 굽혔을 때 닿는 거리에 둠(늘 같은 굽힘이라 프레임마다 튀지 않음).
+  const dip = opt.thumbDip ?? 0.8;
+  const Lt = [0, 1, 2].map((k) => tp[k].distanceTo(tp[k + 1]));
+  const tq = tp.map((p) => p.clone().sub(base).applyQuaternion(turn).add(base));
+  // 엄지 살 쪽 = 가운데 두 마디가 뿌리→끝 선에서 불룩한 쪽의 반대
+  const bulge = tq[1].clone().add(tq[2]).multiplyScalar(0.5).sub(base);
+  const pad = bulge.sub(aim.clone().multiplyScalar(bulge.dot(aim))).normalize().negate();
+  const T = base.clone().addScaledVector(aim, chainOf(Lt, flex, dip).r);
+  const s = solveFinger(base, T, V().crossVectors(aim, pad), pad, Lt, dip, flex + 0.5);
+  for (let k = 0; k < 4; k++) {
+    const j = Math.min(k, 2);
+    const swing = new THREE.Quaternion().setFromUnitVectors(tq[j + 1].clone().sub(tq[j]).normalize(), s.dirs[j]);
+    const b = h.bones[tn[k]];
+    b.position.copy(s.pts[k]);
+    b.quaternion.copy(swing).multiply(turn).multiply(Rq).multiply(rest[tn[k]].q);
   }
 }
 
 // 왼손 자세: anchorX = 손가락 뿌리 가운데의 x
-const HAND_A = V(1, 0, 0);              // 새끼→검지 = 머리 쪽
-const tune = { mcpY: -0.038, mcpZ: -0.016, fz: 1.2, curlMax: 2.1, dip: 0.75, idleY: 0.001, idleZ: 0.012 }; // 손가락 뿌리 줄의 높이·깊이, 손 기울기, 굽힘 한계, 쉬는 손가락 자리(줄 위)
-const handF = () => V(0, 1, tune.fz);   // 손가락이 뻗는 방향(위, 관객 쪽으로 fz만큼)
+const HAND_A = V(1, 0, 0);              // 새끼→검지 = 머리 쪽(손바닥 기울기만큼은 basis가 알아서 비켜 줌)
+// 손가락 뿌리 줄의 높이·깊이, 손 기울기(fz: 관객 쪽, tilt: 관객이 볼 때 손목→손가락 뿌리가 머리 쪽으로 기우는 각, 라디안),
+// 굽힘 한계, 쉬는 손가락이 향하는 자리(줄 위, 검지→새끼로 갈수록 idleStepY만큼 아래·idleStepZ만큼 위)와
+// 쉬는 손가락 가운데 마디 굽힘(idleCurl, 검지→새끼로 갈수록 idleCurlStep씩 더 굽힘: 라디안, 손끝이 줄 위 idleMaxZ보다 솟으면 더 굽힘),
+// 엄지 마디 굽힘(thumbFlex: 가운데 마디, thumbDip: 끝 마디는 그 몇 배)
+const tune = {
+  mcpY: -0.038, mcpZ: -0.016, fz: 1.2, tilt: 15 * Math.PI / 180, curlMax: 2.1, dip: 0.75,
+  idleY: 0.001, idleZ: 0.005, idleStepY: 0.007, idleStepZ: 0.005, idleCurl: 1.2, idleCurlStep: 0.06, idleCurlGap: 0.03, idleMaxZ: 0.014,
+  thumbFlex: 0.42, thumbDip: 0.8,
+};
+const handF = () => V(Math.tan(tune.tilt), 1, tune.fz); // 손가락이 뻗는 방향(위, 관객 쪽으로 fz만큼, 머리 쪽으로 tilt만큼)
 function poseHand(anchorX, tips, thumbTarget) {
-  poseHandGeneric(hand, V(anchorX, tune.mcpY, tune.mcpZ), handF(), HAND_A, tips, thumbTarget);
+  poseHandGeneric(hand, V(anchorX, tune.mcpY, tune.mcpZ), handF(), HAND_A, tips, thumbTarget, { thumbFlex: tune.thumbFlex, thumbDip: tune.thumbDip });
+}
+// 손이 기울어 있으면 손가락 뿌리가 손 가운데에서 떨어진 자리도 달라짐: 지금 손 방향으로 실제 차이(세계 좌표)를 셈
+function knuckleOffsets() {
+  const R = basis(handF(), HAND_A).multiply(hand.B0.clone().transpose());
+  return FINGERS.map((f) => hand.rest[`${f}-phalanx-proximal`].p.clone().sub(hand.mid).applyMatrix4(R));
 }
 
 // 코드 → 목표 자세
@@ -377,16 +444,36 @@ function targetsFor(chord) {
     pressed.push({ fg, x, f });
   });
   // 손 위치: 누르는 손가락이 자기 뿌리 바로 위에 오도록 평균
-  const slot = (fg) => hand.slots[fg - 1];
+  const off = knuckleOffsets();
+  const slot = (fg) => off[fg - 1].x;
   let anchorX;
   if (pressed.length) anchorX = pressed.reduce((s, p) => s + (p.x - slot(p.fg)), 0) / pressed.length;
   else anchorX = pressX(1) - slot(1);
-  // 한 손가락이 한 프렛을 맡음: 안 누르는 손가락은 자기 프렛 위에서 줄에 닿기 직전처럼 둥글게 대기
+  // 한 손가락이 한 프렛을 맡음: 안 누르는 손가락은 자기 프렛 위 줄 쪽을 향해 둥글게 대기.
+  // 검지→새끼로 갈수록 계단처럼 조금씩 더 웅크림: 정해 둔 굽힘(idleCurl + i·idleCurlStep)으로 닿는 거리만큼만 뻗음
+  // (그 거리가 곧 IK 답이라 손끝이 늘 목표에 정확히 닿음)
   const base = pressed.length ? Math.max(1, Math.min(...pressed.map((p) => p.f - (p.fg - 1)))) : 1;
+  let prevCurl = -Infinity;
   for (let i = 0; i < 4; i++) {
     if (tips[i]) continue;
     const x = 0.5 * pressX(base + i) + 0.5 * (anchorX + slot(i + 1));
-    tips[i] = V(x, tune.idleY - i * 0.002, stringZ(x) + tune.idleZ);
+    const aimAt = V(x, tune.idleY - i * tune.idleStepY, stringZ(x) + tune.idleZ + i * tune.idleStepZ);
+    if (!tune.idleCurl) { tips[i] = aimAt; continue; } // 0이면 예전처럼 그 자리에 바로 둠
+    const root = V(anchorX, tune.mcpY, tune.mcpZ).add(off[i]);
+    const dir = aimAt.sub(root).normalize();
+    const L = hand.segLen[i];
+    // 굽힘 = 정해 둔 값, 앞 쉬는 손가락보다 idleCurlGap 이상 더, 줄 위 idleMaxZ보다 높이 솟지 않을 만큼 중 가장 큰 것
+    let t2 = Math.max(tune.idleCurl + i * tune.idleCurlStep, prevCurl + tune.idleCurlGap);
+    if (tune.idleMaxZ && dir.z > 0) {
+      const capR = (stringZ(x) + tune.idleMaxZ - root.z) / dir.z;
+      if (chainOf(L, t2, tune.dip).r > capR) {
+        let lo = t2, hi = tune.curlMax;
+        for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (chainOf(L, m, tune.dip).r > capR) lo = m; else hi = m; }
+        t2 = hi;
+      }
+    }
+    prevCurl = t2;
+    tips[i] = root.clone().addScaledVector(dir, chainOf(L, t2, tune.dip).r);
   }
   const thumb = V(anchorX + slot(2) * 0.4 + 0.008, 0.002, NECK_BACK - 0.012);
   return { anchorX, tips, thumb };
@@ -396,7 +483,7 @@ function targetsFor(chord) {
 // 치는 자리: 지판 끝 근처(14프렛쯤). 손은 박마다 쉬지 않고 위아래로 흔들고,
 // 치는 칸에서만 검지 손톱이 줄을 스침. 헛치기 칸은 줄에서 띄워 그냥 지나감.
 const STRUM_X = -0.222;
-const RH = { amp: 0.032, hitZ: 0.0088, airZ: 0.016, restY: 0.024, restLift: 0.02, tilt: 0.28 };
+const RH = { amp: 0.032, hitZ: 0.0088, airZ: 0.016, restY: 0.024, restLift: 0.02, tilt: 0.28, thumbFlex: 0.3, thumbDip: 0.8 };
 const strokes = []; // 예약된 칸 {t, down, hit} (소리 시계 기준 시각)
 const rs = { y: RH.restY, lift: RH.restLift };
 // dur: 이 칸 길이(초), nextHit: 다음 칸에서 줄을 치는지. 다음 칸이 아직 예약 전이어도 손이 끊기지 않게 함께 받음
@@ -431,7 +518,7 @@ function poseRight(dt, now = audioNow()) {
   const tips = rhand.slots.map((sl, i) => (i === 0 ? P
     : anchor.clone().addScaledVector(A, sl).addScaledVector(F, 0.03 - i * 0.002).addScaledVector(palm, 0.03)));
   const thumb = P.clone().addScaledVector(A, 0.016).addScaledVector(F, -0.018).addScaledVector(palm, -0.004);
-  poseHandGeneric(rhand, anchor, F, A, tips, thumb);
+  poseHandGeneric(rhand, anchor, F, A, tips, thumb, { thumbFlex: RH.thumbFlex, thumbDip: RH.thumbDip });
 }
 
 // ── 애니메이션 ──────────────────────────────────────────────
@@ -662,4 +749,4 @@ function checkAll() {
   }
   return res;
 }
-export const debug = { checkAll, rhand, strokes, poseRight, strumSlot, strumStop, goTo: (c) => goTo(c), tune, hand, scene, camera, controls, targetsFor, poseHand, fretX, pressX, stringY };
+export const debug = { Raycaster: THREE.Raycaster, DoubleSide: THREE.DoubleSide, checkAll, rhand, RH, strokes, poseRight, strumSlot, strumStop, goTo: (c) => goTo(c), tune, hand, scene, camera, controls, targetsFor, poseHand, fretX, pressX, stringY };
