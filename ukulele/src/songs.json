@@ -1,0 +1,3041 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "generatedAt": "2026-12-06",
+    "sourceVerifiedFile": "p2-verified-ko-videos.json",
+    "qaVerifiedVideoIds": ["6ZxWNCQxPLg"],
+    "verifiedAt": "2026-12-06T02:55:18.025Z",
+    "languagePolicy": "ko-only",
+    "difficultyPolicy": "chord_count_simple",
+    "totalVerifiedPoolCount": 36,
+    "catalogCount": 30,
+    "songCount": 23,
+    "techniqueTabCount": 7,
+    "reservePoolCount": 6,
+    "uniqueChannelCount": 12,
+    "countsByCategory": {
+      "song": 23,
+      "technique_tab": 7
+    },
+    "countsByLevel": {
+      "beginner": 8,
+      "intermediate": 8,
+      "advanced": 7,
+      "special": 7
+    },
+    "countsByGenre": {
+      "입문·동요·포크": 5,
+      "한국 가요·인디": 16,
+      "영화·애니 OST": 2,
+      "주법 강습": 5,
+      "타브·멜로디": 2
+    },
+    "confirmedFilterChords": [
+      {
+        "chord": "C",
+        "count": 8,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "G",
+        "count": 6,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "Am",
+        "count": 3,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "D7",
+        "count": 3,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": true,
+        "isBarre": false
+      },
+      {
+        "chord": "Em7",
+        "count": 3,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": true,
+        "isBarre": false
+      },
+      {
+        "chord": "F",
+        "count": 3,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "Bm7",
+        "count": 2,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": false,
+        "isBarre": true
+      },
+      {
+        "chord": "D",
+        "count": 2,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "B",
+        "count": 1,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": false,
+        "isBarre": true
+      },
+      {
+        "chord": "B7",
+        "count": 1,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": true,
+        "isBarre": true
+      },
+      {
+        "chord": "Bm",
+        "count": 1,
+        "isBase3d": false,
+        "isPhase2NonBarre3d": false,
+        "isBarre": true
+      },
+      {
+        "chord": "Em",
+        "count": 1,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      },
+      {
+        "chord": "G7",
+        "count": 1,
+        "isBase3d": true,
+        "isPhase2NonBarre3d": false,
+        "isBarre": false
+      }
+    ],
+    "supported3dBaseChords": [
+      "C",
+      "Am",
+      "F",
+      "G7",
+      "G",
+      "Em",
+      "Dm",
+      "D",
+      "A",
+      "A7",
+      "C7",
+      "E7"
+    ],
+    "recommended3dAdditions": [
+      {
+        "chord": "Em7",
+        "frets": [
+          0,
+          2,
+          0,
+          2
+        ],
+        "fingers": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "ko": "마단조 7화음",
+        "barreRequired": false,
+        "threeDFeasibility": "0mm_verified",
+        "inCatalogSongCount": 3,
+        "appearedInSongIds": [
+          "gieogeul-geonneun-sigan",
+          "celebrity",
+          "beotkkot-ending"
+        ],
+        "status": "catalog_required",
+        "note": "카탈로그 3곡(기억을 걷는 시간, Celebrity, 벚꽃 엔딩)에 등장하는 핵심 비바레 확장 코드. 0202(검지·중지) 0mm 확인 완료."
+      },
+      {
+        "chord": "D7",
+        "frets": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "fingers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "ko": "라장조 딸림7화음 (4손가락 독립형)",
+        "barreRequired": false,
+        "threeDFeasibility": "0mm_verified_non_barre",
+        "inCatalogSongCount": 3,
+        "appearedInSongIds": [
+          "kokkiri-ajeossi",
+          "gieogeul-geonneun-sigan",
+          "beotkkot-ending"
+        ],
+        "status": "catalog_required",
+        "note": "카탈로그 3곡(코끼리 아저씨, 기억을 걷는 시간, 벚꽃 엔딩)에 등장. 2223 4손가락 독립 운지(1-2-3-4) 0mm 확인 완료(일부 연주자의 바레형과는 다름을 안내)."
+      },
+      {
+        "chord": "Cmaj7",
+        "frets": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "fingers": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "ko": "다장조 장7화음",
+        "barreRequired": false,
+        "threeDFeasibility": "0mm_verified_approved",
+        "inCatalogSongCount": 0,
+        "appearedInSongIds": [],
+        "status": "approved_extra_0mm",
+        "note": "선생님 확정 결정서(08-approved-decisions.md) 지정 비바레 인기 코드(0002 / 0001)."
+      },
+      {
+        "chord": "B7",
+        "frets": [
+          4,
+          3,
+          2,
+          0
+        ],
+        "fingers": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "ko": "나장조 딸림7화음 (비바레 운지)",
+        "barreRequired": false,
+        "threeDFeasibility": "0mm_verified_non_barre",
+        "inCatalogSongCount": 1,
+        "appearedInSongIds": [
+          "barre-chord-guide"
+        ],
+        "status": "catalog_required",
+        "note": "카탈로그 바레 특강에 등장하는 B7은 2322 바레형이며, 3D에서는 4320 비바레형을 제공."
+      }
+    ],
+    "barreChordsSummary": [
+      {
+        "chord": "Bm7",
+        "barreRequired": true,
+        "threeDSupported": false,
+        "countInCatalog": 2,
+        "appearedInSongIds": [
+          "beotkkot-ending",
+          "barre-chord-guide"
+        ],
+        "guideVideoId": "iN6hFTB8nm8"
+      },
+      {
+        "chord": "Bm",
+        "barreRequired": true,
+        "threeDSupported": false,
+        "countInCatalog": 1,
+        "appearedInSongIds": [
+          "barre-chord-guide"
+        ],
+        "guideVideoId": "iN6hFTB8nm8"
+      },
+      {
+        "chord": "B",
+        "barreRequired": true,
+        "threeDSupported": false,
+        "countInCatalog": 1,
+        "appearedInSongIds": [
+          "barre-chord-guide"
+        ],
+        "guideVideoId": "iN6hFTB8nm8"
+      },
+      {
+        "chord": "B7",
+        "barreRequired": true,
+        "threeDSupported": false,
+        "countInCatalog": 1,
+        "appearedInSongIds": [
+          "barre-chord-guide"
+        ],
+        "guideVideoId": "iN6hFTB8nm8"
+      }
+    ],
+    "supportedPracticePatterns": [
+      "four",
+      "du",
+      "eight",
+      "calypso"
+    ],
+    "difficultyLevels": {
+      "beginner": {
+        "label": "초급",
+        "rule": "확인된 코드 수 4개 이하 (1~4코드)",
+        "count": 8
+      },
+      "intermediate": {
+        "label": "중급",
+        "rule": "확인된 코드 수 5~6개",
+        "count": 8
+      },
+      "advanced": {
+        "label": "고급",
+        "rule": "확인된 코드 수 7개 이상",
+        "count": 7
+      },
+      "special": {
+        "label": "주법·타브 특강",
+        "rule": "바레코드·주법·타브(멜로디) 강좌 별도 묶음",
+        "count": 7
+      }
+    }
+  },
+  "songs": [
+    {
+      "id": "gom-se-mari",
+      "candidateId": "ko-01",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "곰 세 마리",
+      "artistOrOrigin": "한국 동요",
+      "genre": "입문·동요·포크",
+      "videoType": "playalong",
+      "language": "ko",
+      "arrangementName": "C코드 단일 코드 악보 & MR",
+      "chordCount": 1,
+      "chordCountEvidence": "제목('[ 우쿨렐레 ] C코드ㅣ곰 세 마리 우쿨렐레 악보 & MR') 및 설명란('C코드 연습 곡입니다')에서 C코드 1개 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C"
+      ],
+      "base3dChords": [
+        "C"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 오른손 스트럼 패턴 미기재 (영상 악보에서 확인)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "G60pVfQzQWA",
+        "url": "https://www.youtube.com/watch?v=G60pVfQzQWA",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/G60pVfQzQWA",
+        "thumbnailUrl": "https://i.ytimg.com/vi/G60pVfQzQWA/hqdefault.jpg",
+        "title": "[ 우쿨렐레 ] C코드ㅣ곰 세 마리 우쿨렐레 악보 & MR",
+        "channel": "써니쌤",
+        "durationSeconds": 92,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:09.152Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "single_chord",
+        "progression": [
+          "C"
+        ],
+        "warmupPatternId": null,
+        "barsPerChord": 1,
+        "note": "확인된 C코드 1개로 박자 연습기에서 단일 코드 반복 준비 연습을 할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "C코드 한 가지만 사용하는 가장 쉬운 입문곡이에요. 오른손 치는 리듬은 영상 악보를 보고 따라 해요.",
+        "firstStep": "우측 코드표에서 C코드(1번 줄 3프렛 약지) 소리를 먼저 들어 보고, 3D 손 모양으로 크게 확인해 보세요.",
+        "fallbackGuide": "교실 네트워크에서 영상 재생이 막히면 \"YouTube에서 직접 열기\" 또는 C코드 반복 박자 연습으로 진행하세요."
+      },
+      "searchText": "gom-se-mari 곰 세 마리 한국 동요 써니쌤 입문·동요·포크 song beginner 초급 1코드 코드 1개 C 표준 high-g"
+    },
+    {
+      "id": "bihaenggi",
+      "candidateId": "ko-02",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "비행기",
+      "artistOrOrigin": "동요",
+      "genre": "입문·동요·포크",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·F 2코드 + 3단계 리듬 기초",
+      "chordCount": 2,
+      "chordCountEvidence": "제목('[우쿨렐레 기초] C, F코드와 3단계 리듬 배우기 | 비행기')에서 C, F 2개 코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "F"
+      ],
+      "base3dChords": [
+        "C",
+        "F"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "F"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "3단계 리듬",
+      "strumEvidence": "제목('C, F코드와 3단계 리듬 배우기')에서 단계별 리듬 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "aPf0syW6JEE",
+        "url": "https://www.youtube.com/watch?v=aPf0syW6JEE",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/aPf0syW6JEE",
+        "thumbnailUrl": "https://i.ytimg.com/vi/aPf0syW6JEE/hqdefault.jpg",
+        "title": "[우쿨렐레 기초] C, F코드와 3단계 리듬 배우기 | 비행기 | 우쿨렐레 악보 | 우쿨렐레 쉬운곡 | 우쿨렐레 초보 독학",
+        "channel": "우쿨감각 UkeSense",
+        "durationSeconds": 114,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:09.153Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "마디별 진행 순서와 3단계 리듬 세부 박자는 영상 강의를 보고 확인합니다. C·F 코드는 우측 2D/3D 운지표로 미리 익힐 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "C코드와 F코드 2개만 사용하며, 영상 제목의 \"3단계 리듬\"을 순서대로 따라 치는 기초 강좌예요.",
+        "firstStep": "C코드(1번 줄 3프렛)와 F코드(2번 줄 1프렛·4번 줄 2프렛)를 번갈아 잡는 연습을 먼저 해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고, 사이트 안에서는 C·F 운지 전환을 먼저 연습하세요."
+      },
+      "searchText": "bihaenggi 비행기 동요 우쿨감각 UkeSense 입문·동요·포크 song beginner 초급 2코드 코드 2개 C F 3단계 리듬 표준 high-g"
+    },
+    {
+      "id": "santokki",
+      "candidateId": "ko-03",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "산토끼",
+      "artistOrOrigin": "한국 동요",
+      "genre": "입문·동요·포크",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·G 2코드 + 3단계 리듬 기초",
+      "chordCount": 2,
+      "chordCountEvidence": "제목('[우쿨렐레 기초] C, G코드와 3단계 리듬 배우기 | 산토끼')에서 C, G 2개 코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "G"
+      ],
+      "base3dChords": [
+        "C",
+        "G"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "G"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "3단계 리듬",
+      "strumEvidence": "제목('C, G코드와 3단계 리듬 배우기')에서 단계별 리듬 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "xOSSLOLWdvQ",
+        "url": "https://www.youtube.com/watch?v=xOSSLOLWdvQ",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/xOSSLOLWdvQ",
+        "thumbnailUrl": "https://i.ytimg.com/vi/xOSSLOLWdvQ/hqdefault.jpg",
+        "title": "[우쿨렐레 기초] C, G코드와 3단계 리듬 배우기 | 산토끼 | 우쿨렐레 악보 | 우쿨렐레 쉬운곡 | 우쿨렐레 초보 독학",
+        "channel": "우쿨감각 UkeSense",
+        "durationSeconds": 133,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:09.154Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "마디별 진행과 3단계 리듬 세부 박자는 영상 강의를 보며 익힙니다. C·G 코드 운지는 우측 2D/3D로 바로 확인할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "C코드와 3손가락 삼각형 모양인 G코드 2개를 연습하는 곡이에요. 리듬 진행은 영상을 보며 맞춰요.",
+        "firstStep": "우측 코드 목록에서 G코드(0-2-3-2) 손가락 위치를 3D로 돌려 보며 1·2·3번 줄을 동시에 누르는 감각을 익히세요.",
+        "fallbackGuide": "영상이 재생되지 않으면 \"YouTube에서 직접 열기\"를 이용하세요."
+      },
+      "searchText": "santokki 산토끼 한국 동요 우쿨감각 UkeSense 입문·동요·포크 song beginner 초급 2코드 코드 2개 C G 3단계 리듬 표준 high-g"
+    },
+    {
+      "id": "kokkiri-ajeossi",
+      "candidateId": "ko-04",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "코끼리 아저씨",
+      "artistOrOrigin": "동요",
+      "genre": "입문·동요·포크",
+      "videoType": "playalong",
+      "language": "ko",
+      "arrangementName": "G·D7·C 3코드 동요 악보",
+      "chordCount": 3,
+      "chordCountEvidence": "제목('코드 3개로 끝!') 및 설명란('$G, D7, C$ 딱 3가지 필수 기본 코드만 알면 완곡이 가능')에서 3코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "G",
+        "D7",
+        "C"
+      ],
+      "base3dChords": [
+        "G",
+        "C"
+      ],
+      "phase2NonBarre3dChords": [
+        "D7"
+      ],
+      "supported3dChords": [
+        "G",
+        "C",
+        "D7"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 구체적 스트럼 패턴 미기재 (영상 악보에서 확인)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "UXIUgQWfjMc",
+        "url": "https://www.youtube.com/watch?v=UXIUgQWfjMc",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/UXIUgQWfjMc",
+        "thumbnailUrl": "https://i.ytimg.com/vi/UXIUgQWfjMc/hqdefault.jpg",
+        "title": "[우쿨렐레 악보] 코드 3개로 끝! 초보자 필수 코스 우쿨렐레 동요 '코끼리 아저씨' 🎸",
+        "channel": "밝을명 하늘향기 K-SingAlong Ukulele Score",
+        "durationSeconds": 67,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:09.154Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "마디별 진행과 리듬은 영상 악보를 확인하며 연주합니다. G, D7(4손가락 독립형), C 코드는 우측 2D/3D에서 모두 확인할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "G, D7, C 3개 코드로 완곡할 수 있는 입문 동요예요. 3D 뷰어의 D7은 4손가락 독립 운지(2-2-2-3)로 표시됩니다(영상에 따라 검지 바레로 잡기도 해요).",
+        "firstStep": "G → D7 → C 코드 모양을 우측 2D 코드표와 3D 손 모양으로 한 번씩 소리와 함께 익혀 보세요.",
+        "fallbackGuide": "영상 임베드가 제한된 망에서는 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "kokkiri-ajeossi 코끼리 아저씨 동요 밝을명 하늘향기 K-SingAlong Ukulele Score 입문·동요·포크 song beginner 초급 3코드 코드 3개 G D7 C 표준 high-g"
+    },
+    {
+      "id": "yeohaengeul-tteonayo",
+      "candidateId": "ko-05",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "여행을 떠나요",
+      "artistOrOrigin": "이승기 (원곡 조용필)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "3코드 쉬운 편곡 (고고·칼립소)",
+      "chordCount": 3,
+      "chordCountEvidence": "제목('코드세개로 왕초보도 친다')에서 코드 3개 확인 (개별 코드명은 영상 01:04 코드 챕터에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "고고리듬, 칼립소 리듬",
+      "strumEvidence": "설명란 챕터('2:50 고고리듬', '3:45 칼립소 리듬')에서 리듬 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 테너 우쿨렐레 표기만 있으며 Low-G 표기 없음 (표준 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "dVeA9h0wnSI",
+        "url": "https://www.youtube.com/watch?v=dVeA9h0wnSI",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/dVeA9h0wnSI",
+        "thumbnailUrl": "https://i.ytimg.com/vi/dVeA9h0wnSI/hqdefault.jpg",
+        "title": "우쿨렐레 튜토리얼▪️여행을 떠나요▪️이승기▪️코드세개로 왕초보도 친다▪️우쿨렐레쉬운곡▪️easy ukulele",
+        "channel": "조이우쿨Joyukul",
+        "durationSeconds": 426,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:10.157Z",
+        "chapters": [
+          {
+            "sec": 64,
+            "time": "01:04",
+            "label": "코드"
+          },
+          {
+            "sec": 100,
+            "time": "01:40",
+            "label": "도입부 리듬"
+          },
+          {
+            "sec": 170,
+            "time": "02:50",
+            "label": "고고리듬"
+          },
+          {
+            "sec": 225,
+            "time": "03:45",
+            "label": "칼립소 리듬"
+          },
+          {
+            "sec": 307,
+            "time": "05:07",
+            "label": "연주"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "개별 코드명은 영상에서 확인해야 하므로, 확인된 칼립소 리듬의 기초 워밍업(기본 코드 진행)만 박자 연습기에서 미리 연습할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "제목에 \"코드 3개\"가 확인되었지만 어떤 3개 코드인지는 영상 01:04 \"코드\" 챕터에서 확인해야 해요.",
+        "firstStep": "01:04 \"코드\"와 03:45 \"칼립소 리듬\" 챕터를 눌러 먼저 살펴보고, 박자 연습기에서 칼립소 리듬을 몸에 익혀 보세요.",
+        "fallbackGuide": "영상 접속이 어려우면 \"YouTube에서 직접 열기\"를 누르고, 사이트 내 박자 연습기에서 칼립소(쿵 쿵짝 짝 쿵짝)를 연습하세요."
+      },
+      "searchText": "yeohaengeul-tteonayo 여행을 떠나요 이승기 (원곡 조용필) 조이우쿨Joyukul 한국 가요·인디 song beginner 초급 3코드 코드 3개 고고리듬, 칼립소 리듬 표준 high-g"
+    },
+    {
+      "id": "barami-bureooneun-got",
+      "candidateId": "ko-06",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "바람이 불어오는 곳",
+      "artistOrOrigin": "김광석",
+      "genre": "입문·동요·포크",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·F·G7·Am 4코드 쉬운 버전",
+      "chordCount": 4,
+      "chordCountEvidence": "설명란('코드 4개로 우쿨렐레 배우기 강의입니다. C,F,G7,Am 코드로 바람이 불어 오는 곳 배워보세요')에서 4코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "F",
+        "G7",
+        "Am"
+      ],
+      "base3dChords": [
+        "C",
+        "F",
+        "G7",
+        "Am"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "F",
+        "G7",
+        "Am"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 스트럼 패턴 미기재 (영상 강의에서 확인)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "RdXw5J99y38",
+        "url": "https://www.youtube.com/watch?v=RdXw5J99y38",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/RdXw5J99y38",
+        "thumbnailUrl": "https://i.ytimg.com/vi/RdXw5J99y38/hqdefault.jpg",
+        "title": "바람이 불어 오는 곳 / 김광석/ 기초 우쿨렐레/ 왕초보 강의 / 희야샘 우쿨렐레",
+        "channel": "마유희 뮤직",
+        "durationSeconds": 298,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:10.280Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "마디별 진행과 주법은 영상 강의로 확인합니다. C, F, G7, Am 4코드는 모두 기존 3D 12코드에 포함되어 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "우쿨렐레 기본 4코드(C, F, G7, Am)만으로 연주하는 김광석 대표 포크곡이에요. 오른손 주법은 영상을 보며 익혀요.",
+        "firstStep": "Am → F → G7 → C 순서로 왼손 모양을 바꿔 보며 G7(0-2-1-2) 운지를 3D로 확인해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하거나 3D 연습 탭의 \"기본 네 코드(C-Am-F-G7)\"로 손 전환을 먼저 연습하세요."
+      },
+      "searchText": "barami-bureooneun-got 바람이 불어오는 곳 김광석 마유희 뮤직 입문·동요·포크 song beginner 초급 4코드 코드 4개 C F G7 Am 표준 high-g"
+    },
+    {
+      "id": "gieogeul-geonneun-sigan",
+      "candidateId": "ko-09",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "기억을 걷는 시간",
+      "artistOrOrigin": "넬 (NELL)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·D7·G·Em7 4코드 + 다운 스트로크",
+      "chordCount": 4,
+      "chordCountEvidence": "제목('‘기억을 걷는 시간‘으로 배우는 다운 스트로크와 C,D7,G,Em7 코드')에서 4코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "D7",
+        "G",
+        "Em7"
+      ],
+      "base3dChords": [
+        "C",
+        "G"
+      ],
+      "phase2NonBarre3dChords": [
+        "D7",
+        "Em7"
+      ],
+      "supported3dChords": [
+        "C",
+        "G",
+        "D7",
+        "Em7"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "다운 스트로크",
+      "strumEvidence": "제목('다운 스트로크와 C,D7,G,Em7 코드')에서 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "T3vXT8orym0",
+        "url": "https://www.youtube.com/watch?v=T3vXT8orym0",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/T3vXT8orym0",
+        "thumbnailUrl": "https://i.ytimg.com/vi/T3vXT8orym0/hqdefault.jpg",
+        "title": "003.[우쿨렐레 초보 강의&악보] ‘기억을 걷는 시간‘으로 배우는 다운 스트로크와 C,D7,G,Em7 코드",
+        "channel": "우쿨감각 UkeSense",
+        "durationSeconds": 593,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:11.118Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": [
+          "C",
+          "D7",
+          "G",
+          "Em7"
+        ],
+        "warmupPatternId": "four",
+        "barsPerChord": 1,
+        "note": "확인된 4코드(C, D7, G, Em7)와 다운 스트로크(내려치기만) 워밍업을 박자 연습기에서 미리 연습할 수 있습니다(실제 곡 마디 길이는 영상 확인)."
+      },
+      "studentGuide": {
+        "honestNotice": "C, D7, G, Em7 4개 코드와 다운 스트로크로 배우는 초보 강의예요. 3D에서 Em7과 D7(4손가락 독립형)도 크게 확인할 수 있어요.",
+        "firstStep": "우측에서 Em7(0-2-0-2)과 D7(2-2-2-3) 운지를 확인한 뒤, \"내려치기만\" 박자 연습으로 전환 연습을 시작해 보세요.",
+        "fallbackGuide": "영상이 막힌 경우 \"YouTube에서 직접 열기\"와 우측 2D/3D 운지 안내를 함께 활용하세요."
+      },
+      "searchText": "gieogeul-geonneun-sigan 기억을 걷는 시간 넬 (NELL) 우쿨감각 UkeSense 한국 가요·인디 song beginner 초급 4코드 코드 4개 C D7 G Em7 다운 스트로크 표준 high-g"
+    },
+    {
+      "id": "celebrity",
+      "candidateId": "ko-10",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "Celebrity",
+      "artistOrOrigin": "아이유 (IU)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "G·D·Em7·C 4코드 반복 편곡 (Low-G 사용)",
+      "chordCount": 4,
+      "chordCountEvidence": "제목('코드 4가지로 연주하는 쉬운 우쿨렐레') 및 설명란('G, D, Em7, C 코드가 계속 반복되어서 요것만 기억하시면 끝까지 연주 가능!!')에서 4코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "G",
+        "D",
+        "Em7",
+        "C"
+      ],
+      "base3dChords": [
+        "G",
+        "D",
+        "C"
+      ],
+      "phase2NonBarre3dChords": [
+        "Em7"
+      ],
+      "supported3dChords": [
+        "G",
+        "D",
+        "C",
+        "Em7"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란 챕터(01:35 Strumming Pattern: Verse/Pre-chorus/Chorus)에 구간별 리듬이 있으나 구체적 패턴명은 영상에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('**제 우쿨렐레는 4번줄이 Low G로 세팅되어 있어서 좀 더 낮은 소리가 나게 들릴 수 있어요!') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "_XJd_vovaTs",
+        "url": "https://www.youtube.com/watch?v=_XJd_vovaTs",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/_XJd_vovaTs",
+        "thumbnailUrl": "https://i.ytimg.com/vi/_XJd_vovaTs/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] IU(아이유)-Celebrity • 코드 4가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 299,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:11.233Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 31,
+            "time": "00:31",
+            "label": "Chords (코드)"
+          },
+          {
+            "sec": 95,
+            "time": "01:35",
+            "label": "Strumming Pattern (스트러밍패턴)"
+          },
+          {
+            "sec": 106,
+            "time": "01:46",
+            "label": "Verse Rhythm"
+          },
+          {
+            "sec": 129,
+            "time": "02:09",
+            "label": "Pre-chrous Rhythm"
+          },
+          {
+            "sec": 150,
+            "time": "02:30",
+            "label": "Chrous Rhythm"
+          },
+          {
+            "sec": 207,
+            "time": "03:27",
+            "label": "Play along (전체연주)"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "progression",
+        "progression": [
+          "G",
+          "D",
+          "Em7",
+          "C"
+        ],
+        "warmupPatternId": null,
+        "barsPerChord": 1,
+        "note": "설명란에서 끝까지 반복된다고 확인된 G → D → Em7 → C 진행을 박자 연습기로 바로 불러옵니다(리듬과 마디 수는 영상 01:35 확인)."
+      },
+      "studentGuide": {
+        "honestNotice": "G, D, Em7, C 4코드 반복곡이에요! 영상 속 악기는 4번 줄이 Low-G로 세팅되어 있어 학교 일반(High-G) 우쿨렐레보다 저음 소리가 조금 낮게 들릴 수 있어요(운지표는 같아요).",
+        "firstStep": "00:31 \"Chords\" 챕터로 코드 잡는 법을 보고, \"이 곡 코드 진행 연습하기\" 버튼으로 G → D → Em7 → C 전환을 연습해 보세요.",
+        "fallbackGuide": "영상이 재생되지 않으면 \"YouTube에서 직접 열기\"를 누르거나 박자 연습기에서 G-D-Em7-C 진행만 먼저 연습하세요."
+      },
+      "searchText": "celebrity Celebrity 아이유 (IU) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song beginner 초급 4코드 코드 4개 G D Em7 C low-g lowg 로우지"
+    },
+    {
+      "id": "beotkkot-ending",
+      "candidateId": "ko-11",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "벚꽃 엔딩",
+      "artistOrOrigin": "버스커 버스커",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "Am·D7·G·Em7·Bm7 5코드 + 칼립소",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('‘벚꽃 엔딩’으로 배우는 Am,D7,G,Em7,Bm7코드와 칼립소 리듬')에서 5코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "Am",
+        "D7",
+        "G",
+        "Em7",
+        "Bm7"
+      ],
+      "base3dChords": [
+        "Am",
+        "G"
+      ],
+      "phase2NonBarre3dChords": [
+        "D7",
+        "Em7"
+      ],
+      "supported3dChords": [
+        "Am",
+        "G",
+        "D7",
+        "Em7"
+      ],
+      "barreChords": [
+        "Bm7"
+      ],
+      "barreGuideVideoId": "iN6hFTB8nm8",
+      "strum": "칼립소 리듬",
+      "strumEvidence": "제목('Am,D7,G,Em7,Bm7코드와 칼립소 리듬')에서 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "zD2ookR09II",
+        "url": "https://www.youtube.com/watch?v=zD2ookR09II",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/zD2ookR09II",
+        "thumbnailUrl": "https://i.ytimg.com/vi/zD2ookR09II/hqdefault.jpg",
+        "title": "002.[우쿨렐레 초보 강의&악보 ‘벚꽃 엔딩’으로 배우는 Am,D7,G,Em7,Bm7코드와 칼립소 리듬",
+        "channel": "우쿨감각 UkeSense",
+        "durationSeconds": 676,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:11.276Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": [
+          "Am",
+          "D7",
+          "G",
+          "Em7"
+        ],
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "Bm7(바레)은 3D 미지원이므로, 3D 지원 4코드(Am, D7, G, Em7)와 칼립소 리듬 워밍업을 박자 연습기에서 먼저 연습할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "5코드 중 Bm7은 검지로 4줄을 함께 누르는 바레 코드라 3D 손 모델에서는 미지원(2D 코드표 + 바레 특강으로 안내)이에요.",
+        "firstStep": "우측에서 Bm7 2D 안내와 \"바레코드 강좌 보기\"를 확인하고, 나머지 Am·D7·G·Em7과 칼립소 리듬을 워밍업해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하고, 특강 탭의 바레코드 강좌를 함께 참고하세요."
+      },
+      "searchText": "beotkkot-ending 벚꽃 엔딩 버스커 버스커 우쿨감각 UkeSense 한국 가요·인디 song intermediate 중급 5코드 코드 5개 Am D7 G Em7 Bm7 칼립소 리듬 표준 high-g"
+    },
+    {
+      "id": "heundeullineun-kkotdeul",
+      "candidateId": "ko-12",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
+      "artistOrOrigin": "장범준 (드라마 '멜로가 체질' OST)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 쉬운 편곡 (슬로우고고 · Low-G)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('코드 5가지로 연주하는 쉬운 우쿨렐레')에서 5코드 확인 (개별 코드명은 영상 00:34 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "슬로우고고 리듬 / 변형 슬로우고고",
+      "strumEvidence": "설명란 챕터('01:39 Slow Go Go Rhythm', '03:26 Slow Go Go Rhythm2')에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('**제 우쿨렐레는 4번줄이 Low G로 세팅되어 있어서') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "Rmv2D5YFJMk",
+        "url": "https://www.youtube.com/watch?v=Rmv2D5YFJMk",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/Rmv2D5YFJMk",
+        "thumbnailUrl": "https://i.ytimg.com/vi/Rmv2D5YFJMk/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 장범준-흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야 • 코드 5가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 395,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:11.351Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 34,
+            "time": "00:34",
+            "label": "Chords (코드)"
+          },
+          {
+            "sec": 94,
+            "time": "01:34",
+            "label": "Strumming Pattern (스트러밍 패턴)"
+          },
+          {
+            "sec": 99,
+            "time": "01:39",
+            "label": "Slow Go Go Rhythm (슬로우고고 리듬)"
+          },
+          {
+            "sec": 206,
+            "time": "03:26",
+            "label": "Slow Go Go Rhythm2 (슬로우고고 리듬2)"
+          },
+          {
+            "sec": 310,
+            "time": "05:10",
+            "label": "Play along (전체 연주)"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "코드명 목록이 설명란에 없고, 주법인 슬로우고고/변형 슬로우고고는 현재 박자 연습기 4개 패턴에 포함되지 않아 영상을 보며 연습합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "5가지 코드가 나오지만 개별 코드명은 영상(00:34)에서 확인해야 해요. Low-G 우쿨렐레로 연주되어 음색이 조금 낮게 들릴 수 있어요.",
+        "firstStep": "00:34 \"Chords\"에서 5개 코드를 확인한 뒤, 01:39 \"Slow Go Go Rhythm\" 챕터로 오른손 리듬을 따라 쳐 보세요.",
+        "fallbackGuide": "임베드가 안 되면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "heundeullineun-kkotdeul 흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야 장범준 (드라마 '멜로가 체질' OST) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song intermediate 중급 5코드 코드 5개 슬로우고고 리듬 / 변형 슬로우고고 low-g lowg 로우지"
+    },
+    {
+      "id": "magnetic",
+      "candidateId": "ko-13",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "Magnetic",
+      "artistOrOrigin": "아일릿 (ILLIT)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 쉬운 편곡 (Low-G 사용)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('코드 5가지로 연주하는 쉬운 우쿨렐레') 및 설명란('5가지 코드로 처음부터 끝까지 반복')에서 5코드 확인 (코드명은 00:23 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란 챕터(01:12 Strumming Pattern)만 있으며 구체적 리듬명은 영상에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('코나 K7T (테너) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "s9kcdQOc4Lo",
+        "url": "https://www.youtube.com/watch?v=s9kcdQOc4Lo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/s9kcdQOc4Lo",
+        "thumbnailUrl": "https://i.ytimg.com/vi/s9kcdQOc4Lo/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 아일릿 - Magnetic • 코드 5가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 437,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:12.118Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 23,
+            "time": "00:23",
+            "label": "Chords"
+          },
+          {
+            "sec": 72,
+            "time": "01:12",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 288,
+            "time": "04:48",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "개별 코드명과 스트럼 패턴을 영상(00:23, 01:12)에서 직접 확인해 연습하는 곡입니다."
+      },
+      "studentGuide": {
+        "honestNotice": "5개 코드가 처음부터 끝까지 반복되는 인기 K-POP 편곡이에요. Low-G 세팅 우쿨렐레로 촬영되어 학교 일반(High-G) 악기와 4번 줄 음높이가 다를 수 있어요.",
+        "firstStep": "00:23 \"Chords\"에서 5가지 코드표를 멈춰 놓고 손에 익힌 뒤, 04:48 \"Play along\"에서 맞춰 쳐 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "magnetic Magnetic 아일릿 (ILLIT) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song intermediate 중급 5코드 코드 5개 low-g lowg 로우지"
+    },
+    {
+      "id": "eta",
+      "candidateId": "ko-14",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "ETA",
+      "artistOrOrigin": "뉴진스 (NewJeans)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 쉬운 편곡 (원키 Db · 카포 1프랫 · Low-G)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('쉬운코드 5개') 및 설명란('코드 5개로 연주 할수 있어요')에서 5코드 확인 (코드명은 00:00 코드에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 브러싱(Cutting/Brushing) 참고 링크가 있고 00:05 리듬 챕터에서 세부 리듬 확인 필요",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('제악기는 로우지(LOW-G)셋팅 입니다.') 확인"
+      },
+      "capo": {
+        "value": "1프랫 (원곡 음원에 맞출 때)",
+        "evidence": "설명란('원키 Db / 쉬운 코드로 편곡 되었습니다. / 음악에 맞추어 연주 하려면 카포 1프랫 입니다.') 확인"
+      },
+      "bpm": null,
+      "video": {
+        "videoId": "rrODNJUiN80",
+        "url": "https://www.youtube.com/watch?v=rrODNJUiN80",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/rrODNJUiN80",
+        "thumbnailUrl": "https://i.ytimg.com/vi/rrODNJUiN80/hqdefault.jpg",
+        "title": "우쿨렐레 튜토리얼/ETA : New Jeans/쉬운코드 5개/우쿨렐레쉬운곡/easy ukulele",
+        "channel": "조이우쿨Joyukul",
+        "durationSeconds": 193,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:12.170Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "코드"
+          },
+          {
+            "sec": 5,
+            "time": "00:05",
+            "label": "리듬"
+          },
+          {
+            "sec": 36,
+            "time": "00:36",
+            "label": "연주"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "개별 코드명과 리듬은 영상(00:00, 00:05)에서 확인합니다. 원곡 음원에 맞춰 치려면 카포 1프랫이 필요합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "쉬운 코드 5개로 편곡된 뉴진스 곡이에요. 원곡 음원에 맞춰 치려면 카포 1프랫이 필요하고, 영상은 Low-G 우쿨렐레를 사용했어요.",
+        "firstStep": "영상 시작 직후 00:00 \"코드\"와 00:05 \"리듬\" 부분을 정지해 보며 5개 코드 모양을 먼저 확인하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "eta ETA 뉴진스 (NewJeans) 조이우쿨Joyukul 한국 가요·인디 song intermediate 중급 5코드 코드 5개 low-g lowg 로우지"
+    },
+    {
+      "id": "love-is-an-open-door",
+      "candidateId": "ko-16",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "Love is an Open Door (사랑은 열린 문)",
+      "artistOrOrigin": "겨울왕국 (Frozen) OST",
+      "genre": "영화·애니 OST",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 쉬운 편곡 (칼립소 · Low-G)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('코드 5가지로 연주하는 쉬운 우쿨렐레')에서 5코드 확인 (개별 코드명은 00:38 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 리듬",
+      "strumEvidence": "설명란('처음부터 끝까지 칼립소 리듬으로 연주하였구요!')에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('네코즈 100C (콘서트)*LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "t25tkcHsuk0",
+        "url": "https://www.youtube.com/watch?v=t25tkcHsuk0",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/t25tkcHsuk0",
+        "thumbnailUrl": "https://i.ytimg.com/vi/t25tkcHsuk0/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 겨울왕국(Frozen)OST - Love is an Open Door  • 코드 5가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 385,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:12.299Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 38,
+            "time": "00:38",
+            "label": "Chords"
+          },
+          {
+            "sec": 100,
+            "time": "01:40",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 254,
+            "time": "04:14",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "전곡이 칼립소 리듬으로 진행되므로, 박자 연습기에서 칼립소 리듬 워밍업을 미리 연습한 뒤 영상의 5코드를 연결할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "처음부터 끝까지 칼립소 리듬으로 연주하는 겨울왕국 OST 한국어 강좌예요. 5개 코드명은 영상 00:38에서 확인해요(Low-G 사용).",
+        "firstStep": "박자 연습기에서 칼립소 리듬 워밍업을 먼저 해 보고, 영상 00:38 \"Chords\"에서 5개 코드를 확인하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "love-is-an-open-door Love is an Open Door (사랑은 열린 문) 겨울왕국 (Frozen) OST 우쿨렐레 유니 ukulele yooni 영화·애니 OST song intermediate 중급 5코드 코드 5개 칼립소 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "kitsch",
+      "candidateId": "ko-18",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "KITSCH",
+      "artistOrOrigin": "아이브 (IVE)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·F·G·Am·Em·D 6코드 편곡 (Low-G)",
+      "chordCount": 6,
+      "chordCountEvidence": "제목('코드 6가지로 연주하는 쉬운 우쿨렐레') 및 설명란('뒷 랩 구간에 Em,D 코드 나오는걸 제외하면 나머지 구간들은 코드 4개(C,F,G,Am)')에서 6코드 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "F",
+        "G",
+        "Am",
+        "Em",
+        "D"
+      ],
+      "base3dChords": [
+        "C",
+        "F",
+        "G",
+        "Am",
+        "Em",
+        "D"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "F",
+        "G",
+        "Am",
+        "Em",
+        "D"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 스트럼 패턴 미기재 (영상에서 확인)",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('포에 PU200C (콘서트) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "2OuWqtOeodk",
+        "url": "https://www.youtube.com/watch?v=2OuWqtOeodk",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/2OuWqtOeodk",
+        "thumbnailUrl": "https://i.ytimg.com/vi/2OuWqtOeodk/hqdefault.jpg",
+        "title": "[우쿨렐레 연주] IVE(아이브) - KITSCH • 코드 6가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 205,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:13.112Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "확인된 6코드(C, F, G, Am, Em, D)는 모두 기존 3D 12코드에 포함되어 있습니다! 리듬과 구간별 진행은 영상을 보고 확인하세요."
+      },
+      "studentGuide": {
+        "honestNotice": "C, F, G, Am 4코드로 대부분의 구간을 치고 랩 구간에만 Em, D가 추가되는 곡이에요. 6개 코드 모두 3D 손 모양으로 볼 수 있어요(영상은 Low-G 세팅).",
+        "firstStep": "먼저 C, F, G, Am 4개 코드를 우측 2D/3D로 복습한 뒤, Em과 D 운지를 추가해 보세요.",
+        "fallbackGuide": "영상 접속이 막히면 \"YouTube에서 직접 열기\"를 누르고, 3D 탭에서 \"팝 진행(C-G-Am-F)\"으로 먼저 손 풀기를 해 보세요."
+      },
+      "searchText": "kitsch KITSCH 아이브 (IVE) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song intermediate 중급 6코드 코드 6개 C F G Am Em D low-g lowg 로우지"
+    },
+    {
+      "id": "aroha",
+      "candidateId": "ko-19",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "아로하",
+      "artistOrOrigin": "조정석 (원곡 쿨 / '슬기로운 의사생활' OST)",
+      "genre": "영화·애니 OST",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "6코드 쉬운 편곡 (칼립소 · Low-G)",
+      "chordCount": 6,
+      "chordCountEvidence": "제목('코드 6가지로 연주하는 쉬운 우쿨렐레')에서 6코드 확인 (개별 코드명은 00:43 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 리듬",
+      "strumEvidence": "설명란('칼립소리듬으로 연주한 노래들' 및 챕터 01:56 Strumming Pattern)에서 칼립소 계열 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('4번줄이 Low G로 세팅되어 있어서') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "uZdxdMDQaOY",
+        "url": "https://www.youtube.com/watch?v=uZdxdMDQaOY",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/uZdxdMDQaOY",
+        "thumbnailUrl": "https://i.ytimg.com/vi/uZdxdMDQaOY/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 조정석 - 아로하 • 코드 6가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 373,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:13.162Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 43,
+            "time": "00:43",
+            "label": "Chords"
+          },
+          {
+            "sec": 116,
+            "time": "01:56",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 239,
+            "time": "03:59",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "칼립소 리듬으로 연주하는 곡이므로, 박자 연습기에서 칼립소 리듬 워밍업을 먼저 익히고 영상 00:43의 6개 코드를 확인하세요."
+      },
+      "studentGuide": {
+        "honestNotice": "6개 코드와 칼립소 리듬으로 연주하는 곡이에요. 개별 코드명은 영상 00:43에서 확인하며, Low-G 세팅 악기로 연주되었어요.",
+        "firstStep": "00:43 \"Chords\"에서 6개 코드를 확인하고, 01:56 \"Strumming Pattern\"에 맞춰 칼립소 리듬을 연습하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용하세요."
+      },
+      "searchText": "aroha 아로하 조정석 (원곡 쿨 / '슬기로운 의사생활' OST) 우쿨렐레 유니 ukulele yooni 영화·애니 OST song intermediate 중급 6코드 코드 6개 칼립소 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "saranghage-doel-geoya",
+      "candidateId": "ko-20",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "사랑하게 될 거야",
+      "artistOrOrigin": "한로로",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "6코드 쉬운 편곡 (16비트 · 표준 튜닝)",
+      "chordCount": 6,
+      "chordCountEvidence": "제목('코드 6가지로 연주하는 쉬운 우쿨렐레') 및 설명란('6가지 코드, 그리고 16비트 리듬 사용해서 연주했어요')에서 6코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "16비트 리듬",
+      "strumEvidence": "설명란('6가지 코드, 그리고 16비트 리듬 사용해서 연주했어요')에서 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음 (로코망고 CU-100 콘서트, 표준 튜닝 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "JB4EepjsB7c",
+        "url": "https://www.youtube.com/watch?v=JB4EepjsB7c",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/JB4EepjsB7c",
+        "thumbnailUrl": "https://i.ytimg.com/vi/JB4EepjsB7c/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 한로로 - 사랑하게 될 거야 • 코드 6가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 268,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:13.369Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 24,
+            "time": "00:24",
+            "label": "Chords"
+          },
+          {
+            "sec": 76,
+            "time": "01:16",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 187,
+            "time": "03:07",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "6개 개별 코드명과 16비트 리듬(현행 연습기 미지원)은 영상 00:24와 01:16 챕터를 보고 직접 익힙니다."
+      },
+      "studentGuide": {
+        "honestNotice": "표준(High-G) 우쿨렐레로 연주된 6코드·16비트 리듬 곡이에요. 학교 우쿨렐레와 같은 줄 세팅으로 소리 비교가 편해요.",
+        "firstStep": "00:24 \"Chords\"로 6개 코드를 먼저 파악한 뒤, 01:16 \"Strumming Pattern\"에서 16비트 손목 움직임을 연습해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "saranghage-doel-geoya 사랑하게 될 거야 한로로 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song intermediate 중급 6코드 코드 6개 16비트 리듬 표준 high-g"
+    },
+    {
+      "id": "sinhodeung",
+      "candidateId": "ko-21",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "신호등",
+      "artistOrOrigin": "이무진",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "7코드 쉬운 편곡 (Low-G)",
+      "chordCount": 7,
+      "chordCountEvidence": "제목('코드 7가지로 연주하는 쉬운 우쿨렐레')에서 7코드 확인 (개별 코드명은 00:39 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란 챕터(02:12 Strumming Pattern)에서 확인 필요 (타 곡 추천 목록 외 본 곡 주법은 영상 확인)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 별도 표기 없음 (루아우 LU10C 콘서트, 표준 튜닝 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "TkOrxOaw2cs",
+        "url": "https://www.youtube.com/watch?v=TkOrxOaw2cs",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/TkOrxOaw2cs",
+        "thumbnailUrl": "https://i.ytimg.com/vi/TkOrxOaw2cs/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 이무진 - 신호등  • 코드 7가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 412,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.029Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 39,
+            "time": "00:39",
+            "label": "Chords"
+          },
+          {
+            "sec": 132,
+            "time": "02:12",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 299,
+            "time": "04:59",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "7개 코드 전환과 리듬 패턴은 영상 00:39와 02:12 챕터에서 직접 확인합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "학생들에게 인기가 많은 곡이지만 코드가 7가지나 나와 고급 단계로 분류되었어요. 세부 코드명과 리듬은 영상을 보며 확인해요.",
+        "firstStep": "00:39 \"Chords\"에서 7개 코드를 노트에 적어 두고, 낯선 코드는 3D 코드 탭에서 찾아 먼저 손가락을 익혀 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "sinhodeung 신호등 이무진 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 7코드 코드 7개 표준 high-g"
+    },
+    {
+      "id": "love-poem",
+      "candidateId": "ko-22",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "Love poem (러브포엠)",
+      "artistOrOrigin": "아이유 (IU)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "7코드 편곡 (기본 4비트 · 슬로우고고 · Low-G)",
+      "chordCount": 7,
+      "chordCountEvidence": "제목('코드 7가지로 연주하는 쉬운 우쿨렐레')에서 7코드 확인 (개별 코드명은 00:25 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "기본 4비트 리듬, 슬로우고고 리듬",
+      "strumEvidence": "설명란('차분한 곡의 느낌으로 기본 4비트 리듬과 슬로우고고리듬을 사용했어요!')에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('코나 K3C (콘서트) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "z2QkSl9EAAo",
+        "url": "https://www.youtube.com/watch?v=z2QkSl9EAAo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/z2QkSl9EAAo",
+        "thumbnailUrl": "https://i.ytimg.com/vi/z2QkSl9EAAo/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 아이유(IU) - Love poem(러브포엠) • 코드 7가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 258,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.049Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 25,
+            "time": "00:25",
+            "label": "Chords"
+          },
+          {
+            "sec": 86,
+            "time": "01:26",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 143,
+            "time": "02:23",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "four",
+        "barsPerChord": 1,
+        "note": "도입·기본 구간에 쓰이는 기본 4비트(내려치기만) 리듬 워밍업을 박자 연습기에서 먼저 연습할 수 있습니다(7코드는 영상 00:25 확인)."
+      },
+      "studentGuide": {
+        "honestNotice": "코드가 7가지 나오고 기본 4비트와 슬로우고고 리듬을 번갈아 쓰는 차분한 곡이에요(영상은 Low-G 세팅).",
+        "firstStep": "00:25 \"Chords\"로 7개 코드를 먼저 확인한 뒤, 01:26 \"Strumming Pattern\"을 보며 리듬 변화를 연습해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "love-poem Love poem (러브포엠) 아이유 (IU) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 7코드 코드 7개 기본 4비트 리듬, 슬로우고고 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "permission-to-dance",
+      "candidateId": "ko-23",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "Permission to Dance",
+      "artistOrOrigin": "방탄소년단 (BTS)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "7코드 편곡 (Low-G)",
+      "chordCount": 7,
+      "chordCountEvidence": "제목('코드 7가지로 연주하는 쉬운 우쿨렐레')에서 7코드 확인 (개별 코드명은 00:27 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "본 영상 설명란에는 주법 미기재(제작자 채널 내 타 영상 목록에서는 칼립소 리듬으로 분류됨 · 영상 01:56에서 직접 확인)",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('헥스 HU1000 (콘서트사이즈) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "ogzquGH_ChE",
+        "url": "https://www.youtube.com/watch?v=ogzquGH_ChE",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/ogzquGH_ChE",
+        "thumbnailUrl": "https://i.ytimg.com/vi/ogzquGH_ChE/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] BTS(방탄소년단)-Permission to dance  • 코드 7가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 446,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.177Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 27,
+            "time": "00:27",
+            "label": "Chords"
+          },
+          {
+            "sec": 116,
+            "time": "01:56",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 334,
+            "time": "05:34",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "7개 코드명과 스트럼 패턴은 영상 00:27과 01:56 챕터를 보고 직접 연습합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "경쾌한 BTS 곡으로 코드 7가지가 쓰여 고급으로 분류되었어요. Low-G 세팅 악기로 연주되었으며 코드·리듬은 영상에서 확인해요.",
+        "firstStep": "00:27 \"Chords\"에서 7가지 코드표를 확인하고, 01:56 \"Strumming Pattern\" 구간을 반복 시청해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "permission-to-dance Permission to Dance 방탄소년단 (BTS) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 7코드 코드 7개 low-g lowg 로우지"
+    },
+    {
+      "id": "0-plus-0",
+      "candidateId": "ko-25",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "0+0",
+      "artistOrOrigin": "한로로",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "7코드 편곡 (16비트 · 표준 튜닝)",
+      "chordCount": 7,
+      "chordCountEvidence": "제목('코드 7가지로 연주하는 쉬운 우쿨렐레')에서 7코드 확인 (개별 코드명은 00:26 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "16비트 리듬",
+      "strumEvidence": "설명란('16비트 리듬으로 쭉~ 연주했습니다')에서 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음 (마카나 M-20CM 콘서트, 표준 튜닝 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "aXkXPsghj2A",
+        "url": "https://www.youtube.com/watch?v=aXkXPsghj2A",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/aXkXPsghj2A",
+        "thumbnailUrl": "https://i.ytimg.com/vi/aXkXPsghj2A/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 한로로 - 0+0 🍊🍉 • 코드 7가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 373,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.893Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 26,
+            "time": "00:26",
+            "label": "Chords"
+          },
+          {
+            "sec": 108,
+            "time": "01:48",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 197,
+            "time": "03:17",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "7개 코드명과 16비트 리듬은 영상 00:26·01:48 챕터에서 확인해 연습합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "표준(High-G) 우쿨렐레로 연주된 7코드·16비트 리듬 곡이에요. 16비트 리듬은 손목 힘을 빼고 일정하게 흔드는 것이 중요해요.",
+        "firstStep": "00:26 \"Chords\"에서 7개 코드를 확인한 뒤, 01:48 \"Strumming Pattern\"을 느린 속도(유튜브 0.75배속)로 따라 해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "0-plus-0 0+0 한로로 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 7코드 코드 7개 16비트 리듬 표준 high-g"
+    },
+    {
+      "id": "han-peijiga-doel-su-itge",
+      "candidateId": "ko-26",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "한 페이지가 될 수 있게",
+      "artistOrOrigin": "데이식스 (DAY6)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "8코드 편곡 (칼립소 · Low-G)",
+      "chordCount": 8,
+      "chordCountEvidence": "제목('코드 8가지로 연주하는 쉬운 우쿨렐레')에서 8코드 확인 (개별 코드명은 영상 초반 코드 안내에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 리듬",
+      "strumEvidence": "설명란('칼립소 리듬 사용해서 신나는 분위기로 연주했어요!')에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('엔야 노바U PRO 카본 우쿨렐레 (테너) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "EDGAXxjl71E",
+        "url": "https://www.youtube.com/watch?v=EDGAXxjl71E",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/EDGAXxjl71E",
+        "thumbnailUrl": "https://i.ytimg.com/vi/EDGAXxjl71E/hqdefault.jpg",
+        "title": "[우쿨렐레 연주] DAY6 - 한 페이지가 될 수 있게 • 코드 8가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 212,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.968Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "칼립소 리듬이 주력인 곡이므로 박자 연습기에서 칼립소 리듬을 빠른 템포에 맞춰 워밍업할 수 있습니다(8개 코드는 영상 확인)."
+      },
+      "studentGuide": {
+        "honestNotice": "신나는 밴드곡이지만 8개 코드가 빠르게 지나가 고급 단계예요. 칼립소 리듬을 먼저 익히고 영상에서 8개 코드를 확인해요(Low-G 사용).",
+        "firstStep": "박자 연습기에서 칼립소 리듬 속도를 80~100 BPM까지 점차 올려 연습한 뒤 영상을 따라 쳐 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "han-peijiga-doel-su-itge 한 페이지가 될 수 있게 데이식스 (DAY6) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 8코드 코드 8개 칼립소 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "uju-reul-julge",
+      "candidateId": "ko-28",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "우주를 줄게",
+      "artistOrOrigin": "볼빨간사춘기",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "8코드 편곡 (아르페지오 · 16비트 · 컷팅 · Low-G)",
+      "chordCount": 8,
+      "chordCountEvidence": "제목('코드 8가지로 연주하는 쉬운 우쿨렐레')에서 8코드 확인 (개별 코드명은 00:26 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "아르페지오, 16비트 리듬, 컷팅",
+      "strumEvidence": "설명란('저는 아르페지오, 16비트 리듬, 그리고 컷팅을 사용해서 연주했어요!')에서 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('코나 K7T (테너) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "woFxE2BaWbw",
+        "url": "https://www.youtube.com/watch?v=woFxE2BaWbw",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/woFxE2BaWbw",
+        "thumbnailUrl": "https://i.ytimg.com/vi/woFxE2BaWbw/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 볼빨간사춘기 - 우주를 줄게 • 코드 8가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 448,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:15.356Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 26,
+            "time": "00:26",
+            "label": "Chords"
+          },
+          {
+            "sec": 101,
+            "time": "01:41",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 259,
+            "time": "04:19",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "video_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "8개 코드와 복합 주법(아르페지오·16비트·컷팅)은 영상과 \"주법·타브 특강\"의 아르페지오/컷팅 강좌를 함께 보며 연습합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "코드 8가지에 아르페지오·16비트·컷팅까지 세 가지 주법이 어우러지는 종합 고급 곡이에요(Low-G 세팅).",
+        "firstStep": "아르페지오나 컷팅이 어렵다면 먼저 \"주법·타브 특강\" 탭의 기초 강좌를 보고, 00:26 \"Chords\"부터 천천히 따라오세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "uju-reul-julge 우주를 줄게 볼빨간사춘기 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 8코드 코드 8개 아르페지오, 16비트 리듬, 컷팅 low-g lowg 로우지"
+    },
+    {
+      "id": "bimirui-hwawon",
+      "candidateId": "ko-29",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "비밀의 화원",
+      "artistOrOrigin": "이상은 (리메이크 아이유·원슈타인)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "9코드 편곡 (8비트 · 칼립소 · 컷팅 칼립소 · 표준 튜닝)",
+      "chordCount": 9,
+      "chordCountEvidence": "제목('코드 9가지로 연주하는 쉬운 우쿨렐레')에서 9코드 확인 (개별 코드명은 00:22 Chords에서 확인)",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "8비트, 칼립소 리듬, 컷팅 칼립소",
+      "strumEvidence": "설명란('리듬은 간단하게 8비트와 칼립소 리듬을 사용했는데 후렴에서 컷팅 칼립소 리듬이 들어갈 때 코드 체인지 타이밍이 조금 헷갈리실 수도 있어요!!')에서 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음 (마카나 M-20CM 콘서트, 표준 튜닝 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "BVJygXrWgzQ",
+        "url": "https://www.youtube.com/watch?v=BVJygXrWgzQ",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/BVJygXrWgzQ",
+        "thumbnailUrl": "https://i.ytimg.com/vi/BVJygXrWgzQ/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 이상은 - 비밀의 화원🌷🌻💐 • 코드 9가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 506,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:15.844Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 22,
+            "time": "00:22",
+            "label": "Chords"
+          },
+          {
+            "sec": 102,
+            "time": "01:42",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 303,
+            "time": "05:03",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "사용되는 칼립소/8비트 리듬 워밍업을 박자 연습기에서 미리 익힐 수 있습니다(9개 코드와 후렴 컷팅 타이밍은 영상 00:22·01:42 확인)."
+      },
+      "studentGuide": {
+        "honestNotice": "9개 코드가 등장하고 후렴에서 \"컷팅 칼립소\"와 코드 체인지 타이밍이 까다로운 도전 곡이에요(표준 튜닝).",
+        "firstStep": "00:22 \"Chords\"로 9개 코드를 먼저 정리하고, 01:42 \"Strumming Pattern\"에서 후렴 컷팅 타이밍을 집중 연습하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"로 시청하세요."
+      },
+      "searchText": "bimirui-hwawon 비밀의 화원 이상은 (리메이크 아이유·원슈타인) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 9코드 코드 9개 8비트, 칼립소 리듬, 컷팅 칼립소 표준 high-g"
+    },
+    {
+      "id": "barre-chord-guide",
+      "candidateId": "ko-30",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "B·Bm·Bm7·B7 바레코드 원리와 잡는 법",
+      "artistOrOrigin": "하루 한 장 우쿨렐레 (주법 강좌)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "B · Bm · Bm7 · B7 바레코드 원리 특강",
+      "chordCount": null,
+      "chordCountEvidence": "제목('우쿨렐레 B Bm Bm7 B7 바코드 원리와 쉽게 잡는 꿀팁') 및 챕터(00:37 Bm7, 02:06 B·Bm·B7, 02:55 바코드 원리) 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "B",
+        "Bm",
+        "Bm7",
+        "B7"
+      ],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [
+        "B",
+        "Bm",
+        "Bm7",
+        "B7"
+      ],
+      "barreGuideVideoId": "iN6hFTB8nm8",
+      "strum": null,
+      "strumEvidence": "왼손 바레(바코드) 운지 원리 집중 강좌",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "iN6hFTB8nm8",
+        "url": "https://www.youtube.com/watch?v=iN6hFTB8nm8",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/iN6hFTB8nm8",
+        "thumbnailUrl": "https://i.ytimg.com/vi/iN6hFTB8nm8/hqdefault.jpg",
+        "title": "우쿨렐레 B Bm Bm7 B7 바코드 원리와 쉽게 잡는 꿀팁",
+        "channel": "하루 한 장 우쿨렐레",
+        "durationSeconds": 349,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:16.007Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "바코드란?"
+          },
+          {
+            "sec": 37,
+            "time": "00:37",
+            "label": "Bm7 코드 쉽게 잡는 방법"
+          },
+          {
+            "sec": 126,
+            "time": "02:06",
+            "label": "B, Bm, B7 코드 잡는 방법"
+          },
+          {
+            "sec": 175,
+            "time": "02:55",
+            "label": "바코드 원리 알아보기"
+          },
+          {
+            "sec": 305,
+            "time": "05:05",
+            "label": "바코드 연습하는 방법"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "바레코드는 검지 한 손가락으로 여러 줄을 동시에 누르는 특수 자세여서 현재 3D 손 모델(1손가락 1점)에서는 미지원입니다. 우측 2D 바레 도표와 영상을 참고하세요."
+      },
+      "studentGuide": {
+        "honestNotice": "벚꽃 엔딩 등에 나오는 Bm7, Bm, B, B7 바레코드를 한 번에 정복하는 특강이에요. 바레 운지는 현재 3D 모델에서는 미지원이므로 2D 코드표와 이 강좌로 익혀요.",
+        "firstStep": "가장 쉬운 00:37 \"Bm7 코드 쉽게 잡는 방법\"부터 보고, 02:55 \"바코드 원리 알아보기\"로 손목 힘을 빼는 요령을 확인하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고 우측 2D 바레 코드표를 참고해 엄지·검지 위치를 연습하세요."
+      },
+      "searchText": "barre-chord-guide B·Bm·Bm7·B7 바레코드 원리와 잡는 법 하루 한 장 우쿨렐레 (주법 강좌) 하루 한 장 우쿨렐레 주법 강습 technique_tab special 주법·타브 특강 B Bm Bm7 B7 표준 high-g"
+    },
+    {
+      "id": "calypso-cutting",
+      "candidateId": "qa-r27-6ZxWNCQxPLg",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "칼립소 주법과 컷팅 기초",
+      "artistOrOrigin": "SilverStarDaddy 은별아빠",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "칼립소 컷 주법 강습",
+      "chordCount": null,
+      "chordCountEvidence": "제목과 설명란에 칼립소 컷 주법 강습으로 소개되며 코드 수는 명시되지 않아요.",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 주법, 컷팅 주법",
+      "strumEvidence": "제목의 '칼립소 컷 주법 배우기'와 설명란의 '칼립소 주법에 컷을 넣어서' 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "6ZxWNCQxPLg",
+        "url": "https://www.youtube.com/watch?v=6ZxWNCQxPLg",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/6ZxWNCQxPLg",
+        "thumbnailUrl": "https://i.ytimg.com/vi/6ZxWNCQxPLg/hqdefault.jpg",
+        "title": "나 혼자 우쿨렐레 친다 - 칼립소 컷 주법 배우기",
+        "channel": "SilverStarDaddy 은별아빠",
+        "durationSeconds": 512,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T03:32:00.000Z",
+        "sourceDescription": "칼립소 주법에 '컷'을 넣어서 더욱 신나는 느낌으로 연주해보겠습니다.\n\n'컷'에서 4줄 모두 진동을 못하도록 잡아주는 것이 포인트입니다.",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "박자 연습기의 \"칼립소(쿵 쿵짝 짝 쿵짝)\" 패턴과 직접 연계하여 오른손 리듬을 반복 훈련할 수 있습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "칼립소 리듬에 컷을 넣어 네 줄의 울림을 멈추는 동작을 배워요.",
+        "firstStep": "영상에서 컷을 넣는 손동작을 보고, 박자 연습기의 칼립소 리듬에 맞춰 따라 쳐 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고 박자 연습기의 칼립소(헛치기 소리 켜기)를 활용해 보세요."
+      },
+      "searchText": "calypso-cutting 칼립소 주법과 컷팅 기초 SilverStarDaddy 은별아빠 주법 강습 technique_tab special 주법·타브 특강 칼립소 주법, 컷팅 주법 표준 high-g"
+    },
+    {
+      "id": "cutting-mute-master",
+      "candidateId": "ko-32",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "컷팅 & 뮤트 / 퍼커시브 리듬 마스터 (4강)",
+      "artistOrOrigin": "우쿨치는 쿠자 (주법 강좌)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "컷팅 & 뮤트 / 퍼커시브 리듬 5단계 특강",
+      "chordCount": null,
+      "chordCountEvidence": "제목('우쿨렐레 주법 마스터 강의 4강 - 컷팅&뮤트 / 퍼커시브, 펑키리듬, 레게 리듬 관련 기초') 및 5단계 챕터 확인",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "컷팅&뮤트 / 퍼커시브·펑키·레게 리듬",
+      "strumEvidence": "제목 및 설명란('왼손으로 하느냐, 오른손으로 하느냐에 따라서 들리는 소리가 달라집니다', 1~5번 리듬 챕터) 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "ycpIxzLWW3M",
+        "url": "https://www.youtube.com/watch?v=ycpIxzLWW3M",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/ycpIxzLWW3M",
+        "thumbnailUrl": "https://i.ytimg.com/vi/ycpIxzLWW3M/hqdefault.jpg",
+        "title": "우쿨렐레 주법을 마스터 해보자! 우쿨렐레 주법 마스터 강의 4강 - 컷팅&뮤트 / 퍼커시브, 펑키리듬, 레게 리듬 관련 기초",
+        "channel": "우쿨치는 쿠자",
+        "durationSeconds": 1126,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:16.259Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "들어가며"
+          },
+          {
+            "sec": 109,
+            "time": "01:49",
+            "label": "컷팅&뮤트 1번 리듬"
+          },
+          {
+            "sec": 335,
+            "time": "05:35",
+            "label": "컷팅&뮤트 2번 리듬"
+          },
+          {
+            "sec": 465,
+            "time": "07:45",
+            "label": "컷팅&뮤트 3번 리듬"
+          },
+          {
+            "sec": 582,
+            "time": "09:42",
+            "label": "컷팅&뮤트 4번 리듬"
+          },
+          {
+            "sec": 912,
+            "time": "15:12",
+            "label": "컷팅&뮤트 5번 리듬"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "컷팅·왼손 뮤트·오른손 뮤트 5단계 리듬 특강이므로 챕터별 영상을 보며 손 감각을 익힙니다."
+      },
+      "studentGuide": {
+        "honestNotice": "왼손 뮤트와 오른손 컷팅의 차이를 1번~5번 리듬으로 쪼개서 배울 수 있는 심화 리듬 특강이에요.",
+        "firstStep": "01:49 \"컷팅&뮤트 1번 리듬\"부터 시작해 소리를 깔끔하게 끊어 주는 타이밍을 연습해 보세요.",
+        "fallbackGuide": "임베드가 어려우면 \"YouTube에서 직접 열기\"를 이용하세요."
+      },
+      "searchText": "cutting-mute-master 컷팅 & 뮤트 / 퍼커시브 리듬 마스터 (4강) 우쿨치는 쿠자 (주법 강좌) 우쿨치는 쿠자 주법 강습 technique_tab special 주법·타브 특강 컷팅&뮤트 / 퍼커시브·펑키·레게 리듬 표준 high-g"
+    },
+    {
+      "id": "arpeggio-summary",
+      "candidateId": "ko-33",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "우쿨렐레 아르페지오 주법 총정리",
+      "artistOrOrigin": "Ukulele Breeze (주법 강좌)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "박자별 우쿨렐레 아르페지오 주법 총정리",
+      "chordCount": null,
+      "chordCountEvidence": "제목('우쿨렐레 아르페지오 주법') 및 설명란('우쿨렐레 필수 아르페지오 주법을 박자별로 정리했습니다') 확인",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "박자별 필수 아르페지오 주법",
+      "strumEvidence": "설명란('우쿨렐레 필수 아르페지오 주법을 박자별로 정리했습니다') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "1wcooP1vrEs",
+        "url": "https://www.youtube.com/watch?v=1wcooP1vrEs",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/1wcooP1vrEs",
+        "thumbnailUrl": "https://i.ytimg.com/vi/1wcooP1vrEs/hqdefault.jpg",
+        "title": "🔴우쿨렐레 아르페지오 주법🔴이 영상 하나면 충분해요!!/Ukulele Arpeggio Tutorial for Beginners",
+        "channel": "Ukulele Breeze",
+        "durationSeconds": 748,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:16.828Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "오른손 엄지·검지·중지·약지로 줄을 하나씩 뜯는 아르페지오 특강으로, 스트럼 연습기와 별도로 영상을 보며 연습합니다."
+      },
+      "studentGuide": {
+        "honestNotice": "발라드 곡(Love poem, 잘 지내자 우리 등)에 자주 나오는 아르페지오(줄을 하나씩 뜯기) 주법을 박자별로 정리한 특강이에요.",
+        "firstStep": "영상에서 4박자·3박자 아르페지오 손가락 배치를 확인한 뒤, C코드 하나만 잡고 오른손만 먼저 연습해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "arpeggio-summary 우쿨렐레 아르페지오 주법 총정리 Ukulele Breeze (주법 강좌) Ukulele Breeze 주법 강습 technique_tab special 주법·타브 특강 박자별 필수 아르페지오 주법 표준 high-g"
+    },
+    {
+      "id": "percussive-intro",
+      "candidateId": "ko-34",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "퍼커시브 주법 입문 (21강)",
+      "artistOrOrigin": "유투게더 성은샘 (주법 강좌)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "퍼커시브 주법 입문 (21강)",
+      "chordCount": null,
+      "chordCountEvidence": "제목('성은샘의 우쿨렐레수업 21강_퍼커시브 주법을 익혀 실력을 올려보세요') 및 설명란 확인",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "퍼커시브 주법",
+      "strumEvidence": "설명란('핑거스타일에 기본형 주법이라고 할 수 있는 퍼커시브 주법... 반주로도, 멜로디를 섞어 핑거스타일로도 사용') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "_uhHAg5zJuk",
+        "url": "https://www.youtube.com/watch?v=_uhHAg5zJuk",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/_uhHAg5zJuk",
+        "thumbnailUrl": "https://i.ytimg.com/vi/_uhHAg5zJuk/hqdefault.jpg",
+        "title": "성은샘의 우쿨렐레수업 21강_퍼커시브 주법을 익혀 실력을 올려보세요",
+        "channel": "유투게더",
+        "durationSeconds": 629,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:16.869Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "우쿨렐레 줄이나 바디를 두드려 타악기 리듬감을 넣는 퍼커시브 특강입니다."
+      },
+      "studentGuide": {
+        "honestNotice": "반주와 핑거스타일 모두에 활용되는 퍼커시브(리듬 타격) 주법의 기초를 배우는 특강이에요.",
+        "firstStep": "영상을 보며 손바닥과 손가락으로 소리를 끊고 타격감을 내는 기본 자세를 따라 해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "percussive-intro 퍼커시브 주법 입문 (21강) 유투게더 성은샘 (주법 강좌) 유투게더 주법 강습 technique_tab special 주법·타브 특강 퍼커시브 주법 표준 high-g"
+    },
+    {
+      "id": "tab-reading-guide",
+      "candidateId": "ko-35",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "타브(TAB) 멜로디 악보 쉽게 읽는 법",
+      "artistOrOrigin": "우쿨렐레 유니 (기초 강좌)",
+      "genre": "타브·멜로디",
+      "videoType": "tab",
+      "language": "ko",
+      "arrangementName": "우쿨렐레 타브(TAB) 멜로디 악보 읽는 법",
+      "chordCount": null,
+      "chordCountEvidence": "제목('[우쿨렐레 기본] 우쿨렐레 타브(TAB)멜로디 악보 쉽게 읽는 방법!') 및 설명란 챕터 확인",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "타브(TAB) 악보 4줄·프렛 숫자·계이름 읽기 기초 강좌",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "표준 튜닝 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "A8ZY2FfM1U8",
+        "url": "https://www.youtube.com/watch?v=A8ZY2FfM1U8",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/A8ZY2FfM1U8",
+        "thumbnailUrl": "https://i.ytimg.com/vi/A8ZY2FfM1U8/hqdefault.jpg",
+        "title": "[우쿨렐레 기본] 우쿨렐레 타브(TAB)멜로디 악보 쉽게 읽는 방법!",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 312,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:16.904Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "타브(TAB)뜻"
+          },
+          {
+            "sec": 18,
+            "time": "00:18",
+            "label": "우쿨렐레의 줄 번호"
+          },
+          {
+            "sec": 45,
+            "time": "00:45",
+            "label": "타브 악보 읽기1"
+          },
+          {
+            "sec": 243,
+            "time": "04:03",
+            "label": "타브 악보 읽기2 (계이름)"
+          },
+          {
+            "sec": 280,
+            "time": "04:40",
+            "label": "마무리"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "코드 반주가 아니라 한 줄씩 숫자를 보고 멜로디를 연주하는 타브(TAB) 악보 읽기 특강입니다."
+      },
+      "studentGuide": {
+        "honestNotice": "멜로디 연주(솔로·핑거스타일)를 하려면 꼭 알아야 하는 4줄 타브 악보 읽는 법을 아주 쉽게 설명해 주는 특강이에요.",
+        "firstStep": "00:18 \"우쿨렐레의 줄 번호\"와 00:45 \"타브 악보 읽기 1\" 챕터를 먼저 보고 4개 줄과 숫자(프렛) 관계를 익히세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "tab-reading-guide 타브(TAB) 멜로디 악보 쉽게 읽는 법 우쿨렐레 유니 (기초 강좌) 우쿨렐레 유니 ukulele yooni 타브·멜로디 technique_tab special 주법·타브 특강 표준 high-g"
+    },
+    {
+      "id": "always-with-me-tab",
+      "candidateId": "ko-36",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "언제나 몇 번이라도 타브 강좌 (센과 치히로의 행방불명 OST)",
+      "artistOrOrigin": "기무라 유미 (위키위키 타브 강좌)",
+      "genre": "타브·멜로디",
+      "videoType": "tab",
+      "language": "ko",
+      "arrangementName": "언제나 몇 번이라도 입문 타브(핑거스타일) 강좌",
+      "chordCount": null,
+      "chordCountEvidence": "제목('[우쿨렐레배우기]센과치히로의행방불명OST - 언제나 몇 번이라도 타브 강좌') 및 설명란('이제 막 타브악보를 입문하시는 분들께서 연습하셔도 좋습니다') 확인",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "핑거스타일 (타브)",
+      "strumEvidence": "설명란('우쿨렐레 핑거스타일로 연주해봅시다. 쉬운 편의 연주곡이라 이제 막 타브악보를 입문하시는 분들께서 연습하셔도 좋습니다.') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음 (코나 K-7T, 표준 튜닝 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "hR3YjAIWSf0",
+        "url": "https://www.youtube.com/watch?v=hR3YjAIWSf0",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/hR3YjAIWSf0",
+        "thumbnailUrl": "https://i.ytimg.com/vi/hR3YjAIWSf0/hqdefault.jpg",
+        "title": "[우쿨렐레배우기]센과치히로의행방불명OST - 언제나 몇 번이라도 타브 강좌",
+        "channel": "위키위키WIKIWIKI",
+        "durationSeconds": 118,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:17.205Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "타브 악보 입문용 멜로디 솔로 연주 강좌입니다. 바로 앞의 \"타브 악보 쉽게 읽는 법\" 특강을 먼저 보고 도전하면 좋습니다."
+      },
+      "studentGuide": {
+        "honestNotice": "타브(TAB) 악보 입문자도 도전할 수 있는 센과 치히로의 행방불명 OST 멜로디 연주 강좌예요.",
+        "firstStep": "타브 읽기가 처음이라면 \"타브(TAB) 멜로디 악보 쉽게 읽는 법\" 특강을 먼저 본 뒤 이 영상 앞부분 4마디부터 따라 해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "always-with-me-tab 언제나 몇 번이라도 타브 강좌 (센과 치히로의 행방불명 OST) 기무라 유미 (위키위키 타브 강좌) 위키위키WIKIWIKI 타브·멜로디 technique_tab special 주법·타브 특강 핑거스타일 (타브) 표준 high-g"
+    }
+  ],
+  "reservePool": [
+    {
+      "id": "neoui-uimi",
+      "candidateId": "ko-07",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "너의 의미",
+      "artistOrOrigin": "아이유 (원곡 산울림)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "4코드 쉬운 편곡",
+      "chordCount": 4,
+      "chordCountEvidence": "제목('코드 4가지로 연주하는 쉬운 우쿨렐레') 및 설명란('우쿨렐레의 기본 코드 4가지가 나오는 곡')에서 4코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": null,
+      "strumEvidence": "설명란에 스트럼 패턴 미기재",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "NdUTAjW7OLM",
+        "url": "https://www.youtube.com/watch?v=NdUTAjW7OLM",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/NdUTAjW7OLM",
+        "thumbnailUrl": "https://i.ytimg.com/vi/NdUTAjW7OLM/hqdefault.jpg",
+        "title": "[우쿨렐레 연주] 아이유(IU) - 너의 의미 • 코드 4가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 186,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:10.293Z",
+        "chapters": []
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "neoui-uimi 너의 의미 아이유 (원곡 산울림) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song beginner 초급 4코드 코드 4개 표준 high-g"
+    },
+    {
+      "id": "sarangeun-eunhasu",
+      "candidateId": "ko-08",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "사랑은 은하수 다방에서",
+      "artistOrOrigin": "10CM (십센치)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "4코드 셔플 & 컷팅",
+      "chordCount": 4,
+      "chordCountEvidence": "제목('코드 4가지로 연주하는 쉬운 우쿨렐레 • 컷팅 하는 법')에서 4코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "셔플 리듬, 컷팅",
+      "strumEvidence": "설명란('셔플 리듬 연습하기에 아주 좋은 노래에요! 그리고 오늘은 요청해주신 컷팅하는 방법도 설명') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 Low-G 표기 없음"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "GsvRC7fVSIo",
+        "url": "https://www.youtube.com/watch?v=GsvRC7fVSIo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/GsvRC7fVSIo",
+        "thumbnailUrl": "https://i.ytimg.com/vi/GsvRC7fVSIo/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 10cm-사랑은 은하수 다방에서 • 코드 4가지로 연주하는 쉬운 우쿨렐레 • 컷팅 하는 법 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 444,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:10.309Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 38,
+            "time": "00:38",
+            "label": "Chords"
+          },
+          {
+            "sec": 86,
+            "time": "01:26",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 187,
+            "time": "03:07",
+            "label": "Cutting"
+          },
+          {
+            "sec": 289,
+            "time": "04:49",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "sarangeun-eunhasu 사랑은 은하수 다방에서 10CM (십센치) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song beginner 초급 4코드 코드 4개 셔플 리듬, 컷팅 표준 high-g"
+    },
+    {
+      "id": "biwa-dangsin",
+      "candidateId": "ko-15",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "비와 당신",
+      "artistOrOrigin": "이무진 (드라마 '슬기로운 의사생활2' OST)",
+      "genre": "영화·애니 OST",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 슬로우고고 (Low-G)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('코드 5가지로 연주하는 쉬운 우쿨렐레')에서 5코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "슬로우고고 리듬",
+      "strumEvidence": "설명란('슬로우고고리듬으로 연주한 노래들') 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('헥스 HU1000 (콘서트사이즈) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "C8lZEOZbPo0",
+        "url": "https://www.youtube.com/watch?v=C8lZEOZbPo0",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/C8lZEOZbPo0",
+        "thumbnailUrl": "https://i.ytimg.com/vi/C8lZEOZbPo0/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 이무진- 비와당신(슬기로운 의사생활ost) • 코드 5가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 363,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:12.250Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 33,
+            "time": "00:33",
+            "label": "Chords"
+          },
+          {
+            "sec": 94,
+            "time": "01:34",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 222,
+            "time": "03:42",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "biwa-dangsin 비와 당신 이무진 (드라마 '슬기로운 의사생활2' OST) 우쿨렐레 유니 ukulele yooni 영화·애니 OST song intermediate 중급 5코드 코드 5개 슬로우고고 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "im-yours-ko",
+      "candidateId": "ko-17",
+      "category": "song",
+      "level": "intermediate",
+      "levelLabel": "중급",
+      "levelBadge": "중급 · 코드 5~6개",
+      "songTitle": "I'm Yours",
+      "artistOrOrigin": "Jason Mraz (한국어 튜토리얼)",
+      "genre": "팝·클래식(한국어 강좌)",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "5코드 칼립소 (Low-G)",
+      "chordCount": 5,
+      "chordCountEvidence": "제목('코드 5가지로 연주하는 쉬운 우쿨렐레')에서 5코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 리듬",
+      "strumEvidence": "설명란('처음부터 끝까지 간단하게 칼립소 리듬으로 연주할 수 있어요!') 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('4번줄이 Low G로 세팅되어 있어서') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "LD84f4qT6f8",
+        "url": "https://www.youtube.com/watch?v=LD84f4qT6f8",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/LD84f4qT6f8",
+        "thumbnailUrl": "https://i.ytimg.com/vi/LD84f4qT6f8/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] Jason Mraz - I’m yours • 코드 5가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 340,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:13.025Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 33,
+            "time": "00:33",
+            "label": "Chords"
+          },
+          {
+            "sec": 132,
+            "time": "02:12",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 218,
+            "time": "03:38",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "im-yours-ko I'm Yours Jason Mraz (한국어 튜토리얼) 우쿨렐레 유니 ukulele yooni 팝·클래식(한국어 강좌) song intermediate 중급 5코드 코드 5개 칼립소 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "jal-jinaeja-uri",
+      "candidateId": "ko-24",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "잘 지내자, 우리",
+      "artistOrOrigin": "로이킴 (원곡 짙은)",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "7코드 아르페지오 · 16비트 (Low-G)",
+      "chordCount": 7,
+      "chordCountEvidence": "제목('코드 7가지로 연주하는 쉬운 우쿨렐레')에서 7코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "아르페지오, 16비트 리듬",
+      "strumEvidence": "설명란('아르페지오와 16비트 리듬 사용하여 연주했어요!') 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('라홀라 LT-5 (테너) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "xXLS3NgoJAA",
+        "url": "https://www.youtube.com/watch?v=xXLS3NgoJAA",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/xXLS3NgoJAA",
+        "thumbnailUrl": "https://i.ytimg.com/vi/xXLS3NgoJAA/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 로이킴(짙은) - 잘 지내자, 우리 • 코드 7가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 431,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:14.321Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 27,
+            "time": "00:27",
+            "label": "Chords"
+          },
+          {
+            "sec": 102,
+            "time": "01:42",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 286,
+            "time": "04:46",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "jal-jinaeja-uri 잘 지내자, 우리 로이킴 (원곡 짙은) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 7코드 코드 7개 아르페지오, 16비트 리듬 low-g lowg 로우지"
+    },
+    {
+      "id": "yeosu-bambada",
+      "candidateId": "ko-27",
+      "category": "song",
+      "level": "advanced",
+      "levelLabel": "고급",
+      "levelBadge": "고급 · 코드 7개 이상",
+      "songTitle": "여수 밤바다",
+      "artistOrOrigin": "버스커 버스커",
+      "genre": "한국 가요·인디",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "8코드 셔플 리듬 (Low-G)",
+      "chordCount": 8,
+      "chordCountEvidence": "제목('코드 8가지로 연주하는 쉬운 우쿨렐레')에서 8코드 확인",
+      "chordsStatus": "count_only",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "셔플 리듬",
+      "strumEvidence": "설명란('전체적으로 셔플리듬을 사용했구요!') 확인",
+      "tuning": {
+        "isLowG": true,
+        "label": "Low-G 세팅 (영상 연주자 기준)",
+        "evidence": "설명란('라홀라 LT-5 (테너) *LowG셋팅') 확인"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "3tp8JvrP1BM",
+        "url": "https://www.youtube.com/watch?v=3tp8JvrP1BM",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/3tp8JvrP1BM",
+        "thumbnailUrl": "https://i.ytimg.com/vi/3tp8JvrP1BM/hqdefault.jpg",
+        "title": "[우쿨렐레 튜토리얼] 버스커버스커 - 여수밤바다 • 코드 8가지로 연주하는 쉬운 우쿨렐레 • Easy Ukulele Tutorial",
+        "channel": "우쿨렐레 유니 ukulele yooni",
+        "durationSeconds": 361,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T02:55:15.142Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "Intro"
+          },
+          {
+            "sec": 26,
+            "time": "00:26",
+            "label": "Chords"
+          },
+          {
+            "sec": 104,
+            "time": "01:44",
+            "label": "Strumming Pattern"
+          },
+          {
+            "sec": 218,
+            "time": "03:38",
+            "label": "Play along"
+          }
+        ]
+      },
+      "practiceLink": null,
+      "studentGuide": null,
+      "searchText": "yeosu-bambada 여수 밤바다 버스커 버스커 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 8코드 코드 8개 셔플 리듬 low-g lowg 로우지"
+    }
+  ]
+}

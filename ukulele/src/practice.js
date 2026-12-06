@@ -1,8 +1,8 @@
 // 2차: 코드 바꾸기 · 박자(스트럼) 연습
 // 소리는 AudioContext 시계로 미리 예약하고(박이 흔들리지 않게), 화면은 그 시각이 되면 바꾼다.
-import { CHORDS, audio, strumAt, clickAt, brushAt, silencePractice, warmChords, strumSlot, strumStop } from './app.js';
+import { CHORDS, SAVED_FMAJ7, audio, strumAt, clickAt, brushAt, silencePractice, silencePreview, warmChords, strumSlot, strumStop } from './app.js';
 
-const byId = new Map(CHORDS.map((c) => [c.id, c]));
+const byId = new Map([...CHORDS, SAVED_FMAJ7].map((c) => [c.id, c]));
 export const PROGRESSIONS = [
   { id: 'basic', name: '기본 네 코드', chords: ['C', 'Am', 'F', 'G7'] },
   { id: 'three', name: '세 코드', chords: ['C', 'F', 'G7', 'C'] },
@@ -23,8 +23,9 @@ const COUNT = ['1', '', '2', '', '3', '', '4', ''];
 const SAY = ['하나', '둘', '셋', '넷'];
 const KEY = 'ukulele-practice-v1';
 const MAX_CUSTOM = 8;
+const SONG_PROGRESSION = 'song-session';
 
-export function initPractice({ render, onPhase }) {
+export function initPractice({ render, onPhase, onStart, onSessionChange }) {
   const $ = (id) => document.getElementById(id);
   const title = document.querySelector('.chord-title');
   const status = $('prStatus');
@@ -41,10 +42,18 @@ export function initPractice({ render, onPhase }) {
     air: saved.air ?? false,     // 헛치기 칸에 '스윽' 소리
     custom: Array.isArray(saved.custom) ? saved.custom.filter((id) => byId.has(id)).slice(0, MAX_CUSTOM) : ['C', 'Am', 'F', 'G7'],
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 연습은 됨 */ } };
+  let songSession = null;
+  const settings = () => songSession || st;
+  const save = () => {
+    if (songSession) return;
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 저장 못 해도 연습은 됨 */ }
+  };
   function clampBpm(v) { return Math.max(40, Math.min(140, Math.round(Number(v) || 70))); }
-  const progChords = () => (st.prog === 'custom' ? st.custom : PROGRESSIONS.find((p) => p.id === st.prog).chords).map((id) => byId.get(id));
-  const pattern = () => PATTERNS.find((p) => p.id === st.pat);
+  const progChords = () => {
+    const ids = songSession?.chordIds ?? (st.prog === 'custom' ? st.custom : PROGRESSIONS.find((p) => p.id === st.prog).chords);
+    return ids.map((id) => byId.get(id));
+  };
+  const pattern = () => PATTERNS.find((p) => p.id === (songSession?.patternId ?? st.pat));
 
   // ── 진행과 리듬 고르기 ──
   const progSelect = $('progs');
@@ -52,8 +61,13 @@ export function initPractice({ render, onPhase }) {
     const preview = p.chords.slice(0, 4).join('–') + (p.chords.length > 4 ? '…' : '');
     progSelect.add(new Option(p.id === 'custom' ? `✏️ ${p.name}` : `${p.name} (${preview})`, p.id));
   });
+  const songOption = new Option('', SONG_PROGRESSION);
   progSelect.value = st.prog;
   progSelect.addEventListener('change', () => {
+    if (songSession) {
+      if (progSelect.value !== SONG_PROGRESSION) clearSongSession();
+      return;
+    }
     st.prog = progSelect.value;
     save();
     stop();
@@ -64,7 +78,8 @@ export function initPractice({ render, onPhase }) {
   PATTERNS.forEach((p) => patSelect.add(new Option(p.name, p.id)));
   patSelect.value = st.pat;
   patSelect.addEventListener('change', () => {
-    st.pat = patSelect.value;
+    if (songSession) songSession.patternId = patSelect.value;
+    else st.pat = patSelect.value;
     save();
     paintPattern();
   });
@@ -75,7 +90,7 @@ export function initPractice({ render, onPhase }) {
     b.type = 'button'; b.textContent = `+ ${c.name}`;
     b.setAttribute('aria-label', `${c.name} 넣기`);
     b.addEventListener('click', () => {
-      if (st.custom.length >= MAX_CUSTOM) return;
+      if (songSession || st.custom.length >= MAX_CUSTOM) return;
       st.custom.push(c.id);
       save();
       stop();
@@ -85,6 +100,7 @@ export function initPractice({ render, onPhase }) {
     addBox.appendChild(b);
   });
   function removeCustom(clear) {
+    if (songSession) return;
     if (clear) st.custom.length = 0;
     else st.custom.pop();
     save();
@@ -97,25 +113,29 @@ export function initPractice({ render, onPhase }) {
 
   // 빠르기
   const bpmIn = $('bpm');
-  const setBpm = (v, keep = true) => { st.bpm = clampBpm(v); bpmIn.value = st.bpm; $('bpmOut').textContent = st.bpm; if (keep) save(); };
+  const paintBpm = () => { bpmIn.value = settings().bpm; $('bpmOut').textContent = settings().bpm; };
+  const setBpm = (v, keep = true) => {
+    settings().bpm = clampBpm(v);
+    paintBpm();
+    if (keep) save();
+  };
   bpmIn.addEventListener('input', () => setBpm(bpmIn.value, false));
   bpmIn.addEventListener('change', () => setBpm(bpmIn.value));
-  $('bpmDown').addEventListener('click', () => setBpm(st.bpm - 5));
-  $('bpmUp').addEventListener('click', () => setBpm(st.bpm + 5));
+  $('bpmDown').addEventListener('click', () => setBpm(settings().bpm - 5));
+  $('bpmUp').addEventListener('click', () => setBpm(settings().bpm + 5));
   const bind = (id, k, conv = (x) => x) => {
     const el = $(id);
-    el.checked = k === 'bars' ? st.bars === 2 : st[k];
-    el.addEventListener('change', () => { st[k] = conv(el.checked); save(); if (k === 'bars') { stop(); paint(); } });
+    el.addEventListener('change', () => { settings()[k] = conv(el.checked); save(); if (k === 'bars') { stop(); paint(); } });
   };
   bind('optChord', 'chordSound');
   bind('optClick', 'click');
   bind('optBars', 'bars', (on) => (on ? 2 : 1));
   function bindPill(id, key) {
     const button = $(id);
-    button.setAttribute('aria-pressed', String(st[key]));
     button.addEventListener('click', () => {
-      st[key] = !st[key];
-      button.setAttribute('aria-pressed', String(st[key]));
+      const active = settings();
+      active[key] = !active[key];
+      button.setAttribute('aria-pressed', String(active[key]));
       save();
     });
   }
@@ -145,7 +165,7 @@ export function initPractice({ render, onPhase }) {
   // ── 진행 줄 ──
   const track = $('track');
   function paint() {
-    $('custom').hidden = st.prog !== 'custom';
+    $('custom').hidden = Boolean(songSession) || st.prog !== 'custom';
     const list = progChords();
     track.replaceChildren();
     if (!list.length) {
@@ -155,7 +175,7 @@ export function initPractice({ render, onPhase }) {
       const li = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.innerHTML = `${c.name}${st.bars === 2 ? '<small>2마디</small>' : ''}`;
+      button.innerHTML = `${c.name}${settings().bars === 2 ? '<small>2마디</small>' : ''}`;
       button.setAttribute('aria-label', `${i + 1}번째 코드 ${c.name} 미리 보기`);
       button.addEventListener('click', () => {
         if (playing) return;
@@ -169,9 +189,62 @@ export function initPractice({ render, onPhase }) {
     playButton.disabled = !list.length;
     $('customBack').disabled = $('customClear').disabled = !st.custom.length;
     addBox.querySelectorAll('button').forEach((b) => { b.disabled = st.custom.length >= MAX_CUSTOM; });
-    status.textContent = st.prog === 'custom'
+    status.textContent = !songSession && st.prog === 'custom'
       ? `코드 ${st.custom.length}/${MAX_CUSTOM}개`
       : `처음 코드 ${list[0].name}`;
+  }
+
+  function paintSettings() {
+    const active = settings();
+    patSelect.value = pattern().id;
+    paintBpm();
+    $('optBars').checked = active.bars === 2;
+    $('optChord').checked = active.chordSound;
+    $('optClick').checked = active.click;
+    $('optSwing').setAttribute('aria-pressed', String(active.swing));
+    $('optAir').setAttribute('aria-pressed', String(active.air));
+    paintPattern();
+    paint();
+  }
+
+  function getSongSession() {
+    return songSession ? { ...songSession, chordIds: songSession.chordIds.slice() } : null;
+  }
+
+  function loadSong({ songId, songTitle, arrangementName, chordIds, patternId, bpm, bars, swing, isPrep, isWarmup, note } = {}) {
+    const warmupOnly = isWarmup && (chordIds == null || (Array.isArray(chordIds) && chordIds.length === 0));
+    const ids = warmupOnly ? PROGRESSIONS[0].chords : chordIds;
+    if (!songId || !Array.isArray(ids) || !ids.length || ids.length > MAX_CUSTOM ||
+        Array.from(ids).some((id) => !byId.has(id)) || (warmupOnly && !patternId) ||
+        (patternId != null && !PATTERNS.some((p) => p.id === patternId)) ||
+        (bpm != null && (!Number.isFinite(bpm) || bpm < 40 || bpm > 140)) ||
+        (bars != null && bars !== 1 && bars !== 2)) return false;
+
+    stop();
+    songSession = {
+      songId, songTitle, arrangementName, chordIds: ids.slice(), patternId: patternId ?? st.pat,
+      bpm: bpm == null ? st.bpm : clampBpm(bpm), bars: bars ?? st.bars, swing: swing ?? st.swing,
+      isPrep: Boolean(isPrep), isWarmup: Boolean(isWarmup), note, air: st.air, chordSound: st.chordSound, click: st.click,
+    };
+    songOption.textContent = `곡 연습 · ${songTitle || songId}`;
+    if (!songOption.parentNode) progSelect.add(songOption);
+    progSelect.value = SONG_PROGRESSION;
+    paintSettings();
+    render(byId.get(ids[0]));
+    onSessionChange?.(getSongSession());
+    return true;
+  }
+
+  function clearSongSession() {
+    if (!songSession) return;
+    stop();
+    songSession = null;
+    songOption.remove();
+    progSelect.value = st.prog;
+    paintSettings();
+    const [first] = progChords();
+    if (first) render(first);
+    onSessionChange?.(null);
   }
 
   // ── 재생(예약 방식) ──
@@ -180,12 +253,14 @@ export function initPractice({ render, onPhase }) {
   let nextTime = 0, step = 0; // step: 준비 칸(-8~-1) → 0부터 연주 칸
   const queue = []; // 화면 바꿀 일 {t, fn}
   const LOOK = 0.12;
-  function eighth() { return 60 / st.bpm / 2; }
-  const slotLen = (s) => eighth() * (st.swing ? (((s % 2) + 2) % 2 === 0 ? 1.25 : 0.75) : 1);
+  function eighth() { return 60 / settings().bpm / 2; }
+  const slotLen = (s) => eighth() * (settings().swing ? (s % 2 === 0 ? 1.25 : 0.75) : 1);
   function schedule() {
     const ac = audio();
     const list = progChords();
-    const slotsPerChord = 8 * st.bars;
+    const { bars, click, chordSound, air } = settings();
+    const { slots } = pattern();
+    const slotsPerChord = 8 * bars;
     if (nextTime < ac.currentTime - 0.05) {
       const behind = 2 * Math.ceil((ac.currentTime - nextTime) / (2 * eighth())); // 두 칸씩 건너뛰어 내려·올려 순서 유지
       nextTime += behind * eighth(); step += behind;
@@ -195,7 +270,7 @@ export function initPractice({ render, onPhase }) {
       const t = nextTime, s = step;
       if (s < 0) { // 준비: 한 마디 동안 박마다 똑
         const k = s + 8;
-        strumSlot(t, k % 2 === 0, false, slotLen(s), s === -1 && !!pattern().slots[0]); // 준비 동안 오른손은 줄에 안 닿게 흔들기만
+        strumSlot(t, k % 2 === 0, false, slotLen(s), s === -1 && !!slots[0]); // 준비 동안 오른손은 줄에 안 닿게 흔들기만
         if (k % 2 === 0) {
           clickAt(t, k === 0);
           queue.push({ t, fn: () => showPhase(`준비 · ${SAY[k / 2]}`) });
@@ -204,11 +279,11 @@ export function initPractice({ render, onPhase }) {
         const ci = Math.floor(s / slotsPerChord) % list.length;
         const inChord = s % slotsPerChord, slot = s % 8;
         const chord = list[ci], next = list[(ci + 1) % list.length];
-        const dir = pattern().slots[slot];
-        if (st.click && slot % 2 === 0) clickAt(t, slot === 0);
-        if (st.chordSound && dir) strumAt(chord, t, dir === 'U' ? 'up' : 'down', slot === 0);
-        if (st.air && !dir) brushAt(t, slot % 2 === 0);
-        strumSlot(t, slot % 2 === 0, !!dir, slotLen(s), !!pattern().slots[(slot + 1) % 8]); // 오른손: 박마다 흔들고, 치는 칸에서만 줄에 닿음
+        const dir = slots[slot];
+        if (click && slot % 2 === 0) clickAt(t, slot === 0);
+        if (chordSound && dir) strumAt(chord, t, dir === 'U' ? 'up' : 'down', slot === 0);
+        if (air && !dir) brushAt(t, slot % 2 === 0);
+        strumSlot(t, slot % 2 === 0, !!dir, slotLen(s), !!slots[(slot + 1) % 8]); // 오른손: 박마다 흔들고, 치는 칸에서만 줄에 닿음
         queue.push({ t, fn: () => {
           markCell(slot);
           if (inChord === 0) {
@@ -255,6 +330,8 @@ export function initPractice({ render, onPhase }) {
     title.setAttribute('aria-live', 'off'); // 연주 중에는 마디마다 읽어 주지 않음
     let ac;
     try {
+      onStart?.();
+      silencePreview();
       ac = audio();
       render(list[0]);
       warmChords(list); // 소리를 미리 만들어 두어 첫 박이 늦지 않게
@@ -292,8 +369,6 @@ export function initPractice({ render, onPhase }) {
   playButton.addEventListener('click', () => (playing ? stop() : start()));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
-  setBpm(st.bpm);
-  paintPattern();
-  paint();
-  return { stop };
+  paintSettings();
+  return { stop, isPlaying: () => playing, loadSong, clearSongSession, getSongSession };
 }

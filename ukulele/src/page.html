@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>우쿨렐레 손 모양 3D</title>
-<meta name="description" content="우쿨렐레 코드를 누르는 왼손과 박자에 맞춰 줄을 치는 오른손을 3D로 보며 연습하는 화면">
+<title>우쿨렐레 손 모양 3D &amp; 곡 학습</title>
+<meta name="description" content="우쿨렐레 코드를 누르는 왼손과 박자에 맞춰 줄을 치는 오른손을 3D로 보고, 한국어 곡별 강습 영상과 함께 연습하는 화면">
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -38,7 +38,7 @@
     line-height: 1.45;
     word-break: keep-all;
   }
-  header, main, footer {
+  header, .top-nav, main, footer {
     width: min(calc(100% - 32px), 1248px);
     margin-inline: auto;
   }
@@ -47,22 +47,25 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 4px 12px;
-    padding-block: 16px 12px;
+    padding-block: 16px 10px;
   }
   header [data-action="class-qr"] { margin-left: auto; align-self: center; }
+  #qdPop {
+    animation: none;
+    max-height: calc(100dvh - var(--qd-pop-top) - 12px);
+    overflow-y: auto;
+  }
+  #qdPop .qd-pop-head, #qdPop .qd-pop-acts { flex-wrap: wrap; }
+  #qdPop button { min-width: 44px; min-height: 44px; }
   h1 { margin: 0; color: var(--accent-dark); font-size: 1.375rem; letter-spacing: -.03em; }
   header p, footer { margin-block: 0; color: var(--muted); font-size: .8125rem; }
-  footer { padding-block: 12px 16px; overflow-wrap: anywhere; }
-  footer a { color: var(--accent-dark); text-underline-offset: .15em; }
-  main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .card {
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px;
-    background: var(--card);
-    box-shadow: 0 2px 8px #231d1410;
+  footer {
+    margin-top: 14px;
+    border-top: 1px solid var(--line);
+    padding-block: 12px 16px;
+    overflow-wrap: anywhere;
   }
+  footer a, main a { color: var(--accent-dark); text-underline-offset: .15em; }
   button, select, input { font: inherit; color: inherit; }
   button, select {
     min-height: 44px;
@@ -76,6 +79,59 @@
   :focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
   ::selection { background: var(--accent-pale); color: var(--ink); }
 
+  /* 최상위 모드 전환 바 */
+  .top-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 14px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #ebe7dc;
+  }
+  .top-nav button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .9375rem;
+  }
+  .top-nav button[aria-selected="true"] {
+    background: var(--card);
+    border-color: #d6d0c2;
+    color: var(--accent-dark);
+    box-shadow: 0 2px 6px #231d1414;
+  }
+  .nav-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-pale);
+    color: var(--accent-dark);
+    font-size: .6875rem;
+    font-weight: 800;
+  }
+
+  .practice-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .card {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    background: var(--card);
+    box-shadow: 0 2px 8px #231d1410;
+  }
+
   .viewer-top {
     display: flex;
     justify-content: space-between;
@@ -84,7 +140,7 @@
     gap: 4px 8px;
     margin: 0 2px 8px;
   }
-  .chord-title { display: flex; align-items: baseline; gap: 8px; }
+  .chord-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
   .chord-title b { font-size: 1.625rem; line-height: 1.1; }
   #chordKo { color: var(--muted); font-size: .8125rem; }
   .mode-badge {
@@ -108,6 +164,20 @@
     box-shadow: inset 0 0 0 1px var(--line);
   }
   #stage canvas { display: block; width: 100%; height: 100%; }
+  .webgl-notice {
+    position: relative;
+    z-index: 1;
+    max-width: 320px;
+    margin: 58px auto 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: .8125rem;
+    text-align: center;
+    box-shadow: 0 2px 8px #231d1412;
+  }
   .labels { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
   .lbl-string {
     border-radius: 6px;
@@ -261,9 +331,58 @@
     color: var(--accent-dark);
     box-shadow: 0 1px 4px #231d1419;
   }
+
+  .chord-return-banner,
+  .song-session-banner {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #9fd4cd;
+    border-radius: 10px;
+    background: var(--accent-pale);
+    color: #064d46;
+    font-size: .8125rem;
+  }
+  .chord-return-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .chord-return-banner p,
+  .song-session-banner p { margin: 0; overflow-wrap: anywhere; }
+  .chord-return-close {
+    min-width: 44px;
+    padding: 4px 10px;
+    background: var(--card);
+    border-color: #9fd4cd;
+    color: var(--accent-dark);
+    font-size: .8125rem;
+  }
+  .song-session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .song-session-actions button,
+  .chord-return-btn {
+    background: var(--card);
+    border-color: #9fd4cd;
+    color: var(--accent-dark);
+    font-size: .8125rem;
+  }
+
   .chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .chords button { font-size: 1rem; padding-inline: 2px; }
-  .chords [aria-pressed="true"], .listen { border-color: var(--accent-dark); background: var(--accent-dark); color: #fff; }
+  .chords button { font-size: .9375rem; padding-inline: 2px; }
+  .chords button.is-extended { border-style: dashed; border-color: #9dc7c1; }
+  .chords [aria-pressed="true"], .listen {
+    border-style: solid;
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
+    color: #fff;
+  }
+  .chords-note { margin: 8px 0 0; color: var(--muted); font-size: .75rem; }
   .how-box {
     display: grid;
     gap: 4px;
@@ -295,9 +414,9 @@
   .field { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: 8px; }
   .field label, .bpm label { color: var(--muted); font-size: .8125rem; font-weight: 700; }
   .field select { width: 100%; padding: 4px 8px; font-size: .875rem; font-weight: 600; }
-  .track { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
-  .track li:not(.empty) { flex: 0 1 44px; min-width: 0; }
-  .track button { width: 100%; padding: 4px 1px; font-size: .875rem; }
+  .track { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .track li:not(.empty) { flex: 0 1 48px; min-width: 44px; }
+  .track button { width: 100%; padding: 4px 2px; font-size: .875rem; }
   .track button[aria-disabled="true"] { cursor: default; }
   .track .on button { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
   .track small { display: block; font-size: .6875rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -310,9 +429,9 @@
     padding: 8px;
     background: var(--paper);
   }
-  .custom-add { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .custom-add { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .custom button { background: var(--card); font-size: .8125rem; }
-  .custom-add button { padding: 4px 1px; }
+  .custom-add button { padding: 4px 2px; }
   .custom-actions, .playback { display: flex; flex-wrap: wrap; gap: 6px; }
   .strum-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
   .cell {
@@ -364,20 +483,495 @@
   .bpm input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent-dark); }
   .bpm output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 
+  /* ── 곡별 영상 학습 모듈 ─────────────────────────────────── */
+  .song-library {
+    display: grid;
+    gap: 12px;
+  }
+  .song-library > h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    letter-spacing: -.02em;
+  }
+  .song-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 2px 8px #231d140a;
+  }
+  .song-filter {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #d7d1c5;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+  .song-filter[aria-pressed="true"] {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+  .song-search-tools {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(160px, auto) auto;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 2px 8px #231d140a;
+  }
+  .song-search-tools label {
+    color: var(--muted);
+    font-size: .8125rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .song-search-tools input[type="search"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #d5cfc2;
+    border-radius: 9px;
+    background: var(--paper);
+  }
+  .song-search-tools input[type="search"]:focus {
+    background: var(--card);
+    border-color: var(--accent-dark);
+  }
+  .song-search-tools select {
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .song-filter-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .8125rem;
+  }
+  #songResults {
+    margin: 0;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 800;
+  }
+
+  .song-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .song-cards > li {
+    display: flex;
+    min-width: 0;
+  }
+  .song-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 2px 8px #231d140e;
+    font-weight: 400;
+    transition: border-color .14s, transform .14s, box-shadow .14s;
+  }
+  .song-card:hover {
+    border-color: var(--accent-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px #1f242116;
+  }
+  .song-card-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #213734;
+    border-bottom: 1px solid var(--line);
+  }
+  .song-card-copy {
+    flex: 1;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 12px;
+  }
+  .song-card-title {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .song-card-origin {
+    font-size: .8125rem;
+    color: var(--muted);
+  }
+  .song-card-level {
+    justify-self: start;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-pale);
+    color: var(--accent-dark);
+    font-size: .75rem;
+    font-weight: 800;
+  }
+  .song-card-channel {
+    font-size: .75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .song-low-g {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #e6c687;
+    background: #fff2d6;
+    color: #6b4100;
+    font-size: .75rem;
+    font-weight: 800;
+  }
+
+  /* 곡 상세 스튜디오 */
+  .song-detail {
+    display: grid;
+    gap: 12px;
+  }
+  .song-back {
+    justify-self: start;
+    background: var(--card);
+    padding-inline: 14px;
+  }
+  .song-detail-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+  .song-detail-meta {
+    margin: -4px 0 2px;
+    color: var(--muted);
+    font-size: .875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .song-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .song-video-panel,
+  .song-panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--card);
+    box-shadow: 0 2px 8px #231d140e;
+  }
+  .song-detail-side {
+    min-width: 0;
+    display: grid;
+    gap: 14px;
+    position: sticky;
+    top: 12px;
+    counter-reset: studio-step;
+  }
+  .song-video-region {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    /* 테두리 안쪽의 YouTube 플레이어가 최소 200×200px이어야 한다. */
+    min-width: 202px;
+    min-height: 202px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #17211f;
+    border: 1px solid var(--line);
+  }
+  .song-video-play {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    background: #17211f;
+  }
+  .song-video-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .song-video-play-label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 11px 22px;
+    border: 2px solid #fff8;
+    border-radius: 999px;
+    background: rgba(8, 116, 105, .94);
+    color: #fff;
+    font-size: .9375rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px #0006;
+  }
+  .song-video-play:hover .song-video-play-label {
+    background: #065d54;
+  }
+  .song-video-status {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+  .song-video-status:empty { display: none; }
+  .song-video-error {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #e5b3aa;
+    border-radius: 10px;
+    background: #fdeae6;
+    color: #7a1c0d;
+    font-size: .875rem;
+  }
+  .song-video-error p { margin: 0; font-weight: 700; }
+  .song-video-retry {
+    background: var(--card);
+    border-color: #c98679;
+    color: #7a1c0d;
+  }
+  .song-direct-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent-dark);
+    border-radius: 10px;
+    background: var(--accent-pale);
+    color: var(--accent-dark);
+    font-size: .8125rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .song-direct-link:hover { background: #d4eeea; }
+  .song-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .song-chapter {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid #d9d4c8;
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: .8125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .song-chapter:hover { border-color: var(--accent); }
+
+  .song-panel-title {
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 1rem;
+    font-weight: 800;
+    counter-increment: studio-step;
+  }
+  .song-panel-title::before {
+    content: "0" counter(studio-step) " · ";
+    color: var(--accent-dark);
+    font-size: .8125rem;
+  }
+  .song-chord-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .song-chord-chip {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+    font-size: .875rem;
+    font-weight: 800;
+  }
+  .song-chord-chip[aria-pressed="true"] {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+  .song-chord-diagram {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: start;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .song-chord-svg {
+    width: 136px;
+    height: auto;
+    display: block;
+    padding: 8px;
+    border: 1px solid var(--accent-dark);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .song-fingerings {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 5px;
+    font-size: .8125rem;
+  }
+  .song-chord-diagram > p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: .8125rem;
+    color: var(--muted);
+  }
+  .song-chord-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 6px;
+  }
+  .song-chord-audio { background: var(--card); }
+  .song-chord-3d {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+  .song-chord-3d:hover:not(:disabled) {
+    background: #065d54;
+    border-color: #065d54;
+  }
+  .song-chord-status {
+    margin: 8px 0 0;
+    color: #7a1c0d;
+    font-size: .8125rem;
+    font-weight: 700;
+  }
+  .song-chord-status:empty { display: none; }
+
+  .song-practice-panel p,
+  .song-info-panel p {
+    margin: 0 0 8px;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+  }
+  .song-practice-note { color: var(--muted); font-size: .8125rem !important; }
+  .song-practice-load {
+    width: 100%;
+    margin-top: 4px;
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+  .song-practice-load:hover:not(:disabled) {
+    background: #065d54;
+    border-color: #065d54;
+  }
+
+  .song-facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0 0 10px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    font-size: .8125rem;
+  }
+  .song-facts dt {
+    color: var(--muted);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .song-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
   @media (max-width: 899px) {
-    header, main, footer { max-width: 720px; }
-    main { grid-template-columns: minmax(0, 1fr); }
+    header, .top-nav, main, footer { max-width: 720px; }
+    .practice-grid,
+    .song-detail-layout { grid-template-columns: minmax(0, 1fr); }
+    .song-detail-side { position: static; }
+    .song-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .song-search-tools { grid-template-columns: minmax(0, 1fr); }
     #stage { height: clamp(230px, 46vw, 380px); }
   }
   @media (max-width: 640px) {
-    header, main, footer { width: calc(100% - 20px); }
+    header, .top-nav, main, footer { width: calc(100% - 20px); }
     header { padding-block: 10px 8px; }
     h1 { font-size: 1.125rem; }
     header p, .stage-hint { display: none; }
     footer { padding-block: 8px 10px; font-size: .75rem; }
-    main { gap: 10px; }
-    .card { padding: 9px; }
+    .top-nav { margin-bottom: 10px; }
+    .top-nav button { font-size: .8125rem; padding-inline: 6px; }
+    .practice-grid { gap: 10px; }
+    .card,
+    .song-video-panel,
+    .song-panel { padding: 9px; }
     #stage { height: clamp(185px, 53vw, 238px); }
+    .webgl-notice {
+      margin: 54px 10px 0 82px;
+      padding: 8px 10px;
+      font-size: .75rem;
+    }
     .mini-diagram { width: 66px; }
     .lbl-string { font-size: .6875rem; line-height: 1.15; padding-inline: 3px; }
     /* 두 손을 함께 보는 좁은 화면에서 줄 이름표 사이에 여백을 둔다. */
@@ -388,134 +982,168 @@
     .lbl-finger { width: 19px; height: 19px; font-size: .6875rem; }
     .lbl-open { font-size: .8125rem; }
     .track { gap: 4px; }
+    .song-cards { grid-template-columns: minmax(0, 1fr); }
+    .song-chord-diagram { grid-template-columns: minmax(0, 1fr); }
+    .song-facts { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+    .song-facts dt { margin-top: 6px; }
+    .song-facts dt:first-child { margin-top: 0; }
   }
   @media (max-width: 640px) and (min-height: 650px) {
     html { scroll-padding-top: 320px; }
     .viewer { position: sticky; top: 0; z-index: 2; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cell { transition: none; }
-    .cell.on { transform: none; }
+    .cell, .song-card { transition: none; }
+    .cell.on, .song-card:hover { transform: none; }
   }
 </style>
 <script src="../qr-dock.js?v=1" data-mode="attach" data-theme="light" data-title="우쿨렐레 손 모양 3D" data-url="https://dallalan2277-lab.github.io/classroom-hub/ukulele/" data-image="student-qr.png" data-pop-top="60" defer></script>
 </head>
 <body>
 <header>
-  <h1>우쿨렐레 손 모양 3D</h1>
-  <p>코드 운지와 오른손 스트럼을 한눈에</p>
+  <h1>우쿨렐레 손 모양 3D &amp; 곡 학습</h1>
+  <p>코드 운지, 오른손 박자, 곡별 영상 연습을 한곳에서</p>
   <button type="button" data-action="class-qr" onclick="window.QrDock &amp;&amp; QrDock.toggle()">학생용 QR</button>
 </header>
+
+<nav class="top-nav" id="topModeTabs" role="tablist" aria-label="학습 화면 선택">
+  <button type="button" role="tab" id="topTabPractice" aria-selected="true" aria-controls="practice3dView">3D 코드·박자 연습 <span class="nav-pill" id="practiceCountPill">16코드</span></button>
+  <button type="button" role="tab" id="topTabSongs" aria-selected="false" aria-controls="songsView" tabindex="-1">곡별 영상 학습 <span class="nav-pill" id="songsCountPill">23곡 · 특강 7편</span></button>
+</nav>
+
 <main>
-  <section class="viewer card" aria-label="3D 손 모양">
-    <div class="viewer-top">
-      <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
-      <span class="mode-badge" id="viewBadge">앞에서 · 왼손 중심</span>
-    </div>
-    <div class="stage-wrap">
-      <div id="stage">
-        <div class="loading" id="loading" role="status">손 모양을 불러오는 중…</div>
+  <div id="practice3dView" class="practice-grid" role="tabpanel" aria-labelledby="topTabPractice">
+    <section class="viewer card" aria-label="3D 손 모양">
+      <div class="viewer-top">
+        <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
+        <span class="mode-badge" id="viewBadge">앞에서 · 왼손 중심</span>
       </div>
-      <div class="stage-tools left">
-        <button type="button" class="stage-button" id="viewBtn" aria-label="시점 선택 · 앞에서" aria-expanded="false" aria-controls="viewChoices">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4"/></svg>
-          <span id="viewName">앞에서</span>
-          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-        </button>
-      </div>
-      <div class="stage-tools right">
-        <button type="button" class="stage-button icon" id="viewerSound" aria-label="코드 소리 듣기" title="코드 소리 듣기">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
-        </button>
-        <button type="button" class="stage-button icon" id="fullscreen" aria-pressed="false" aria-label="전체화면" title="전체화면">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
-        </button>
-        <button type="button" class="stage-button icon" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="보기·연습 설정" title="보기·연습 설정">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2.5-1.9 1-2.4-.8-2 3.5L5 11v2l-1.8 1.8 2 3.5 2.4-.8 1.9 1L10 21h4l.5-2.5 1.9-1 2.4.8 2-3.5L19 13v-2l1.8-1.8-2-3.5-2.4.8-1.9-1L14 3z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-      <div class="popover" id="viewChoices" role="group" aria-label="보는 방향" hidden>
-        <button type="button" data-view="both" aria-pressed="false">두 손</button>
-        <button type="button" data-view="front" aria-pressed="true">앞에서</button>
-        <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
-        <button type="button" data-view="close" aria-pressed="false">가까이</button>
-      </div>
-      <div class="popover" id="settings" role="group" aria-label="보기·연습 설정" hidden>
-        <label>누르는 자리 번호 보이기 <input type="checkbox" id="markers" checked></label>
-        <label>손 반투명 <input type="checkbox" id="seethrough"></label>
-        <label>코드 소리 함께 듣기 <input type="checkbox" id="optChord" checked></label>
-        <label>똑딱(박자) 소리 <input type="checkbox" id="optClick" checked></label>
-        <label>한 코드를 2마디씩 <input type="checkbox" id="optBars"></label>
-      </div>
-      <figure class="mini-diagram">
-        <figcaption id="miniTitle">C</figcaption>
-        <svg id="miniSvg" viewBox="0 0 60 65" role="img" aria-label="C 코드표"></svg>
-      </figure>
-      <p class="stage-hint">끌어서 돌리기 · 휠로 확대</p>
-    </div>
-    <p class="viewer-notice" id="viewerNotice" role="status" hidden></p>
-    <div class="legend" aria-label="손가락 번호">
-      <span><i style="background:var(--f1)"></i>1 검지</span>
-      <span><i style="background:var(--f2)"></i>2 중지</span>
-      <span><i style="background:var(--f3)"></i>3 약지</span>
-      <span><i style="background:var(--f4)"></i>4 새끼</span>
-    </div>
-  </section>
-
-  <section class="card" aria-label="코드 보기와 박자 연습">
-    <div class="mode-tabs" role="tablist" aria-label="연습 모드">
-      <button type="button" role="tab" id="chordTab" aria-selected="true" aria-controls="chordPane">코드 보기 (왼손)</button>
-      <button type="button" role="tab" id="practiceTab" aria-selected="false" aria-controls="practicePane" tabindex="-1">박자 연습 (오른손)</button>
-    </div>
-    <div role="tabpanel" id="chordPane" aria-labelledby="chordTab">
-      <div class="chords" id="chords" role="group" aria-label="코드 고르기"></div>
-      <section class="how-box" aria-labelledby="howHeading">
-        <h2 id="howHeading">이렇게 눌러요</h2>
-        <ul class="how" id="how"></ul>
-        <p class="open-note" id="openNote"></p>
-      </section>
-      <button type="button" class="listen" id="strum">♪ 코드 소리 듣기</button>
-    </div>
-
-    <div class="practice" role="tabpanel" id="practicePane" aria-labelledby="practiceTab" hidden>
-      <div class="field">
-        <label for="progs">진행</label>
-        <select id="progs"></select>
-      </div>
-      <ol class="track" id="track" aria-label="진행 순서"></ol>
-      <section class="custom" id="custom" aria-label="직접 만들기" hidden>
-        <div class="custom-add" id="customAdd" role="group" aria-label="진행에 코드 넣기"></div>
-        <div class="custom-actions">
-          <button type="button" id="customBack">하나 지우기</button>
-          <button type="button" id="customClear">모두 지우기</button>
+      <div class="stage-wrap">
+        <div id="stage">
+          <div class="loading" id="loading" role="status">손 모양을 불러오는 중…</div>
         </div>
-      </section>
-      <div class="field">
-        <label for="pats">오른손 리듬</label>
-        <select id="pats" aria-describedby="patSay"></select>
+        <div class="stage-tools left">
+          <button type="button" class="stage-button" id="viewBtn" aria-label="시점 선택 · 앞에서" aria-expanded="false" aria-controls="viewChoices">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4"/></svg>
+            <span id="viewName">앞에서</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </button>
+        </div>
+        <div class="stage-tools right">
+          <button type="button" class="stage-button icon" id="viewerSound" aria-label="코드 소리 듣기" title="코드 소리 듣기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+          </button>
+          <button type="button" class="stage-button icon" id="fullscreen" aria-pressed="false" aria-label="전체화면" title="전체화면">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+          </button>
+          <button type="button" class="stage-button icon" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="보기·연습 설정" title="보기·연습 설정">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2.5-1.9 1-2.4-.8-2 3.5L5 11v2l-1.8 1.8 2 3.5 2.4-.8 1.9 1L10 21h4l.5-2.5 1.9-1 2.4.8 2-3.5L19 13v-2l1.8-1.8-2-3.5-2.4.8-1.9-1L14 3z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="popover" id="viewChoices" role="group" aria-label="보는 방향" hidden>
+          <button type="button" data-view="both" aria-pressed="false">두 손</button>
+          <button type="button" data-view="front" aria-pressed="true">앞에서</button>
+          <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
+          <button type="button" data-view="close" aria-pressed="false">가까이</button>
+        </div>
+        <div class="popover" id="settings" role="group" aria-label="보기·연습 설정" hidden>
+          <label>누르는 자리 번호 보이기 <input type="checkbox" id="markers" checked></label>
+          <label>손 반투명 <input type="checkbox" id="seethrough"></label>
+          <label>코드 소리 함께 듣기 <input type="checkbox" id="optChord" checked></label>
+          <label>똑딱(박자) 소리 <input type="checkbox" id="optClick" checked></label>
+          <label>한 코드를 2마디씩 <input type="checkbox" id="optBars"></label>
+        </div>
+        <figure class="mini-diagram">
+          <figcaption id="miniTitle">C</figcaption>
+          <svg id="miniSvg" viewBox="0 0 60 65" role="img" aria-label="C 코드표"></svg>
+        </figure>
+        <p class="stage-hint">끌어서 돌리기 · 휠로 확대</p>
       </div>
-      <div class="strum-row" id="strumRow" role="img" aria-label="8칸 리듬"></div>
-      <p class="pat-say" id="patSay"></p>
-      <div class="playback">
-        <button type="button" id="playBtn">▶ 시작</button>
-        <button type="button" class="pill-toggle" id="optSwing" aria-pressed="false">스윙</button>
-        <button type="button" class="pill-toggle" id="optAir" aria-pressed="false">헛치기 소리</button>
+      <p class="viewer-notice" id="viewerNotice" role="status" hidden></p>
+      <div class="legend" aria-label="손가락 번호">
+        <span><i style="background:var(--f1)"></i>1 검지</span>
+        <span><i style="background:var(--f2)"></i>2 중지</span>
+        <span><i style="background:var(--f3)"></i>3 약지</span>
+        <span><i style="background:var(--f4)"></i>4 새끼</span>
       </div>
-      <div class="bpm">
-        <label for="bpm">빠르기</label>
-        <button type="button" id="bpmDown" aria-label="5 BPM만큼 느리게">−</button>
-        <input type="range" id="bpm" min="40" max="140" step="1" value="70" aria-label="빠르기(1분에 몇 박)">
-        <button type="button" id="bpmUp" aria-label="5 BPM만큼 빠르게">+</button>
-        <output id="bpmOut" for="bpm">70</output>
+    </section>
+
+    <section class="card" aria-label="코드 보기와 박자 연습">
+      <div class="mode-tabs" role="tablist" aria-label="연습 모드">
+        <button type="button" role="tab" id="chordTab" aria-selected="true" aria-controls="chordPane">코드 보기 (왼손)</button>
+        <button type="button" role="tab" id="practiceTab" aria-selected="false" aria-controls="practicePane" tabindex="-1">박자 연습 (오른손)</button>
       </div>
-      <p class="pr-status" id="prStatus" aria-live="polite" aria-atomic="true"></p>
-    </div>
-  </section>
+      <div role="tabpanel" id="chordPane" aria-labelledby="chordTab">
+        <div class="chord-return-banner" id="chordReturnBanner" hidden>
+          <div class="chord-return-head">
+            <p id="chordReturnText"></p>
+            <button type="button" class="chord-return-close" id="chordReturnClose" aria-label="곡 안내 닫기">닫기</button>
+          </div>
+          <button type="button" class="chord-return-btn" id="chordReturnBtn">← 곡으로 돌아가기</button>
+        </div>
+        <div class="chords" id="chords" role="group" aria-label="코드 고르기"></div>
+        <p class="chords-note">점선 버튼은 추가된 비바레 코드예요. 여기서 B7은 줄마다 손가락을 따로 쓰고, 바레 특강에서는 검지로 여러 줄을 함께 눌러요.</p>
+        <section class="how-box" aria-labelledby="howHeading">
+          <h2 id="howHeading">이렇게 눌러요</h2>
+          <ul class="how" id="how"></ul>
+          <p class="open-note" id="openNote"></p>
+        </section>
+        <button type="button" class="listen" id="strum">♪ 코드 소리 듣기</button>
+      </div>
+
+      <div class="practice" role="tabpanel" id="practicePane" aria-labelledby="practiceTab" hidden>
+        <div class="song-session-banner" id="songSessionBanner" hidden>
+          <p><strong id="songSessionTitle"></strong></p>
+          <p id="songSessionNote"></p>
+          <div class="song-session-actions">
+            <button type="button" id="songSessionBack">← 곡으로 돌아가기</button>
+            <button type="button" id="songSessionClear">내 연습으로 복귀</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="progs">진행</label>
+          <select id="progs"></select>
+        </div>
+        <ol class="track" id="track" aria-label="진행 순서"></ol>
+        <section class="custom" id="custom" aria-label="직접 만들기" hidden>
+          <div class="custom-add" id="customAdd" role="group" aria-label="진행에 코드 넣기"></div>
+          <div class="custom-actions">
+            <button type="button" id="customBack">하나 지우기</button>
+            <button type="button" id="customClear">모두 지우기</button>
+          </div>
+        </section>
+        <div class="field">
+          <label for="pats">오른손 리듬</label>
+          <select id="pats" aria-describedby="patSay"></select>
+        </div>
+        <div class="strum-row" id="strumRow" role="img" aria-label="8칸 리듬"></div>
+        <p class="pat-say" id="patSay"></p>
+        <div class="playback">
+          <button type="button" id="playBtn">▶ 시작</button>
+          <button type="button" class="pill-toggle" id="optSwing" aria-pressed="false">스윙</button>
+          <button type="button" class="pill-toggle" id="optAir" aria-pressed="false">헛치기 소리</button>
+        </div>
+        <div class="bpm">
+          <label for="bpm">빠르기</label>
+          <button type="button" id="bpmDown" aria-label="5 BPM만큼 느리게">−</button>
+          <input type="range" id="bpm" min="40" max="140" step="1" value="70" aria-label="빠르기(1분에 몇 박)">
+          <button type="button" id="bpmUp" aria-label="5 BPM만큼 빠르게">+</button>
+          <output id="bpmOut" for="bpm">70</output>
+        </div>
+        <p class="pr-status" id="prStatus" aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </section>
+  </div>
+
+  <div id="songsView" role="tabpanel" aria-labelledby="topTabSongs" hidden>
+    <div id="songsModule"></div>
+  </div>
 </main>
 <footer>
   표준 조율(4번 줄부터 솔·도·미·라) · 오른손잡이 기준 ·
   3D 엔진 <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>(MIT) ·
-  손 모형 <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a>(MIT, © 2019 Amazon)
+  손 모형 <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a>(MIT, © 2019 Amazon) ·
+  곡별 영상 자료는 YouTube 공식 임베드 플레이어로 제공됩니다.
 </footer>
 <!--APP-->
 </body>

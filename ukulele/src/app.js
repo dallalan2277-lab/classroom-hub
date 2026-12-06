@@ -22,7 +22,21 @@ export const CHORDS = [
   { id: 'A7', name: 'A7', ko: '가장조 딸림7화음', frets: [0, 1, 0, 0], fingers: [0, 1, 0, 0] },
   { id: 'C7', name: 'C7', ko: '다장조 딸림7화음', frets: [0, 0, 0, 1], fingers: [0, 0, 0, 1] },
   { id: 'E7', name: 'E7', ko: '마장조 딸림7화음', frets: [1, 2, 0, 2], fingers: [1, 2, 0, 3] },
+  { id: 'Em7', name: 'Em7', ko: '마단조 7화음', frets: [0, 2, 0, 2], fingers: [0, 1, 0, 2], extended: true },
+  { id: 'Cmaj7', name: 'Cmaj7', ko: '다장조 장7화음', frets: [0, 0, 0, 2], fingers: [0, 0, 0, 1], extended: true },
+  { id: 'D7', name: 'D7', ko: '라장조 딸림7화음 (네 손가락 운지)', frets: [2, 2, 2, 3], fingers: [1, 2, 3, 4], extended: true },
+  { id: 'B7', name: 'B7', ko: '나장조 딸림7화음 (비바레 운지)', frets: [4, 3, 2, 0], fingers: [3, 2, 1, 0], extended: true },
 ];
+// 이전 버전의 직접 만든 진행에 저장된 Fmaj7을 복원할 때만 사용한다.
+export const SAVED_FMAJ7 = { id: 'Fmaj7', name: 'Fmaj7', ko: '바장조 장7화음', frets: [2, 4, 1, 3], fingers: [2, 4, 1, 3] };
+export const BARRE_GUIDE_VIDEO_ID = 'iN6hFTB8nm8';
+export const BARRE_CHORD_2D = {
+  Bm: { id: 'Bm', name: 'Bm', frets: [4, 2, 2, 2], fingers: [3, 1, 1, 1], barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 눌러요.' },
+  Bm7: { id: 'Bm7', name: 'Bm7', frets: [2, 2, 2, 2], fingers: [1, 1, 1, 1], barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 눌러요.' },
+  B: { id: 'B', name: 'B', frets: [4, 3, 2, 2], fingers: [3, 2, 1, 1], barre: { fret: 2, from: 2, to: 3 }, note: '검지로 2프렛의 2번·1번 줄을 함께 눌러요.' },
+  Bb: { id: 'Bb', name: 'B♭', frets: [3, 2, 1, 1], fingers: [3, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 눌러요.' },
+  B7: { id: 'B7', name: 'B7', frets: [2, 3, 2, 2], fingers: [1, 2, 1, 1], barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 누른 뒤 중지로 3번 줄의 3프렛을 눌러요.' },
+};
 export const STRINGS = [
   { no: 4, ko: '솔', en: 'G', midi: 67 },
   { no: 3, ko: '도', en: 'C', midi: 60 },
@@ -45,17 +59,31 @@ const pressX = (f) => fretX(f) + 0.30 * (fretX(f - 1) - fretX(f));
 
 // ── 장면 ────────────────────────────────────────────────────
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-stage.appendChild(renderer.domElement);
-const labelRenderer = new CSS2DRenderer();
-labelRenderer.domElement.className = 'labels';
-stage.appendChild(labelRenderer.domElement);
+function createRenderer() {
+  if (!stage) return null;
+  try {
+    return new THREE.WebGLRenderer({ antialias: true });
+  } catch {
+    const notice = document.createElement('p');
+    notice.className = 'webgl-notice';
+    notice.textContent = '이 기기에서는 3D 손 모양을 표시할 수 없어요. 코드표와 소리로 연습할 수 있어요.';
+    stage.appendChild(notice);
+    return null;
+  }
+}
+const renderer = createRenderer();
+export const webglAvailable = Boolean(renderer);
+const labelRenderer = renderer ? new CSS2DRenderer() : null;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  labelRenderer.domElement.className = 'labels';
+  stage.append(renderer.domElement, labelRenderer.domElement);
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#eef1ec');
@@ -190,12 +218,14 @@ function createFreeControls(cam, dom) {
   };
   return ctrl;
 }
-const controls = createFreeControls(camera, renderer.domElement);
+const controls = renderer ? createFreeControls(camera, renderer.domElement) : null;
 
 // 방 안 조명을 흉내 낸 반사 환경: 광택·금속이 자연스럽게 빛남
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-pmrem.dispose();
+if (renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+}
 scene.add(new THREE.HemisphereLight('#fff6ea', '#7a6a58', 0.7));
 const key = new THREE.DirectionalLight('#fff3e2', 2.0);
 key.position.set(0.13, 0.35, 0.8); key.target.position.set(-0.12, 0, 0); // 왼손·오른손 모두 그림자가 지게
@@ -237,9 +267,11 @@ function woodMap(url, tileX, tileY, mats) {
     for (const m of mats) { m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; }
   });
 }
-woodMap(IMG_BOARD, 0.16, 0.09, [woodDark, headWood]);
-woodMap(IMG_BODY, 0.15, 0.15, [woodTop]);
-woodMap(IMG_NECK, 0.11, 0.11, [neckWood]);
+if (renderer) {
+  woodMap(IMG_BOARD, 0.16, 0.09, [woodDark, headWood]);
+  woodMap(IMG_BODY, 0.15, 0.15, [woodTop]);
+  woodMap(IMG_NECK, 0.11, 0.11, [neckWood]);
+}
 // 몸통·목·머리·프렛·줄받침은 Blender로 만든 모형(ukulele.glb). 좌표는 이 파일과 같음(너트 x=0, 지판 윗면 z=0).
 // 모형의 재질 이름이 위 재질 이름과 같아서, 불러온 뒤 이름대로 바꿔 끼운다.
 import UKE_GLB from './vendor/ukulele.glb';
@@ -620,6 +652,15 @@ const LEFT_GRIPS = {
     tips: [[-0.3, 0.3, 0.9], [0, 0, 0.3], [-0.1, 0.4, 0], [-0.1, -0.2, 0.5]], thumb: [-0.3, -1, 0.9], spread: [0.5, -1, -0.4, 0] },
   E7: { angles: [-6.2, 1.9, 4.3], anchor: [1.4, -6.4, -3],
     tips: [[0, -0.8, 0], [3.9, 0.6, 2.6], [-3.2, 2.3, 1.9], [-0.1, 0.1, -0.4]], thumb: [1.7, -4.5, 0.5], spread: [2.2, 11, -24.9, -0.3] },
+  Em7: { angles: [4, 0.6, 2.9], anchor: [0, -1, -6],
+    tips: [[8, 0, 1.8], [0, 0.3, 3.3], [0, 0, 0.5], [0, 0, 0.5]], thumb: [0.6, -1.4, 0.1], spread: [12, 0, 0, 0] },
+  Cmaj7: { angles: [-0.4, -0.4, 0.6], anchor: [0.4, -1.5, -5.4],
+    tips: [[-0.3, 0.3, 2.1], [0, 0, 0.3], [0, 0.4, 0], [0, -0.2, 0.5]], thumb: [-0.3, -1, 0.9], spread: [0.5, -1, 0, 0] },
+  // D7은 네 손가락을 각각 쓰므로 약지와 새끼손가락의 굽힘 방향을 벌린다.
+  D7: { angles: [3.1, -5.4, -4.4], anchor: [2.6, -8.3, 3.2],
+    tips: [[10.7, -0.6, 0.5], [-1.9, 0.4, 5.1], [-3.2, -3.5, 2.5], [0, 0, 3.2]], thumb: [4.8, -4.4, 2.7], spread: [29.9, 22.9, -25, -40] },
+  Fmaj7: { angles: [0, 0, 2], anchor: [0, -2, -7],
+    tips: [[0, 0, 2.2], [0, 0, 2.5], [0, 0, 3], [0, 0, 3]], thumb: [0, 0, 2], spread: [0, 0, 0, 0] },
 };
 function leftRotation(yaw = 0, pitch = 0, roll = 0) {
   const f = V(Math.tan(tune.tilt), 1, tune.fz)
@@ -701,7 +742,9 @@ const RIGHT_FLEX = [[0.16, 0.62], [0.05, 0.73], [0.02, 0.85], [-0.04, 1.00]];
 const strokes = []; // 예약된 칸 {t, down, hit} (소리 시계 기준 시각)
 const rs = { y: RH.restY, lift: RH.restLift, turn: 0 };
 // dur: 이 칸 길이(초), nextHit: 다음 칸에서 줄을 치는지. 다음 칸이 아직 예약 전이어도 손이 끊기지 않게 함께 받음
-export function strumSlot(t, down, hit, dur, nextHit = hit) { if (rhand.ready) strokes.push({ t, down, hit, dur, nextHit }); }
+export function strumSlot(t, down, hit, dur, nextHit = hit, preview = false) {
+  if (rhand.ready) strokes.push({ t, down, hit, dur, nextHit, preview });
+}
 export function strumStop() { strokes.length = 0; }
 const audioNow = () => (ctx ? ctx.currentTime : 0);
 function rightTarget(now) {
@@ -799,7 +842,7 @@ function showMarkers(chord) {
   });
 }
 let markersOn = true;
-export function setMarkers(on) { markersOn = on; if (currentChord) showMarkers(currentChord); }
+export function setMarkers(on) { markersOn = on; if (renderer && currentChord) showMarkers(currentChord); }
 
 // ── 시점 ────────────────────────────────────────────────────
 const VIEWS = {
@@ -809,12 +852,13 @@ const VIEWS = {
   both:   { pos: [-0.10, -0.05, 0.62], look: [-0.12, 0, 0], fixed: true }, // 두 손이 다 보이게
 };
 let viewAnim = null;
-controls.onInteract = () => { viewAnim = null; };
+if (controls) controls.onInteract = () => { viewAnim = null; };
 function lookQuat(pos, look, up) {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, look, up));
 }
 export function setView(name) {
   const v = VIEWS[name];
+  if (!controls || !v) return;
   const ax = v.fixed ? v.look[0] : cur ? cur.anchor.x + 0.005 : -0.03;
   const look = V(...v.look).setX(ax);
   const pos = V(...v.pos).setX(ax + (v.pos[0] - v.look[0]));
@@ -834,12 +878,13 @@ export function setView(name) {
 // ── 크기·반복 ──────────────────────────────────────────────
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   labelRenderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
-new ResizeObserver(resize).observe(stage);
+if (renderer) new ResizeObserver(resize).observe(stage);
 
 let lastNow = 0;
 function frame(now) {
@@ -872,7 +917,6 @@ function frame(now) {
 let ctx = null;
 export function audio() {
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
 const bufCache = new Map(); // 같은 음은 한 번만 계산(태블릿이 버벅이지 않게)
@@ -895,47 +939,76 @@ function pluckBuffer(midi) {
   bufCache.set(midi, buf);
   return buf;
 }
-let bus = null; // 연습 소리가 모이는 곳: 멈추면 이것만 줄이면 예약된 소리까지 꺼짐
-function out(toBus) {
-  if (!toBus) return ctx.destination;
-  if (!bus) { bus = ctx.createGain(); bus.connect(ctx.destination); }
-  return bus;
+let practiceBus = null, previewBus = null;
+const practiceRinging = [null, null, null, null];
+const previewRinging = [null, null, null, null];
+const previewSources = new Set();
+function createAudioBus() {
+  const gain = ctx.createGain();
+  gain.connect(ctx.destination);
+  return gain;
+}
+function practiceOutput() {
+  return practiceBus ??= createAudioBus();
 }
 export function silencePractice() {
-  if (!bus || !ctx) return;
-  const b = bus; bus = null;
+  if (!practiceBus) return;
+  const b = practiceBus;
+  practiceBus = null;
   b.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
   setTimeout(() => b.disconnect(), 400);
-  ringing.fill(null);
+  practiceRinging.fill(null);
+}
+export function silencePreview() {
+  if (previewBus) {
+    previewBus.gain.setValueAtTime(0, ctx.currentTime);
+    previewBus.disconnect();
+    previewBus = null;
+  }
+  for (const source of previewSources) source.stop();
+  previewSources.clear();
+  previewRinging.fill(null);
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    if (strokes[i].preview) strokes.splice(i, 1);
+  }
 }
 export function warmChords(chords) { audio(); chords.forEach((c) => c.frets.forEach((f, si) => pluckBuffer(STRINGS[si].midi + f))); }
-const ringing = [null, null, null, null]; // 줄마다 지금 울리는 소리(다시 치면 앞소리를 멈춤)
-function pluck(midi, when, gain = 0.5, si = -1, toBus = false) {
+function pluck(midi, when, gain, si, isPractice = false) {
   const src = ctx.createBufferSource();
   src.buffer = pluckBuffer(midi);
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, when);
   g.gain.exponentialRampToValueAtTime(0.001, when + 2.1);
   const damp = ctx.createGain();
-  src.connect(g).connect(damp).connect(out(toBus));
-  src.onended = () => damp.disconnect();
+  const bus = isPractice ? practiceOutput() : (previewBus ??= createAudioBus());
+  const ringing = isPractice ? practiceRinging : previewRinging;
+  src.connect(g).connect(damp).connect(bus);
+  if (!isPractice) previewSources.add(src);
+  src.onended = () => {
+    damp.disconnect();
+    if (ringing[si] === damp) ringing[si] = null;
+    if (!isPractice) previewSources.delete(src);
+  };
   src.start(when);
   src.stop(when + 2.2);
-  if (si >= 0) {
-    const old = ringing[si];
-    if (old) old.gain.setTargetAtTime(0, when, 0.012);
-    ringing[si] = damp;
-  }
+  const old = ringing[si];
+  if (old) old.gain.setTargetAtTime(0, when, 0.012);
+  ringing[si] = damp;
 }
-export function strum(chord) {
+export function strum(chord, { lowG = false, animate = true } = {}) {
   audio();
+  const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+  silencePreview();
   const now = ctx.currentTime + 0.03;
   const hit = now + 0.2; // 오른손이 위에서 내려와 줄에 닿는 때
-  if (!strokes.length || strokes[strokes.length - 1].t < ctx.currentTime) {
+  if (animate && (!strokes.length || strokes[strokes.length - 1].t < ctx.currentTime)) {
     strumStop();
-    strumSlot(now - 0.2, false, false, 0.2 + hit - now, true); strumSlot(hit, true, true, 0.4, false); strumSlot(hit + 0.4, false, false, 0.4, false);
+    strumSlot(now - 0.2, false, false, 0.2 + hit - now, true, true);
+    strumSlot(hit, true, true, 0.4, false, true);
+    strumSlot(hit + 0.4, false, false, 0.4, false, true);
   }
-  chord.frets.forEach((f, si) => pluck(STRINGS[si].midi + f, hit + si * 0.045, 0.45, si));
+  chord.frets.forEach((f, si) => pluck(STRINGS[si].midi + f - (lowG && si === 0 ? 12 : 0), hit + si * 0.045, 0.45, si));
+  return resumed;
 }
 // 박자 연습용: 정해진 시각에 내려치기(down: 4번 줄→1번 줄) / 올려치기(1번 줄→4번 줄)
 export function strumAt(chord, when, dir = 'down', accent = false) {
@@ -960,7 +1033,7 @@ export function brushAt(when, down = true) {
   g.gain.setValueAtTime(0.0001, when);
   g.gain.exponentialRampToValueAtTime(0.05, when + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, when + 0.1);
-  src.connect(f).connect(g).connect(out(true));
+  src.connect(f).connect(g).connect(practiceOutput());
   src.onended = () => g.disconnect();
   src.start(when); src.stop(when + 0.12);
 }
@@ -972,19 +1045,22 @@ export function clickAt(when, accent = false) {
   g.gain.setValueAtTime(0.0001, when);
   g.gain.exponentialRampToValueAtTime(accent ? 0.35 : 0.22, when + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
-  o.connect(g).connect(out(true));
+  o.connect(g).connect(practiceOutput());
   o.onended = () => g.disconnect();
   o.start(when); o.stop(when + 0.06);
 }
 export function pluckString(si, fret) {
   audio();
+  const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
   pluck(STRINGS[si].midi + fret, ctx.currentTime + 0.02, 0.6, si);
+  return resumed;
 }
 
 // ── 시작 ────────────────────────────────────────────────────
 let currentChord = null;
 export function setChord(chord, dur) { currentChord = chord; if (hand.ready) goTo(chord, dur); }
 export const ready = (async () => {
+  if (!renderer) return;
   resize();
   const v = VIEWS.front;
   camera.position.set(...v.pos); controls.target.set(...v.look);
@@ -995,6 +1071,7 @@ export const ready = (async () => {
 })();
 // 개발용: 모든 코드에서 누르는 손가락 끝이 목표에서 얼마나 떨어지는지(mm)
 function checkAll() {
+  if (!hand.ready) return {};
   const res = {};
   for (const c of CHORDS) {
     const t = targetsFor(c);
