@@ -1,10 +1,9 @@
 ﻿import catalog from './songs.json';
-import { BARRE_CHORD_2D, BARRE_GUIDE_VIDEO_ID, CHORDS, FINGER_COLORS, FINGER_NAMES, STRINGS, silencePreview, strum, webglAvailable } from './app.js';
+import { BARRE_GUIDE_VIDEO_ID, CHORDS, FINGER_COLORS, FINGER_NAMES, STRINGS, silencePreview, strum, webglAvailable } from './app.js';
 
 const { songs } = catalog;
 const barreGuide = songs.find(({ video }) => video.videoId === BARRE_GUIDE_VIDEO_ID);
 const chords3D = new Map(CHORDS.map((chord) => [normalizeChord(chord.id), chord]));
-const barreChords = new Map(Object.values(BARRE_CHORD_2D).map((chord) => [normalizeChord(chord.id), chord]));
 const levels = [
   ['all', '전체'],
   ['beginner', '초급 (코드 ≤4)'],
@@ -95,7 +94,7 @@ function displayChord(id) {
   return id.replace('b', '♭').replace('#', '♯');
 }
 
-function drawSongChordSvg(svg, chord) {
+export function drawChordSvg(svg, chord) {
   const fretY = (fret) => 12 + (fret - 0.5) * 11;
   const stringX = (i) => 10 + 16 * i;
   const fretRows = Math.max(4, ...chord.frets);
@@ -144,7 +143,7 @@ export function initSongsModule({
   onLoadSongPractice,
   onVideoPlayStart = silencePreview,
   playChordPreview = strum,
-  drawMiniChordSvg = drawSongChordSvg,
+  drawMiniChordSvg = drawChordSvg,
 } = {}) {
   root.innerHTML = `
     <div id="songListView" class="song-library">
@@ -186,7 +185,7 @@ export function initSongsModule({
   for (const id of filterChords) {
     const key = normalizeChord(id);
     const control = button(
-      displayChord(id) + (chords3D.has(key) ? '' : ' · 3D 미지원'),
+      displayChord(id),
       () => {
         if (selectedChords.has(key)) selectedChords.delete(key);
         else selectedChords.add(key);
@@ -461,9 +460,6 @@ export function initSongsModule({
     const diagram = element('div', 'song-chord-diagram');
     const status = element('p', 'song-chord-status');
     status.setAttribute('role', 'status');
-    const songBarreChords = new Set(song.barreChords.map(normalizeChord));
-    const chordFor = (key) => songBarreChords.has(key)
-      ? barreChords.get(key) : chords3D.get(key) ?? barreChords.get(key);
     let selectedChord;
 
     function select(id) {
@@ -472,7 +468,7 @@ export function initSongsModule({
       status.textContent = '';
       diagram.replaceChildren();
       const key = normalizeChord(id);
-      const chord = chordFor(key);
+      const chord = chords3D.get(key);
       if (!chord) {
         diagram.appendChild(element('p', '', '이 코드의 운지는 영상에서 확인하세요.'));
         return;
@@ -484,8 +480,7 @@ export function initSongsModule({
       svg.setAttribute('aria-label', `${chord.name} 코드표 (4번 줄부터 1번 줄 순서)`);
       svg.setAttribute('width', '136');
       svg.setAttribute('height', '138');
-      if (chord.barre) drawSongChordSvg(svg, chord);
-      else drawMiniChordSvg(svg, chord);
+      drawMiniChordSvg(svg, chord);
       diagram.appendChild(svg);
 
       const fingerings = element('ul', 'song-fingerings');
@@ -497,8 +492,8 @@ export function initSongsModule({
       diagram.appendChild(fingerings);
 
       if (chord.id === 'D7') diagram.appendChild(element('p', 'song-chord-note', '이 코드표는 네 손가락을 각각 쓰는 D7 운지예요.'));
-      if (chord.barre) diagram.appendChild(element('p', 'song-chord-note', `3D 바레 미지원 · 2D/영상 참고. ${chord.note}`));
-      if (chord.id === 'B7' && chord.barre) diagram.appendChild(element('p', 'song-chord-note', 'B7 비바레 운지에서는 줄마다 손가락을 따로 써요.'));
+      if (chord.note) diagram.appendChild(element('p', 'song-chord-note', chord.note));
+      if (chord.id === 'B7' && song === barreGuide) diagram.appendChild(element('p', 'song-chord-note', '영상은 B7 바레 운지를 보여 줘요. 이 코드표와 3D에서는 줄마다 손가락을 따로 쓰는 방법을 연습해요.'));
       const actions = element('div', 'song-chord-actions');
       actions.appendChild(button('♪ 코드 소리 듣기', async () => {
         stopVideo();
@@ -510,32 +505,23 @@ export function initSongsModule({
         }
       }, 'song-chord-audio'));
 
-      if (chord.barre && barreGuide) {
-        actions.appendChild(button('바레코드 강좌 보기 →', () => {
-          if (currentSong !== barreGuide) openSong(barreGuide.id);
-          else {
-            const chapter = detailView.querySelector('.song-chapter');
-            (chapter || detailView.querySelector('.song-direct-link')).focus();
-          }
-        }, 'song-chord-3d'));
-      }
-      const alternate3D = chord.barre && chords3D.has(key);
-      if ((!chord.barre || alternate3D) && webglAvailable && onOpenChord3D) {
-        const label = alternate3D ? `${chord.name} 비바레 3D 보기 →` : '3D 손 모양으로 크게 보기 →';
-        actions.appendChild(button(label, () => {
+      if (webglAvailable && onOpenChord3D) {
+        actions.appendChild(button('3D 손 모양으로 크게 보기 →', () => {
           stopVideo();
           silencePreview();
           onOpenChord3D(chord.id);
         }, 'song-chord-3d'));
-      } else if (!chord.barre && !webglAvailable) {
+      } else if (!webglAvailable) {
         diagram.appendChild(element('p', 'song-chord-note', '이 기기에서는 3D 손 모양을 표시할 수 없어요.'));
+      }
+      if (chord.barre && barreGuide && currentSong !== barreGuide) {
+        actions.appendChild(button('바레코드 강좌 보기 →', () => openSong(barreGuide.id)));
       }
       diagram.appendChild(actions);
     }
 
     for (const id of song.confirmedChords) {
-      const key = normalizeChord(id);
-      const barreLabel = chordFor(key)?.barre ? (chords3D.has(key) ? ' · 바레형' : ' · 3D 미지원') : '';
+      const barreLabel = chords3D.get(normalizeChord(id))?.barre ? ' · 바레' : '';
       const chip = button(displayChord(id) + barreLabel, () => select(id), 'song-chord-chip');
       chip.dataset.chord = id;
       chips.appendChild(chip);
@@ -548,10 +534,34 @@ export function initSongsModule({
   function paintPracticePanel(song) {
     const section = panel('박자·코드 진행 연습', 'song-practice-panel');
     const request = practiceRequest(song);
+    const progressions = song.practiceLink?.displayProgressions ?? (request?.chordIds?.length
+      ? [{ label: '진행', chords: request.chordIds.map(displayChord) }] : []);
+    if (progressions.length) {
+      const block = element('div', 'song-prog-block');
+      for (const { label, chords, meta } of progressions) {
+        const row = element('div', 'song-prog-row');
+        row.appendChild(element('span', 'song-prog-label', label));
+        chords.forEach((chord, index) => {
+          const step = element('span', 'song-prog-step');
+          if (index) {
+            const arrow = element('span', 'song-prog-arrow', '→');
+            arrow.setAttribute('aria-hidden', 'true');
+            step.appendChild(arrow);
+          }
+          step.appendChild(element('span', 'song-prog-chip', chord));
+          row.appendChild(step);
+        });
+        if (meta) row.appendChild(element('span', 'song-prog-meta', meta));
+        block.appendChild(row);
+      }
+      section.appendChild(block);
+    }
     section.appendChild(element('p', '', song.practiceLink?.note || '영상의 시범을 보며 연습하세요.'));
     if (request && onLoadSongPractice) {
-      if (!request.patternId) section.appendChild(element('p', 'song-practice-note', '리듬은 내 연습 설정으로 시작해요.'));
-      if (request.bpm == null) section.appendChild(element('p', 'song-practice-note', '빠르기는 내 연습 설정으로 시작해요.'));
+      if (!request.patternId || request.bpm == null) {
+        const settings = request.patternId ? '빠르기는' : request.bpm == null ? '리듬·빠르기는' : '리듬은';
+        section.appendChild(element('p', 'song-practice-note', `${settings} 내 연습 설정으로 시작해요.`));
+      }
       if (song.tuning.isLowG) section.appendChild(element('p', 'song-practice-note', '박자 연습기의 소리는 표준 High-G로 들려요.'));
       const label = request.isWarmup ? '리듬 워밍업 열기 →'
         : request.isPrep ? '단일 코드 반복 연습 열기 →' : '코드 진행 연습 열기 →';
@@ -565,21 +575,15 @@ export function initSongsModule({
   }
 
   function paintInfo(song) {
-    const info = panel('곡 정보와 연습 가이드', 'song-info-panel');
+    const info = panel('곡 정보', 'song-info-panel');
     const data = element('dl', 'song-facts');
     function add(label, value) {
       data.append(element('dt', '', label), element('dd', '', value));
     }
-    add('코드 수 근거', song.chordCountEvidence || '주법·타브 특강');
     add('주법', song.strum || '영상에서 확인');
-    add('주법 근거', song.strumEvidence);
     add('튜닝', song.tuning.isLowG ? song.tuning.label : '코드표는 표준 High-G (G–C–E–A) 기준');
     if (song.capo) add('카포', song.capo.value);
     info.appendChild(data);
-    for (const note of [song.studentGuide?.honestNotice, song.studentGuide?.firstStep, song.studentGuide?.fallbackGuide]) {
-      if (note) info.appendChild(element('p', '', note));
-    }
-    if (!song.studentGuide?.fallbackGuide) info.appendChild(element('p', '', '재생이 어려우면 위의 YouTube 직접 열기 링크를 이용하세요.'));
     return info;
   }
 

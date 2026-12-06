@@ -251,10 +251,16 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
   let playing = false, timer = 0, raf = 0;
   let playRun = 0;
   let nextTime = 0, step = 0; // step: 준비 칸(-8~-1) → 0부터 연주 칸
+  let queuedChordStep = -1, shownChord = null;
   const queue = []; // 화면 바꿀 일 {t, fn}
   const LOOK = 0.12;
   function eighth() { return 60 / settings().bpm / 2; }
   const slotLen = (s) => eighth() * (settings().swing ? (s % 2 === 0 ? 1.25 : 0.75) : 1);
+  function showPlayingChord(chord, dur) {
+    if (shownChord === chord) return;
+    shownChord = chord;
+    render(chord, dur);
+  }
   function schedule() {
     const ac = audio();
     const list = progChords();
@@ -276,7 +282,10 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
           queue.push({ t, fn: () => showPhase(`준비 · ${SAY[k / 2]}`) });
         }
       } else {
-        const ci = Math.floor(s / slotsPerChord) % list.length;
+        const chordStep = Math.floor(s / slotsPerChord);
+        const ci = chordStep % list.length;
+        const firstQueuedSlot = chordStep !== queuedChordStep;
+        queuedChordStep = chordStep;
         const inChord = s % slotsPerChord, slot = s % 8;
         const chord = list[ci], next = list[(ci + 1) % list.length];
         const dir = slots[slot];
@@ -286,15 +295,17 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
         strumSlot(t, slot % 2 === 0, !!dir, slotLen(s), !!slots[(slot + 1) % 8]); // 오른손: 박마다 흔들고, 치는 칸에서만 줄에 닿음
         queue.push({ t, fn: () => {
           markCell(slot);
-          if (inChord === 0) {
+          if (firstQueuedSlot) {
             markTrack(ci);
             showPhase(`지금 ${chord.name} · 다음 ${next.name}`);
+            // 밀린 마지막 칸에서 다음 운지를 예약하지 못했으면 이 마디에서 따라잡는다.
+            showPlayingChord(chord);
           }
         } });
         // 마디 마지막 반 박: 다음 코드로 손을 미리 옮김
         if (inChord === slotsPerChord - 1 && next !== chord) {
           const dur = Math.max(160, Math.min(450, slotLen(s) * 1000 * 0.95));
-          queue.push({ t, fn: () => render(next, dur) });
+          queue.push({ t, fn: () => showPlayingChord(next, dur) });
         }
       }
       nextTime += slotLen(s);
@@ -333,7 +344,8 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
       onStart?.();
       silencePreview();
       ac = audio();
-      render(list[0]);
+      shownChord = null;
+      showPlayingChord(list[0]);
       warmChords(list); // 소리를 미리 만들어 두어 첫 박이 늦지 않게
       await ac.resume();
     } catch {
@@ -345,6 +357,7 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
     }
     if (!playing || run !== playRun) return;
     step = -8;
+    queuedChordStep = -1;
     strumStop(); // 바로 전 '소리 듣기'로 예약된 손 동작 지우기
     nextTime = ac.currentTime + 0.15;
     queue.length = 0;

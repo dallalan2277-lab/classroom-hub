@@ -152,7 +152,11 @@
     font-weight: 700;
   }
   .mode-badge.playing { background: #fff1c8; color: #583909; }
-  .stage-wrap { position: relative; }
+  .stage-wrap {
+    position: relative;
+    --stage-tools-inset: 8px;
+    --stage-button-size: 44px;
+  }
   #stage {
     position: relative;
     isolation: isolate;
@@ -188,6 +192,17 @@
     font-weight: 700;
     white-space: nowrap;
   }
+  .close-string-labels {
+    display: none;
+    position: absolute;
+    top: calc(var(--stage-tools-inset) + var(--stage-button-size) + 6px);
+    right: var(--stage-tools-inset);
+    gap: clamp(4px, 1vw, 10px);
+    justify-items: end;
+    pointer-events: none;
+  }
+  .viewer[data-camera="close"] .close-string-labels { display: grid; }
+  .viewer[data-camera="close"] .labels .lbl-string { display: none !important; }
   .lbl-fret { color: var(--muted); font-size: .75rem; font-weight: 700; }
   .lbl-finger {
     display: grid;
@@ -217,23 +232,24 @@
   .stage-tools {
     position: absolute;
     z-index: 2;
-    top: 8px;
+    top: var(--stage-tools-inset);
     display: flex;
     gap: 5px;
   }
-  .stage-tools.left { left: 8px; }
-  .stage-tools.right { right: 8px; }
+  .stage-tools.left { left: var(--stage-tools-inset); }
+  .stage-tools.right { right: var(--stage-tools-inset); }
   .stage-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    min-height: var(--stage-button-size);
     border-radius: 999px;
     background: var(--card);
     font-size: .8125rem;
     box-shadow: 0 1px 4px #231d1415;
   }
-  .stage-button.icon { width: 44px; padding: 0; }
+  .stage-button.icon { width: var(--stage-button-size); padding: 0; }
   .stage-button[aria-expanded="true"], .stage-button[aria-pressed="true"] {
     background: var(--accent-pale);
     border-color: var(--accent);
@@ -373,16 +389,123 @@
     font-size: .8125rem;
   }
 
-  .chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .chords button { font-size: .9375rem; padding-inline: 2px; }
-  .chords button.is-extended { border-style: dashed; border-color: #9dc7c1; }
+  .chord-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .chord-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+    border-bottom: 1px dashed #d8d2c5;
+  }
+  .chord-filters button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 4px 4px;
+    border: 1px solid #e2ddd1;
+    border-radius: 999px;
+    background: #f2efe6;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease, box-shadow .14s ease;
+  }
+  .chord-filters button:hover:not([aria-pressed="true"]) {
+    background: #eae5d8;
+    border-color: #c9c2b2;
+    color: var(--ink);
+  }
+  .chord-filters .cat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .chord-filters [data-chord-filter="basic"] .cat-dot { background: var(--accent); }
+  .chord-filters [data-chord-filter="ext"] .cat-dot { background: var(--f4); }
+  .chord-filters [data-chord-filter="barre"] .cat-dot { background: var(--down); }
+  .chord-filters [data-chord-filter="all"] .cat-dot { background: #6b726d; }
+  .chord-filters .cat-cnt {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #ffffffbf;
+    color: var(--muted);
+    font-size: .6875rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .chord-filters [aria-pressed="true"] {
+    color: #fff;
+    box-shadow: 0 2px 6px #231d1424;
+  }
+  .chord-filters [aria-pressed="true"] .cat-cnt {
+    background: #ffffff2e;
+    color: #fff;
+  }
+  .chord-filters [data-chord-filter="basic"][aria-pressed="true"] {
+    border-color: #16443e;
+    background: #16443e;
+  }
+  .chord-filters [data-chord-filter="basic"][aria-pressed="true"] .cat-dot { background: #5eead4; }
+  .chord-filters [data-chord-filter="ext"][aria-pressed="true"] {
+    border-color: #254791;
+    background: #254791;
+  }
+  .chord-filters [data-chord-filter="ext"][aria-pressed="true"] .cat-dot { background: #93c5fd; }
+  .chord-filters [data-chord-filter="barre"][aria-pressed="true"] {
+    border-color: #9e4b00;
+    background: #9e4b00;
+  }
+  .chord-filters [data-chord-filter="barre"][aria-pressed="true"] .cat-dot { background: #fdba74; }
+  .chord-filters [data-chord-filter="all"][aria-pressed="true"] {
+    border-color: #2f3531;
+    background: #2f3531;
+  }
+  .chord-filters [data-chord-filter="all"][aria-pressed="true"] .cat-dot { background: #e5e1d8; }
+  .chords { display: grid; gap: 12px; }
+  .chord-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: .8125rem;
+  }
+  .chord-group-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .chords button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    font-size: .9375rem;
+    padding-inline: 2px;
+  }
   .chords [aria-pressed="true"], .listen {
     border-style: solid;
     border-color: var(--accent-dark);
     background: var(--accent-dark);
     color: #fff;
   }
+  .chords button.is-barre { border-left: 3px solid var(--down); }
+  .chords .is-barre::after, .chords-note::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--down);
+  }
   .chords-note { margin: 8px 0 0; color: var(--muted); font-size: .75rem; }
+  .chords-note::before { display: inline-block; margin-inline-end: 5px; vertical-align: .12em; }
   .how-box {
     display: grid;
     gap: 4px;
@@ -903,13 +1026,52 @@
   }
   .song-chord-status:empty { display: none; }
 
-  .song-practice-panel p,
-  .song-info-panel p {
+  .song-prog-block {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .song-prog-row,
+  .song-prog-step {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .song-prog-row { flex-wrap: wrap; }
+  .song-prog-label,
+  .song-prog-meta {
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 700;
+  }
+  .song-prog-label {
+    background: var(--paper);
+    color: var(--muted);
+  }
+  .song-prog-chip {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    font-size: .8125rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .song-prog-arrow {
+    color: var(--muted);
+    font-size: .75rem;
+  }
+  .song-prog-meta {
+    background: var(--accent-pale);
+    color: var(--accent-dark);
+  }
+  .song-practice-panel p {
     margin: 0 0 8px;
     font-size: .875rem;
     overflow-wrap: anywhere;
   }
-  .song-practice-note { color: var(--muted); font-size: .8125rem !important; }
+  .song-practice-panel .song-practice-note { color: var(--muted); font-size: .8125rem; }
   .song-practice-load {
     width: 100%;
     margin-top: 4px;
@@ -926,7 +1088,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 12px;
-    margin: 0 0 10px;
+    margin: 0;
     padding: 10px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -956,17 +1118,32 @@
   }
   @media (max-width: 640px) {
     header, .top-nav, main, footer { width: calc(100% - 20px); }
-    header { padding-block: 10px 8px; }
-    h1 { font-size: 1.125rem; }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 6px;
+      padding-block: 8px 6px;
+    }
+    h1 { font-size: 1.0625rem; line-height: 1.25; }
     header p, .stage-hint { display: none; }
     footer { padding-block: 8px 10px; font-size: .75rem; }
-    .top-nav { margin-bottom: 10px; }
+    .top-nav { margin-bottom: 8px; }
     .top-nav button { font-size: .8125rem; padding-inline: 6px; }
-    .practice-grid { gap: 10px; }
+    .practice-grid { gap: 8px; }
     .card,
     .song-video-panel,
     .song-panel { padding: 9px; }
     #stage { height: clamp(185px, 53vw, 238px); }
+    .viewer[data-camera="front"] #stage { height: clamp(185px, 47vw, 238px); }
+    .mode-tabs { margin-bottom: 5px; }
+    .chord-filters { margin-bottom: 6px; padding-bottom: 6px; gap: 4px; }
+    .chord-filters button { gap: 3px; font-size: .75rem; padding-inline: 2px; }
+    .chord-filters .cat-dot { width: 6px; height: 6px; }
+    .chord-filters .cat-cnt { padding: 1px 4px; font-size: .65rem; }
+    .chord-grid { row-gap: 4px; }
+    .chords-note { margin-top: 5px; }
+    .how-box, .listen { margin-top: 6px; }
     .webgl-notice {
       margin: 54px 10px 0 82px;
       padding: 8px 10px;
@@ -1007,13 +1184,13 @@
 </header>
 
 <nav class="top-nav" id="topModeTabs" role="tablist" aria-label="학습 화면 선택">
-  <button type="button" role="tab" id="topTabPractice" aria-selected="true" aria-controls="practice3dView">3D 코드·박자 연습 <span class="nav-pill" id="practiceCountPill">21코드</span></button>
-  <button type="button" role="tab" id="topTabSongs" aria-selected="false" aria-controls="songsView" tabindex="-1">곡별 영상 학습 <span class="nav-pill" id="songsCountPill">26곡 · 특강 7편</span></button>
+  <button type="button" role="tab" id="topTabPractice" aria-selected="true" aria-controls="practice3dView">3D 코드·박자 연습 <span class="nav-pill" id="practiceCountPill">29코드</span></button>
+  <button type="button" role="tab" id="topTabSongs" aria-selected="false" aria-controls="songsView" tabindex="-1">곡별 영상 학습 <span class="nav-pill" id="songsCountPill">26곡 · 특강 9편</span></button>
 </nav>
 
 <main>
   <div id="practice3dView" class="practice-grid" role="tabpanel" aria-labelledby="topTabPractice">
-    <section class="viewer card" aria-label="3D 손 모양">
+    <section class="viewer card" data-camera="front" aria-label="3D 손 모양">
       <div class="viewer-top">
         <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
         <span class="mode-badge" id="viewBadge">앞에서 · 왼손 중심</span>
@@ -1081,8 +1258,27 @@
           </div>
           <button type="button" class="chord-return-btn" id="chordReturnBtn">← 곡으로 돌아가기</button>
         </div>
-        <div class="chords" id="chords" role="group" aria-label="코드 고르기"></div>
-        <p class="chords-note">점선 버튼은 추가된 비바레 코드예요. 여기서 B7은 줄마다 손가락을 따로 쓰고, 바레 특강에서는 검지로 여러 줄을 함께 눌러요.</p>
+        <div class="chord-filters" id="chordFilters" role="group" aria-label="코드 분류">
+          <button type="button" data-chord-filter="basic" aria-pressed="true"><i class="cat-dot" aria-hidden="true"></i><span>기본</span><span class="cat-cnt">12</span></button>
+          <button type="button" data-chord-filter="ext" aria-pressed="false"><i class="cat-dot" aria-hidden="true"></i><span>확장</span><span class="cat-cnt">10</span></button>
+          <button type="button" data-chord-filter="barre" aria-pressed="false"><i class="cat-dot" aria-hidden="true"></i><span>바레</span><span class="cat-cnt">7</span></button>
+          <button type="button" data-chord-filter="all" aria-pressed="false"><i class="cat-dot" aria-hidden="true"></i><span>전체</span><span class="cat-cnt">29</span></button>
+        </div>
+        <div class="chords" id="chords" role="group" aria-label="코드 고르기">
+          <div data-chord-group="basic">
+            <h2 class="chord-group-title" hidden>기본 12코드</h2>
+            <div class="chord-grid"></div>
+          </div>
+          <div data-chord-group="ext" hidden>
+            <h2 class="chord-group-title" hidden>확장 10코드</h2>
+            <div class="chord-grid"></div>
+          </div>
+          <div data-chord-group="barre" hidden>
+            <h2 class="chord-group-title" hidden>바레 7코드</h2>
+            <div class="chord-grid"></div>
+          </div>
+        </div>
+        <p class="chords-note">주황 표시 = 바레 코드</p>
         <section class="how-box" aria-labelledby="howHeading">
           <h2 id="howHeading">이렇게 눌러요</h2>
           <ul class="how" id="how"></ul>

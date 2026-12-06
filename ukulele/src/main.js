@@ -15,12 +15,31 @@ import {
   debug,
 } from './app.js';
 import { initPractice } from './practice.js';
-import { initSongsModule } from './songs-ui.js';
+import { drawChordSvg, initSongsModule } from './songs-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const box = $('chords');
+const chordFilters = [...$('chordFilters').querySelectorAll('button')];
+const chordGroups = [...box.querySelectorAll('[data-chord-group]')];
 const viewer = document.querySelector('.viewer');
 let current = CHORDS[0];
+let chordFilter = 'basic';
+
+function groupFor(chord) {
+  if (chord.barre) return 'barre';
+  return chord.extended ? 'ext' : 'basic';
+}
+
+function selectChordFilter(nextFilter) {
+  chordFilter = nextFilter;
+  chordFilters.forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.chordFilter === nextFilter));
+  });
+  chordGroups.forEach((group) => {
+    group.hidden = nextFilter !== 'all' && group.dataset.chordGroup !== nextFilter;
+    group.querySelector('h2').hidden = nextFilter !== 'all';
+  });
+}
 
 $('practiceCountPill').textContent = `${CHORDS.length}코드`;
 $('songsCountPill').textContent = `${catalog.meta.songCount}곡 · 특강 ${catalog.meta.techniqueTabCount}편`;
@@ -29,21 +48,7 @@ function drawMiniDiagram(chord) {
   const svg = $('miniSvg');
   $('miniTitle').textContent = chord.name;
   svg.setAttribute('aria-label', `${chord.name} 코드표`);
-  svg.innerHTML = `
-    <path d="M8 11H52" stroke="currentColor" stroke-width="2.5"/>
-    <path d="M8 11V53 M22.67 11V53 M37.33 11V53 M52 11V53
-             M8 21.5H52 M8 32H52 M8 42.5H52 M8 53H52" stroke="#72766f" fill="none"/>
-    ${STRINGS.map((string, i) => {
-      const x = 8 + i * 44 / 3;
-      const fret = chord.frets[i], finger = chord.fingers[i];
-      const y = 11 + (fret - 0.5) * 10.5;
-      const mark = fret ? `
-        <circle cx="${x}" cy="${y}" r="4.7" fill="${FINGER_COLORS[finger]}"/>
-        <text x="${x}" y="${y}" dy=".34em" font-size="7" font-weight="800" fill="white">${finger}</text>
-      ` : `<circle cx="${x}" cy="5" r="2.6" fill="none" stroke="currentColor"/>`;
-      return `<g text-anchor="middle">${mark}<text x="${x}" y="63" font-size="8" fill="currentColor">${string.en}</text></g>`;
-    }).join('')}
-  `;
+  drawChordSvg(svg, chord);
 }
 
 function render(chord, dur) {
@@ -53,6 +58,12 @@ function render(chord, dur) {
   box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === chord.id)));
   const how = $('how');
   how.replaceChildren();
+  if (chord.barre) {
+    const { fret, from, to } = chord.barre;
+    const li = document.createElement('li');
+    li.innerHTML = `<i aria-hidden="true" style="background:${FINGER_COLORS[1]}">1</i><span><b>검지</b>로 <b>${fret}프렛</b> ${STRINGS[from].no}~${STRINGS[to].no}번 줄 함께 누르기 (바레)</span>`;
+    how.appendChild(li);
+  }
   const open = [];
   STRINGS.forEach((s, i) => {
     const fret = chord.frets[i], finger = chord.fingers[i];
@@ -60,6 +71,7 @@ function render(chord, dur) {
       open.push(`${s.no}번`);
       return;
     }
+    if (chord.barre && i >= chord.barre.from && i <= chord.barre.to && finger === 1) return;
     const li = document.createElement('li');
     li.innerHTML = `<i aria-hidden="true" style="background:${FINGER_COLORS[finger]}">${finger}</i><span><b>${FINGER_NAMES[finger]}</b>로 ${s.no}번 줄(${s.ko}) <b>${fret}프렛</b></span>`;
     how.appendChild(li);
@@ -156,6 +168,8 @@ songs = initSongsModule({
     silencePreview();
     switchTopMode('practice3d');
     selectSubTab($('chordTab'));
+    const group = groupFor(chord);
+    if (chordFilter !== 'all' && chordFilter !== group) selectChordFilter(group);
     render(chord);
     if (fromSong) {
       $('chordReturnText').textContent = `'${fromSong.songTitle}'에서 선택한 코드: ${chord.name}`;
@@ -220,6 +234,7 @@ function selectSubTab(tab) {
 
 bindTabKeyboard(topTabs, (tab) => switchTopMode(tab.id === 'topTabPractice' ? 'practice3d' : 'songs'));
 bindTabKeyboard(subTabs, selectSubTab);
+bindTabKeyboard(chordFilters, (button) => selectChordFilter(button.dataset.chordFilter));
 
 $('chordReturnBtn').addEventListener('click', () => {
   const songId = $('chordReturnBtn').dataset.songId;
@@ -229,7 +244,8 @@ $('chordReturnBtn').addEventListener('click', () => {
 });
 $('chordReturnClose').addEventListener('click', () => {
   $('chordReturnBanner').hidden = true;
-  box.querySelector('[aria-pressed="true"]')?.focus();
+  const selectedChord = box.querySelector('[data-chord-group]:not([hidden]) [aria-pressed="true"]');
+  (selectedChord || chordFilters.find((button) => button.dataset.chordFilter === chordFilter)).focus();
 });
 
 $('songSessionBack').addEventListener('click', () => {
@@ -248,15 +264,16 @@ CHORDS.forEach((chord) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.id = chord.id;
-  if (chord.extended) button.classList.add('is-extended');
   button.textContent = chord.name;
-  button.setAttribute('aria-label', `${chord.name} ${chord.ko}${chord.extended ? ' (추가 비바레 코드)' : ''}`);
+  button.classList.toggle('is-barre', Boolean(chord.barre));
+  const typeLabel = chord.barre ? ' (바레 코드)' : chord.extended ? ' (추가 코드)' : '';
+  button.setAttribute('aria-label', `${chord.name} ${chord.ko}${typeLabel}`);
   button.addEventListener('click', () => {
     practice.stop();
     songs.stopVideo();
     render(chord);
   });
-  box.appendChild(button);
+  box.querySelector(`[data-chord-group="${groupFor(chord)}"] .chord-grid`).appendChild(button);
 });
 
 let openPopover = null;

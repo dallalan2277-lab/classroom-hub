@@ -9,27 +9,27 @@
     "verifiedAt": "2026-12-06T02:55:18.025Z",
     "languagePolicy": "ko-only",
     "difficultyPolicy": "chord_count_simple",
-    "totalVerifiedPoolCount": 36,
-    "catalogCount": 33,
+    "totalVerifiedPoolCount": 38,
+    "catalogCount": 35,
     "songCount": 26,
-    "techniqueTabCount": 7,
+    "techniqueTabCount": 9,
     "reservePoolCount": 3,
-    "uniqueChannelCount": 11,
+    "uniqueChannelCount": 12,
     "countsByCategory": {
       "song": 26,
-      "technique_tab": 7
+      "technique_tab": 9
     },
     "countsByLevel": {
       "beginner": 8,
       "intermediate": 10,
       "advanced": 8,
-      "special": 7
+      "special": 9
     },
     "countsByGenre": {
       "입문·동요·포크": 3,
       "한국 가요·인디": 20,
       "영화·애니 OST": 3,
-      "주법 강습": 5,
+      "주법 강습": 7,
       "타브·멜로디": 2
     },
     "confirmedFilterChords": [
@@ -489,7 +489,7 @@
       {
         "chord": "Bm7",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 3,
         "appearedInSongIds": [
           "0-plus-0",
@@ -501,7 +501,7 @@
       {
         "chord": "Bm",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 1,
         "appearedInSongIds": [
           "barre-chord-guide"
@@ -511,7 +511,7 @@
       {
         "chord": "B",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 1,
         "appearedInSongIds": [
           "barre-chord-guide"
@@ -522,9 +522,8 @@
         "chord": "B7",
         "barreRequired": true,
         "threeDSupported": false,
-        "countInCatalog": 2,
+        "countInCatalog": 1,
         "appearedInSongIds": [
-          "saranghage-doel-geoya",
           "barre-chord-guide"
         ],
         "guideVideoId": "iN6hFTB8nm8"
@@ -532,7 +531,7 @@
       {
         "chord": "Gm7",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 1,
         "appearedInSongIds": [
           "magnetic"
@@ -542,7 +541,7 @@
       {
         "chord": "Bb",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 2,
         "appearedInSongIds": [
           "han-peijiga-doel-su-itge",
@@ -553,7 +552,7 @@
       {
         "chord": "Gmaj7",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 1,
         "appearedInSongIds": [
           "0-plus-0"
@@ -563,7 +562,7 @@
       {
         "chord": "Cm",
         "barreRequired": true,
-        "threeDSupported": false,
+        "threeDSupported": true,
         "countInCatalog": 1,
         "appearedInSongIds": [
           "0-plus-0"
@@ -596,7 +595,7 @@
       "special": {
         "label": "주법·타브 특강",
         "rule": "바레코드·주법·타브(멜로디) 강좌 별도 묶음",
-        "count": 7
+        "count": 9
       }
     }
   },
@@ -662,7 +661,16 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "전곡 C코드 1개(4/4박자 12마디×2, 00:12~00:24) MR 반주 악보입니다. 박자 연습기에서 원하는 리듬으로 C코드 단일 반복 연습을 할 수 있습니다."
+        "note": "C코드를 잡고 반주에 맞춰 같은 리듬을 끝까지 반복해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C"
+            ],
+            "meta": "전곡 반복"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C코드 한 가지만 사용하는 가장 쉬운 입문곡이에요. 오른손 치는 리듬은 영상 악보를 보고 따라 해요.",
@@ -737,7 +745,22 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "2/4박자(140 BPM 스윙) 단선율 타브·MIDI 반주 영상으로, 4/4 스트럼 연습기 대신 G–D7–D7–G–G–C–C–G(00:30~00:43) 순서를 보며 연습합니다. 영상에 D7 운지가 나오지 않으므로 3D에서는 네 손가락 독립 운지를 참고로 제공합니다."
+        "note": "2/4박자를 세며 영상에 나오는 타브 숫자를 따라 한 줄씩 뜯어 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "G",
+              "D7",
+              "D7",
+              "G",
+              "G",
+              "C",
+              "C",
+              "G"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "2/4박자 단선율 타브·MIDI 반주 영상이라 손 모양이 직접 나오지 않아요(D7 운지는 화면 미확인, 사이트 3D는 네 손가락 독립형 참고).",
@@ -846,7 +869,23 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 8마디 진행(C–F–F–C–C–G7–G7–C, 06:03~06:16)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "칼립소 리듬에 맞춰 코드 전환을 연습해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C",
+              "F",
+              "F",
+              "C",
+              "C",
+              "G7",
+              "G7",
+              "C"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, F, G7 세 코드 모두 3D 손 모양을 지원하며 바레코드가 없어 초급 입문에 적합해요.",
@@ -923,7 +962,18 @@
         "progression": null,
         "warmupPatternId": "du",
         "barsPerChord": 1,
-        "note": "1회차 4비트(내려치기만)와 2회차 8비트(쿵 쿵짝) 리듬을 박자 연습기에서 워밍업할 수 있습니다. 대표 진행 (C/G7)–Am–(F/G7)–C(01:51~02:01)에는 반마디 분할 전환이 있어 영상을 보며 맞춰 보세요."
+        "note": "내려치기부터 연습하고, 반마디에서 코드가 바뀌는 곳은 영상을 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C/G7",
+              "Am",
+              "F/G7",
+              "C"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, F, G7, Am 4코드 모두 바레 없이 3D를 지원해요(표준 High-G, 카포 없음). 1회차 4비트 → 2회차 8비트(쿵 쿵짝) 순으로 단계별 연습하기 좋아요.",
@@ -1042,7 +1092,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 전곡 반복 진행(G–D–Em7–C, 각 1마디×8회, 04:11~04:20)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "네 코드를 한 마디씩 바꾸며 칼립소 리듬을 이어 가 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "G",
+              "D",
+              "Em7",
+              "C"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "G, D, Em7, C 4코드 모두 바레 없이 3D를 지원하며 전곡이 같은 4마디 순서로 반복돼요(Low-G 촬영 영상).",
@@ -1145,7 +1207,16 @@
         "progression": null,
         "warmupPatternId": "eight",
         "barsPerChord": 1,
-        "note": "4개 코드(F, G7, C, Am) 모두 3D를 지원하며 고고(계속 내리고 올리기) 리듬을 박자 연습기에서 먼저 워밍업할 수 있습니다. F–G7–C–Am(04:59~05:07)은 각 0.5마디 빠른 전환 + 셔플·컷팅이 들어가므로 영상 챕터를 보며 연습하세요."
+        "note": "고고 리듬으로 손을 풀고, 반마디마다 바뀌는 코드는 영상을 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "F/G7",
+              "C/Am"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "F, G7, C, Am 4코드 모두 바레 없이 3D 손 모양을 지원해요(표준 High-G, 카포 없음). 한 마디에 코드 2개씩 바뀌는 0.5마디 전환과 셔플·컷팅이 핵심이에요.",
@@ -1244,7 +1315,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(G–A–C–G, 각 1마디, 00:52~01:04)으로 왼손 전환을 먼저 연습할 수 있습니다. 느린 16비트 리듬은 영상 00:34를 보며 익히세요."
+        "note": "코드 바꾸기가 익숙해지면 영상 00:34의 느린 16비트 리듬을 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "G",
+              "A",
+              "C",
+              "G"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "G, A, C, Em7 4개 코드 모두 바레 없이 3D 손 모양을 지원해요(표준 High-G, 카포 없음).",
@@ -1343,7 +1426,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 전곡 반복 진행(Dm–G7–Cmaj7–Am7, 각 1마디×8회, 01:15~01:29)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "Dm부터 네 코드를 천천히 바꿔 보고 칼립소 리듬을 얹어 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "Dm",
+              "G7",
+              "Cmaj7",
+              "Am7"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "바레코드 없이 4코드(Dm, G7, Cmaj7, Am7)만 전곡 반복되는 쉬운 편곡이에요(표준 High-G, 카포 없음). 영상에서는 Cmaj7(CM7)을 약지로 잡고 Am7은 개방현으로 연주해요.",
@@ -1429,7 +1524,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 반복 진행(Am–F–C–G7, 각 1마디×4회, 00:55~01:07)을 박자 연습기에서 바로 연습할 수 있습니다. 슬로우고고 리듬과 전주 Em7 1회는 영상에서 확인하세요."
+        "note": "네 코드의 반복을 익힌 뒤 전주 Em7과 슬로우고고 리듬을 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "Am",
+              "F",
+              "C",
+              "G7"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "본곡은 기본 4코드(C, G7, F, Am)만 반복되고 전주에 Em7이 1회 추가되어 총 5코드예요(모두 바레 없이 3D 지원, 표준 High-G, 카포 없음).",
@@ -1546,7 +1653,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(C–Em7–Am–Em7, 05:21~05:30, 각 1마디)으로 코드 전환을 먼저 연습할 수 있습니다. 16비트 슬로우 고고 리듬은 영상 01:39·03:26을 보며 익히세요."
+        "note": "왼손 전환부터 익히고 영상 01:39의 16비트 슬로우고고를 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C",
+              "Em7",
+              "Am",
+              "Em7"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "5개 코드(C, G7, Am, Em7, F) 모두 바레 없이 3D 손 모양으로 확인할 수 있어요. Low-G 촬영 영상이라 일반 High-G 악기와 4번 줄 음높이가 다를 수 있어요.",
@@ -1589,6 +1708,7 @@
         "F",
         "E7",
         "Am",
+        "Gm7",
         "C7"
       ],
       "barreChords": [
@@ -1647,11 +1767,22 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "스트럼이 아니라 4줄 뜯기·퍼커시브·아르페지오 주법(대표 순환 F–E7–Am–(Gm7/C7), 05:28~05:36)이라 영상 시범을 보며 연습합니다. F·E7·Am·C7은 3D로, Gm7(1프렛 1·2줄 부분 바레)은 2D 도표로 미리 익힐 수 있습니다."
+        "note": "영상 05:28을 보며 줄을 뜯고 두드리는 동작을 천천히 따라 해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "F",
+              "E7",
+              "Am",
+              "Gm7/C7"
+            ]
+          }
+        ]
       },
       "studentGuide": {
-        "honestNotice": "Gm7은 1프렛 1·2번 줄을 검지로 함께 누르는 부분 바레 코드예요. 스트럼 대신 4줄 뜯기·퍼커시브·아르페지오로 연주합니다(Low-G 세팅).",
-        "firstStep": "우측에서 F, E7, Am, C7(3D)과 Gm7(2D 부분 바레) 운지를 먼저 익힌 뒤, 01:12 주법 설명을 보며 05:28 순환 구간을 연습해 보세요.",
+        "honestNotice": "Gm7 부분 바레를 포함해 5개 코드 모두 3D 손 모양으로 확인할 수 있어요. 영상은 Low-G 세팅으로 4줄 뜯기·퍼커시브·아르페지오 주법을 보여 줘요.",
+        "firstStep": "3D 손 모양에서 Gm7을 골라 검지로 1프렛의 1·2번 줄을 함께 누르는 자세를 익혀 보세요. 01:12 주법 설명을 본 뒤 05:28 순환 구간을 따라 해 보세요.",
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
       },
       "searchText": "magnetic Magnetic 아일릿 (ILLIT) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song intermediate 중급 5코드 F E7 Am Gm7 C7 4줄 뜯기&탭 / 퍼커시브 / 아르페지오 (스트럼 아님)"
@@ -1749,7 +1880,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 2,
-        "note": "실화면 확인된 대표 진행(Dm–E7–Em7–Am7, 각 2마디, 01:28~01:41)으로 코드 전환을 먼저 연습할 수 있습니다. 2마디 브러싱 리듬은 영상 00:05를 보며 익히세요."
+        "note": "두 마디마다 코드를 바꿔 보고 영상 00:05에서 줄을 가볍게 스치는 리듬을 익혀 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "Dm",
+              "E7",
+              "Em7",
+              "Am7"
+            ],
+            "meta": "각 2마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "5개 코드 모두 바레 없이 3D 손 모양을 지원해요(Am7은 누르는 줄 없는 개방현!). 영상은 카포 1프렛·Low-G 기준이므로 카포 없이 치면 음높이가 반음 낮게 들려요.",
@@ -1856,7 +1999,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(D–G–D–G, 각 1마디, 04:52~05:00)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "D와 G를 번갈아 잡아 보고 칼립소 리듬에 맞춰 바꿔 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "D",
+              "G",
+              "D",
+              "G"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "5개 코드(D, G, A7, Em7, G7) 모두 바레 없이 3D 손 모양으로 확인할 수 있어요. Low-G 촬영 영상이라 일반 High-G 악기와 4번 줄 음높이가 다를 수 있어요.",
@@ -1944,7 +2099,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 2,
-        "note": "실화면 확인된 대표 진행(C–G–Am–F, 각 2마디×3회, 00:43~01:01)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "두 마디 동안 칼립소 리듬을 유지한 뒤 다음 코드로 바꿔 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C",
+              "G",
+              "Am",
+              "F"
+            ],
+            "meta": "각 2마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, Am, F, G, Em, D 6개 코드 모두 바레 없이 기존 3D 12코드로 바로 연습할 수 있어요(Low-G 촬영 영상).",
@@ -2049,7 +2216,18 @@
         "progression": null,
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "6개 코드 모두 바레 없이 3D로 익힐 수 있고, 확인된 칼립소 리듬을 박자 연습기에서 워밍업할 수 있습니다. 대표 진행 C–Em7–(F/G7)–C(04:21~04:30)의 3번째 마디(F/G7 반마디 분할)는 영상을 보며 연습하세요."
+        "note": "칼립소 리듬을 먼저 익히고, 영상 04:21을 보며 F에서 G7으로 바꿔 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C",
+              "Em7",
+              "F/G7",
+              "C"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, Em7, F, Dm, G7, Am 6개 코드 모두 바레 없이 3D 손 모양을 지원해요. 3번째 마디의 F→G7 반마디 전환과 Low-G 음높이 차이를 유의해 연습하세요.",
@@ -2159,7 +2337,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(B7–Em–C–D, 각 1마디, 03:40~03:50)으로 코드 전환을 먼저 연습할 수 있습니다. B7은 4-3-2-0 비바레형으로 3D와 일치하며, 16비트 리듬은 영상 01:16에서 익히세요."
+        "note": "코드 전환을 먼저 익힌 뒤 01:16의 16비트 리듬에 도전해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "B7",
+              "Em",
+              "C",
+              "D"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "B7을 바레 대신 4-3-2-0 비바레형으로 잡아 6개 코드 모두 3D 손 모양과 정확히 일치해요(표준 High-G, 카포 없음).",
@@ -2260,7 +2450,18 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "5개 코드(C, G, Am, E7, F) 모두 바레 없이 3D 손 모양으로 익힐 수 있습니다. 대표 진행 C–G–Am–E7–F–G–C–G(03:56~04:09)는 각 0.5마디 빠른 전환과 슬로우고고·16비트 변형 주법을 쓰므로 영상 챕터를 보며 연습하세요."
+        "note": "영상 03:56을 느리게 틀고 반마디마다 코드를 바꿔 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C/G",
+              "Am/E7",
+              "F/G",
+              "C/G"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, G, Am, E7, F 5코드 모두 바레 없이 기본 3D 손 모양을 지원해요(카포 없음, Low-G 촬영 영상이라 학교 일반 High-G 악기와 4번 줄 음높이가 다를 수 있음).",
@@ -2360,7 +2561,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(F–G–C–Am, 각 1마디×6회, 01:22~01:30)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "F에서 시작해 네 코드를 돌려 치며 칼립소 리듬을 유지해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "F",
+              "G",
+              "C",
+              "Am"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "C, Csus4(0-0-1-3), Dm, G, F, Am 6개 코드 모두 바레 없이 3D 손 모양을 지원해요(표준 High-G, 카포 없음).",
@@ -2473,7 +2686,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 반복 진행(C–Am–F–G, 각 1마디×5회, 05:10~05:20)을 박자 연습기에서 바로 연습할 수 있습니다. 16비트·슬로우고고·브레이크는 영상 02:12에서 확인하세요."
+        "note": "네 코드를 익히고 영상 02:12를 보며 리듬이 멈추는 곳을 찾아보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C",
+              "Am",
+              "F",
+              "G"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "7개 코드 모두 바레 없이 3D 손 모양을 지원해요(Gsus4는 0-2-3-3 운지로 곡 중 1회 등장, 표준 High-G, 카포 없음).",
@@ -2581,7 +2806,16 @@
         "progression": null,
         "warmupPatternId": "four",
         "barsPerChord": 1,
-        "note": "7개 코드 모두 바레 없이 3D로 익힐 수 있고, 확인된 4비트 내려치기(four)를 박자 연습기에서 워밍업할 수 있습니다. 03:23~03:36의 C–E7–Am–F 구간은 각 0.5마디 빠른 전환(03:17 2/4 1마디 포함)이므로 영상을 보며 맞춰 보세요."
+        "note": "먼저 일정하게 내려치고, 영상 03:23을 보며 빠른 코드 전환을 따라 해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C/E7",
+              "Am/F"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "Am, F, Dm, C, Em7, E7, G 7개 코드 모두 바레 없이 3D를 지원해요. 중간에 2/4박자 1마디(03:17)와 0.5마디 빠른 전환 구간이 있고 Low-G 촬영 영상이에요.",
@@ -2694,7 +2928,19 @@
         ],
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(Am–E7–F–G, 각 1마디, 05:55~06:04)과 칼립소 리듬을 박자 연습기에서 바로 연습할 수 있습니다."
+        "note": "Am부터 코드를 천천히 바꿔 본 뒤 칼립소 리듬으로 이어 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "Am",
+              "E7",
+              "F",
+              "G"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "7개 코드 모두 바레 없이 3D 손 모양을 지원해요! Low-G 촬영 영상이라 일반 High-G 악기와 4번 줄 음높이가 다를 수 있어요.",
@@ -2715,7 +2961,7 @@
       "genre": "한국 가요·인디",
       "videoType": "tutorial",
       "language": "ko",
-      "arrangementName": "11코드 16비트 · 카포 2 (실화면 확인)",
+      "arrangementName": "11코드 16비트 · 카포 2",
       "chordCount": 11,
       "chordCountEvidence": "AI Studio 실화면 검증(00:26 Chords 및 전체 연주: G·Gmaj7·Esus4·E7·Am·D·F·Dm·Cm·Bm7·C 총 11개 확인 — 제목 7개 표기와 불일치 반영)",
       "chordsStatus": "confirmed",
@@ -2744,11 +2990,15 @@
       "phase2NonBarre3dChords": [],
       "supported3dChords": [
         "G",
+        "Gmaj7",
+        "Esus4",
         "E7",
         "Am",
         "D",
         "F",
         "Dm",
+        "Cm",
+        "Bm7",
         "C"
       ],
       "barreChords": [
@@ -2804,16 +3054,33 @@
         ]
       },
       "practiceLink": {
-        "canLoadIntoPractice": false,
-        "prepMode": "chords_only",
-        "progression": null,
+        "canLoadIntoPractice": true,
+        "prepMode": "progression",
+        "progression": [
+          "G",
+          "Gmaj7",
+          "Esus4",
+          "E7"
+        ],
         "warmupPatternId": null,
-        "barsPerChord": null,
-        "note": "실화면 기준 11개 코드(Bm7 풀바레·Gmaj7/Cm 부분바레·Esus4 포함)와 16비트·3코드 분할 주법이 쓰입니다. 대표 진행 G–Gmaj7–Esus4–E7(03:17~03:30)은 영상을 보며 연습하고, 지원 코드 7개는 3D로 미리 익히세요."
+        "barsPerChord": 1,
+        "note": "16비트 리듬과 3코드 분할은 01:48 영상을 보며 익히세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "G",
+              "Gmaj7",
+              "Esus4",
+              "E7"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
-        "honestNotice": "제목에는 7가지로 적혀 있지만 실제 영상에는 총 11개 코드가 나오고 카포 2프렛을 써요. Bm7(풀 바레)·Gmaj7·Cm(부분 바레)은 2D 도표로, Esus4는 영상 00:26 화면으로 확인하세요.",
-        "firstStep": "우측에서 지원 코드와 바레 2D 도표를 확인한 뒤, 카포 2프렛을 끼우고 01:48 16비트 리듬을 천천히 익혀 보세요.",
+        "honestNotice": "실제 영상에는 총 11개 코드가 나오고 카포 2프렛을 써요. Bm7(풀 바레)·Gmaj7·Cm(부분 바레)·Esus4까지 11개 모두 3D 손 모양으로 확인할 수 있어요.",
+        "firstStep": "카포를 2프렛에 끼우고, 3D 손 모양으로 Gmaj7과 Esus4를 익혀 보세요. \"코드 진행 연습 열기\"에서 네 코드를 한 마디씩 바꿔 보고, 영상 01:48에서 16비트 리듬을 익혀 보세요.",
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
       },
       "searchText": "0-plus-0 0+0 한로로 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 11코드 G Gmaj7 Esus4 E7 Am D F Dm Cm Bm7 C 16비트 / 3코드 분할 / 아웃트로 다운"
@@ -2859,8 +3126,10 @@
         "D",
         "Em7",
         "A",
+        "Bb",
         "C",
-        "F#m"
+        "F#m",
+        "Bm7"
       ],
       "barreChords": [
         "Bb",
@@ -2898,11 +3167,26 @@
         "progression": null,
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "확인된 칼립소 리듬을 박자 연습기에서 먼저 워밍업할 수 있습니다. 대표 진행 F♯m–Bm7–Em7–F♯m–Bm7–F♯m–G–A(00:51~01:02)에는 바레코드 Bm7이 포함되어 있어 영상을 보며 전환을 익히세요."
+        "note": "칼립소 리듬을 먼저 익힌 뒤 영상에 맞춰 코드 전환을 연습해 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "F♯m",
+              "Bm7",
+              "Em7",
+              "F♯m",
+              "Bm7",
+              "F♯m",
+              "G",
+              "A"
+            ]
+          }
+        ]
       },
       "studentGuide": {
-        "honestNotice": "8개 코드 중 F♯m(2-1-2-0 비바레)을 포함한 6개는 3D로 볼 수 있고, B♭(부분 바레)과 Bm7(풀 바레)은 2D 바레 도표와 바레 강좌로 연결됩니다(Low-G 촬영).",
-        "firstStep": "우측에서 F♯m 3D 운지와 B♭·Bm7 바레 2D 도표를 확인한 뒤, \"리듬 워밍업 열기\"로 칼립소 리듬을 익혀 보세요.",
+        "honestNotice": "B♭(부분 바레)과 Bm7(풀 바레)을 포함한 8개 코드 모두 3D 손 모양으로 확인할 수 있어요. 영상은 Low-G로 연주해요.",
+        "firstStep": "3D 손 모양으로 F♯m, B♭, Bm7을 익혀 보세요. 그런 다음 \"리듬 워밍업 열기\"에서 칼립소 리듬을 따라 쳐 보세요.",
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
       },
       "searchText": "han-peijiga-doel-su-itge 한 페이지가 될 수 있게 데이식스 (DAY6) 우쿨렐레 유니 ukulele yooni 한국 가요·인디 song advanced 고급 8코드 G D Em7 A Bb C F#m Bm7 칼립소(calypso) / 4비트(four) / 2마디 싱코페이션"
@@ -3014,7 +3298,19 @@
         ],
         "warmupPatternId": null,
         "barsPerChord": 1,
-        "note": "실화면 확인된 대표 4마디 진행(F–G7–Em7–Am, 각 1마디, 05:55~06:06)으로 코드 전환을 먼저 연습할 수 있습니다. 4-3-2-1 아르페지오와 16비트 컷팅은 영상 01:41을 보며 익히세요."
+        "note": "영상 01:41을 보며 줄을 4번부터 차례로 뜯고 16비트 컷팅도 익혀 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "F",
+              "G7",
+              "Em7",
+              "Am"
+            ],
+            "meta": "각 1마디"
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "8개 코드 모두 바레 없이 3D 손 모양을 지원해요(영상의 CM7은 Cmaj7과 같은 코드). 06:39에 2/4박자 1마디가 나오며 Low-G 촬영 영상이에요.",
@@ -3128,7 +3424,18 @@
         "progression": null,
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "9개 코드 모두 바레 없이 3D로 확인할 수 있고, 칼립소·8비트 리듬을 박자 연습기에서 워밍업할 수 있습니다. 대표 진행 (C/G)–Am–(F/Em7)–(Dm/G7)(05:14~05:22)은 반마디 전환이 많아 영상을 보며 익히세요."
+        "note": "칼립소 리듬으로 손을 풀고, 반마디 전환은 영상 05:14부터 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "진행",
+            "chords": [
+              "C/G",
+              "Am",
+              "F/Em7",
+              "Dm/G7"
+            ]
+          }
+        ]
       },
       "studentGuide": {
         "honestNotice": "9개 코드 모두 바레 없이 3D 손 모양을 지원해요(표준 High-G, 카포 없음). 다만 한 마디에 코드가 2개씩 바뀌는 반마디 전환과 8비트·칼립소 교대가 핵심 난관이에요.",
@@ -3192,6 +3499,7 @@
         "Em7",
         "G",
         "A",
+        "Bb",
         "C7",
         "Gm"
       ],
@@ -3246,14 +3554,152 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "C조(1·2단계)는 바레 없이 8코드(대표 진행 (C/E7)–Am–(F/G7)–C, 01:56~02:11), F조(3단계)는 B♭ 부분 바레 포함 8코드(대표 진행 (F/A)–Dm–(B♭/C7)–F, 07:04~07:18)입니다. 반마디 전환과 16비트 리듬은 챕터별 영상을 보며 연습하세요."
+        "note": "반마디 전환과 16비트 리듬은 단계별 영상을 따라 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "C조",
+            "chords": [
+              "C/E7",
+              "Am",
+              "F/G7",
+              "C"
+            ]
+          },
+          {
+            "label": "F조",
+            "chords": [
+              "F/A",
+              "Dm",
+              "B♭/C7",
+              "F"
+            ]
+          }
+        ]
       },
       "studentGuide": {
-        "honestNotice": "한 영상에 1·2단계 C조(바레 없는 8코드: C, E7, Am, F, G7, Dm, Em7, G)와 3단계 F조(B♭ 부분 바레 포함 8코드: F, A, Dm, B♭, C7, Gm, Am, C)가 모두 들어 있어요.",
-        "firstStep": "먼저 01:45 1단계 C조(바레 없음) 8코드를 3D로 익히며 슬로우고고로 완주한 뒤, 2단계 16비트 → 3단계 F조 순으로 도전해 보세요.",
+        "honestNotice": "1·2단계는 C조, 3단계는 F조로 각각 8개 코드를 써요. 두 조에 나오는 서로 다른 코드 12개를 모두 3D 손 모양으로 볼 수 있어요. 3단계에는 B♭ 부분 바레가 나와요.",
+        "firstStep": "01:45의 1단계 C조 코드 8개를 3D로 익히고 슬로우고고로 연주해 보세요. 2단계에서 16비트를 연습한 뒤, B♭ 손 모양을 확인하고 3단계 F조에 도전해 보세요.",
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
       },
       "searchText": "kkumkkudeon-eoreuni-doeeotnayo 꿈꾸던 어른이 되었나요? 머무르 하루 한 장 우쿨렐레 한국 가요·인디 song advanced 고급 8코드 C E7 Am F G7 Dm Em7 G A Bb C7 Gm 슬로우고고 16비트"
+    },
+    {
+      "id": "ebs-ukulele-01",
+      "candidateId": "ko-ebs-01",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "1강 기본 연주 자세와 튜닝",
+      "artistOrOrigin": "양강석의 난생처음 우쿨렐레 (EBS 평생학교)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "EBS 평생학교 1강 · 기본 자세·튜닝·기초 주법",
+      "chordCount": null,
+      "chordCountEvidence": "기초 자세·튜닝·주법 입문 강좌 (EBS 평생학교 1강)",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "기본 연주 자세 · 튜닝 · 기초 주법",
+      "strumEvidence": "EBS 평생학교 1강 설명란(우쿨렐레의 뜻, 각 부분의 이름과 기능, 종류, 튜닝법, 연주 자세, 주법 기초)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "EBS 평생학교 표준 High-G 튜닝 안내"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "3cNUre5OFw8",
+        "url": "https://www.youtube.com/watch?v=3cNUre5OFw8",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/3cNUre5OFw8",
+        "thumbnailUrl": "https://i.ytimg.com/vi/3cNUre5OFw8/hqdefault.jpg",
+        "title": "[#EBS평생학교] 1강 기본 연주 자세와 튜닝│양강석의 난생처음 우쿨렐레",
+        "channel": "EBS 평생학교",
+        "durationSeconds": 723,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T10:25:00.000Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "영상을 보며 줄 음정(G–C–E–A)과 기본 자세를 맞춰 보세요."
+      },
+      "studentGuide": {
+        "honestNotice": "우쿨렐레를 처음 잡을 때 필요한 자세와 네 줄의 음을 맞추는 법을 배워요.",
+        "firstStep": "악기를 편하게 안고, 4번 줄부터 솔(G)·도(C)·미(E)·라(A) 소리가 나는지 튜너로 확인해 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 눌러 주세요."
+      },
+      "searchText": "ebs-ukulele-01 1강 기본 연주 자세와 튜닝 양강석의 난생처음 우쿨렐레 (EBS 평생학교) EBS평생학교 주법 강습 technique_tab special 주법·타브 특강 EBS 평생학교 1강 · 기본 자세·튜닝·기초 주법 기본 연주 자세 · 튜닝 · 기초 주법 표준 high-g"
+    },
+    {
+      "id": "ebs-ukulele-05",
+      "candidateId": "ko-ebs-05",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "5강 칼립소 주법",
+      "artistOrOrigin": "양강석의 난생처음 우쿨렐레 (EBS 평생학교)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "EBS 평생학교 5강 · 칼립소·컷팅 주법",
+      "chordCount": null,
+      "chordCountEvidence": "칼립소·컷팅 리듬 집중 강좌 (EBS 평생학교 5강)",
+      "chordsStatus": "technique_focus",
+      "confirmedChords": [],
+      "base3dChords": [],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 주법 · 컷팅",
+      "strumEvidence": "EBS 평생학교 5강 설명란(기본 칼립소 주법과 컷팅 주법, 아로하·엄지 척 예제)",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "EBS 평생학교 표준 High-G 기준"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "tC8puxZbvqs",
+        "url": "https://www.youtube.com/watch?v=tC8puxZbvqs",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/tC8puxZbvqs",
+        "thumbnailUrl": "https://i.ytimg.com/vi/tC8puxZbvqs/hqdefault.jpg",
+        "title": "[#EBS평생학교] 5강 칼립소 주법│양강석의 난생처음 우쿨렐레",
+        "channel": "EBS 평생학교",
+        "durationSeconds": 660,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-06T10:25:00.000Z",
+        "chapters": []
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "warmup_pattern",
+        "progression": null,
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "칼립소 리듬을 먼저 익힌 뒤 영상에 맞춰 소리를 끊어 보세요."
+      },
+      "studentGuide": {
+        "honestNotice": "칼립소 리듬과 줄의 울림을 짧게 끊는 컷팅을 배워요. 영상에서 아로하와 엄지 척으로 시범을 보여 줘요.",
+        "firstStep": "\"리듬 워밍업 열기\"에서 칼립소 리듬을 천천히 따라 쳐 보세요. 박자에 익숙해지면 영상에서 보여 주는 자리에 컷팅을 넣어 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 눌러 주세요. 박자 연습기에서도 칼립소 리듬을 연습할 수 있어요."
+      },
+      "searchText": "ebs-ukulele-05 5강 칼립소 주법 양강석의 난생처음 우쿨렐레 (EBS 평생학교) EBS평생학교 주법 강습 technique_tab special 주법·타브 특강 EBS 평생학교 5강 · 칼립소·컷팅 주법 칼립소 주법 · 컷팅 표준 high-g"
     },
     {
       "id": "barre-chord-guide",
@@ -3279,7 +3725,12 @@
       ],
       "base3dChords": [],
       "phase2NonBarre3dChords": [],
-      "supported3dChords": [],
+      "supported3dChords": [
+        "B",
+        "Bm",
+        "Bm7",
+        "B7"
+      ],
       "barreChords": [
         "B",
         "Bm",
@@ -3341,12 +3792,12 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "바레코드는 검지 한 손가락으로 여러 줄을 동시에 누르는 특수 자세여서 현재 3D 손 모델(1손가락 1점)에서는 미지원입니다. 우측 2D 바레 도표와 영상을 참고하세요."
+        "note": "검지 하나로 여러 줄을 누르는 바레 운지를 영상과 함께 익혀 보세요."
       },
       "studentGuide": {
-        "honestNotice": "벚꽃 엔딩 등에 나오는 Bm7, Bm, B, B7 바레코드를 한 번에 정복하는 특강이에요. 바레 운지는 현재 3D 모델에서는 미지원이므로 2D 코드표와 이 강좌로 익혀요.",
-        "firstStep": "가장 쉬운 00:37 \"Bm7 코드 쉽게 잡는 방법\"부터 보고, 02:55 \"바코드 원리 알아보기\"로 손목 힘을 빼는 요령을 확인하세요.",
-        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고 우측 2D 바레 코드표를 참고해 엄지·검지 위치를 연습하세요."
+        "honestNotice": "3D 손 모양에서도 B·Bm·Bm7 바레 운지를 확인할 수 있어요. B7은 영상에서 바레 운지로, 3D에서 손가락을 따로 써서 누르는 운지로 배울 수 있어요.",
+        "firstStep": "00:37의 Bm7부터 보고 3D 손 모양과 비교해 보세요. 02:55의 바레 원리 설명에서 손목의 힘을 빼는 요령을 확인하세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 눌러 주세요. 3D 손 모양에서 B·Bm·Bm7을 골라 검지가 줄에 닿는 위치를 살펴보세요."
       },
       "searchText": "barre-chord-guide B·Bm·Bm7·B7 바레코드 원리와 잡는 법 하루 한 장 우쿨렐레 (주법 강좌) 하루 한 장 우쿨렐레 주법 강습 technique_tab special 주법·타브 특강 B Bm Bm7 B7 표준 high-g"
     },
@@ -3401,7 +3852,7 @@
         "progression": null,
         "warmupPatternId": "calypso",
         "barsPerChord": 1,
-        "note": "박자 연습기의 \"칼립소(쿵 쿵짝 짝 쿵짝)\" 패턴과 직접 연계하여 오른손 리듬을 반복 훈련할 수 있습니다."
+        "note": "칼립소 리듬을 일정하게 치면서 소리를 짧게 끊어 보세요."
       },
       "studentGuide": {
         "honestNotice": "칼립소 리듬에 컷을 넣어 네 줄의 울림을 멈추는 동작을 배워요.",
@@ -3491,7 +3942,7 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "컷팅·왼손 뮤트·오른손 뮤트 5단계 리듬 특강이므로 챕터별 영상을 보며 손 감각을 익힙니다."
+        "note": "영상을 한 단계씩 따라가며 양손으로 소리를 끊는 법을 익혀 보세요."
       },
       "studentGuide": {
         "honestNotice": "왼손 뮤트와 오른손 컷팅의 차이를 1번~5번 리듬으로 쪼개서 배울 수 있는 심화 리듬 특강이에요.",
@@ -3550,7 +4001,7 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "오른손 엄지·검지·중지·약지로 줄을 하나씩 뜯는 아르페지오 특강으로, 스트럼 연습기와 별도로 영상을 보며 연습합니다."
+        "note": "영상에 맞춰 오른손 손가락으로 줄을 하나씩 뜯어 보세요."
       },
       "studentGuide": {
         "honestNotice": "발라드 곡(Love poem, 잘 지내자 우리 등)에 자주 나오는 아르페지오(줄을 하나씩 뜯기) 주법을 박자별로 정리한 특강이에요.",
@@ -3609,7 +4060,7 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "우쿨렐레 줄이나 바디를 두드려 타악기 리듬감을 넣는 퍼커시브 특강입니다."
+        "note": "영상에 맞춰 줄과 몸통을 가볍게 두드리며 리듬을 만들어 보세요."
       },
       "studentGuide": {
         "honestNotice": "반주와 핑거스타일 모두에 활용되는 퍼커시브(리듬 타격) 주법의 기초를 배우는 특강이에요.",
@@ -3694,7 +4145,7 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "코드 반주가 아니라 한 줄씩 숫자를 보고 멜로디를 연주하는 타브(TAB) 악보 읽기 특강입니다."
+        "note": "타브의 숫자를 왼쪽부터 읽으며 알맞은 줄을 하나씩 뜯어 보세요."
       },
       "studentGuide": {
         "honestNotice": "멜로디 연주(솔로·핑거스타일)를 하려면 꼭 알아야 하는 4줄 타브 악보 읽는 법을 아주 쉽게 설명해 주는 특강이에요.",
@@ -3753,7 +4204,7 @@
         "progression": null,
         "warmupPatternId": null,
         "barsPerChord": null,
-        "note": "타브 악보 입문용 멜로디 솔로 연주 강좌입니다. 바로 앞의 \"타브 악보 쉽게 읽는 법\" 특강을 먼저 보고 도전하면 좋습니다."
+        "note": "타브의 숫자를 보고 짧은 구간씩 나누어 멜로디를 따라 쳐 보세요."
       },
       "studentGuide": {
         "honestNotice": "타브(TAB) 악보 입문자도 도전할 수 있는 센과 치히로의 행방불명 OST 멜로디 연주 강좌예요.",

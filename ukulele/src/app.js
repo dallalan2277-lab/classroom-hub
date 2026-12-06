@@ -31,20 +31,25 @@ export const CHORDS = [
   { id: 'F#m', name: 'F♯m', ko: '올림바단조', frets: [2, 1, 2, 0], fingers: [2, 1, 3, 0], extended: true },
   { id: 'Gm', name: 'Gm', ko: '사단조', frets: [0, 2, 3, 1], fingers: [0, 2, 3, 1], extended: true },
   { id: 'Csus4', name: 'Csus4', ko: '다장조 계류4화음', frets: [0, 0, 1, 3], fingers: [0, 0, 1, 3], extended: true },
+  { id: 'Esus4', name: 'Esus4', ko: '마장조 계류4화음', frets: [4, 4, 0, 0], fingers: [2, 3, 0, 0], extended: true },
+  { id: 'Gm7', name: 'Gm7', ko: '사단조 7화음 (부분 바레)', frets: [0, 2, 1, 1], fingers: [0, 2, 1, 1], extended: true,
+    barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 누른 뒤 중지로 3번 줄의 2프렛을 눌러요.' },
+  { id: 'Gmaj7', name: 'Gmaj7', ko: '사장조 장7화음 (부분 바레)', frets: [0, 2, 2, 2], fingers: [0, 1, 1, 1], extended: true,
+    barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 눌러요.' },
+  { id: 'Cm', name: 'Cm', ko: '다단조 (부분 바레)', frets: [0, 3, 3, 3], fingers: [0, 1, 1, 1], extended: true,
+    barre: { fret: 3, from: 1, to: 3 }, note: '검지로 3프렛의 3~1번 줄을 함께 눌러요.' },
+  { id: 'Bm7', name: 'Bm7', ko: '나단조 7화음 (풀 바레)', frets: [2, 2, 2, 2], fingers: [1, 1, 1, 1], extended: true,
+    barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 눌러요.' },
+  { id: 'Bb', name: 'B♭', ko: '내림나장조 (부분 바레)', frets: [3, 2, 1, 1], fingers: [3, 2, 1, 1], extended: true,
+    barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 누르고 중지로 3번 줄 2프렛, 약지로 4번 줄 3프렛을 눌러요.' },
+  { id: 'Bm', name: 'Bm', ko: '나단조 (부분 바레)', frets: [4, 2, 2, 2], fingers: [3, 1, 1, 1], extended: true,
+    barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 누르고 약지로 4번 줄 4프렛을 눌러요.' },
+  { id: 'B', name: 'B', ko: '나장조 (부분 바레)', frets: [4, 3, 2, 2], fingers: [3, 2, 1, 1], extended: true,
+    barre: { fret: 2, from: 2, to: 3 }, note: '검지로 2프렛의 2번·1번 줄을 함께 누르고 중지로 3번 줄 3프렛, 약지로 4번 줄 4프렛을 눌러요.' },
 ];
 // 이전 버전의 직접 만든 진행에 저장된 Fmaj7을 복원할 때만 사용한다.
 export const SAVED_FMAJ7 = { id: 'Fmaj7', name: 'Fmaj7', ko: '바장조 장7화음', frets: [2, 4, 1, 3], fingers: [2, 4, 1, 3] };
 export const BARRE_GUIDE_VIDEO_ID = 'iN6hFTB8nm8';
-export const BARRE_CHORD_2D = {
-  Bm: { id: 'Bm', name: 'Bm', frets: [4, 2, 2, 2], fingers: [3, 1, 1, 1], barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 눌러요.' },
-  Bm7: { id: 'Bm7', name: 'Bm7', frets: [2, 2, 2, 2], fingers: [1, 1, 1, 1], barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 눌러요.' },
-  B: { id: 'B', name: 'B', frets: [4, 3, 2, 2], fingers: [3, 2, 1, 1], barre: { fret: 2, from: 2, to: 3 }, note: '검지로 2프렛의 2번·1번 줄을 함께 눌러요.' },
-  Bb: { id: 'Bb', name: 'B♭', frets: [3, 2, 1, 1], fingers: [3, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 눌러요.' },
-  B7: { id: 'B7', name: 'B7', frets: [2, 3, 2, 2], fingers: [1, 2, 1, 1], barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 누른 뒤 중지로 3번 줄의 3프렛을 눌러요.' },
-  Gm7: { id: 'Gm7', name: 'Gm7', frets: [0, 2, 1, 1], fingers: [0, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 누른 뒤 중지로 3번 줄의 2프렛을 눌러요.' },
-  Gmaj7: { id: 'Gmaj7', name: 'Gmaj7', frets: [0, 2, 2, 2], fingers: [0, 1, 1, 1], barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 누르는 부분 바레(또는 세 손가락) 운지예요.' },
-  Cm: { id: 'Cm', name: 'Cm', frets: [0, 3, 3, 3], fingers: [0, 1, 1, 1], barre: { fret: 3, from: 1, to: 3 }, note: '검지(또는 약지)로 3프렛의 3~1번 줄을 함께 누르는 부분 바레 운지예요.' },
-};
 export const STRINGS = [
   { no: 4, ko: '솔', en: 'G', midi: 67 },
   { no: 3, ko: '도', en: 'C', midi: 60 },
@@ -324,16 +329,19 @@ for (let i = 0; i < 4; i++) {
   m2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize());
   uke.add(m2);
 }
-// 줄 이름표(머리 쪽)
-const stringLabels = STRINGS.map((s, i) => {
+// 근접 시점에서는 머리 쪽 이름표가 화면을 벗어나므로 조작 버튼 아래에 모아 표시한다.
+const closeStringLabels = document.createElement('div');
+closeStringLabels.className = 'close-string-labels';
+STRINGS.forEach((s, i) => {
   const el = document.createElement('div');
   el.className = 'lbl-string';
   el.textContent = `${s.no}번 줄 ${s.ko}`;
+  closeStringLabels.appendChild(el.cloneNode(true));
   const o = new CSS2DObject(el);
   o.position.set(0.098, stringY(i, 0) * 1.9, 0.004);
   scene.add(o);
-  return o;
 });
+if (renderer) stage.appendChild(closeStringLabels);
 // 프렛 번호(지판 아래쪽 가장자리)
 for (let n = 1; n <= 5; n++) {
   const el = document.createElement('div');
@@ -494,6 +502,17 @@ function chainOf(L, t2, dip) {
   for (let k = 0; k < 3; k++) { ang += angs[k]; x += L[k] * Math.cos(ang); y += L[k] * Math.sin(ang); }
   return { r: Math.hypot(x, y), beta: Math.atan2(y, x) };
 }
+function flexForDistance(lengths, dist, dip, curlMax) {
+  if (chainOf(lengths, 0, dip).r <= dist) return 0;
+  if (chainOf(lengths, curlMax, dip).r >= dist) return curlMax;
+  let lo = 0, hi = curlMax;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (chainOf(lengths, mid, dip).r > dist) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
 // 평면 3마디 IK: 시작점 O에서 목표 T까지, 손바닥 쪽(palm)으로 굽힘. 끝 마디는 가운데 마디의 dip배만큼 더 굽힘.
 function solveFinger(O, T, side, palm, L, dip = tune.dip, curlMax = tune.curlMax, spread = 0) {
   const d = T.clone().sub(O);
@@ -503,13 +522,8 @@ function solveFinger(O, T, side, palm, L, dip = tune.dip, curlMax = tune.curlMax
   const v = new THREE.Vector3().crossVectors(n, u);
   if (v.dot(palm) < 0) v.negate();
   if (spread) v.applyAxisAngle(u, spread);
-  const chain = (t2) => chainOf(L, t2, dip);
-  let lo = 0, hi = curlMax;
-  if (chain(0).r <= dist) hi = 0;
-  else if (chain(hi).r >= dist) lo = hi;
-  else for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (chain(m).r > dist) lo = m; else hi = m; }
-  const t2 = (lo + hi) / 2;
-  const alpha = -chain(t2).beta;
+  const t2 = flexForDistance(L, dist, dip, curlMax);
+  const alpha = -chainOf(L, t2, dip).beta;
   const pts = [O.clone()], dirs = [], backs = [];
   let ang = alpha, p = O.clone();
   const angs = [0, t2, t2 * dip];
@@ -562,7 +576,9 @@ function poseHandGeneric(h, anchor0, F0, A0, tips0, thumb0, opt = {}) {
   const palm = new THREE.Vector3().crossVectors(Fn, An);
   FINGERS.forEach((f, i) => {
     const O = rig(rest[`${f}-phalanx-proximal`].p);
-    const s = solveFinger(O, tips[i], An, palm, segLen[i], tune.dip, tune.curlMax, opt.spread?.[i]);
+    const index = i === 0 ? opt.barreIndex : null;
+    const s = index ? { ...index, pts: [O] } : solveFinger(O, tips[i], An, palm, segLen[i], tune.dip, tune.curlMax, opt.spread?.[i]);
+    if (index) index.dirs.forEach((dir, k) => s.pts.push(s.pts[k].clone().addScaledVector(dir, segLen[i][k])));
     for (let k = 0; k < 3; k++) setBone(h, `${f}-${PH[k]}`, s.pts[k], s.dirs[k], s.backs[k]);
     setBone(h, `${f}-tip`, s.pts[3], s.dirs[2], s.backs[2]);
   });
@@ -669,6 +685,15 @@ const LEFT_GRIPS = {
     tips: [[10.7, -0.6, 0.5], [-1.9, 0.4, 5.1], [-3.2, -3.5, 2.5], [0, 0, 3.2]], thumb: [4.8, -4.4, 2.7], spread: [29.9, 22.9, -25, -40] },
   Fmaj7: { angles: [0, 0, 2], anchor: [0, -2, -7],
     tips: [[0, 0, 2.2], [0, 0, 2.5], [0, 0, 3], [0, 0, 3]], thumb: [0, 0, 2], spread: [0, 0, 0, 0] },
+  Esus4: { angles: [-0.6, -0.7, 3.6], anchor: [-0.2, -1.7, -4],
+    tips: [[4.3, -0.1, 0.8], [5.5, 0.2, 2.7], [-5.8, -0.1, 2.1], [-5, -5, 3]], thumb: [0.2, -1.3, 1.3], spread: [9.5, 13, -17.6, 12] },
+  Gm7: { angles: [-12, 23, 0] },
+  Gmaj7: { angles: [-10, 22, 8] },
+  Cm: { angles: [-10, 22, 8] },
+  Bm7: { angles: [-10, 20, 8] },
+  Bb: { angles: [-35, 10, 20], spread: [0, -8, -6, 0] },
+  Bm: { angles: [-12, 17, 0], spread: [0, 0, -6, 0], middleRestX: -0.10 },
+  B: { angles: [-35, 10, 20], spread: [0, -8, -6, 0] },
 };
 function leftRotation(yaw = 0, pitch = 0, roll = 0) {
   const f = V(Math.tan(tune.tilt), 1, tune.fz)
@@ -676,13 +701,56 @@ function leftRotation(yaw = 0, pitch = 0, roll = 0) {
   const a = HAND_A.clone().applyAxisAngle(BOARD_NORMAL, yaw * DEG).applyAxisAngle(f, roll * DEG);
   return new THREE.Quaternion().setFromRotationMatrix(basis(f, a));
 }
-function poseHand({ anchor, rotation, tips, thumb, spread }) {
+function poseHand({ anchor, rotation, tips, thumb, spread, barreIndex, thumbFlex = tune.thumbFlex }) {
   poseHandGeneric(hand, anchor, V(1, 0, 0).applyQuaternion(rotation), V(0, 1, 0).applyQuaternion(rotation),
-    tips, thumb, { thumbFlex: tune.thumbFlex, thumbDip: tune.thumbDip, spread });
+    tips, thumb, { thumbFlex, thumbDip: tune.thumbDip, spread, barreIndex });
+}
+
+function barreTargets(chord) {
+  const { fret, from } = chord.barre;
+  const grip = LEFT_GRIPS[chord.id];
+  const rotation = leftRotation(...grip.angles);
+  const spread = (grip.spread ?? [0, 0, 0, 0]).map((d) => d * DEG);
+  const x = pressX(fret), z = stringZ(x);
+  const lengths = hand.segLen[0];
+  // 검지 끝과 두 마디를 줄 위에 펴고, 지판 밖의 첫 마디만 아래쪽 손바닥에서 올라온다.
+  // 세 마디 길이는 손 모형에서 읽은 값을 유지한다.
+  const tip = V(x, stringY(from, x) + (from ? -0.0007 : 0.001), z + 0.0053);
+  const points = [tip];
+  const offsets = [[0.003, -0.029], [0, 0.0012], [0, 0.0018]];
+  for (let k = 2; k >= 0; k--) {
+    const [dx, dz] = offsets[k];
+    const dy = Math.sqrt(lengths[k] ** 2 - dx ** 2 - dz ** 2);
+    points.unshift(points[0].clone().add(V(dx, -dy, dz)));
+  }
+  const dirs = lengths.map((_, k) => points[k + 1].clone().sub(points[k]).normalize());
+  const barreIndex = { dirs, backs: dirs.map(() => BOARD_NORMAL) };
+  const knuckles = hand.knuckles.map((p) => p.clone().applyQuaternion(rotation));
+  const anchor = points[0].clone().sub(knuckles[0]);
+  const tips = [tip, null, null, null];
+  chord.fingers.forEach((fg, si) => {
+    if (fg < 2) return;
+    const x = pressX(chord.frets[si]);
+    tips[fg - 1] = V(x, stringY(si, x) - 0.001, stringZ(x) + (fg === 3 ? 0.0077 : 0.0085));
+  });
+  for (let i = 1; i < tips.length; i++) {
+    if (tips[i]) continue;
+    // 약지가 4번 줄로 가는 Bm에서 쉬는 중지는 약지와 간격을 둔다.
+    const rest = V(i === 1 ? grip.middleRestX ?? -0.29 : -0.29, 0.73, 0.62).normalize();
+    const reach = chainOf(hand.segLen[i], 1.35 + i * 0.12, tune.dip).r;
+    tips[i] = anchor.clone().add(knuckles[i]).addScaledVector(rest, reach);
+  }
+  const thumb = V(x + 0.004, -0.005, NECK_BACK - 0.0081);
+  const thumbRest = ['metacarpal', 'phalanx-proximal', 'phalanx-distal', 'tip'].map((ph) => hand.rest[`thumb-${ph}`].p);
+  const thumbBase = thumbRest[0].clone().sub(hand.mid).applyMatrix4(hand.B0.clone().transpose()).applyQuaternion(rotation).add(anchor);
+  const thumbLengths = thumbRest.slice(1).map((p, i) => p.distanceTo(thumbRest[i]));
+  const thumbFlex = Math.max(0.15, flexForDistance(thumbLengths, thumb.distanceTo(thumbBase), tune.thumbDip, 1.6));
+  return { chordId: chord.id, anchor, rotation, tips, thumb, spread, barreIndex, thumbFlex };
 }
 
 // 코드 → 목표 자세
 function targetsFor(chord) {
+  if (chord.barre) return barreTargets(chord);
   const tips = [null, null, null, null];
   const pressed = [];
   chord.fingers.forEach((fg, si) => {
@@ -810,9 +878,17 @@ function goTo(chord, dur = 450) {
 }
 function clonePose(p) {
   return { chordId: p.chordId, anchor: p.anchor.clone(), rotation: p.rotation.clone(), tips: p.tips.map((v) => v.clone()),
-    thumb: p.thumb.clone(), spread: p.spread.slice() };
+    thumb: p.thumb.clone(), spread: p.spread.slice(), barreIndex: p.barreIndex, thumbFlex: p.thumbFlex };
+}
+function indexFor(p) {
+  if (p.barreIndex) return p.barreIndex;
+  const root = hand.knuckles[0].clone().applyQuaternion(p.rotation).add(p.anchor);
+  const side = V(0, 1, 0).applyQuaternion(p.rotation);
+  const palm = V(0, 0, 1).applyQuaternion(p.rotation);
+  return solveFinger(root, p.tips[0], side, palm, hand.segLen[0], tune.dip, tune.curlMax, p.spread[0]);
 }
 function lerpPose(a, b, t) {
+  if (t >= 1) return b;
   const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const arc = Math.sin(Math.PI * t);
   const lift = arc * 0.016;
@@ -825,13 +901,27 @@ function lerpPose(a, b, t) {
     tips[1].z += 0.007 * arc * arc;
     tips[2].z -= 0.006 * arc * arc;
   }
+  const anchor = a.anchor.clone().lerp(b.anchor, e);
+  let barreIndex;
+  if (a.barreIndex || b.barreIndex) {
+    const first = indexFor(a), last = indexFor(b);
+    const blend = (key) => first[key].map((v, i) => v.clone().lerp(last[key][i], e).normalize());
+    barreIndex = { dirs: blend('dirs'), backs: blend('backs') };
+    // 편 검지가 줄에 닿은 채 옆 프렛으로 끌리지 않도록 손 전체를 잠깐 들어 옮긴다.
+    anchor.z += lift;
+  } else if (a.chordId === 'Esus4' || b.chordId === 'Esus4') {
+    // 4프렛 쪽으로 길게 옮길 때 지판 가장자리와 손가락의 간격을 확보한다.
+    anchor.z += lift * 0.25;
+  }
   return {
     chordId: b.chordId,
-    anchor: a.anchor.clone().lerp(b.anchor, e),
+    anchor,
     rotation: a.rotation.clone().slerp(b.rotation, e),
     tips,
     thumb: a.thumb.clone().lerp(b.thumb, e),
     spread: a.spread.map((v, i) => v + (b.spread[i] - v) * e),
+    barreIndex,
+    thumbFlex: THREE.MathUtils.lerp(a.thumbFlex ?? tune.thumbFlex, b.thumbFlex ?? tune.thumbFlex, e),
   };
 }
 function showMarkers(chord) {
@@ -840,7 +930,9 @@ function showMarkers(chord) {
   chord.fingers.forEach((fg, si) => {
     openMarks[si].visible = chord.frets[si] === 0;
     if (!fg) return;
-    const x = to?.tips[fg - 1].x ?? pressX(chord.frets[si]);
+    const fret = chord.frets[si];
+    const isBarre = fg === 1 && chord.barre && si >= chord.barre.from && si <= chord.barre.to;
+    const x = isBarre ? pressX(fret) : to?.tips[fg - 1].x ?? pressX(fret);
     const m = markers[k++];
     m.el.textContent = fg;
     m.el.style.background = FINGER_COLORS[fg];
