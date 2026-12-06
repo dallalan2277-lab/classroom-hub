@@ -3993,7 +3993,38 @@
         "status": "embeddable_verified",
         "embeddable": true,
         "verifiedAt": "2026-12-06T02:55:16.828Z",
-        "chapters": []
+        "chapters": [
+          {
+            "time": "00:00",
+            "sec": 0,
+            "label": "도입부"
+          },
+          {
+            "time": "00:55",
+            "sec": 55,
+            "label": "3/4박자 아르페지오 5가지"
+          },
+          {
+            "time": "02:51",
+            "sec": 171,
+            "label": "6/8박자 아르페지오 5가지"
+          },
+          {
+            "time": "04:52",
+            "sec": 292,
+            "label": "4/4박자 8비트 아르페지오 5가지"
+          },
+          {
+            "time": "06:59",
+            "sec": 419,
+            "label": "4/4박자 12비트 아르페지오 2가지"
+          },
+          {
+            "time": "10:21",
+            "sec": 621,
+            "label": "4/4박자 16비트 아르페지오 - 2번"
+          }
+        ]
       },
       "practiceLink": {
         "canLoadIntoPractice": false,

@@ -7,6 +7,7 @@
  *
  *  - data-ws    : 학습지 구분 이름(영문 소문자·숫자·하이픈, 40자 이내). 시트의 '학습지' 칸에 들어가요.
  *  - data-title : 선생님 현황판에 보일 제목.
+ *  - data-skip-file : HTML 파일을 직접 열 때는 연결을 시작하지 않아요.
  *
  * 하는 일
  *  1) 처음 들어오면 학년·반·번호(골라서 → 학번 10712 모양)와 이름을 받아요.
@@ -43,6 +44,7 @@
   var HUB_URL = 'https://script.google.com/macros/s/AKfycbyIvmwidYjUqyMIx5SdVP4NhY5tsqAhuWOGzOhtRUI4NSYAoQkKMt-6s7DFud7s5aMN/exec';
 
   var script = document.currentScript || document.querySelector('script[data-ws]');
+  if (location.protocol === 'file:' && script && script.hasAttribute('data-skip-file')) return;
   var WS = (script && script.getAttribute('data-ws') || '').trim();
   var TITLE = (script && script.getAttribute('data-title') || document.title || '').trim().slice(0, 60);
   var HUB = (script && script.getAttribute('data-hub')) || HUB_URL;

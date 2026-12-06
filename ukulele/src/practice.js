@@ -381,6 +381,9 @@ export function initPractice({ render, onPhase, onStart, onSessionChange }) {
   }
   playButton.addEventListener('click', () => (playing ? stop() : start()));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  document.addEventListener('classroom:switch', () => {
+    try { localStorage.removeItem(KEY); } catch { /* 저장소를 쓸 수 없는 경우 */ }
+  });
 
   paintSettings();
   return { stop, isPlaying: () => playing, loadSong, clearSongSession, getSongSession };

@@ -22,6 +22,14 @@ const box = $('chords');
 const chordFilters = [...$('chordFilters').querySelectorAll('button')];
 const chordGroups = [...box.querySelectorAll('[data-chord-group]')];
 const viewer = document.querySelector('.viewer');
+const classroom = window.Classroom;
+if (classroom && !classroom.teacher) {
+  const content = document.querySelectorAll('body > header, body > main, body > footer');
+  content.forEach((section) => { section.inert = true; });
+  classroom.ready.then(() => {
+    content.forEach((section) => { section.inert = false; });
+  });
+}
 let current = CHORDS[0];
 let chordFilter = 'basic';
 
@@ -192,6 +200,17 @@ songs = initSongsModule({
     practice.stop();
     silencePreview();
   },
+});
+
+function stopClassroomPlayback() {
+  practice.stop();
+  silencePreview();
+  songs.stopVideo();
+}
+document.addEventListener('classroom:switch', stopClassroomPlayback);
+document.addEventListener('classroom:away', () => {
+  stopClassroomPlayback();
+  if (document.fullscreenElement === viewer) document.exitFullscreen().catch(() => {});
 });
 
 function switchTopMode(nextTopMode) {
