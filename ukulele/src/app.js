@@ -26,6 +26,11 @@ export const CHORDS = [
   { id: 'Cmaj7', name: 'Cmaj7', ko: '다장조 장7화음', frets: [0, 0, 0, 2], fingers: [0, 0, 0, 1], extended: true },
   { id: 'D7', name: 'D7', ko: '라장조 딸림7화음 (네 손가락 운지)', frets: [2, 2, 2, 3], fingers: [1, 2, 3, 4], extended: true },
   { id: 'B7', name: 'B7', ko: '나장조 딸림7화음 (비바레 운지)', frets: [4, 3, 2, 0], fingers: [3, 2, 1, 0], extended: true },
+  { id: 'Am7', name: 'Am7', ko: '가단조 7화음 (개방현)', frets: [0, 0, 0, 0], fingers: [0, 0, 0, 0], extended: true },
+  { id: 'Gsus4', name: 'Gsus4', ko: '사장조 계류4화음', frets: [0, 2, 3, 3], fingers: [0, 1, 2, 3], extended: true },
+  { id: 'F#m', name: 'F♯m', ko: '올림바단조', frets: [2, 1, 2, 0], fingers: [2, 1, 3, 0], extended: true },
+  { id: 'Gm', name: 'Gm', ko: '사단조', frets: [0, 2, 3, 1], fingers: [0, 2, 3, 1], extended: true },
+  { id: 'Csus4', name: 'Csus4', ko: '다장조 계류4화음', frets: [0, 0, 1, 3], fingers: [0, 0, 1, 3], extended: true },
 ];
 // 이전 버전의 직접 만든 진행에 저장된 Fmaj7을 복원할 때만 사용한다.
 export const SAVED_FMAJ7 = { id: 'Fmaj7', name: 'Fmaj7', ko: '바장조 장7화음', frets: [2, 4, 1, 3], fingers: [2, 4, 1, 3] };
@@ -36,6 +41,9 @@ export const BARRE_CHORD_2D = {
   B: { id: 'B', name: 'B', frets: [4, 3, 2, 2], fingers: [3, 2, 1, 1], barre: { fret: 2, from: 2, to: 3 }, note: '검지로 2프렛의 2번·1번 줄을 함께 눌러요.' },
   Bb: { id: 'Bb', name: 'B♭', frets: [3, 2, 1, 1], fingers: [3, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 눌러요.' },
   B7: { id: 'B7', name: 'B7', frets: [2, 3, 2, 2], fingers: [1, 2, 1, 1], barre: { fret: 2, from: 0, to: 3 }, note: '검지로 2프렛의 네 줄을 함께 누른 뒤 중지로 3번 줄의 3프렛을 눌러요.' },
+  Gm7: { id: 'Gm7', name: 'Gm7', frets: [0, 2, 1, 1], fingers: [0, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 }, note: '검지로 1프렛의 2번·1번 줄을 함께 누른 뒤 중지로 3번 줄의 2프렛을 눌러요.' },
+  Gmaj7: { id: 'Gmaj7', name: 'Gmaj7', frets: [0, 2, 2, 2], fingers: [0, 1, 1, 1], barre: { fret: 2, from: 1, to: 3 }, note: '검지로 2프렛의 3~1번 줄을 함께 누르는 부분 바레(또는 세 손가락) 운지예요.' },
+  Cm: { id: 'Cm', name: 'Cm', frets: [0, 3, 3, 3], fingers: [0, 1, 1, 1], barre: { fret: 3, from: 1, to: 3 }, note: '검지(또는 약지)로 3프렛의 3~1번 줄을 함께 누르는 부분 바레 운지예요.' },
 };
 export const STRINGS = [
   { no: 4, ko: '솔', en: 'G', midi: 67 },

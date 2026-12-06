@@ -23,7 +23,7 @@ const videoErrors = {
 };
 
 function normalizeChord(value) {
-  const id = value.normalize('NFKC').replaceAll('♭', 'b').replaceAll('♯', '#');
+  const id = value.normalize('NFKC').replaceAll('♭', 'b').replaceAll('♯', '#').replace(/M7$/, 'maj7');
   return id[0].toUpperCase() + id.slice(1).toLowerCase();
 }
 
@@ -92,7 +92,7 @@ function button(label, action, className) {
 }
 
 function displayChord(id) {
-  return id.replace('b', '♭');
+  return id.replace('b', '♭').replace('#', '♯');
 }
 
 function drawSongChordSvg(svg, chord) {
