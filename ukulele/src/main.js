@@ -22,6 +22,7 @@ const box = $('chords');
 const chordFilters = [...$('chordFilters').querySelectorAll('button')];
 const chordGroups = [...box.querySelectorAll('[data-chord-group]')];
 const viewer = document.querySelector('.viewer');
+const openStringsCue = $('openStringsCue');
 const classroom = window.Classroom;
 if (classroom && !classroom.teacher) {
   const content = document.querySelectorAll('body > header, body > main, body > footer');
@@ -61,6 +62,7 @@ function drawMiniDiagram(chord) {
 
 function render(chord, dur) {
   current = chord;
+  paintOpenStringsCue();
   $('chordName').textContent = chord.name;
   $('chordKo').textContent = chord.ko;
   box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === chord.id)));
@@ -98,6 +100,11 @@ let mode = 'chord';
 let view = 'front';
 let practicePhase = '';
 let songs;
+
+function paintOpenStringsCue() {
+  const text = mode === 'chord' && current.id === 'Am7' ? '왼손으로 줄을 누르지 않아요' : '';
+  if (openStringsCue.textContent !== text) openStringsCue.textContent = text;
+}
 
 function paintBadge() {
   const badge = $('viewBadge');
@@ -238,6 +245,7 @@ function selectSubTab(tab) {
   const nextMode = tab.id === 'chordTab' ? 'chord' : 'practice';
   if (nextMode === mode) return;
   mode = nextMode;
+  paintOpenStringsCue();
   if (mode === 'chord') {
     practice.stop();
     silencePreview();

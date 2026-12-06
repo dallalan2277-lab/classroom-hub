@@ -152,6 +152,39 @@
     font-weight: 700;
   }
   .mode-badge.playing { background: #fff1c8; color: #583909; }
+  .viewer-scene { position: relative; }
+  .open-strings-cue {
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #10594d;
+    color: var(--card);
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .open-strings-cue:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (min-width: 641px) {
+    .viewer-scene:not(:has(.webgl-notice)) .open-strings-cue:not(:empty) {
+      position: absolute;
+      z-index: 1;
+      inset: 62px auto auto 50%;
+      width: max-content;
+      max-width: calc(100% - 24px);
+      margin: 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+  }
   .stage-wrap {
     position: relative;
     --stage-tools-inset: 8px;
@@ -328,6 +361,7 @@
   .legend span { display: inline-flex; align-items: center; gap: 4px; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
   .viewer:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
+  .viewer:fullscreen .viewer-scene { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .viewer:fullscreen .stage-wrap { flex: 1; min-height: 0; }
   .viewer:fullscreen #stage { position: absolute; inset: 0; height: 100%; }
   .viewer-notice { margin: 6px 0 0; color: var(--muted); font-size: .8125rem; }
@@ -1196,46 +1230,49 @@
         <div class="chord-title" aria-live="polite"><b id="chordName">C</b><span id="chordKo">다장조</span></div>
         <span class="mode-badge" id="viewBadge">앞에서 · 왼손 중심</span>
       </div>
-      <div class="stage-wrap">
-        <div id="stage">
-          <div class="loading" id="loading" role="status">손 모양을 불러오는 중…</div>
+      <div class="viewer-scene">
+        <p class="open-strings-cue" id="openStringsCue" role="status"></p>
+        <div class="stage-wrap">
+          <div id="stage">
+            <div class="loading" id="loading" role="status">손 모양을 불러오는 중…</div>
+          </div>
+          <div class="stage-tools left">
+            <button type="button" class="stage-button" id="viewBtn" aria-label="시점 선택 · 앞에서" aria-expanded="false" aria-controls="viewChoices">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4"/></svg>
+              <span id="viewName">앞에서</span>
+              <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </button>
+          </div>
+          <div class="stage-tools right">
+            <button type="button" class="stage-button icon" id="viewerSound" aria-label="코드 소리 듣기" title="코드 소리 듣기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+            </button>
+            <button type="button" class="stage-button icon" id="fullscreen" aria-pressed="false" aria-label="전체화면" title="전체화면">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+            </button>
+            <button type="button" class="stage-button icon" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="보기·연습 설정" title="보기·연습 설정">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2.5-1.9 1-2.4-.8-2 3.5L5 11v2l-1.8 1.8 2 3.5 2.4-.8 1.9 1L10 21h4l.5-2.5 1.9-1 2.4.8 2-3.5L19 13v-2l1.8-1.8-2-3.5-2.4.8-1.9-1L14 3z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="popover" id="viewChoices" role="group" aria-label="보는 방향" hidden>
+            <button type="button" data-view="both" aria-pressed="false">두 손</button>
+            <button type="button" data-view="front" aria-pressed="true">앞에서</button>
+            <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
+            <button type="button" data-view="close" aria-pressed="false">가까이</button>
+          </div>
+          <div class="popover" id="settings" role="group" aria-label="보기·연습 설정" hidden>
+            <label>누르는 자리 번호 보이기 <input type="checkbox" id="markers" checked></label>
+            <label>손 반투명 <input type="checkbox" id="seethrough"></label>
+            <label>코드 소리 함께 듣기 <input type="checkbox" id="optChord" checked></label>
+            <label>똑딱(박자) 소리 <input type="checkbox" id="optClick" checked></label>
+            <label>한 코드를 2마디씩 <input type="checkbox" id="optBars"></label>
+          </div>
+          <figure class="mini-diagram">
+            <figcaption id="miniTitle">C</figcaption>
+            <svg id="miniSvg" viewBox="0 0 60 65" role="img" aria-label="C 코드표"></svg>
+          </figure>
+          <p class="stage-hint">끌어서 돌리기 · 휠로 확대</p>
         </div>
-        <div class="stage-tools left">
-          <button type="button" class="stage-button" id="viewBtn" aria-label="시점 선택 · 앞에서" aria-expanded="false" aria-controls="viewChoices">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-4v12l-6-4"/></svg>
-            <span id="viewName">앞에서</span>
-            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-          </button>
-        </div>
-        <div class="stage-tools right">
-          <button type="button" class="stage-button icon" id="viewerSound" aria-label="코드 소리 듣기" title="코드 소리 듣기">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
-          </button>
-          <button type="button" class="stage-button icon" id="fullscreen" aria-pressed="false" aria-label="전체화면" title="전체화면">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
-          </button>
-          <button type="button" class="stage-button icon" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="보기·연습 설정" title="보기·연습 설정">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.5 2.5-1.9 1-2.4-.8-2 3.5L5 11v2l-1.8 1.8 2 3.5 2.4-.8 1.9 1L10 21h4l.5-2.5 1.9-1 2.4.8 2-3.5L19 13v-2l1.8-1.8-2-3.5-2.4.8-1.9-1L14 3z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </div>
-        <div class="popover" id="viewChoices" role="group" aria-label="보는 방향" hidden>
-          <button type="button" data-view="both" aria-pressed="false">두 손</button>
-          <button type="button" data-view="front" aria-pressed="true">앞에서</button>
-          <button type="button" data-view="player" aria-pressed="false">내 눈으로</button>
-          <button type="button" data-view="close" aria-pressed="false">가까이</button>
-        </div>
-        <div class="popover" id="settings" role="group" aria-label="보기·연습 설정" hidden>
-          <label>누르는 자리 번호 보이기 <input type="checkbox" id="markers" checked></label>
-          <label>손 반투명 <input type="checkbox" id="seethrough"></label>
-          <label>코드 소리 함께 듣기 <input type="checkbox" id="optChord" checked></label>
-          <label>똑딱(박자) 소리 <input type="checkbox" id="optClick" checked></label>
-          <label>한 코드를 2마디씩 <input type="checkbox" id="optBars"></label>
-        </div>
-        <figure class="mini-diagram">
-          <figcaption id="miniTitle">C</figcaption>
-          <svg id="miniSvg" viewBox="0 0 60 65" role="img" aria-label="C 코드표"></svg>
-        </figure>
-        <p class="stage-hint">끌어서 돌리기 · 휠로 확대</p>
       </div>
       <p class="viewer-notice" id="viewerNotice" role="status" hidden></p>
       <div class="legend" aria-label="손가락 번호">
