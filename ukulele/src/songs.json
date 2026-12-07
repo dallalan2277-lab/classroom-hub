@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "2.0.0",
-    "generatedAt": "2026-12-06",
+    "version": "2.1.0",
+    "generatedAt": "2026-12-07",
     "sourceVerifiedFile": "p2-verified-ko-videos.json",
     "qaVerifiedVideoIds": [
       "6ZxWNCQxPLg"
@@ -9,40 +9,40 @@
     "verifiedAt": "2026-12-06T02:55:18.025Z",
     "languagePolicy": "ko-only",
     "difficultyPolicy": "chord_count_simple",
-    "totalVerifiedPoolCount": 38,
-    "catalogCount": 35,
-    "songCount": 26,
-    "techniqueTabCount": 9,
+    "totalVerifiedPoolCount": 40,
+    "catalogCount": 37,
+    "songCount": 27,
+    "techniqueTabCount": 10,
     "reservePoolCount": 3,
     "uniqueChannelCount": 12,
     "countsByCategory": {
-      "song": 26,
-      "technique_tab": 9
+      "song": 27,
+      "technique_tab": 10
     },
     "countsByLevel": {
-      "beginner": 8,
+      "beginner": 9,
       "intermediate": 10,
       "advanced": 8,
-      "special": 9
+      "special": 10
     },
     "countsByGenre": {
-      "입문·동요·포크": 3,
+      "입문·동요·포크": 4,
       "한국 가요·인디": 20,
       "영화·애니 OST": 3,
-      "주법 강습": 7,
+      "주법 강습": 8,
       "타브·멜로디": 2
     },
     "confirmedFilterChords": [
       {
         "chord": "C",
-        "count": 21,
+        "count": 23,
         "isBase3d": true,
         "isPhase2NonBarre3d": false,
         "isBarre": false
       },
       {
         "chord": "F",
-        "count": 17,
+        "count": 19,
         "isBase3d": true,
         "isPhase2NonBarre3d": false,
         "isBarre": false
@@ -70,7 +70,7 @@
       },
       {
         "chord": "G7",
-        "count": 12,
+        "count": 13,
         "isBase3d": true,
         "isPhase2NonBarre3d": false,
         "isBarre": false
@@ -580,7 +580,7 @@
       "beginner": {
         "label": "초급",
         "rule": "확인된 코드 수 4개 이하 (1~4코드)",
-        "count": 8
+        "count": 9
       },
       "intermediate": {
         "label": "중급",
@@ -595,7 +595,7 @@
       "special": {
         "label": "주법·타브 특강",
         "rule": "바레코드·주법·타브(멜로디) 강좌 별도 묶음",
-        "count": 9
+        "count": 10
       }
     }
   },
@@ -678,6 +678,122 @@
         "fallbackGuide": "교실 네트워크에서 영상 재생이 막히면 \"YouTube에서 직접 열기\" 또는 C코드 반복 박자 연습으로 진행하세요."
       },
       "searchText": "gom-se-mari 곰 세 마리 한국 동요 써니쌤 입문·동요·포크 song beginner 초급 1코드 C 스트럼 화살표 미표기 (4/4박자 MR 반주 악보)"
+    },
+    {
+      "id": "olchaengi-wa-gaeguri",
+      "candidateId": "teacher-add-05",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "올챙이와 개구리",
+      "artistOrOrigin": "한국 동요",
+      "genre": "입문·동요·포크",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "F·C 2코드 칼립소 반주",
+      "chordCount": 2,
+      "chordCountEvidence": "영상 화면(00:00 코드표 F·C, 악보 4줄 모두 F와 C로만 진행) 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "F",
+        "C"
+      ],
+      "base3dChords": [
+        "F",
+        "C"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "F",
+        "C"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "칼립소 리듬 (4/4박자)",
+      "strumEvidence": "설명란 챕터('00:36 칼립소리듬 안내') 및 영상 악보(4/4박자) 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "tBzvKKMIXaY",
+        "url": "https://www.youtube.com/watch?v=tBzvKKMIXaY",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/tBzvKKMIXaY",
+        "thumbnailUrl": "https://i.ytimg.com/vi/tBzvKKMIXaY/hqdefault.jpg",
+        "title": "올챙이와 개구리(동요) 우쿨렐레 쉬운곡 초보 코드 악보 연주 영상",
+        "channel": "하루 한 장 우쿨렐레",
+        "durationSeconds": 98,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-07T12:00:00.000Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "곡 소개"
+          },
+          {
+            "sec": 7,
+            "time": "00:07",
+            "label": "코드 연습(2회씩)"
+          },
+          {
+            "sec": 36,
+            "time": "00:36",
+            "label": "칼립소 리듬 안내"
+          },
+          {
+            "sec": 42,
+            "time": "00:42",
+            "label": "노래 연습"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": true,
+        "prepMode": "progression",
+        "progression": [
+          "F",
+          "C",
+          "F",
+          "C"
+        ],
+        "warmupPatternId": "calypso",
+        "barsPerChord": 1,
+        "note": "칼립소 리듬으로 F와 C를 한 마디씩 바꿔 쳐 보세요. 2·4줄 끝 '개구리 됐네'는 C와 F를 반 마디씩 쳐요.",
+        "displayProgressions": [
+          {
+            "label": "1·3줄",
+            "chords": [
+              "F",
+              "C",
+              "F",
+              "C"
+            ],
+            "meta": "각 1마디"
+          },
+          {
+            "label": "2·4줄",
+            "chords": [
+              "F",
+              "C",
+              "F",
+              "C/F"
+            ],
+            "meta": "마지막 마디는 반 마디씩"
+          }
+        ]
+      },
+      "studentGuide": {
+        "honestNotice": "F와 C 두 코드만 쓰는 쉬운 동요예요. 두 코드 모두 3D 손 모양을 지원해요.",
+        "firstStep": "우측에서 F·C 운지를 익히고 00:07 코드 연습을 따라 한 뒤, \"코드 진행 연습 열기\"로 칼립소 리듬에 맞춰 바꿔 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "olchaengi-wa-gaeguri 올챙이와 개구리 한국 동요 하루 한 장 우쿨렐레 입문·동요·포크 song beginner 초급 2코드 F C 칼립소 리듬 (4/4박자)"
     },
     {
       "id": "kokkiri-ajeossi",
@@ -3860,6 +3976,98 @@
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고 박자 연습기의 칼립소(헛치기 소리 켜기)를 활용해 보세요."
       },
       "searchText": "calypso-cutting 칼립소 주법과 컷팅 기초 SilverStarDaddy 은별아빠 주법 강습 technique_tab special 주법·타브 특강 칼립소 주법, 컷팅 주법 표준 high-g"
+    },
+    {
+      "id": "cut-strum-tomato",
+      "candidateId": "teacher-add-06",
+      "category": "technique_tab",
+      "level": "special",
+      "levelLabel": "주법·타브 특강",
+      "levelBadge": "특강 · 주법/타브",
+      "songTitle": "컷 주법 익히기 (멋쟁이 토마토)",
+      "artistOrOrigin": "하루 한 장 우쿨렐레 (주법 강좌)",
+      "genre": "주법 강습",
+      "videoType": "technique",
+      "language": "ko",
+      "arrangementName": "컷 주법 설명·연습 + 멋쟁이 토마토 노래하며 컷 연습",
+      "chordCount": null,
+      "chordCountEvidence": "영상 화면(멋쟁이 토마토 악보 위 코드표 C·G7·F) 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "base3dChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "컷 주법 (4/4박자)",
+      "strumEvidence": "제목('컷 주법 익히기') 및 설명란 챕터('00:09 컷주법 설명', '01:40 컷주법 연습', '03:34 멋쟁이 토마토 노래 부르며 컷연습') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "9RQoVFN_a2s",
+        "url": "https://www.youtube.com/watch?v=9RQoVFN_a2s",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/9RQoVFN_a2s",
+        "thumbnailUrl": "https://i.ytimg.com/vi/9RQoVFN_a2s/hqdefault.jpg",
+        "title": "컷 주법 익히기(멋쟁이 토마토를 예시로)",
+        "channel": "하루 한 장 우쿨렐레",
+        "durationSeconds": 266,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-07T12:00:00.000Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "컷주법 안내"
+          },
+          {
+            "sec": 9,
+            "time": "00:09",
+            "label": "컷주법 설명"
+          },
+          {
+            "sec": 100,
+            "time": "01:40",
+            "label": "컷주법 연습"
+          },
+          {
+            "sec": 214,
+            "time": "03:34",
+            "label": "멋쟁이 토마토 노래 부르며 컷연습"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "technique_video",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "00:09 설명을 보고 컷 동작을 익힌 뒤, 03:34부터 멋쟁이 토마토를 부르며 C·G7·F에 컷을 넣어 쳐 보세요."
+      },
+      "studentGuide": {
+        "honestNotice": "줄 소리를 짧게 끊는 '컷' 주법을 배우는 특강이에요. 연습곡 멋쟁이 토마토는 C·G7·F 세 코드로 쳐요.",
+        "firstStep": "00:09 컷주법 설명을 보고 01:40 연습 구간을 따라 한 뒤, 03:34부터 노래를 부르며 컷을 넣어 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "cut-strum-tomato 컷 주법 익히기 (멋쟁이 토마토) 하루 한 장 우쿨렐레 (주법 강좌) 하루 한 장 우쿨렐레 주법 강습 technique_tab special 주법·타브 특강 C G7 F 컷 주법 (4/4박자) 표준 high-g"
     },
     {
       "id": "cutting-mute-master",
