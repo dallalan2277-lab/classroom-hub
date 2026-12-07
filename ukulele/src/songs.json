@@ -11,25 +11,25 @@
     "difficultyPolicy": "chord_count_simple",
     "totalVerifiedPoolCount": 40,
     "catalogCount": 37,
-    "songCount": 27,
-    "techniqueTabCount": 10,
+    "songCount": 28,
+    "techniqueTabCount": 9,
     "reservePoolCount": 3,
     "uniqueChannelCount": 12,
     "countsByCategory": {
-      "song": 27,
-      "technique_tab": 10
+      "song": 28,
+      "technique_tab": 9
     },
     "countsByLevel": {
-      "beginner": 9,
+      "beginner": 10,
       "intermediate": 10,
       "advanced": 8,
-      "special": 10
+      "special": 9
     },
     "countsByGenre": {
-      "입문·동요·포크": 4,
+      "입문·동요·포크": 5,
       "한국 가요·인디": 20,
       "영화·애니 OST": 3,
-      "주법 강습": 8,
+      "주법 강습": 7,
       "타브·멜로디": 2
     },
     "confirmedFilterChords": [
@@ -580,7 +580,7 @@
       "beginner": {
         "label": "초급",
         "rule": "확인된 코드 수 4개 이하 (1~4코드)",
-        "count": 9
+        "count": 10
       },
       "intermediate": {
         "label": "중급",
@@ -595,7 +595,7 @@
       "special": {
         "label": "주법·타브 특강",
         "rule": "바레코드·주법·타브(멜로디) 강좌 별도 묶음",
-        "count": 10
+        "count": 9
       }
     }
   },
@@ -884,6 +884,110 @@
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
       },
       "searchText": "kokkiri-ajeossi 코끼리 아저씨 동요 밝을명 하늘향기 K-SingAlong Ukulele Score 입문·동요·포크 song beginner 초급 3코드 G D7 C 2/4박자 · 140 BPM 스윙 (단선율 타브·MIDI 반주)"
+    },
+    {
+      "id": "meotjaengi-tomato",
+      "candidateId": "teacher-add-06",
+      "category": "song",
+      "level": "beginner",
+      "levelLabel": "초급",
+      "levelBadge": "초급 · 코드 4개 이하",
+      "songTitle": "멋쟁이 토마토",
+      "artistOrOrigin": "한국 동요",
+      "genre": "입문·동요·포크",
+      "videoType": "tutorial",
+      "language": "ko",
+      "arrangementName": "C·G7·F 3코드 · 컷 주법 반주",
+      "chordCount": 3,
+      "chordCountEvidence": "영상 화면(03:34 멋쟁이 토마토 악보 위 코드표 C·G7·F) 확인",
+      "chordsStatus": "confirmed",
+      "confirmedChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "base3dChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "phase2NonBarre3dChords": [],
+      "supported3dChords": [
+        "C",
+        "G7",
+        "F"
+      ],
+      "barreChords": [],
+      "barreGuideVideoId": null,
+      "strum": "컷 주법 (4/4박자)",
+      "strumEvidence": "제목('컷 주법 익히기') 및 설명란 챕터('00:09 컷주법 설명', '01:40 컷주법 연습', '03:34 멋쟁이 토마토 노래 부르며 컷연습') 확인",
+      "tuning": {
+        "isLowG": false,
+        "label": "표준 High-G (G-C-E-A)",
+        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
+      },
+      "capo": null,
+      "bpm": null,
+      "video": {
+        "videoId": "9RQoVFN_a2s",
+        "url": "https://www.youtube.com/watch?v=9RQoVFN_a2s",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/9RQoVFN_a2s",
+        "thumbnailUrl": "https://i.ytimg.com/vi/9RQoVFN_a2s/hqdefault.jpg",
+        "title": "컷 주법 익히기(멋쟁이 토마토를 예시로)",
+        "channel": "하루 한 장 우쿨렐레",
+        "durationSeconds": 266,
+        "status": "embeddable_verified",
+        "embeddable": true,
+        "verifiedAt": "2026-12-07T12:00:00.000Z",
+        "chapters": [
+          {
+            "sec": 0,
+            "time": "00:00",
+            "label": "컷주법 안내"
+          },
+          {
+            "sec": 9,
+            "time": "00:09",
+            "label": "컷주법 설명"
+          },
+          {
+            "sec": 100,
+            "time": "01:40",
+            "label": "컷주법 연습"
+          },
+          {
+            "sec": 214,
+            "time": "03:34",
+            "label": "멋쟁이 토마토 노래 부르며 컷연습"
+          }
+        ]
+      },
+      "practiceLink": {
+        "canLoadIntoPractice": false,
+        "prepMode": "chords_only",
+        "progression": null,
+        "warmupPatternId": null,
+        "barsPerChord": null,
+        "note": "00:09 컷 주법 설명을 먼저 보고, 03:34부터 노래를 부르며 C·G7·F에 컷을 넣어 쳐 보세요.",
+        "displayProgressions": [
+          {
+            "label": "첫 줄",
+            "chords": [
+              "C",
+              "G7",
+              "G7",
+              "C"
+            ],
+            "meta": "울퉁불퉁 멋진 몸매에 / 빠알간 옷을 입고"
+          }
+        ]
+      },
+      "studentGuide": {
+        "honestNotice": "C·G7·F 세 코드로 치는 쉬운 동요예요. 줄 소리를 짧게 끊는 '컷' 주법도 함께 배워요. 세 코드 모두 3D 손 모양을 지원해요.",
+        "firstStep": "우측에서 C·G7·F 운지를 익히고 00:09 컷 주법 설명과 01:40 연습을 따라 한 뒤, 03:34부터 노래를 부르며 컷을 넣어 쳐 보세요.",
+        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
+      },
+      "searchText": "meotjaengi-tomato 멋쟁이 토마토 한국 동요 하루 한 장 우쿨렐레 입문·동요·포크 song beginner 초급 3코드 C G7 F 컷 주법 (4/4박자)"
     },
     {
       "id": "yeohaengeul-tteonayo",
@@ -3976,98 +4080,6 @@
         "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 누르고 박자 연습기의 칼립소(헛치기 소리 켜기)를 활용해 보세요."
       },
       "searchText": "calypso-cutting 칼립소 주법과 컷팅 기초 SilverStarDaddy 은별아빠 주법 강습 technique_tab special 주법·타브 특강 칼립소 주법, 컷팅 주법 표준 high-g"
-    },
-    {
-      "id": "cut-strum-tomato",
-      "candidateId": "teacher-add-06",
-      "category": "technique_tab",
-      "level": "special",
-      "levelLabel": "주법·타브 특강",
-      "levelBadge": "특강 · 주법/타브",
-      "songTitle": "컷 주법 익히기 (멋쟁이 토마토)",
-      "artistOrOrigin": "하루 한 장 우쿨렐레 (주법 강좌)",
-      "genre": "주법 강습",
-      "videoType": "technique",
-      "language": "ko",
-      "arrangementName": "컷 주법 설명·연습 + 멋쟁이 토마토 노래하며 컷 연습",
-      "chordCount": null,
-      "chordCountEvidence": "영상 화면(멋쟁이 토마토 악보 위 코드표 C·G7·F) 확인",
-      "chordsStatus": "confirmed",
-      "confirmedChords": [
-        "C",
-        "G7",
-        "F"
-      ],
-      "base3dChords": [
-        "C",
-        "G7",
-        "F"
-      ],
-      "phase2NonBarre3dChords": [],
-      "supported3dChords": [
-        "C",
-        "G7",
-        "F"
-      ],
-      "barreChords": [],
-      "barreGuideVideoId": null,
-      "strum": "컷 주법 (4/4박자)",
-      "strumEvidence": "제목('컷 주법 익히기') 및 설명란 챕터('00:09 컷주법 설명', '01:40 컷주법 연습', '03:34 멋쟁이 토마토 노래 부르며 컷연습') 확인",
-      "tuning": {
-        "isLowG": false,
-        "label": "표준 High-G (G-C-E-A)",
-        "evidence": "설명란에 별도 튜닝 표기 없음 (표준 High-G 기준)"
-      },
-      "capo": null,
-      "bpm": null,
-      "video": {
-        "videoId": "9RQoVFN_a2s",
-        "url": "https://www.youtube.com/watch?v=9RQoVFN_a2s",
-        "embedUrl": "https://www.youtube-nocookie.com/embed/9RQoVFN_a2s",
-        "thumbnailUrl": "https://i.ytimg.com/vi/9RQoVFN_a2s/hqdefault.jpg",
-        "title": "컷 주법 익히기(멋쟁이 토마토를 예시로)",
-        "channel": "하루 한 장 우쿨렐레",
-        "durationSeconds": 266,
-        "status": "embeddable_verified",
-        "embeddable": true,
-        "verifiedAt": "2026-12-07T12:00:00.000Z",
-        "chapters": [
-          {
-            "sec": 0,
-            "time": "00:00",
-            "label": "컷주법 안내"
-          },
-          {
-            "sec": 9,
-            "time": "00:09",
-            "label": "컷주법 설명"
-          },
-          {
-            "sec": 100,
-            "time": "01:40",
-            "label": "컷주법 연습"
-          },
-          {
-            "sec": 214,
-            "time": "03:34",
-            "label": "멋쟁이 토마토 노래 부르며 컷연습"
-          }
-        ]
-      },
-      "practiceLink": {
-        "canLoadIntoPractice": false,
-        "prepMode": "technique_video",
-        "progression": null,
-        "warmupPatternId": null,
-        "barsPerChord": null,
-        "note": "00:09 설명을 보고 컷 동작을 익힌 뒤, 03:34부터 멋쟁이 토마토를 부르며 C·G7·F에 컷을 넣어 쳐 보세요."
-      },
-      "studentGuide": {
-        "honestNotice": "줄 소리를 짧게 끊는 '컷' 주법을 배우는 특강이에요. 연습곡 멋쟁이 토마토는 C·G7·F 세 코드로 쳐요.",
-        "firstStep": "00:09 컷주법 설명을 보고 01:40 연습 구간을 따라 한 뒤, 03:34부터 노래를 부르며 컷을 넣어 보세요.",
-        "fallbackGuide": "영상이 열리지 않으면 \"YouTube에서 직접 열기\"를 이용해 주세요."
-      },
-      "searchText": "cut-strum-tomato 컷 주법 익히기 (멋쟁이 토마토) 하루 한 장 우쿨렐레 (주법 강좌) 하루 한 장 우쿨렐레 주법 강습 technique_tab special 주법·타브 특강 C G7 F 컷 주법 (4/4박자) 표준 high-g"
     },
     {
       "id": "cutting-mute-master",
