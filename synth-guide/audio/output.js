@@ -41,6 +41,10 @@ export class AudioEngine {
   constructor(voiceMessage, masterMessage) {
     this.voiceMessage = voiceMessage;
     this.masterMessage = masterMessage;
+    this.reference = null;      // the reference buffer that is playing, if any
+    this._cut = null;           // a cutLive() that has not finished yet
+    this._cutToken = 0;         // raised by silence() and by every cutLive()
+    this._live = false;         // true between enable() and silence()
   }
   async start() {
     if (!this.context) this.context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
@@ -81,8 +85,11 @@ export class AudioEngine {
     voice.connect(room, wetOutput).connect(wet).connect(master);
     voice.connect(master, drumOutput);
     master.connect(output).connect(meter).connect(context.destination);
-    this.graph = { ...graph, meter, output };
+    this.graph = { ...graph, meter, output, dry, room };
   }
+  // The analyser sits after the limiter, so it shows the live voice and a
+  // reference buffer alike.
+  get analyser() { return this.graph?.meter ?? null; }
   send(message) { this.graph?.toVoice(message); }
   capture(message) { this.graph?.toMaster(message); }
   keepRecordingClock(running) {
@@ -105,13 +112,128 @@ export class AudioEngine {
     if (this.graph) {
       this.capture({ type: 'mute', value: false });
       this.graph.output.gain.setValueAtTime(1, this.context.currentTime);
+      this._live = true;
     }
   }
   silence() {
     if (!this.graph) return;
-    this.graph.output.gain.setValueAtTime(0, this.context.currentTime);
+    const now = this.context.currentTime, gain = this.graph.output.gain;
+    // A cutLive() that is still waiting must not bring the output back.
+    this._cutToken++;
+    this._live = false;
+    this._endCut(false);
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(0, now);
     this.send({ type: 'silence' });
     this.capture({ type: 'mute', value: true });
+    this.stopReference(0);
+  }
+
+  // Plays a rendered buffer through the path of the live voice: dry and room
+  // into the limiter. Returns the context time at which it starts, or null
+  // when there is no graph yet. onended(stopped) is called once: false when
+  // the buffer ran to its end, true when stopReference() or silence() cut it.
+  playReference(samples, sampleRate, { gain = 1, onended } = {}) {
+    if (!this.graph || !this.context || !samples?.length) return null;
+    this.stopReference();
+    const context = this.context, fade = 0.004;
+    const start = context.currentTime + 0.012;
+    const end = start + samples.length / sampleRate;
+    const buffer = context.createBuffer(1, samples.length, sampleRate);
+    buffer.getChannelData(0).set(samples);
+    const source = context.createBufferSource();
+    const level = context.createGain();
+    source.buffer = buffer;
+    level.gain.value = 0;
+    level.gain.setValueAtTime(0, start);
+    level.gain.linearRampToValueAtTime(gain, start + fade);
+    // A render that is cut before its release has died away ends without a click.
+    const out = Math.min(0.03, (end - start) / 4);
+    if (end - out > start + fade) {
+      level.gain.setValueAtTime(gain, end - out);
+      level.gain.linearRampToValueAtTime(0, end);
+    }
+    source.connect(level);
+    level.connect(this.graph.dry);
+    level.connect(this.graph.room);
+    const reference = this.reference = { source, level, onended };
+    source.onended = () => {
+      level.disconnect();
+      if (this.reference !== reference) return;
+      this.reference = null;
+      onended?.(false);
+    };
+    source.start(start);
+    return start;
+  }
+  stopReference(fade = 0.004) {
+    const reference = this.reference;
+    if (!reference) return;
+    this.reference = null;
+    const { source, level, onended } = reference;
+    const now = this.context.currentTime, held = level.gain.value;
+    level.gain.cancelScheduledValues(now);
+    if (fade > 0) {
+      level.gain.setValueAtTime(held, now);
+      level.gain.linearRampToValueAtTime(0, now + fade);
+      source.onended = () => level.disconnect();
+      try { source.stop(now + fade + 0.002); } catch { level.disconnect(); }
+    } else {
+      level.gain.setValueAtTime(0, now);
+      source.onended = null;
+      try { source.stop(); } catch { /* never started */ }
+      level.disconnect();
+    }
+    onended?.(true);
+  }
+
+  // Empties the live voice without a click, so the next note or reference
+  // buffer starts from silence: the output falls to zero over `fade` seconds,
+  // the voice is reset (envelopes at zero, no release left), and `gap`
+  // seconds later the output returns over 4 ms. This also ends a running
+  // sequence inside the voice renderer, as every 'silence' message does.
+  // Resolves true once the output is back, false when silence() or a newer
+  // cutLive() took over meanwhile, or when the engine is not enabled.
+  cutLive(fade = 0.004, gap = 0.012) {
+    if (!this.graph || !this._live) return Promise.resolve(false);
+    this._endCut(false);
+    const token = ++this._cutToken;
+    const context = this.context, gain = this.graph.output.gain;
+    const rise = 0.004;
+    const now = context.currentTime, held = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(held, now);
+    if (fade > 0) gain.linearRampToValueAtTime(0, now + fade);
+    else gain.setValueAtTime(0, now);
+    // The script processor path holds two 1024-frame blocks of old sound.
+    if (this.graph.mode === 'fallback') gap = Math.max(gap, 4 * 1024 / context.sampleRate);
+    return new Promise(resolve => {
+      const cut = this._cut = { resolve, timer: 0 };
+      const wait = (seconds, next) => { cut.timer = setTimeout(next, Math.max(0, seconds * 1000)); };
+      let tries = 0;
+      const reset = () => {
+        if (this._cut !== cut || token !== this._cutToken) return;
+        const left = now + fade - context.currentTime;
+        if (left > 0 && context.state === 'running' && tries++ < 20) return wait(left + 0.001, reset);
+        this.send({ type: 'silence' });
+        // Counted from the reset itself, so a late timer cannot let the last
+        // block of the old sound through.
+        const back = Math.max(now + fade + gap, context.currentTime + gap * 0.75);
+        gain.setValueAtTime(0, back);
+        gain.linearRampToValueAtTime(1, back + rise);
+        wait(back + rise - context.currentTime, () => {
+          if (this._cut === cut && token === this._cutToken) this._endCut(true);
+        });
+      };
+      wait(fade + 0.001, reset);
+    });
+  }
+  _endCut(done) {
+    const cut = this._cut;
+    if (!cut) return;
+    this._cut = null;
+    clearTimeout(cut.timer);
+    cut.resolve(done);
   }
 }
 

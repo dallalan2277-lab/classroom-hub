@@ -1,5 +1,6 @@
 import { defaults, denormalize, formatValue, normalize, clamp, parameters } from '../audio/parameters.js';
 import { filterMagnitude, lfoValue, pulseDuty } from '../audio/synth-dsp.js';
+import { HELP_LINKS } from '../learn/curriculum.js';
 
 const osc = 'oscillator_';
 const amp = 'amplitude_envelope_';
@@ -196,6 +197,18 @@ function openHelp(button, title, english, description) {
   document.getElementById('help-title').textContent = title;
   document.getElementById('help-english').textContent = english;
   document.getElementById('help-description').textContent = description;
+  const future = dialog.querySelector('.future');
+  const step = HELP_LINKS[button.closest('.panel')?.id.slice(6)];
+  if (future) {
+    future.hidden = !step;
+    if (step && document.body.dataset.mode === 'learn') future.textContent = '지금 단계에서 해 보고 있어요';
+    else if (step) {
+      const link = document.createElement('a');
+      link.href = '#/ko/learn/' + step;
+      link.textContent = '소리 실험실에서 직접 해 보기 →';
+      future.replaceChildren(link);
+    }
+  }
   if (!dialog.open) dialog.show();
   const box = button.getBoundingClientRect();
   const width = dialog.offsetWidth;

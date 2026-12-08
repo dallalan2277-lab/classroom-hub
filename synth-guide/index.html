@@ -7,6 +7,7 @@
   <title>자유 연주 공간 · 신디사이저 교실</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="learn/learn.css">
   <script src="../classroom.js" data-ws="synth-guide" data-title="신디사이저 교실"></script>
   <script src="../qr-dock.js" data-mode="attach" data-theme="light" data-title="신디사이저 교실" data-image="student-qr.png" defer></script>
   <script src="app/main.js" type="module"></script>
@@ -17,6 +18,7 @@
       <button id="menu-button" class="icon-button menu-toggle" type="button" aria-label="목차 열기" aria-haspopup="dialog" aria-controls="contents"><span aria-hidden="true"></span></button>
       <a class="collection" href="../">← 학습지 모음</a>
       <span class="site-name">신디사이저 교실</span>
+      <nav class="mode-switch" aria-label="화면 전환"><a href="#/ko/learn">소리 실험실</a><a href="#/ko/playground" aria-current="page">자유 연주</a></nav>
       <button type="button" id="student-qr" data-action="class-qr" class="qr-button">학생 QR</button>
     </div>
   </header>
@@ -26,18 +28,31 @@
       <p id="app-status" role="status">연주를 시작하려면 먼저 학생 정보를 확인해요.</p>
       <div id="session-state"></div>
     </div>
+    <section id="learn" class="learn-dock" aria-labelledby="learn-title" hidden></section>
     <div id="board" class="board" aria-label="신디사이저 조작판"></div>
   </main>
   <dialog id="contents" aria-labelledby="contents-title">
     <div class="drawer-head"><h2 id="contents-title">수업 목차</h2><button type="button" id="contents-close" aria-label="목차 닫기">×</button></div>
     <nav aria-label="수업 목차">
-      <a href="#/ko/playground" aria-current="page">자유 연주 공간</a>
-      <p>2차 수업에서 만나요</p>
-      <ol>
-        <li>신디사이저 첫 만남</li><li>소리의 높이와 크기</li><li>음색을 만드는 손잡이</li>
-        <li>시간에 따라 달라지는 소리</li><li>반복되는 움직임</li><li>파형과 펄스 폭</li>
-        <li>필터로 소리 깎기</li><li>나만의 소리 만들기</li><li>더 넓은 소리 탐구</li>
+      <a href="#/ko/playground" data-mode-link="playground" aria-current="page">자유 연주 공간</a>
+      <p>1차시 소리 실험실</p>
+      <ol class="toc-steps">
+        <li data-step="a01"><a href="#/ko/learn/a01"><span class="toc-no">01</span><span class="toc-name">한 기계, 세 소리</span></a></li>
+        <li data-step="a02"><a href="#/ko/learn/a02"><span class="toc-no">02</span><span class="toc-name">재료</span></a></li>
+        <li data-step="a03"><a href="#/ko/learn/a03"><span class="toc-no">03</span><span class="toc-name">깎기</span></a></li>
+        <li data-step="a04"><a href="#/ko/learn/a04"><span class="toc-no">04</span><span class="toc-name">모양</span></a></li>
+        <li data-step="a05"><a href="#/ko/learn/a05"><span class="toc-no">05</span><span class="toc-name">움직임</span></a></li>
+        <li data-step="a06"><a href="#/ko/learn/a06"><span class="toc-no">06</span><span class="toc-name">목표 소리</span></a></li>
+        <li data-step="a07"><a href="#/ko/learn/a07"><span class="toc-no">07</span><span class="toc-name">지도 완성</span></a></li>
       </ol>
+      <p class="toc-sub">더 해 보기</p>
+      <ol class="toc-steps">
+        <li data-step="r1"><a href="#/ko/learn/r1"><span class="toc-no">R1</span><span class="toc-name">8비트 게임</span></a></li>
+        <li data-step="r2"><a href="#/ko/learn/r2"><span class="toc-no">R2</span><span class="toc-name">SF 레이저</span></a></li>
+        <li data-step="r3"><a href="#/ko/learn/r3"><span class="toc-no">R3</span><span class="toc-name">파도</span></a></li>
+        <li data-step="r4"><a href="#/ko/learn/r4"><span class="toc-no">R4</span><span class="toc-name">옛날 컴퓨터</span></a></li>
+      </ol>
+      <p>다음 수업에서 더 많은 소리를 만들어요</p>
     </nav>
   </dialog>
   <dialog id="help" aria-labelledby="help-title" aria-describedby="help-description">

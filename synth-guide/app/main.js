@@ -5,6 +5,7 @@ import { patterns, presets, xyValue } from './library.js';
 import * as storage from './storage.js';
 import { closeHelp, drawGraphs, makeBoard, playPath } from '../ui/panels.js';
 import { noteLabel, useKeyboard } from '../ui/keyboard.js';
+import { createLearn } from '../learn/controller.js';
 
 const $ = id => document.getElementById(id);
 const board = $('board'), status = $('app-status'), contents = $('contents');
@@ -15,6 +16,8 @@ let focusedXY = false, xyPointer = null, live = null, graphFrame = 0;
 let sequence = null, generation = 0, pendingSequence = false, clockFrame = 0;
 let capture = null, pendingRecord = false, recordId = 0, lastURL = '', listening;
 let currentNote = null, lastXYNote = null;
+// 소리 실험실(#/ko/learn)에 있는 동안 state는 실험실 세션이고, 자유 연주 상태는 freeState에 그대로 보관한다.
+let learn = null, freeState = null, freeShowCustom = false;
 // Shown as '사용자 지정' only when the student picked it or it came back after a reload.
 // While editing, the menu keeps the name of the preset being changed.
 let showCustom = false;
@@ -47,8 +50,11 @@ function refreshAccess() {
   const chip = document.querySelector('body > .cr-chip');
   if (chip) $('session-state').append(chip);
   board.inert = !allow();
+  const dock = $('learn');
+  if (dock) dock.inert = board.inert;
   if (switching) return;
   if (!ready) status.textContent = '연주를 시작하려면 먼저 학생 정보를 확인해요.';
+  else if (learn?.active) status.textContent = learn.status();
   else if (engine.context && engine.context.state === 'running') status.textContent = '건반과 XY 패드로 연주하면서 소리를 바꿔 보세요.';
   else status.textContent = 'XY 패드를 누르거나 키보드로 첫 음을 연주해 보세요.';
 }
@@ -113,8 +119,10 @@ function updateTelemetry(data) {
     pad.classList.toggle('playing', data.note !== null || xyPointer !== null || focusedXY);
   }
   redraw();
+  learn?.telemetry(data);
 }
 function save() {
+  if (learn?.active) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = 0;
@@ -205,6 +213,7 @@ function edit(values) {
 // A slider moved by hand (drag, click, keys, double-click) leaves the XY pad,
 // so a later pad touch cannot overwrite what the student set.
 function setControl(id,value) {
+  if (learn?.active) return learn.setControl(id, value);
   const { x, y } = activeMapping();
   if ([...x, ...y].some(([mapped]) => mapped === id)) {
     state.unmapped = [...state.unmapped, id];
@@ -495,6 +504,7 @@ function stopAll() {
   stopSequence();
   stopRecord(false);
   pausePreview();
+  learn?.stop();
   engine.silence();
   $('note').textContent = '—';
   currentNote = null;
@@ -507,7 +517,9 @@ document.addEventListener('classroom:switch', () => {
   clearTimeout(saveTimer);
   saveTimer = 0;
   storage.clear();
-  state = storage.initial();
+  learn?.clear();
+  if (freeState) { freeState = storage.initial(); freeShowCustom = false; }
+  else state = storage.initial();
   keyboard.reset();
   patternMenu.selectedIndex = 0;
   showTempo();
@@ -526,9 +538,9 @@ function releaseHeld() {
   pad.classList.remove('playing','engaged');
   requestPadPaint();
 }
-window.addEventListener('blur', releaseHeld);
+window.addEventListener('blur', () => { releaseHeld(); learn?.release(); });
 window.addEventListener('pagehide', () => {
-  if (!switching && saveTimer) {
+  if (!switching && saveTimer && !learn?.active) {
     clearTimeout(saveTimer);
     storage.write(state);
   }
@@ -587,18 +599,70 @@ contents.addEventListener('click',event => {
   }
 });
 contents.addEventListener('close', () => $('menu-button').focus({ preventScroll:true }));
+// 실험실에 들어가면 자유 연주 상태를 보관하고 실험실 세션으로 바꾸고, 나오면 그대로 되돌린다.
+function swap(session) {
+  stopAll();
+  if (session) {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; storage.write(state); }
+    if (!freeState) { freeState = state; freeShowCustom = showCustom; }
+    state = session;
+  } else if (freeState) {
+    state = freeState;
+    freeState = null;
+    showCustom = freeShowCustom;
+    updatePad();
+    syncPresetOptions();
+    patternMenu.selectedIndex = state.pattern;
+    showTempo();
+  }
+  live = null;
+  refreshValues(state.values);
+}
+// 실험실에서 만든 소리를 자유 연주 공간으로 가져온다(curriculum의 allowImport가 켜졌을 때만 쓰임).
+function importPatch(values) {
+  if (learn?.active) {
+    history.replaceState(null,'',location.pathname + location.search + '#/ko/playground');
+    route();
+  }
+  applyPreset('basic');
+  edit({ ...values });
+}
 function route() {
+  const match = /^#\/ko\/learn(?:\/([ar]\d{1,2}))?$/i.exec(location.hash);
   closeHelp();
   if (contents.open) contents.close();
-  if (location.hash !== '#/ko/playground') history.replaceState(null,'',location.pathname + location.search + '#/ko/playground');
+  if (match && learn) {
+    if (!learn.active) swap(learn.session());
+    learn.enter(match[1]?.toLowerCase() ?? null);
+  } else {
+    if (learn?.active) { learn.leave(); swap(null); }
+    if (location.hash !== '#/ko/playground') history.replaceState(null,'',location.pathname + location.search + '#/ko/playground');
+  }
+  document.body.dataset.mode = learn?.active ? 'learn' : 'playground';
+  learn?.syncChrome();
+  refreshAccess();
 }
-window.addEventListener('hashchange',route);
-route();
 updatePad();
 state.changed = presetEdited();
 showCustom = state.changed && Boolean(state.custom);
 syncPresetOptions();
 refreshValues(state.values);
+// 실험실은 자유 연주 화면 초기화가 다 끝난 뒤에 만든다(REV-07).
+learn = createLearn({
+  engine, kit, board, hub, allow, reducedMotion, lfoValue, swap, startNote, stopNote, stopAll, stopSequence, startSequence, importPatch,
+  awaken: () => awaken(audioEpoch),
+  apply: values => refreshValues(values),
+  noteSent: id => Boolean(held.get(id)?.sent),
+  heldCount: () => held.size,
+  sequenceRunning: () => Boolean(sequence || pendingSequence),
+  selectPattern(id) {
+    const i = patterns.findIndex(pattern => pattern.id === id);
+    if (i >= 0) { patternMenu.selectedIndex = i; state.pattern = i; showTempo(); }
+  },
+  getFreeState: () => freeState
+});
+window.addEventListener('hashchange',route);
+route();
 refreshAccess();
 startPreview();
 reducedMotion.addEventListener('change', () => { if (!live) startPreview(); redraw(); });
