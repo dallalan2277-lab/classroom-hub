@@ -1,5 +1,6 @@
 import { AudioEngine, pcm16Wave } from '../audio/output.js';
 import { clamp } from '../audio/parameters.js';
+import { lfoValue } from '../audio/synth-dsp.js';
 import { patterns, presets, xyValue } from './library.js';
 import * as storage from './storage.js';
 import { closeHelp, drawGraphs, makeBoard, playPath } from '../ui/panels.js';
@@ -12,9 +13,17 @@ let ready = Boolean(hub?.teacher);
 let state = storage.restore(), saveTimer, switching = false, audioEpoch = 0;
 let focusedXY = false, xyPointer = null, live = null, graphFrame = 0;
 let sequence = null, generation = 0, pendingSequence = false, clockFrame = 0;
-let capture = null, pendingRecord = false, recordId = 0, lastURL = '', preview;
-let currentNote = null;
+let capture = null, pendingRecord = false, recordId = 0, lastURL = '', listening;
+let currentNote = null, lastXYNote = null;
+// Shown as '사용자 지정' only when the student picked it or it came back after a reload.
+// While editing, the menu keeps the name of the preset being changed.
+let showCustom = false;
+let ring = null, ringShown = 0;
+let lastTelemetry = -Infinity, previewWatch = 0, previewFrame = 0, previewClock = 0;
+const preview = { lfo_phase:0, lfo_value:0, lfo_next:.65, held:-.4 };
 const held = new Map();
+// XY notes are drawn from a D minor chord: D2, F2, A2, D3, A3.
+const xyNotes = [50, 53, 57, 62, 69];
 
 function allow() {
   return ready && !document.querySelector('.cr-veil') && !contents.open && !switching;
@@ -24,7 +33,7 @@ function blockedFocus(target) {
   return document.querySelector('.qd-pop:not([hidden])')
     || target?.closest?.(selector) || document.activeElement?.closest(selector);
 }
-const kit = makeBoard(board, setControl, allow);
+const kit = makeBoard(board, setControl, allow, key => state.baseline[key]);
 const recToggle = $('record-toggle');
 const keyboard = useKeyboard(startNote, stopNote, allow, blockedFocus);
 const presetMenu = $('presets'), patternMenu = $('patterns'), pad = $('xy');
@@ -51,8 +60,32 @@ function redraw() {
   if (graphFrame) return;
   graphFrame = requestAnimationFrame(() => {
     graphFrame = 0;
-    drawGraphs(kit.drawings, state.values, live);
+    drawGraphs(kit.drawings, state.values, live, previewFrame ? preview : null);
   });
+}
+// Before the audio runs (or if its messages stop), the LFO graph keeps moving
+// on a local clock at the slider's rate, so the panel never looks frozen.
+function previewTick(now) {
+  previewFrame = 0;
+  if (performance.now() - lastTelemetry < 300 || reducedMotion.matches) { redraw(); return; }
+  const seconds = previewClock ? Math.min(.1, (now - previewClock) / 1000) : 0;
+  previewClock = now;
+  preview.lfo_phase += seconds * state.values.lfo_frequency;
+  if (preview.lfo_phase >= 1) {
+    preview.lfo_phase -= Math.floor(preview.lfo_phase);
+    preview.held = preview.lfo_next;
+    preview.lfo_next = Math.random() * 2 - 1;
+  }
+  preview.lfo_value = lfoValue(state.values.lfo_shape, preview.lfo_phase, preview.held);
+  previewFrame = requestAnimationFrame(previewTick);
+  redraw();
+}
+function startPreview() {
+  if (previewFrame || reducedMotion.matches) return;
+  // Telemetry that stopped arriving is no longer the truth for the graphs.
+  if (performance.now() - lastTelemetry >= 300) live = null;
+  previewClock = 0;
+  previewFrame = requestAnimationFrame(previewTick);
 }
 function updateTelemetry(data) {
   if (data.type === 'sequenceStart') {
@@ -61,6 +94,13 @@ function updateTelemetry(data) {
   }
   if (data.type !== 'telemetry') return;
   live = data;
+  lastTelemetry = performance.now();
+  clearTimeout(previewWatch);
+  previewWatch = setTimeout(startPreview, 350);
+  // The render clock reports where the pattern is; the ring follows it.
+  if (sequence?.start != null && data.sequence_progress != null && engine.context) {
+    ring = { progress:data.sequence_progress, time:engine.context.currentTime };
+  }
   for (const [id, source] of [
     ['oscillator_pulse_width','pulse_width'], ['oscillator_pitch_offset','pitch_offset'],
     ['filter_frequency','filter_frequency'], ['amplitude','amplitude'], ['lfo_frequency','lfo_frequency']
@@ -82,6 +122,12 @@ function save() {
   },500);
 }
 function activePreset() { return presets.find(preset => preset.id === state.base) ?? presets[0]; }
+// The preset's pad mapping, minus the parameters the student set by hand.
+function activeMapping() {
+  const { mapping } = activePreset();
+  const keep = axis => axis.filter(([id]) => !state.unmapped.includes(id));
+  return { x:keep(mapping.x), y:keep(mapping.y) };
+}
 function paintPad() {
   padFrame = 0;
   const x = state.xy[0], y = 1 - state.xy[1];
@@ -119,7 +165,7 @@ function updatePad() {
     return label === '주파수' || label === '진폭' || label.endsWith('량') || label.endsWith('깊이')
       ? field.closest('.panel').querySelector('h2').textContent.split(' ')[0] + ' ' + label : label;
   };
-  const mapping = activePreset().mapping;
+  const mapping = activeMapping();
   const label = axis => axis.map(([id]) => title(id));
   $('xy-x').textContent = '가로 · ' + (label(mapping.x)[0] ?? '연결 없음');
   $('xy-y').textContent = '세로 · ' + (label(mapping.y)[0] ?? '연결 없음');
@@ -130,8 +176,10 @@ function syncPresetOptions() {
   const option = presetMenu.querySelector('option[value=custom]');
   if (state.custom && !option) presetMenu.add(new Option('사용자 지정','custom'));
   if (!state.custom) option?.remove();
-  presetMenu.value = state.changed && state.custom ? 'custom' : state.base;
-  $('preset-reset').disabled = !state.changed;
+  presetMenu.value = showCustom && state.custom ? 'custom' : state.base;
+  const reset = $('preset-reset');
+  reset.disabled = !state.changed && !state.unmapped.length;
+  reset.title = reset.disabled ? '' : '"' + activePreset().name + '" 처음 소리로 되돌리기';
 }
 function presetEdited() {
   return Object.keys(state.values).some(id => Math.abs(state.values[id] - state.baseline[id]) > 1e-9);
@@ -146,13 +194,24 @@ function refreshValues(values) {
 function edit(values) {
   Object.assign(state.values, values);
   state.changed = presetEdited();
-  state.custom = state.changed ? { base:state.base, values:{ ...state.values }, xy:[...state.xy] }
+  state.custom = state.changed
+    ? { base:state.base, values:{ ...state.values }, xy:[...state.xy], unmapped:[...state.unmapped] }
     : state.custom?.base === state.base ? null : state.custom;
+  if (!state.custom) showCustom = false;
   syncPresetOptions();
   refreshValues(values);
   save();
 }
-function setControl(id,value) { edit({ [id]:value }); }
+// A slider moved by hand (drag, click, keys, double-click) leaves the XY pad,
+// so a later pad touch cannot overwrite what the student set.
+function setControl(id,value) {
+  const { x, y } = activeMapping();
+  if ([...x, ...y].some(([mapped]) => mapped === id)) {
+    state.unmapped = [...state.unmapped, id];
+    updatePad();
+  }
+  edit({ [id]:value });
+}
 function applyPreset(id, reset = false) {
   if (id === 'custom' && state.custom) {
     const previousBase = state.base;
@@ -160,14 +219,18 @@ function applyPreset(id, reset = false) {
     if (state.base !== previousBase) state.baseline = { ...activePreset().params };
     state.values = { ...state.custom.values };
     state.xy = [...state.custom.xy];
+    state.unmapped = [...(state.custom.unmapped ?? [])];
     state.changed = presetEdited();
+    showCustom = true;
   } else {
     const patch = presets.find(preset => preset.id === id) ?? presets[0];
     if (!reset || patch.id !== state.base) state.baseline = { ...patch.params };
     state.base = patch.id;
     state.values = { ...state.baseline };
     state.xy = [.5,.5];
+    state.unmapped = [];
     state.changed = false;
+    showCustom = false;
     if (reset && state.custom?.base === patch.id) state.custom = null;
   }
   live = null;
@@ -179,7 +242,7 @@ function applyPreset(id, reset = false) {
 function movePad(x,y) {
   state.xy = [clamp(x),clamp(y)];
   requestPadPaint();
-  const { mapping } = activePreset();
+  const mapping = activeMapping();
   const patch = {};
   for (const [coordinate, axis] of [[state.xy[0],mapping.x],[state.xy[1],mapping.y]]) {
     for (const [id,low,high] of axis) {
@@ -197,8 +260,16 @@ async function awaken(epoch) {
   return true;
 }
 function audioError() { status.textContent = '소리를 시작할 수 없어요. 페이지를 다시 열고 한 번 더 눌러 보세요.'; }
+const xyKey = 'xy:key';
+function nextXYNote() {
+  const choices = xyNotes.filter(note => note !== lastXYNote);
+  return lastXYNote = choices[Math.floor(Math.random() * choices.length)];
+}
 async function startNote(id,note) {
   if (!allow()) return;
+  // A key played over a held pad takes the voice; letting go of the key then
+  // ends the sound instead of falling back to the pad note.
+  if (!id.startsWith('xy:')) for (const padId of ['xy:pointer', xyKey]) if (held.has(padId)) stopNote(padId);
   const intent = { note, sent:held.get(id)?.sent ?? false };
   held.set(id,intent);
   try {
@@ -216,7 +287,6 @@ function stopNote(id) {
   held.delete(id);
   if (entry?.sent) engine.send({ type:'off',id });
 }
-const xyKey = 'xy:key';
 function updatePadEngagement() {
   const engaged = xyPointer !== null || focusedXY;
   pad.classList.toggle('engaged',engaged);
@@ -229,7 +299,7 @@ pad.addEventListener('pointerdown', event => {
   xyPointer = event.pointerId;
   updatePadEngagement();
   pointerPad(event);
-  startNote('xy:pointer',60);
+  startNote('xy:pointer',nextXYNote());
 });
 function pointerPad(event) {
   if (event.pointerId !== xyPointer || !allow()) return;
@@ -257,7 +327,7 @@ pad.addEventListener('keydown',event => {
     if (event.repeat) return;
     focusedXY = true;
     updatePadEngagement();
-    startNote(xyKey,60);
+    startNote(xyKey,nextXYNote());
   }
 });
 document.addEventListener('keyup',event => {
@@ -273,7 +343,11 @@ function sequenceState(running) {
   button.setAttribute('aria-pressed', String(running));
   button.setAttribute('aria-label', running ? '시퀀스 정지' : '시퀀스 재생');
   button.firstElementChild.innerHTML = running ? '<path fill="currentColor" d="M7 7h10v10H7z"/>' : playPath;
-  if (!running) $('sequence-ring').setAttribute('stroke-dashoffset','1');
+  if (!running) {
+    ring = null;
+    ringShown = 0;
+    $('sequence-ring').setAttribute('stroke-dashoffset','1');
+  }
 }
 function stopSequence() {
   generation++;
@@ -292,12 +366,22 @@ async function startSequence() {
     engine.send({ type:'params',values:state.values });
     const pattern = patterns[state.pattern];
     sequence = { start:null, duration:pattern.beats*60/pattern.bpm };
+    ring = null;
+    ringShown = 0;
     engine.send({ type:'sequence', pattern, token });
     sequenceState(true);
+    // The ring follows `sequence_progress` from the render clock (50 times a
+    // second) and moves on the audio clock in between, so it cannot drift.
     const tick = () => {
       if (!sequence || token !== generation) return;
-      const elapsed = sequence.start === null ? 0 : Math.max(0,engine.context.currentTime-sequence.start);
-      const progress = (elapsed % sequence.duration) / sequence.duration;
+      const now = engine.context.currentTime;
+      let progress = 0;
+      if (ring) progress = ring.progress + (now - ring.time) / sequence.duration;
+      else if (sequence.start !== null) progress = Math.max(0, now - sequence.start) / sequence.duration;
+      progress -= Math.floor(progress);
+      // Hide tiny backward jitter between two reports; a real wrap goes through.
+      if (progress < ringShown && ringShown - progress < .02) progress = ringShown;
+      ringShown = progress;
       $('sequence-ring').setAttribute('stroke-dashoffset',(1-progress).toFixed(4));
       clockFrame = requestAnimationFrame(tick);
     };
@@ -312,7 +396,7 @@ function recordState(running, seconds = 0) {
   $('record-time').textContent = ':' + String(seconds).padStart(2,'0') + ' / :60';
 }
 function pausePreview() {
-  preview?.pause();
+  listening?.pause();
   $('record-preview').setAttribute('aria-pressed','false');
   $('record-preview').textContent = '미리듣기';
 }
@@ -323,7 +407,7 @@ function discardRecording() {
   pausePreview();
   if (lastURL) URL.revokeObjectURL(lastURL);
   lastURL = '';
-  preview = null;
+  listening = null;
   $('record-result').hidden = true;
   $('record-download').removeAttribute('href');
 }
@@ -426,12 +510,14 @@ document.addEventListener('classroom:switch', () => {
   state = storage.initial();
   keyboard.reset();
   patternMenu.selectedIndex = 0;
+  showTempo();
   applyPreset('basic');
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopAll();
 });
-window.addEventListener('blur', () => {
+// Lets go of every note a hand is holding: keys, screen keys and the pad.
+function releaseHeld() {
   keyboard.releaseAll();
   for (const id of [...held.keys()]) stopNote(id);
   if (xyPointer !== null && pad.hasPointerCapture(xyPointer)) pad.releasePointerCapture(xyPointer);
@@ -439,7 +525,8 @@ window.addEventListener('blur', () => {
   focusedXY = false;
   pad.classList.remove('playing','engaged');
   requestPadPaint();
-});
+}
+window.addEventListener('blur', releaseHeld);
 window.addEventListener('pagehide', () => {
   if (!switching && saveTimer) {
     clearTimeout(saveTimer);
@@ -449,12 +536,19 @@ window.addEventListener('pagehide', () => {
 });
 
 presets.forEach(preset => presetMenu.add(new Option(preset.name,preset.id)));
-patterns.forEach(pattern => patternMenu.add(new Option(pattern.name+' · '+pattern.bpm+' BPM',pattern.id)));
+const hasDrums = pattern => pattern.drums.some(hits => hits.length);
+patterns.forEach(pattern => patternMenu.add(new Option(pattern.name + (hasDrums(pattern) ? ' (드럼)' : ''),pattern.id)));
+function showTempo() {
+  const pattern = patterns[patternMenu.selectedIndex] ?? patterns[0];
+  $('pattern-tempo').textContent = pattern.bpm + ' BPM · ' + (hasDrums(pattern) ? '드럼 포함' : '신스만');
+}
 patternMenu.selectedIndex = state.pattern;
+showTempo();
 presetMenu.addEventListener('change',() => applyPreset(presetMenu.value));
 $('preset-reset').addEventListener('click',() => applyPreset(state.base,true));
 patternMenu.addEventListener('change',() => {
   state.pattern = patternMenu.selectedIndex;
+  showTempo();
   save();
   if (sequence || pendingSequence) { stopSequence(); startSequence(); }
 });
@@ -468,21 +562,21 @@ recToggle.addEventListener('click',() => {
 });
 $('record-preview').addEventListener('click',async () => {
   if (!allow() || !lastURL || capture) return;
-  if (preview && !preview.paused) { pausePreview(); return; }
-  if (!preview) {
-    preview = new Audio(lastURL);
-    preview.addEventListener('ended',pausePreview);
+  if (listening && !listening.paused) { pausePreview(); return; }
+  if (!listening) {
+    listening = new Audio(lastURL);
+    listening.addEventListener('ended',pausePreview);
   }
   try {
-    await preview.play();
+    await listening.play();
     $('record-preview').setAttribute('aria-pressed','true');
     $('record-preview').textContent = '미리듣기 정지';
   } catch { status.textContent = '미리듣기를 시작하지 못했어요. WAV 파일을 저장해 열어 보세요.'; }
 });
 $('menu-button').addEventListener('click',() => {
   closeHelp(false);
+  releaseHeld();
   contents.showModal();
-  keyboard.releaseAll();
   $('contents-close').focus();
 });
 $('contents-close').addEventListener('click',() => contents.close());
@@ -502,6 +596,9 @@ window.addEventListener('hashchange',route);
 route();
 updatePad();
 state.changed = presetEdited();
+showCustom = state.changed && Boolean(state.custom);
 syncPresetOptions();
 refreshValues(state.values);
 refreshAccess();
+startPreview();
+reducedMotion.addEventListener('change', () => { if (!live) startPreview(); redraw(); });

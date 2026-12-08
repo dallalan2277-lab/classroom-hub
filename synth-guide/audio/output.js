@@ -1,5 +1,5 @@
 import { MasterRenderer, VoiceRenderer } from './render.js';
-import { roomImpulse } from './sounds.js';
+import { roomImpulse, roomMix } from './sounds.js';
 
 function fallback(context, voiceMessage, masterMessage) {
   const voice = context.createScriptProcessor(1024, 0, 2);
@@ -74,8 +74,8 @@ export class AudioEngine {
     const roomBuffer = context.createBuffer(1, impulse.length, context.sampleRate);
     roomBuffer.copyToChannel(impulse, 0);
     room.buffer = roomBuffer;
-    dry.gain.value = 0.95;
-    wet.gain.value = 0.05;
+    dry.gain.value = roomMix.dry;
+    wet.gain.value = roomMix.wet;
     meter.fftSize = 1024;
     voice.connect(dry, wetOutput).connect(master);
     voice.connect(room, wetOutput).connect(wet).connect(master);

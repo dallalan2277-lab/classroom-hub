@@ -3,8 +3,12 @@ import { presets } from './library.js';
 
 const keys = ['synth_state','synth_state_original'];
 export const initial = () => ({
-  base:'basic', baseline:{ ...defaults }, values:{ ...defaults }, xy:[.5,.5], changed:false, custom:null, pattern:0
+  base:'basic', baseline:{ ...defaults }, values:{ ...defaults }, xy:[.5,.5], unmapped:[], changed:false, custom:null,
+  pattern:0
 });
+// Parameters the student took off the XY pad by moving their slider by hand.
+const cleanUnmapped = list => Array.isArray(list)
+  ? [...new Set(list.filter(id => Object.hasOwn(parameters, id)))] : [];
 
 function get(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -30,7 +34,7 @@ export function restore() {
   if (savedBase && savedBase !== base.id) {
     // A retired factory preset can still be played from its saved parameters.
     restored.changed = true;
-    restored.custom ??= { base:base.id, values:{ ...restored.values }, xy:[...restored.xy] };
+    restored.custom ??= { base:base.id, values:{ ...restored.values }, xy:[...restored.xy], unmapped:[...restored.unmapped] };
   }
   return restored;
 }
@@ -39,11 +43,13 @@ function cleanState(saved, base, baseline) {
     ? saved.xy.map(x => clamp(x)) : [.5,.5];
   const customBase = saved.custom && (presets.find(preset => preset.id === saved.custom.base) ?? presets[0]);
   return {
-    base:base.id, baseline, values:cleanValues(saved.values, baseline), xy, changed:saved.changed === true,
+    base:base.id, baseline, values:cleanValues(saved.values, baseline), xy, unmapped:cleanUnmapped(saved.unmapped),
+    changed:saved.changed === true,
     custom:customBase ? {
       base:customBase.id, values:cleanValues(saved.custom.values, customBase.params),
       xy:Array.isArray(saved.custom.xy) && saved.custom.xy.length === 2 && saved.custom.xy.every(Number.isFinite)
-        ? saved.custom.xy.map(value => clamp(value)) : [.5,.5]
+        ? saved.custom.xy.map(value => clamp(value)) : [.5,.5],
+      unmapped:cleanUnmapped(saved.custom.unmapped)
     } : null,
     pattern:Number.isInteger(saved.pattern) ? clamp(saved.pattern,0,8) : 0
   };

@@ -16,7 +16,7 @@ export const definitions = [
   ['pulse','사각파 발진기','Pulse Oscillator','위아래로 번갈아 움직이는 파형이에요. 펄스 폭을 바꾸면 한 주기에서 위쪽에 머무는 시간이 달라져요.','source',[
     [osc+'pulse_amplitude','진폭'],[osc+'pulse_width','펄스 폭',1],
     [osc+'pulse_width_lfo_amount','저주파 변조량'],[osc+'pulse_width_envelope_amount','엔벨로프 깊이']]],
-  ['saw','톱니파 발진기','Saw Oscillator','천천히 내려가다가 한 번에 올라오는 파형이에요. 여러 배음이 섞인 밝은 소리를 내고, 사각파와 따로 조율할 수 있어요.','source',[
+  ['saw','톱니파 발진기','Saw Oscillator','천천히 올라가다가 한 번에 떨어지는 파형이에요. 여러 배음이 섞인 밝은 소리를 내고, 사각파와 따로 조율할 수 있어요.','source',[
     [osc+'saw_amplitude','진폭'],[osc+'saw_detune_fine','미세 조율'],[osc+'saw_detune_coarse','반음 조율']]],
   ['pitch','음높이','Pitch','두 발진기의 높이를 한 번에 바꿔요. 활주는 한 음에서 다음 음으로 미끄러지듯 이동하게 해요.','source',[
     [osc+'pitch_offset','음높이 이동',1],[osc+'pitch_offset_lfo_amount','저주파 변조량'],
@@ -53,7 +53,7 @@ const markup = {
     </span>
   </button>`,
   record: '<div class="inline record-line"><output id="record-time" aria-label="녹음 시간">:00 / :60</output><button class="icon-button record-button" id="record-toggle" type="button" aria-label="녹음 시작" aria-pressed="false"><span></span></button></div><div id="record-result" class="record-result" hidden><button type="button" id="record-preview" aria-pressed="false">미리듣기</button><a id="record-download" download>WAV 저장</a></div>',
-  sequence: '<div class="inline"><button class="icon-button sequence-button" id="sequence-toggle" type="button" aria-label="시퀀스 재생" aria-pressed="false">'+ playIcon + svg('<circle class="ring-track" cx="12" cy="12" r="10"/><circle id="sequence-ring" cx="12" cy="12" r="10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>') + '</button></div><select id="patterns" aria-label="연주 패턴"></select>',
+  sequence: '<div class="inline"><button class="icon-button sequence-button" id="sequence-toggle" type="button" aria-label="시퀀스 재생" aria-pressed="false">'+ playIcon + svg('<circle class="ring-track" cx="12" cy="12" r="10"/><circle id="sequence-ring" cx="12" cy="12" r="10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>') + '</button></div><select id="patterns" aria-label="연주 패턴" aria-describedby="pattern-tempo"></select><p id="pattern-tempo" class="pattern-tempo"></p>',
   preset: '<button class="icon-button" id="preset-reset" type="button" aria-label="프리셋 초기화">' + svg('<path d="M5 10a7 7 0 1 1 4 8 M5 5v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>') + '</button><select id="presets" aria-label="음색 프리셋"></select>',
   keyboard: '<output id="note" class="note" aria-label="현재 음표">—</output><label class="sr-only" for="keyboard-layout">건반 배열</label><select id="keyboard-layout"><option value="piano">피아노 배열</option><option value="iso">이소모픽 배열</option></select><div class="octave-line"><button id="octave-down" type="button" aria-label="옥타브 내리기">−</button><output id="octave" aria-label="옥타브 이동">0</output><button id="octave-up" type="button" aria-label="옥타브 올리기">+</button><span>Z / X</span></div><button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-expanded="false" aria-controls="screen-keys">화면 건반</button><div id="screen-keys" hidden></div>'
 };
@@ -70,7 +70,8 @@ function makeSlider(id, label, hasMarker, panel) {
   return el;
 }
 
-export function makeBoard(board, change, allow) {
+// `baseline(key)` gives the value a double-click returns to (the active preset's own value).
+export function makeBoard(board, change, allow, baseline = key => defaults[key]) {
   const cards = new Map(), sliders = new Map(), drawings = new Map();
   for (const [id, label, english, help, group = 'control', controls = []] of definitions) {
     const card = document.createElement('section');
@@ -140,7 +141,7 @@ export function makeBoard(board, change, allow) {
         slider.classList.remove('fine');
       };
       ['pointerup','pointercancel','lostpointercapture'].forEach(type => hit.addEventListener(type, end));
-      hit.addEventListener('dblclick', () => { if (allow()) change(key, defaults[key]); });
+      hit.addEventListener('dblclick', () => { if (allow()) change(key, baseline(key)); });
       hit.addEventListener('keydown', event => {
         const movements = { ArrowLeft:x-step, ArrowRight:x+step, ArrowDown:x-step, ArrowUp:x+step, Home:0, End:1 };
         if (!(event.key in movements) || !allow()) return;
@@ -263,15 +264,22 @@ function envelope(draw, values, prefix, progress) {
   } else draw.querySelector('.trace').setAttribute('hidden','');
 }
 
-export function drawGraphs(drawings, p, live) {
+// Filter graph scale: 0 dB sits on the upper grid line. Cuts fall linearly to
+// −48 dB at the floor; boosts rise on a compressed scale up to +24 dB at the
+// top, so a resonant peak and the ladder's passband drop both stay readable.
+const filterY = db => db >= 0 ? 21 - 15 * clamp(Math.log1p(db / 3) / Math.log1p(8)) : 21 + 56 * clamp(-db / 48);
+
+// `idle` stands in for the LFO telemetry before any audio runs (a preview).
+export function drawGraphs(drawings, p, live, idle = null) {
   const width = live ? live.pulse_width * 2 - 1 : p.oscillator_pulse_width;
   const duty = pulseDuty(width);
   const height = p.oscillator_pulse_amplitude * 27;
   const hi = 42 - height, lo = 42 + height;
   const variants = {
     pulse:'M4 '+hi+' H'+(4+76*duty)+' V'+lo+' H80 V'+hi+' H'+(80+76*duty)+' V'+lo+' H156',
-    saw:'M4 '+(42-27*p.oscillator_saw_amplitude)+' L80 '+(42+27*p.oscillator_saw_amplitude)
-      +' V'+(42-27*p.oscillator_saw_amplitude)+' L156 '+(42+27*p.oscillator_saw_amplitude),
+    // Rising ramp, the same direction as the oscillator: −1 → +1, then a drop.
+    saw:'M4 '+(42+27*p.oscillator_saw_amplitude)+' L80 '+(42-27*p.oscillator_saw_amplitude)
+      +' V'+(42+27*p.oscillator_saw_amplitude)+' L156 '+(42-27*p.oscillator_saw_amplitude),
     amp:'M5 77 L155 '+(77-68*(live?.amplitude ?? p.amplitude))+' V77 Z'
   };
   for (const [key, d] of Object.entries(variants)) drawings.get(key).querySelector('.signal').setAttribute('d',d);
@@ -279,17 +287,16 @@ export function drawGraphs(drawings, p, live) {
   envelope(drawings.get('mod-env'), p, mod, live?.mod);
   const cutoff = live ? denormalize('filter_frequency', live.filter_frequency) : p.filter_frequency;
   const resonance = live?.filter_resonance ?? p.filter_resonance;
-  const filter = Array.from({length:101}, (_,i) => {
-    const hz = denormalize('filter_frequency',i/100);
+  // One point per graph unit, so a narrow resonant peak is not skipped.
+  const filter = Array.from({length:153}, (_,i) => {
+    const hz = denormalize('filter_frequency',i/152);
     const db = 20 * Math.log10(filterMagnitude(hz,cutoff,resonance,live?.sample_rate));
-    // Give the small gain near unity enough vertical space to read the peak.
-    const gain = clamp(Math.log1p(Math.max(0,db)/2.2)/Math.log1p(10));
-    return [4 + i*1.52, 32.375 + 44.625*clamp(-db/42) - 24*gain];
+    return [4 + i, filterY(db)];
   });
   drawings.get('filter').querySelector('.signal').setAttribute('d', path(filter)+' V77 H4 Z');
   const lfo = drawings.get('lfo');
   const shape = p.lfo_shape;
-  const sample = live?.lfo_shape === shape ? live : null;
+  const sample = live ? (live.lfo_shape === shape ? live : null) : idle;
   const heldY = 42 - 27*(sample?.lfo_value ?? -.4);
   const nextY = 42 - 27*(sample?.lfo_next ?? .65);
   const wave = shape === 1 ? 'M4 15 L80 69 V15 L156 69' : shape === 2 ? 'M4 15 H42 V69 H80 V15 H118 V69 H156'

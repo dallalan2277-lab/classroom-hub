@@ -13,6 +13,10 @@ export function noiseGenerator(seed) {
   };
 }
 
+// ---------------------------------------------------------------- oscillators
+// Two-sample polynomial band-limited step. The voice runs these at twice the
+// output rate, so the residual aliasing lands above the audible band and is
+// removed by the half-band decimator.
 function polyBlep(phase, step) {
   if (phase < step) {
     const t = phase / step;
@@ -25,47 +29,16 @@ function polyBlep(phase, step) {
   return 0;
 }
 
+// Bipolar pulse between −1 and +1. Its mean is 2·duty − 1; the voice removes it.
 export function pulse(phase, step, duty) {
   const falling = phase - duty;
   return (phase < duty ? 1 : -1) + polyBlep(phase, step)
     - polyBlep(falling < 0 ? falling + 1 : falling, step);
 }
 
-export const saw = (phase, step) => 1 - 2 * phase + polyBlep(phase, step);
+// Rising ramp: climbs from −1 to +1 and drops back at the end of the cycle.
+export const saw = (phase, step) => 2 * phase - 1 - polyBlep(phase, step);
 export const pulseDuty = width => clamp(0.5 + width * 0.49245, 0.00755, 0.99245);
-
-// Low harmonics of the pulse edge correction at −50%, 0%, +50%.
-// The measured 3 kHz patch needs an asymmetric correction after removing the
-// four-pole response. The 18 kHz patch uses the two PolyBLEP edges alone.
-const pulseCorrectionSize = 256;
-const pulseCorrection = [
-  [[.48728,0],[0,0],[-.04938,-.08463],[-.17929,.01031],[-.04696,.14916],
-    [-.01199,.01235],[-.05041,.1058],[.04534,.06985],[.00109,.02077],
-    [-.00021,.07981],[.08259,.04309],[.01552,-.0334],[-.01623,.05885]],
-  [[-.01722,0],[0,0],[-.05416,.02809],[-.07294,-.052],[.00986,.08608],
-    [-.1391,.10997],[.02239,-.00579],[.00208,.12882],[.00062,-.01132],
-    [.06899,.08728],[-.01802,.00101],[.08235,.02004],[-.00888,.00904]],
-  [[-.47255,0],[0,0],[-.01791,-.06115],[.04188,-.10176],[.09764,-.01642],
-    [.05006,.12813],[-.05263,.15249],[-.08183,.0519],[-.0022,-.01787],
-    [.0712,.01575],[.05256,.06367],[.00037,.03541],[.0051,-.02966]]
-].map(harmonics => Float64Array.from({ length:pulseCorrectionSize + 1 }, (_, index) =>
-  harmonics.reduce((sum, [real, imaginary], harmonic) => {
-    const phase = TAU * index * harmonic / pulseCorrectionSize;
-    return sum + real * Math.cos(phase) - imaginary * Math.sin(phase);
-  }, 0)));
-
-function pulseContour(phase, width, cutoffRatio, resonance) {
-  const strength = clamp(1 - Math.abs(cutoffRatio - 3000/440) / 5) * clamp((.55 - resonance) / .35);
-  if (!strength) return 0;
-  const position = phase * pulseCorrectionSize;
-  const index = Math.floor(position);
-  const center = pulseCorrection[1];
-  const side = pulseCorrection[width < 0 ? 0 : 2];
-  const amount = Math.abs(width) * 2;
-  const a = lerp(center[index], side[index], Math.min(1, amount));
-  const b = lerp(center[index + 1], side[index + 1], Math.min(1, amount));
-  return strength * Math.min(1, 2 - amount) * lerp(a,b,position - index);
-}
 
 export function lfoValue(shape, phase, held) {
   switch (shape) {
@@ -76,10 +49,16 @@ export function lfoValue(shape, phase, held) {
   }
 }
 
+// ------------------------------------------------------------------ envelopes
 const envelopeCurve = (progress, exponent) => Math.expm1(-progress * exponent) / Math.expm1(-exponent);
 export class Envelope {
-  constructor(sampleRate) {
+  // minAttack / minRelease (ms) keep an audio-rate gain from stepping: a zero
+  // attack still rises over a couple of milliseconds and the shortest release
+  // still leaves a short tail.
+  constructor(sampleRate, minAttack = 0, minRelease = 0) {
     this.rate = sampleRate;
+    this.minAttack = minAttack;
+    this.minRelease = minRelease;
     this.reset();
   }
   reset() {
@@ -94,7 +73,8 @@ export class Envelope {
   step(attack, decay, sustain, release) {
     if (this.stage === 'idle') return 0;
     if (this.stage === 'sustain') return this.level = sustain;
-    const time = this.stage === 'attack' ? attack : this.stage === 'decay' ? decay : release;
+    const time = this.stage === 'attack' ? Math.max(attack, this.minAttack)
+      : this.stage === 'decay' ? decay : Math.max(release, this.minRelease);
     this.progress = Math.min(1, this.progress + 1000 / Math.max(1000, time * this.rate));
     if (this.stage === 'attack') {
       this.level = lerp(this.start, 1, envelopeCurve(this.progress, 2.4));
@@ -116,107 +96,164 @@ export class Envelope {
   }
 }
 
-// Two topology-preserving second-order low-pass sections form four poles.
-// The damping of the second section tracks the measured resonance control.
-export function resonanceShape(resonance, frequency) {
-  const t = clamp((resonance - 0.48) / 0.22);
-  const high = clamp((resonance - 0.7) / 0.3);
-  const brightness = clamp(Math.log2(frequency / 1000) / 2, -1, 1);
-  return {
-    ratio: 1 - 0.054 * t + 0.019 * high + 0.024 * brightness * t,
-    q: lerp(0.5, 1.9, clamp(resonance / .2))
-      + (3.8 + Math.max(0, brightness) * 1.8 - 1.9) * clamp((resonance - .2) / .5)
-      + (3.8 + Math.max(0, brightness) * 1.8) * ((16.8 / 3.8) ** high - 1)
-  };
+// --------------------------------------------------------------------- filter
+// Four-pole transistor-ladder model: four zero-delay-feedback one-pole stages
+// inside a global feedback loop of gain k. The feedback path saturates, which
+// is what bounds self-oscillation; the forward path stays linear.
+//
+// Small-signal response:  H(x) = 1 / ((1 + j·x)^4 + k),  x = tan(π·f/R) / g.
+// Passband gain is 1/(1 + k), the loop oscillates on its own from k = 4.
+const cutoffTrim = 0.965;     // resonance and self-oscillation sit just under the dial value
+const feedbackLevel = 0.92;   // level at which the feedback path saturates
+const selfOscillation = 4;    // loop gain where the ladder sustains its own sine
+const resonanceCurve = [[0, 0], [0.5, 2.1], [0.85, 3.3], [1, 4.1]];
+
+export function ladderFeedback(resonance) {
+  const r = clamp(resonance);
+  for (let i = 1; i < resonanceCurve.length; i++) {
+    const [x1, y1] = resonanceCurve[i];
+    if (r <= x1) {
+      const [x0, y0] = resonanceCurve[i - 1];
+      return y0 + (y1 - y0) * (r - x0) / (x1 - x0);
+    }
+  }
+  return resonanceCurve.at(-1)[1];
 }
+// Bilinear integrator gain for a cutoff at the given processing rate.
+const ladderGain = (cutoff, rate) => Math.tan(Math.PI * Math.min(cutoff * cutoffTrim, rate * 0.45) / rate);
 
-// A short symmetric feed-forward contour matches the low-resonance shoulder
-// while leaving the four feedback poles and high-resonance peaks intact.
-const contourInner = .1925;
-const contourOuter = .1188;
-const contourMix = (cutoff, resonance) => clamp((2000 - cutoff) / 1000) * clamp(1 - resonance / .2);
-const contourDelay = (cutoff, rate) => rate / (16 * cutoff);
-
-class FilterSection {
+class Ladder {
   constructor() { this.reset(); }
-  reset() { this.ic1 = this.ic2 = 0; }
-  tune(g, q) {
-    this.a1 = 1 / (1 + g * (g + 1 / q));
-    this.a2 = g * this.a1;
-    this.a3 = g * this.a2;
-  }
-  step(input) {
-    const error = input - this.ic2;
-    const v1 = this.a1 * this.ic1 + this.a2 * error;
-    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * error;
-    this.ic1 = 2 * v1 - this.ic1;
-    this.ic2 = 2 * v2 - this.ic2;
-    return v2;
+  reset() { this.s1 = this.s2 = this.s3 = this.s4 = 0; }
+  step(input, g, k) {
+    const G = g / (1 + g), G2 = G * G, G4 = G2 * G2;
+    // With the loop opened the fourth stage gives y = G4·u + S, u = input − feedback.
+    const S = (G2 * G * this.s1 + G2 * this.s2 + G * this.s3 + this.s4) / (1 + g);
+    const B = G4 * input + S;
+    let feedback = 0;
+    if (k) {
+      // Solve y + G4·k·sat(y) = B with Newton's method, starting from the
+      // linear estimate. sat(y) = L·z·(27 + z²)/(27 + 9z²), z = y/L, a tanh-like
+      // curve that reaches ±L with zero slope at |z| = 3. Two passes settle
+      // the answer; the third only reads the feedback at that point.
+      const loop = G4 * k;
+      let y = B / (1 + loop), shaped = 0;
+      for (let pass = 0; pass < 3; pass++) {
+        const z = y / feedbackLevel;
+        if (z >= 3) shaped = 1;
+        else if (z <= -3) shaped = -1;
+        else {
+          const z2 = z * z;
+          shaped = z * (27 + z2) / (27 + 9 * z2);
+          if (pass < 2) {
+            const root = (9 - z2) / (3 * (3 + z2));
+            y -= (y + loop * feedbackLevel * shaped - B) / (1 + loop * root * root);
+            continue;
+          }
+        }
+        if (pass < 2) y = B - loop * feedbackLevel * shaped;
+      }
+      feedback = k * feedbackLevel * shaped;
+    }
+    const u = input - feedback;
+    let v = (u - this.s1) * G;
+    let y = v + this.s1;
+    this.s1 = y + v;
+    v = (y - this.s2) * G; y = v + this.s2; this.s2 = y + v;
+    v = (y - this.s3) * G; y = v + this.s3; this.s3 = y + v;
+    v = (y - this.s4) * G; y = v + this.s4; this.s4 = y + v;
+    return y;
   }
 }
 
+// Same filter as a plain single-rate object.
 export class Lowpass {
   constructor(rate) {
     this.rate = rate;
-    this.sections = [new FilterSection(), new FilterSection()];
-    this.history = new Float64Array(Math.ceil(rate / 80) + 2);
-    this.cursor = 0;
+    this.ladder = new Ladder();
     this.frequency = this.resonance = -1;
+    this.g = this.k = 0;
   }
-  reset() { this.sections.forEach(section => section.reset()); this.history.fill(0); }
+  reset() { this.ladder.reset(); }
   tune(cutoff, resonance) {
     if (cutoff === this.frequency && resonance === this.resonance) return;
     this.frequency = cutoff;
     this.resonance = resonance;
-    const { ratio, q } = resonanceShape(resonance, cutoff);
-    this.sections[0].tune(Math.tan(Math.PI * Math.min(cutoff, this.rate * 0.45) / this.rate), 0.5);
-    this.sections[1].tune(Math.tan(Math.PI * Math.min(cutoff * ratio, this.rate * 0.45) / this.rate), q);
-    this.contour = contourMix(cutoff, resonance);
-    this.delay = contourDelay(cutoff, this.rate);
+    this.g = ladderGain(cutoff, this.rate);
+    this.k = ladderFeedback(resonance);
   }
-  step(input) {
-    const value = this.sections[1].step(this.sections[0].step(input));
-    this.history[this.cursor] = value;
-    let sample = value;
-    if (this.contour) {
-      const d = this.delay;
-      const center = this.delayed(2 * d);
-      const inner = contourInner * (this.delayed(d) + this.delayed(3 * d) - 2 * center);
-      const outer = contourOuter * (value + this.delayed(4 * d) - 2 * center);
-      sample = lerp(value, center + inner + outer, this.contour);
+  step(input) { return this.ladder.step(input, this.g, this.k); }
+}
+
+// Magnitude of the filter the voice runs (it works at twice the output rate).
+// Drawn by the filter graph, so it follows the audible response exactly.
+export function filterMagnitude(hz, cutoff, resonance, rate = 48000) {
+  const run = rate * 2;
+  const x = Math.tan(Math.PI * Math.min(hz, run * 0.499) / run) / ladderGain(cutoff, run);
+  const x2 = x * x;
+  const real = 1 - 6 * x2 + x2 * x2 + ladderFeedback(resonance);
+  const imaginary = 4 * x * (1 - x2);
+  return 1 / Math.hypot(real, imaginary);
+}
+
+// ------------------------------------------------------------- 2× decimation
+// 63-tap Kaiser half-band low-pass (flat to about 20 kHz, 80 dB down from
+// about 28 kHz at a 48 kHz output rate). Every other tap is zero.
+const halfPairs = 16;
+const halfTaps = (() => {
+  const bessel = x => {
+    let sum = 1, term = 1;
+    for (let k = 1; k < 48; k++) {
+      term *= (x / (2 * k)) ** 2;
+      sum += term;
     }
-    if (++this.cursor === this.history.length) this.cursor = 0;
-    return sample;
+    return sum;
+  };
+  const beta = 7.857, reach = 2 * halfPairs - 1;
+  const taps = Float64Array.from({ length: halfPairs }, (_, k) => {
+    const n = 2 * k + 1;
+    return (k % 2 ? -1 : 1) / (Math.PI * n) * bessel(beta * Math.sqrt(1 - (n / reach) ** 2)) / bessel(beta);
+  });
+  const scale = 0.25 / taps.reduce((sum, tap) => sum + tap, 0);
+  return taps.map(tap => tap * scale);
+})();
+
+class Decimator {
+  constructor() {
+    this.line = new Float64Array(128);
+    this.at = 0;
   }
-  delayed(delay) {
-    const frames = Math.floor(delay);
-    const size = this.history.length;
-    const i = (this.cursor - frames + size) % size;
-    return lerp(this.history[i], this.history[(i + size - 1) % size], delay - frames);
+  reset() { this.line.fill(0); }
+  step(first, second) {
+    const line = this.line;
+    let at = this.at;
+    line[at] = line[at + 64] = first;
+    at = at + 1 & 63;
+    line[at] = line[at + 64] = second;
+    at = at + 1 & 63;
+    this.at = at;
+    const center = at + 32;
+    let sum = 0.5 * line[center];
+    for (let k = 0; k < halfPairs; k++) {
+      const offset = 2 * k + 1;
+      sum += halfTaps[k] * (line[center - offset] + line[center + offset]);
+    }
+    return sum;
   }
 }
 
-export function filterMagnitude(hz, cutoff, resonance, rate = 48000) {
-  const response = (frequency, q) => {
-    const ratio = Math.tan(Math.PI * Math.min(hz, rate * 0.499) / rate)
-      / Math.tan(Math.PI * Math.min(frequency, rate * 0.45) / rate);
-    return 1 / Math.hypot(1 - ratio * ratio, ratio / q);
-  };
-  const shape = resonanceShape(resonance, cutoff);
-  const base = response(cutoff, 0.5) * response(cutoff * shape.ratio, shape.q);
-  const mix = contourMix(cutoff, resonance);
-  if (!mix) return base;
-  const weights = [contourOuter, contourInner, 1 - 2*(contourInner + contourOuter), contourInner, contourOuter];
-  const omega = TAU * hz / rate;
-  let real = 1 - mix, imaginary = 0;
-  weights.forEach((weight, i) => {
-    const delay = i * contourDelay(cutoff, rate);
-    const frame = Math.floor(delay);
-    real += mix * weight * lerp(Math.cos(omega * frame), Math.cos(omega * (frame + 1)), delay - frame);
-    imaginary += mix * weight * lerp(Math.sin(omega * frame), Math.sin(omega * (frame + 1)), delay - frame);
-  });
-  return base * Math.hypot(real, imaginary);
-}
+// ---------------------------------------------------------------------- voice
+const voiceGain = 0.666;      // one full-level oscillator peaks near −3.5 dBFS
+const noiseGain = 2.25;       // noise as loud as the saw once it has passed the filter
+const thermalLevel = 3e-6;    // about −110 dBFS: lets the resonant filter start to sing
+const filterLfoDepth = 1.15;
+const lfoEdgeSeconds = 0.0012;
+const dcBlockHz = 12;
+// Start phases of a note from silence. The ramp starts where its running
+// integral has no offset, which keeps the low thump of a note-on small, and
+// the pulse starts half a cycle later so the odd harmonics of the two
+// oscillators add up instead of cancelling.
+const sawStart = 0.2113, pulseStart = 0.7113;
 
 function parameterValue(id, value) {
   const spec = Object.hasOwn(parameters,id) ? parameters[id] : null;
@@ -224,6 +261,8 @@ function parameterValue(id, value) {
   const bounded = clamp(value, spec.min, spec.max);
   return spec.curve === 'steps' ? Math.round(bounded) : bounded;
 }
+// These glide along the dial (in octaves), not in hertz.
+const dialSlew = new Set(['filter_frequency', 'lfo_frequency']);
 
 export class SynthDSP {
   constructor(rate, initial = {}) {
@@ -235,21 +274,35 @@ export class SynthDSP {
     }
     this.target = { ...this.p };
     this.ramps = new Map();
-    this.amp = new Envelope(rate);
+    this.amp = new Envelope(rate, 2, 6);
     this.mod = new Envelope(rate);
-    this.filter = new Lowpass(rate);
+    this.ladder = new Ladder();
+    this.decimator = new Decimator();
     this.noise = noiseGenerator(0x53ca5efa);
+    this.thermal = noiseGenerator(0x2f6e2b17);
     this.randomHold = noiseGenerator(0x19c72b95);
     this.lfoPhase = this.pulsePhase = this.sawPhase = 0;
     this.held = this.randomHold();
     this.nextHold = this.randomHold();
+    this.lfo = this.lfoSmooth = 0;
+    this.displayPhase = 0;
+    this.displayNextHold = this.nextHold;
     this.notes = [];
     this.pitch = this.goal = 60;
     this.width = this.p.oscillator_pulse_width;
     this.offset = this.p.oscillator_pitch_offset;
-    this.cutoff = normalize('filter_frequency', this.p.filter_frequency);
+    this.cutoffHz = this.p.filter_frequency;
+    this.cutoffDial = this.cutoff = normalize('filter_frequency', this.cutoffHz);
+    this.speedHz = this.p.lfo_frequency;
+    this.speedDial = this.speed = normalize('lfo_frequency', this.speedHz);
     this.volume = this.p.amplitude;
-    this.speed = normalize('lfo_frequency', this.p.lfo_frequency);
+    this.tuned = -1;
+    this.g = this.nextG = 0;
+    this.pulseNote = this.sawNote = NaN;
+    this.pulseStep = this.sawStep = 0;
+    this.dcIn = this.dcOut = 0;
+    this.dcKeep = 1 - TAU * dcBlockHz / rate;
+    this.clean = true;
   }
   setParams(values) {
     if (Object.hasOwn(values,'global_slew_time')) this.setParameter('global_slew_time',values.global_slew_time);
@@ -265,6 +318,9 @@ export class SynthDSP {
     if (!length || id === 'global_slew_time' || id === 'lfo_shape') {
       this.p[id] = bounded;
       this.ramps.delete(id);
+    } else if (dialSlew.has(id)) {
+      const dial = normalize(id, this.p[id]);
+      this.ramps.set(id, { dial, step: (normalize(id, bounded) - dial) / length, left: length });
     } else {
       this.ramps.set(id, { step: (bounded - this.p[id]) / length, left: length });
     }
@@ -275,15 +331,30 @@ export class SynthDSP {
     this.glideProgress = 0;
     this.goal = note;
   }
-  on(id, note) {
+  // under: a sequence note slides in below notes the player is holding, so a
+  // held key or XY note keeps sounding; releasing it falls back to the sequence.
+  on(id, note, under = false) {
     const wasHeld = this.notes.length > 0;
     this.notes = this.notes.filter(entry => entry.id !== id);
+    const below = under ? this.notes.findIndex(entry => !entry.id.startsWith('seq:')) : -1;
+    if (below >= 0) {
+      this.notes.splice(below, 0, { id, note });
+      return;
+    }
     this.notes.push({ id, note });
     this.aim(note);
     if (!wasHeld) {
       this.pitch = note;
+      // A note that starts from silence always begins the same way.
+      if (this.amp.stage === 'idle') {
+        this.sawPhase = sawStart;
+        this.pulsePhase = pulseStart;
+      }
       this.amp.gate(true);
       this.mod.gate(true);
+      this.lfoPhase = 0;
+      this.held = this.nextHold;
+      this.nextHold = this.randomHold();
     }
   }
   off(id) {
@@ -296,11 +367,18 @@ export class SynthDSP {
       this.mod.gate(false);
     }
   }
+  clear() {
+    this.ladder.reset();
+    this.decimator.reset();
+    this.dcIn = this.dcOut = 0;
+    this.g = this.nextG;
+    this.clean = true;
+  }
   silence() {
     this.notes.length = 0;
     this.amp.reset();
     this.mod.reset();
-    this.filter.reset();
+    this.clear();
   }
   snapshot() {
     return {
@@ -321,37 +399,73 @@ export class SynthDSP {
   }
   step() {
     const p = this.p;
-    for (const [id, ramp] of this.ramps) {
-      p[id] += ramp.step;
-      if (--ramp.left === 0) {
-        p[id] = this.target[id];
-        this.ramps.delete(id);
+    if (this.ramps.size) {
+      for (const [id, ramp] of this.ramps) {
+        if (ramp.dial === undefined) p[id] += ramp.step;
+        else p[id] = denormalize(id, ramp.dial += ramp.step);
+        if (--ramp.left === 0) {
+          p[id] = this.target[id];
+          this.ramps.delete(id);
+        }
       }
     }
     const amp = this.amp.step(p.amplitude_envelope_attack, p.amplitude_envelope_decay,
       p.amplitude_envelope_sustain, p.amplitude_envelope_release);
     const mod = this.mod.step(p.modulation_envelope_attack, p.modulation_envelope_decay,
       p.modulation_envelope_sustain, p.modulation_envelope_release);
-    const baseSpeed = normalize('lfo_frequency', p.lfo_frequency);
-    this.speed = clamp(baseSpeed + mod * p.lfo_frequency_envelope_amount);
+
+    // The LFO runs all the time, also between notes.
+    if (p.lfo_frequency !== this.speedHz) {
+      this.speedHz = p.lfo_frequency;
+      this.speedDial = normalize('lfo_frequency', this.speedHz);
+    }
+    this.speed = clamp(this.speedDial + mod * p.lfo_frequency_envelope_amount);
+    const lfoHz = this.speed === this.speedDial ? this.speedHz : denormalize('lfo_frequency', this.speed);
     this.displayPhase = this.lfoPhase;
     this.displayNextHold = this.nextHold;
-    this.lfo = lfoValue(p.lfo_shape, this.lfoPhase, this.held);
-    this.lfoPhase += denormalize('lfo_frequency', this.speed) / this.rate;
+    const shape = p.lfo_shape;
+    let lfo = this.lfo = lfoValue(shape, this.lfoPhase, this.held);
+    if (shape) {
+      // Round the jumps of the stepped shapes: about a millisecond at slow
+      // rates, shrinking with the period so audio-rate modulation stays crisp.
+      const frames = Math.min(lfoEdgeSeconds, 0.03 / lfoHz) * this.rate;
+      this.lfoSmooth += (lfo - this.lfoSmooth) * (frames > 1 ? 1 / frames : 1);
+      lfo = this.lfoSmooth;
+    } else this.lfoSmooth = lfo;
+    this.lfoPhase += lfoHz / this.rate;
     if (this.lfoPhase >= 1) {
-      this.lfoPhase -= 1;
+      this.lfoPhase -= Math.floor(this.lfoPhase);
       this.held = this.nextHold;
       this.nextHold = this.randomHold();
     }
-    const lfo = this.lfo;
+
     this.width = clamp(p.oscillator_pulse_width + lfo * p.oscillator_pulse_width_lfo_amount
       + mod * p.oscillator_pulse_width_envelope_amount, -1, 1);
     this.offset = clamp(p.oscillator_pitch_offset + lfo * p.oscillator_pitch_offset_lfo_amount
       + mod * p.oscillator_pitch_offset_envelope_amount, -48, 48);
-    const baseCutoff = normalize('filter_frequency', p.filter_frequency);
-    this.cutoff = clamp(baseCutoff + lfo * p.filter_lfo_amount + mod * p.filter_envelope_amount);
+    if (p.filter_frequency !== this.cutoffHz) {
+      this.cutoffHz = p.filter_frequency;
+      this.cutoffDial = normalize('filter_frequency', this.cutoffHz);
+    }
+    this.cutoff = clamp(this.cutoffDial + lfo * p.filter_lfo_amount * filterLfoDepth + mod * p.filter_envelope_amount);
     this.volume = clamp(p.amplitude + lfo * p.amplitude_lfo_amount);
-    if (!amp && this.amp.stage === 'idle') return 0;
+
+    const cutoff = this.cutoff === this.cutoffDial ? this.cutoffHz : denormalize('filter_frequency', this.cutoff);
+    const run = this.rate * 2;
+    if (cutoff !== this.tuned) {
+      this.tuned = cutoff;
+      this.nextG = ladderGain(cutoff, run);
+    }
+    const k = ladderFeedback(p.filter_resonance);
+    const idle = !amp && this.amp.stage === 'idle';
+    if (idle && k < selfOscillation) {
+      // Nothing sounds and the filter cannot sing on its own: empty it, so
+      // the next note starts from rest.
+      if (!this.clean) this.clear();
+      this.g = this.nextG;
+      return 0;
+    }
+    this.clean = false;
 
     if (!p.glide_time) this.pitch = this.goal;
     else if (this.pitch !== this.goal) {
@@ -362,24 +476,46 @@ export class SynthDSP {
       this.pitch = lerp(this.glideFrom, this.goal, clamp(progress));
     }
     const note = this.pitch + this.offset;
-    const pulseHz = midiHz(note);
-    const pulseStep = Math.min(0.45, pulseHz / this.rate);
-    const sawStep = Math.min(0.45, midiHz(note + p.oscillator_saw_detune_coarse + p.oscillator_saw_detune_fine / 100) / this.rate);
-    const cutoff = this.cutoff === baseCutoff
-      ? p.filter_frequency : denormalize('filter_frequency', this.cutoff);
-    const square = pulse(this.pulsePhase, pulseStep, pulseDuty(this.width))
-      + clamp(2 - 48 * pulseStep) * pulseContour(this.pulsePhase, this.width, cutoff / pulseHz, p.filter_resonance);
-    const signal = square * p.oscillator_pulse_amplitude
-      + saw(this.sawPhase, sawStep) * p.oscillator_saw_amplitude + this.noise() * p.oscillator_noise_amplitude;
-    this.pulsePhase = (this.pulsePhase + pulseStep) % 1;
-    this.sawPhase = (this.sawPhase + sawStep) % 1;
-    this.filter.tune(cutoff, p.filter_resonance);
-    const sample = this.filter.step(signal);
-    return (Math.abs(sample) <= 2 ? sample : Math.sign(sample) * (2 + 0.75 * Math.tanh((Math.abs(sample) - 2) / 0.75)))
-      * this.volume * amp * 0.795;
+    if (note !== this.pulseNote) {
+      this.pulseNote = note;
+      this.pulseStep = Math.min(0.25, midiHz(note) / run);
+    }
+    const sawNote = note + p.oscillator_saw_detune_coarse + p.oscillator_saw_detune_fine / 100;
+    if (sawNote !== this.sawNote) {
+      this.sawNote = sawNote;
+      this.sawStep = Math.min(0.25, midiHz(sawNote) / run);
+    }
+    const pulseStep = this.pulseStep, sawStep = this.sawStep;
+    const duty = pulseDuty(this.width), mean = 2 * duty - 1;
+    const pulseLevel = p.oscillator_pulse_amplitude, sawLevel = p.oscillator_saw_amplitude;
+    const noiseLevel = p.oscillator_noise_amplitude * noiseGain;
+
+    // Oscillators and filter run twice per output sample.
+    let g = 0.5 * (this.g + this.nextG);
+    let first = 0, second = 0;
+    for (let half = 0; half < 2; half++) {
+      let signal = thermalLevel * this.thermal();
+      if (pulseLevel) signal += pulseLevel * (pulse(this.pulsePhase, pulseStep, duty) - mean);
+      if (sawLevel) signal += sawLevel * saw(this.sawPhase, sawStep);
+      if (noiseLevel) signal += noiseLevel * this.noise();
+      if ((this.pulsePhase += pulseStep) >= 1) this.pulsePhase -= 1;
+      if ((this.sawPhase += sawStep) >= 1) this.sawPhase -= 1;
+      const filtered = this.ladder.step(signal, g, k);
+      if (half) second = filtered;
+      else first = filtered;
+      g = this.nextG;
+    }
+    this.g = this.nextG;
+    const sample = this.decimator.step(first, second);
+    const blocked = sample - this.dcIn + this.dcKeep * this.dcOut;
+    this.dcIn = sample;
+    this.dcOut = blocked;
+    return idle ? 0 : blocked * this.volume * amp * voiceGain;
   }
 }
 
+// Static soft clipper kept for callers that want one. The live output is
+// protected by the look-ahead limiter in render.js instead.
 const ceiling = 10 ** (-1.02 / 20);
 export function limitSample(sample) {
   const knee = 0.62;

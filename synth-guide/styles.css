@@ -131,6 +131,7 @@
   .sequence-button circle { fill:none; stroke-width:1.4; }
   .ring-track { stroke:var(--rail); }
   #sequence-ring { stroke:var(--ink); }
+  .pattern-tempo { margin-top:5px; color:var(--muted); font-size:.72rem; font-weight:700; line-height:1.25; font-variant-numeric:tabular-nums; }
   .xy {
     --xy-glow-base:#7b65ff;
     --xy-glow-light:#c8baff;

@@ -1,4 +1,4 @@
-import { defaults, denormalize, parameters } from '../audio/parameters.js';
+import { defaults, denormalize } from '../audio/parameters.js';
 
 const keys = {
   pulse: 'oscillator_pulse_amplitude', width: 'oscillator_pulse_width', pwm: 'oscillator_pulse_width_lfo_amount',
@@ -12,7 +12,8 @@ const keys = {
   level: 'amplitude', tremolo: 'amplitude_lfo_amount',
   wave: 'lfo_shape', speed: 'lfo_frequency', speedEnv: 'lfo_frequency_envelope_amount',
   modA: 'modulation_envelope_attack', modD: 'modulation_envelope_decay',
-  modS: 'modulation_envelope_sustain', modR: 'modulation_envelope_release'
+  modS: 'modulation_envelope_sustain', modR: 'modulation_envelope_release',
+  slew: 'global_slew_time'
 };
 
 function patch(id, name, values, x, y) {
@@ -24,16 +25,14 @@ function patch(id, name, values, x, y) {
 }
 
 // XY destinations are interpolated in control space, including descending ranges.
+// The pad and the sliders share one law per parameter (see parameters.js).
 export function xyValue(id, from, to, position) {
-  const control = from + (to - from) * position;
-  // The reference cutoff spans ten octaves. The DSP caps the last 480 Hz.
-  if (id === 'filter_frequency') return Math.min(parameters[id].max, 20 * 2 ** (10 * control));
-  return denormalize(id, control);
+  return denormalize(id, from + (to - from) * position);
 }
 
 export const presets = [
-  patch('basic', '기본', {},
-    [['cutoff', 0.310741341991342, 0.561823593073593]], [['res', 0.57913961038961, 0.934117965367965]]),
+  // The default patch has no pad mapping: pressing the pad only plays it.
+  patch('basic', '기본', {}, [], []),
   patch('wowbass', '와우 베이스', {
     pulse: 0, saw: 1, modS: 0, sweep: 0.0980000000000001, cutoff: 300.647279748484, res: 0.698
   },
@@ -95,7 +94,7 @@ export const presets = [
     [['modD', 0.116003787878788, 0.501285173160173]], [['res', 0, 1], ['pitch', 0, 1]]),
   patch('hihat', '하이햇', {
     noise: 1, pulse: 0, attack: 0, decay: 5000, sustain: 0, modA: 0, modD: 51.38, modS: 0, sweep: 1, cutoff:
-    20, speed: 0.1, wave: 3, wobble: 0.0200000000000033, pitch: 48
+    20, speed: 0.1, wave: 3, wobble: 0.0200000000000033, pitch: 48, slew: 0
   },
     [['modD', 0.107345779220779, 0.540246212121212]], [['res', 0, 0.267451298701299]]),
   patch('german-siren', '독일 사이렌', {
