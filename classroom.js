@@ -62,16 +62,24 @@
   try { var tq = new URLSearchParams(location.search); TEACHER = tq.has('교사') || tq.has('teacher'); } catch (e) {}
   // 주소 끝에 #home 같은 것이 있을 때 그 뒤에 ?교사를 붙여도(…/#home?교사) 교사 모드로 열고,
   // 주소를 올바른 모양(…/?교사#home)으로 고쳐 둬요(새로고침해도 유지, 학습지의 # 길찾기가 안 헷갈리게).
+  var hre = /[?&](교사|teacher)(?=$|[&=])(=[^&]*)?/;
+  // 지금 주소의 # 뒤에 ?교사가 있으면, 올바른 모양(…/?교사#home)의 주소를 돌려줘요(없으면 null).
+  function teacherUrlFromHash() {
+    var hdec = location.hash; try { hdec = decodeURIComponent(hdec); } catch (e) {}
+    if (!hre.test(hdec)) return null;
+    var nh = hdec.replace(hre, '').replace(/[?&]$/, '').replace(/\?&/, '?');
+    var nu = new URL(location.href); nu.hash = nh.length > 1 ? nh : ''; nu.searchParams.set('교사', '');
+    return nu.pathname + nu.search.replace(/=(?=&|$)/g, '') + nu.hash;
+  }
   try {
-    var hraw = location.hash, hdec = hraw; try { hdec = decodeURIComponent(hraw); } catch (e) {}
-    var hre = /[?&](교사|teacher)(?=$|[&=])(=[^&]*)?/;
-    if (!TEACHER && hre.test(hdec)) {
-      TEACHER = true;
-      var nh = hdec.replace(hre, '').replace(/[?&]$/, '').replace(/\?&/, '?');
-      var nu = new URL(location.href); nu.hash = nh.length > 1 ? nh : ''; nu.searchParams.set('교사', '');
-      history.replaceState(history.state, '', nu.pathname + nu.search.replace(/=(?=&|$)/g, '') + nu.hash);
-    }
+    var fixed = TEACHER ? null : teacherUrlFromHash();
+    if (fixed) { TEACHER = true; history.replaceState(history.state, '', fixed); }
   } catch (e) {}
+  // 이미 열려 있는 학습지의 주소창에서 뒤에 ?교사만 덧붙이면 페이지가 새로 열리지 않고 # 부분만 바뀌어요.
+  // 그때는 올바른 주소로 다시 열어서 교사 모드를 켜요(학습지 쪽 # 길찾기가 ?교사를 지우기 전에 먼저 실행돼요).
+  if (!TEACHER) window.addEventListener('hashchange', function () {
+    try { var go = teacherUrlFromHash(); if (go) location.replace(go); } catch (e) {}
+  });
   if (TEACHER) {
     ONLINE = false;
     // 학습지들이 쓰는 localStorage 이름 앞에 'teacher:'를 붙여, 같은 기기의 학생 기록을 건드리지 않아요.
