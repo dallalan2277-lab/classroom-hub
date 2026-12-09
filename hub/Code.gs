@@ -34,7 +34,8 @@ const DASH_SHEETS = [
   ['music-festival', '사시사철 음악 축제 · 수업과 학습지'],
   ['beat-school', '비트 놀이터'],
   ['synth-guide', '신디사이저 교실'],
-  ['ukulele', '우쿨렐레 손 모양 3D']
+  ['ukulele', '우쿨렐레 손 모양 3D'],
+  ['song-drawer', '나도 작곡가 · 송드로워']
 ];
 
 // 아래는 내부용이에요.
