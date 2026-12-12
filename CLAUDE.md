@@ -78,7 +78,7 @@
   `showDashboardLink`가 주는 주소는 선생님(소유자)만 열리지만 동작은 한다.
 
 ### 학습지·수업 화면 제작 규칙
-**[AGENTS.md](AGENTS.md)의 「학습지·수업 화면 제작 공통 규칙」 절을 따른다.** 이 절에서 연결한 기능 지침과 디자인 자료를 각 작업에 적용한다.
+**[AGENTS.md](AGENTS.md)의 「학습지·수업 화면 제작 공통 규칙」 절을 따른다.** 이 절에서 연결한 기능 지침을 각 작업에 적용한다.
 
 ### 길 찾기·차시별 제출 (2026-11-28, ai-bridge T040·T043~T046)
 학생이 "학습지가 어디냐, 어딜 눌러야 하냐"고 자주 물어서 쓰던 수업 화면에 제자리로 넣음(문항 id·정답·저장 이름 그대로): kpop-history-plus(처음 넣은 곳) · world-music · stage-plus · pansori-plus · music-festival · gugak-class · kpop-history(지움) · dance-class.
