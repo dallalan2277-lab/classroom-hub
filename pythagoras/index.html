@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 학습지 허브: 학번·이름, 자리 비움 감지, ?교사 모드. 다른 스크립트보다 먼저 실행되어야 해요(제출은 하지 않아요) -->
+<script src="../classroom.js" data-ws="pythagoras" data-title="비율로 만드는 도레미파솔라시도"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0e3532">
+<meta name="description" content="피타고라스와 대장장이 가이드 영상을 보며 칼 두드리기, 막대 길이 비율 실험, 1:2와 2:3만으로 도레미파솔라시도를 만드는 음계 퍼즐을 직접 해 보는 중학교 음악 수업 화면.">
+<title>비율로 만드는 도레미파솔라시도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="app.js?v=1" defer></script>
+<script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/pythagoras/" data-title="비율로 만드는 도레미파솔라시도" data-theme="light" defer></script>
+</head>
+<body>
+<a class="skip" href="#view">본문으로 바로가기</a>
+<main>
+<nav class="stepband" aria-label="단계">
+  <div class="stepband-in">
+    <ol>
+      <li><button type="button" class="sb" data-go="start"><span class="sb-top"><span class="sb-name">시작</span></span></button></li>
+      <li><button type="button" class="sb step" data-go="step1"><span class="sb-top"><span class="sb-num num">1</span><span class="sb-name">대장간</span></span><span class="sb-sub"><span class="sb-word">과제 </span><span class="sb-count num">0/4</span><span class="sb-ok"> ✓</span></span></button></li>
+      <li><button type="button" class="sb step" data-go="step2"><span class="sb-top"><span class="sb-num num">2</span><span class="sb-name">비율 실험</span></span><span class="sb-sub"><span class="sb-word">과제 </span><span class="sb-count num">0/5</span><span class="sb-ok"> ✓</span></span></button></li>
+      <li><button type="button" class="sb step" data-go="step3"><span class="sb-top"><span class="sb-num num">3</span><span class="sb-name">음계 퍼즐</span></span><span class="sb-sub"><span class="sb-word">과제 </span><span class="sb-count num">0/4</span><span class="sb-ok"> ✓</span></span></button></li>
+      <li><button type="button" class="sb" data-go="finish"><span class="sb-top"><span class="sb-name">마무리</span></span></button></li>
+    </ol>
+    <button type="button" class="ans-toggle" id="ansToggle" aria-pressed="false" hidden>정답<span class="long"> 보기</span><span id="ansOn"></span></button>
+  </div>
+</nav>
+
+<div id="view" tabindex="-1">
+
+<!-- ===== 표지 ===== -->
+<section class="page" id="p-start" aria-labelledby="h-start">
+<div class="wrap">
+<div class="cover">
+  <figure class="plate">
+    <img src="media/poster-1.jpg" width="1280" height="720" alt="가이드 영상의 한 장면. 받침대 위에 놓인 쇠막대들과 붉은 망치">
+    <figcaption>가이드 영상 · <span class="num">5</span>분 <span class="num">18</span>초</figcaption>
+  </figure>
+  <div class="cover-text">
+    <p class="eyebrow">피타고라스와 대장장이</p>
+    <h1 id="h-start" tabindex="-1"><span class="t1">비율로 만드는</span> <span class="t2">도레미파솔라시도</span></h1>
+    <p class="sub">망치와 쇠막대로 듣는 음악 속 수학</p>
+    <ol class="how" aria-label="하는 방법">
+      <li><span class="num">1</span><span>가이드 영상 보기</span></li>
+      <li><span class="num">2</span><span>직접 소리 내 보기</span></li>
+      <li><span class="num">3</span><span>과제 풀기</span></li>
+    </ol>
+    <p class="toc-title" id="tocT">세 단계 미리 보기</p>
+    <ol class="toc" aria-labelledby="tocT">
+      <li><button type="button" data-go="step1"><span class="toc-no num">01</span><span class="toc-name">대장간의 두 소리</span><span class="toc-meta m1">영상 <span class="num">1:27</span></span><span class="toc-meta m2">과제 <span class="num">4</span>개</span></button></li>
+      <li><button type="button" data-go="step2"><span class="toc-no num">02</span><span class="toc-name">비율 실험</span><span class="toc-meta m1">영상 <span class="num">2:15</span></span><span class="toc-meta m2">과제 <span class="num">5</span>개</span></button></li>
+      <li><button type="button" data-go="step3"><span class="toc-no num">03</span><span class="toc-name">음계 퍼즐</span><span class="toc-meta m1">영상 <span class="num">1:36</span></span><span class="toc-meta m2">과제 <span class="num">4</span>개</span></button></li>
+    </ol>
+    <p class="resume" id="resumeHint" hidden></p>
+    <div class="cover-cta"><button type="button" class="btn-primary big" id="startBtn">시작하기</button></div>
+    <p class="cap">이어폰이 없으면 소리를 줄이거나 자막으로 봐요.</p>
+    <div class="credit"><p>제작 : 대제중학교 이현도</p></div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ===== 1~3단계(영상 플레이어는 하나를 같이 씀) ===== -->
+<section class="page" id="p-step" aria-labelledby="h-step" hidden>
+<div class="wrap">
+<header class="step-head">
+  <p class="eyebrow" id="stepEyebrow"></p>
+  <div class="step-title"><span class="step-no num" id="stepNo" aria-hidden="true">01</span><h1 id="h-step" tabindex="-1"></h1></div>
+  <p class="lead" id="stepLead"></p>
+</header>
+
+<div class="cols">
+<div class="col-guide">
+<div id="guideWrap" tabindex="-1">
+  <h2 class="part-label first"><span class="pl-no" aria-hidden="true">①</span><span class="pl-name">가이드 영상</span><span class="pl-line" aria-hidden="true"></span><span class="pl-stat" id="plStat1"></span></h2>
+  <div class="guide">
+    <div class="guide-in">
+      <div class="guide-main">
+        <div class="player" id="player" data-state="idle">
+          <video id="gv" controls playsinline preload="metadata" src="media/guide.mp4" poster="media/poster-1.jpg" aria-label="가이드 영상"></video>
+          <button type="button" class="poster" id="gvPoster"><img id="gvPosterImg" src="media/poster-1.jpg" alt="" width="1280" height="720"><span class="poster-cta">▶ 영상 보기 <span class="num" id="gvLen">1:27</span></span></button>
+          <div class="pane pane-end" id="gvEnd" hidden>
+            <h3 id="gvEndT" tabindex="-1">영상 끝 · 이제 직접 해 보세요</h3>
+            <div class="pane-row"><button type="button" class="btn to-exp" id="gvToExp">체험으로 ↓</button><button type="button" class="btn replay" id="gvReplay">이 구간 다시 보기</button></div>
+          </div>
+          <div class="pane pane-err" id="gvErr" hidden>
+            <p>영상을 불러오지 못했어요.</p>
+            <p class="cap">체험과 과제는 그대로 할 수 있어요.</p>
+            <button type="button" class="btn" id="gvRetry">다시 시도</button>
+          </div>
+        </div>
+        <p class="guide-note">소리를 끄고 자막으로 봐도 돼요.</p>
+      </div>
+      <ol class="chapters" id="chapters" aria-label="이 단계의 영상 차례"></ol>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="col-work">
+  <h2 class="part-label"><span class="pl-no" aria-hidden="true">②</span><span class="pl-name">체험</span><span class="pl-line" aria-hidden="true"></span><span class="pl-stat num" id="plStat2"></span></h2>
+
+  <!-- 1단계 체험: 대장간 -->
+  <section class="board" id="exp1" tabindex="-1" aria-labelledby="exp1T">
+    <h3 id="exp1T">대장간 앞의 피타고라스</h3>
+    <p class="lead">약 2,500년 전, 대장간 앞을 지나던 피타고라스가 걸음을 멈췄어요. 길이가 2:1인 두 칼을 두드리는 소리가 묘하게 잘 어울렸거든요. 칼을 눌러 직접 두드려 보세요.</p>
+    <p class="lead">영상에서는 쇠막대, 여기서는 칼로 실험해요. 원리는 같아요.</p>
+    <div class="scene"><div class="scene-in">
+<svg id="forge" viewBox="0 0 800 420" role="img" aria-label="대장간 그림: 모루 위의 긴 칼과 짧은 칼, 망치, 지나가는 피타고라스">
+<defs>
+<radialGradient id="glow" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#ffd166"/><stop offset=".5" stop-color="#f77f00"/><stop offset="1" stop-color="#7a1f00" stop-opacity="0"/></radialGradient>
+<g id="sword"><polygon points="0,0 20,-5 230,-5 230,5 20,5" fill="#d7dde3" stroke="#8a949e" stroke-width="1.5"/><line x1="20" y1="0" x2="228" y2="0" stroke="#aab3bc"/><rect x="230" y="-12" width="6" height="24" rx="2" fill="#b8860b"/><rect x="236" y="-4" width="28" height="8" rx="3" fill="#6b3f22"/><circle cx="268" cy="0" r="5" fill="#b8860b"/></g>
+</defs>
+<rect width="800" height="420" fill="#2b211c"/>
+<rect y="330" width="800" height="90" fill="#4a3426"/>
+<path d="M20 330V170Q20 130 90 130Q160 130 160 170V330Z" fill="#5a4636"/>
+<path d="M50 330V230Q50 200 90 200Q130 200 130 230V330Z" fill="#1a1210"/>
+<ellipse class="fire" cx="90" cy="300" rx="38" ry="45" fill="url(#glow)"/>
+<g fill="#3d444c"><rect x="230" y="270" width="160" height="16" rx="3"/><rect x="285" y="286" width="50" height="30"/><rect x="255" y="316" width="110" height="14" rx="2"/><rect x="490" y="270" width="120" height="16" rx="3"/><rect x="530" y="286" width="40" height="30"/><rect x="505" y="316" width="90" height="14" rx="2"/></g>
+<g class="hit" id="gL" tabindex="0" role="button" aria-label="긴 칼 두드리기"><rect x="170" y="200" width="285" height="135" fill="transparent"/><use href="#sword" transform="translate(175 264)"/></g>
+<g class="hit" id="gS" tabindex="0" role="button" aria-label="짧은 칼 두드리기"><rect x="475" y="200" width="150" height="135" fill="transparent"/><use href="#sword" transform="translate(481.75 264) scale(.5 .75)"/></g>
+<g id="h1" transform="rotate(35 420 250)" pointer-events="none"><line x1="420" y1="250" x2="320" y2="250" stroke="#8a5a32" stroke-width="7" stroke-linecap="round"/><rect x="293" y="226" width="34" height="32" rx="3" fill="#6c757d"/></g>
+<g id="h2" transform="rotate(35 640 250)" pointer-events="none"><line x1="640" y1="250" x2="560" y2="250" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/><rect x="534" y="228" width="30" height="28" rx="3" fill="#6c757d"/></g>
+<g id="sp1" class="spark" stroke="#ffd166" stroke-width="3" stroke-linecap="round" pointer-events="none"><path d="M310 256l-22-16M310 256v-26M310 256l22-16M310 256l-28 2M310 256l28 2"/></g>
+<g id="sp2" class="spark" stroke="#ffd166" stroke-width="3" stroke-linecap="round" pointer-events="none"><path d="M549 258l-18-14M549 258v-22M549 258l18-14M549 258l-24 2M549 258l24 2"/></g>
+<text id="n1" x="310" y="372" class="nm">낮은 도</text><text x="310" y="400" class="ln">길이 2</text>
+<text id="n2" x="550" y="372" class="nm">높은 도</text><text x="550" y="400" class="ln">길이 1</text>
+<g pointer-events="none"><path d="M680 330L692 222Q710 212 728 222L742 330Z" fill="#f1ece2"/><path d="M694 238L740 300" stroke="#c9b99a" stroke-width="6"/><circle cx="710" cy="196" r="19" fill="#e2b48a"/><path d="M693 200Q710 242 727 200Q718 210 710 210Q702 210 693 200Z" fill="#e8e8e8"/><path d="M692 190Q710 168 728 190Q722 178 710 178Q698 178 692 190Z" fill="#d9d9d9"/><circle cx="703" cy="194" r="2.2" fill="#333"/><circle cx="717" cy="194" r="2.2" fill="#333"/></g>
+<g id="arms" style="display:none" stroke="#f1ece2" stroke-width="9" stroke-linecap="round" pointer-events="none"><path d="M697 234L678 188M723 234L744 186"/><circle cx="678" cy="183" r="6" fill="#e2b48a" stroke="none"/><circle cx="744" cy="181" r="6" fill="#e2b48a" stroke="none"/></g>
+<g id="bubg" pointer-events="none"><path d="M412 30h366a12 12 0 0 1 12 12v66a12 12 0 0 1-12 12h-58l-14 22-6-22h-288a12 12 0 0 1-12-12v-66a12 12 0 0 1 12-12z" fill="#fff"/><text id="bt" x="595" y="82" class="bt">어? 망치 소리가 잘 어울리네?</text><text id="bt2" x="595" y="98" class="bt"></text></g>
+</svg>
+    <p id="say" class="say"><b>피타고라스</b><span id="sayT">어? 망치 소리가 잘 어울리네?</span></p>
+    </div></div>
+    <p class="scene-cap">전해지는 이야기에선 칼 길이가 아니라 망치 무게가 1:2였대요.</p>
+    <div class="util"><button type="button" id="hitL">긴 칼 두드리기</button><button type="button" id="hitS">짧은 칼 두드리기</button><button type="button" id="alt">번갈아 듣기</button></div>
+    <p class="sr" id="forgeLive" role="status"></p>
+  </section>
+
+  <!-- 2단계 체험: 비율 실험 + 귀로 맞히기 -->
+  <section class="board" id="exp2" tabindex="-1" aria-labelledby="exp2T" hidden>
+    <h3 id="exp2T">비율 실험</h3>
+    <p class="lead">피타고라스는 길이를 정확한 비율로 바꿔 가며 소리를 비교했어요. 도 막대(길이 1)에 버튼을 하나씩 눌러 네 가지를 모두 들어 보세요. 버튼의 비율은 <b>원래 막대 : 새 막대</b>의 길이 비예요.</p>
+    <div class="lab">
+      <div class="bar" id="b2t"><span class="ph">더 긴 막대 자리 · 낮은 소리</span></div>
+      <div class="bar"><span class="fill" style="width:45.45%;--c:#b8321c"><b>도</b></span><span class="fr">길이 1</span></div>
+      <div class="bar" id="b2b"><span class="ph">더 짧은 막대 자리 · 높은 소리</span></div>
+    </div>
+    <div class="ratios" id="r2">
+      <button type="button" data-i="0" aria-label="길이 2:1">2<span class="rt"><i>:</i></span>1</button>
+      <button type="button" data-i="1" aria-label="길이 1:2">1<span class="rt"><i>:</i></span>2</button>
+      <button type="button" data-i="2" aria-label="길이 3:2">3<span class="rt"><i>:</i></span>2</button>
+      <button type="button" data-i="3" aria-label="길이 2:3">2<span class="rt"><i>:</i></span>3</button>
+    </div>
+    <div class="exp" id="exp" hidden><p class="big-t" id="ex1"></p><p id="ex2"></p><p id="ex3"></p><div class="util"><button type="button" id="again">따로 듣기</button><button type="button" id="both">한꺼번에 듣기</button></div></div>
+    <p class="small tried num" id="tried" role="status">해 본 버튼 0/4</p>
+
+    <section class="ear" id="ear" tabindex="-1" aria-labelledby="earT">
+      <div class="ear-head"><h3 id="earT">귀로 맞히기</h3><span class="ear-no num" id="earNo">문제 1/4</span></div>
+      <p>도 다음에 들리는 소리는 어떤 음일까요? 소리만 듣고 맞혀 보세요.</p>
+      <div class="ear-play"><button type="button" class="btn-primary" id="earPlay">▶ 소리 듣기</button><span class="cap" id="earTip">먼저 소리를 들어요</span></div>
+      <p class="ear-ans" id="earAns" hidden></p>
+      <div class="ear-opts" id="earOpts" role="group" aria-label="어떤 음일까요">
+        <button type="button" class="opt" data-i="0" disabled><span class="mk"></span><span class="ot">높은 도</span></button>
+        <button type="button" class="opt" data-i="1" disabled><span class="mk"></span><span class="ot">낮은 도</span></button>
+        <button type="button" class="opt" data-i="2" disabled><span class="mk"></span><span class="ot">솔</span></button>
+        <button type="button" class="opt" data-i="3" disabled><span class="mk"></span><span class="ot">낮은 파</span></button>
+      </div>
+      <div class="ear-fb" id="earFb" aria-live="polite"></div>
+      <div class="ear-end" id="earEnd" hidden><span id="earScore"></span><button type="button" class="btn-ghost" id="earAgain">다시 하기</button></div>
+    </section>
+  </section>
+
+  <!-- 3단계 체험: 음계 퍼즐 -->
+  <section class="board" id="exp3" tabindex="-1" aria-labelledby="exp3T" hidden>
+    <h3 id="exp3T">음계 퍼즐</h3>
+    <p class="lead">이제 우리가 피타고라스가 되어 도레미파솔라시도를 발명해 볼 거예요. <b>1:2와 2:3, 두 비율만 가지고</b> 아래 여덟 칸을 모두 채워 보세요. 막대를 고르고 비율 버튼을 누르면 그 비율의 새 막대가 생겨요.</p>
+    <ol class="slots" id="slots" aria-label="채울 여덟 칸"></ol>
+    <p class="slot-count num" id="slotCount">채운 칸 0/8</p>
+    <p class="small note">막대가 짧을수록 높은 소리가 나요. 무음 모드여도 소리가 나요. 볼륨 버튼으로 미디어 음량을 올려 주세요.</p>
+    <section class="bench" id="bench" aria-label="만든 막대들">
+      <div class="band" id="band"><span>이 구역 안의 음만 인정돼요</span></div>
+      <div id="bars"></div>
+    </section>
+    <section class="ctrl" aria-label="막대 만들기">
+      <div class="selinfo"><span>고른 막대: <b id="selName">도</b> <span id="selFr" class="fr">길이 1</span></span><span class="fr" id="steps">만든 횟수 0</span></div>
+      <div class="ratios" id="ratios">
+        <button type="button" data-n="1" data-d="2" aria-label="길이 2:1">2<span class="rt"><i>:</i></span>1</button>
+        <button type="button" data-n="2" data-d="1" aria-label="길이 1:2">1<span class="rt"><i>:</i></span>2</button>
+        <button type="button" data-n="2" data-d="3" aria-label="길이 3:2">3<span class="rt"><i>:</i></span>2</button>
+        <button type="button" data-n="3" data-d="2" aria-label="길이 2:3">2<span class="rt"><i>:</i></span>3</button>
+      </div>
+      <div class="util">
+        <button type="button" id="play">음계 들어보기</button>
+        <button type="button" id="hint">힌트</button>
+        <button type="button" id="del">이 막대 지우기</button>
+        <button type="button" id="reset">처음부터</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </section>
+  </section>
+
+  <h2 class="part-label" id="tasksLabel" tabindex="-1"><span class="pl-no" aria-hidden="true">③</span><span class="pl-name">과제</span><span class="pl-line" aria-hidden="true"></span><span class="pl-stat num" id="plStat3"></span></h2>
+  <div class="tasks" id="tasks1"></div>
+  <div class="tasks" id="tasks2" hidden></div>
+  <div class="tasks" id="tasks3" hidden></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== 마무리 ===== -->
+<section class="page" id="p-finish" aria-labelledby="h-finish" hidden>
+<div class="wrap">
+<header class="step-head">
+  <p class="eyebrow">마무리</p>
+  <div class="step-title"><h1 id="h-finish" tabindex="-1">오늘의 발견</h1></div>
+</header>
+<div class="finish-text">
+  <p>1:2와 2:3, 두 비율만으로 도레미파솔라시도를 만들었어요.</p>
+  <p>피타고라스도 이렇게 2:3을 쌓아 가며 음을 하나씩 찾아냈어요. 그런데 일곱 개까지 쌓으면 음 사이 간격이 온음과 반음, 딱 두 종류로 가지런히 정리돼요. 한 걸음만 더 가도 파♯이나 시♭ 같은 음이 끼어들어 간격이 들쭉날쭉해지죠.</p>
+  <p class="quote">음이 7개인 건 누가 마음대로 정한 숫자가 아니라, 1:2와 2:3만으로 음계를 만들다 보니 생긴 신기한 필연이었던 거예요.</p>
+</div>
+<h2 class="part-label" id="statusLabel"><span class="pl-name">과제 현황</span><span class="pl-line" aria-hidden="true"></span><span class="pl-stat num" id="plStatAll"></span></h2>
+<div class="status" id="status"></div>
+<div class="finish-actions">
+  <button type="button" class="btn" id="finPlay">음계 들어보기</button>
+  <button type="button" class="btn-ghost" id="finReset">처음부터 다시</button>
+</div>
+<div class="credit">
+  <p>제작 : 대제중학교 이현도</p>
+  <p>가이드 영상 「피타고라스와 대장장이 – 망치에 비밀이 있을까」 · AI 음성 ElevenLabs</p>
+</div>
+</div>
+</section>
+
+</div>
+</main>
+
+<div class="notice" id="notice" role="status" hidden>
+  <div class="notice-in">
+    <p id="noticeText"></p>
+    <div class="notice-btns"><button type="button" class="btn-primary" id="noticeBack">과제로 돌아가기</button><button type="button" class="btn-ghost" id="noticeGo">그냥 넘어가기</button></div>
+  </div>
+</div>
+
+<div class="dock" role="navigation" aria-label="이전·다음과 지금 할 일">
+  <div class="dock-in">
+    <button type="button" class="btn-ghost" id="prevBtn">← 이전</button>
+    <button type="button" class="btn-primary dock-now" id="nowBtn"><span class="now-k" aria-hidden="true">지금 할 일</span><span class="now-t" id="nowT"></span></button>
+    <button type="button" class="btn-ghost" id="nextBtn">다음 →</button>
+  </div>
+</div>
+
+<dialog id="done" aria-labelledby="doneT">
+  <div class="dlg-head"><p class="dlg-eyebrow"><span class="num">3</span>단계 · 음계 퍼즐</p><h2 id="doneT">완성!</h2></div>
+  <div class="dlg-body">
+    <p>1:2와 2:3, 두 비율만으로 도레미파솔라시도를 만들었어요.</p>
+    <p>피타고라스도 이렇게 2:3을 쌓아 가며 음을 하나씩 찾아냈어요. 그런데 일곱 개까지 쌓으면 음 사이 간격이 온음과 반음, 딱 두 종류로 가지런히 정리돼요. 한 걸음만 더 가도 파♯이나 시♭ 같은 음이 끼어들어 간격이 들쭉날쭉해지죠.</p>
+    <p class="quote">음이 7개인 건 누가 마음대로 정한 숫자가 아니라, 1:2와 2:3만으로 음계를 만들다 보니 생긴 신기한 필연이었던 거예요.</p>
+    <p id="doneSteps" class="small"></p>
+    <div class="dlg-row"><button type="button" class="btn" id="donePlay">음계 들어보기</button><button type="button" class="btn-ghost" id="doneKeep">계속 풀기</button><button type="button" class="btn-primary" id="doneEnd">마무리로</button></div>
+  </div>
+</dialog>
+</body>
+</html>
