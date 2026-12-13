@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이탈 감지 허브 만드는 법</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#1c302c;--muted:#56645d;--accent:#a34d2c;--line:#dce0d9;--green:#245d4b;--white:#fff;--soft:#e5eee7}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}
+::selection{background:#cfe2d6;color:var(--ink)}
+button,a{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ce784a;outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 130px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.18;letter-spacing:-.04em;margin:0;font-weight:800;text-wrap:balance}
+.lead{font-size:18px;color:var(--muted);margin:14px 0 0;max-width:30em}
+.how{margin:26px 0 0;padding:0;list-style:none;counter-reset:how;border-top:1px solid var(--line)}
+.how li{counter-increment:how;display:grid;grid-template-columns:2em 1fr;gap:4px;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px}
+.how li::before{content:counter(how);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.how b{font-weight:750}
+.how span{display:block;color:var(--muted);font-size:16px}
+h2{font-size:15px;font-weight:750;color:var(--muted);margin:38px 0 10px;letter-spacing:0}
+.doc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0;font-family:inherit;font-size:15px;line-height:1.7;white-space:pre-wrap;color:#33443d;max-height:58vh;overflow:auto;scrollbar-color:#b9c7bd transparent;-webkit-user-select:text;user-select:text}
+.doc[data-state="wait"]{color:var(--muted)}
+.fallback{margin:12px 0 0;font-size:15px;color:var(--muted)}
+.fallback a{color:var(--green);font-weight:700;text-underline-offset:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.bar-in{max-width:720px;margin:0 auto}
+.btns{display:flex;gap:8px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:11px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-size:16px;font-weight:750;text-decoration:none;padding:8px 10px;text-align:center}
+.btn.primary{flex:1.5;background:var(--green);border-color:var(--green);color:#fff}
+.btn:hover{filter:brightness(.96)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn[hidden]{display:none}
+.status{min-height:1.5em;margin:0 0 6px;font-size:14px;font-weight:700;color:var(--green);text-align:center}
+@media(max-width:380px){.btn{font-size:15px}.wrap{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>이탈 감지 허브<br>만드는 법</h1>
+  <p class="lead">아래 안내문을 AI에게 붙여 넣으면, 설치를 한 단계씩 안내해 줍니다.</p>
+  <ol class="how">
+    <li><div><b>안내문 복사</b><span>아래 초록 버튼을 누릅니다.</span></div></li>
+    <li><div><b>AI에게 붙여 넣기</b><span>ChatGPT, Gemini, Claude 무엇이든 됩니다. 무료여도 됩니다.</span></div></li>
+    <li><div><b>따라 하기</b><span>설치는 컴퓨터에서 하는 것이 편합니다. 직접 누르는 것은 시트 만들기, 권한 허용, 배포 세 가지입니다.</span></div></li>
+  </ol>
+  <h2 id="docTitle">안내문 전체</h2>
+  <pre class="doc" id="doc" data-state="wait" tabindex="0" aria-labelledby="docTitle">안내문을 불러오는 중입니다.</pre>
+  <p class="fallback" id="fallback" hidden>안내문을 불러오지 못했습니다. <a href="guide.md">안내문 파일을 바로 열어</a> 길게 눌러 복사해 주세요.</p>
+</main>
+<div class="bar"><div class="bar-in">
+  <p class="status" id="status" role="status"></p>
+  <div class="btns">
+    <button class="btn primary" id="copy" disabled>안내문 복사</button>
+    <a class="btn" id="save" href="guide.md" download="이탈감지허브-만드는법.md">파일로 저장</a>
+    <button class="btn" id="share" hidden>보내기</button>
+  </div>
+</div></div>
+<script>
+(function(){
+  'use strict';
+  var doc=document.getElementById('doc'),status=document.getElementById('status'),
+      copyBtn=document.getElementById('copy'),shareBtn=document.getElementById('share'),text='';
+  function say(msg){status.textContent=msg;}
+  fetch('guide.md',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
+    text=t;doc.textContent=t;doc.removeAttribute('data-state');copyBtn.disabled=false;
+    if(navigator.share)shareBtn.hidden=false;
+  }).catch(function(){
+    doc.textContent='안내문을 불러오지 못했습니다.';
+    document.getElementById('fallback').hidden=false;
+  });
+  function oldCopy(){
+    var el=document.createElement('textarea');el.value=text;el.setAttribute('readonly','');
+    el.style.position='fixed';el.style.top='0';el.style.opacity='0';
+    document.body.appendChild(el);el.select();el.setSelectionRange(0,text.length);
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    el.remove();return ok;
+  }
+  function copied(ok){say(ok?'복사했습니다. 이제 AI 대화 창에 붙여 넣으세요.':'복사가 막혔습니다. 안내문을 길게 눌러 직접 복사해 주세요.');}
+  copyBtn.addEventListener('click',function(){
+    if(!text)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){copied(true);},function(){copied(oldCopy());});
+    }else copied(oldCopy());
+  });
+  shareBtn.addEventListener('click',function(){
+    if(!text)return;
+    navigator.share({title:'이탈 감지 허브 만드는 법',text:text}).catch(function(){});
+  });
+})();
+</script>
+</body>
+</html>
