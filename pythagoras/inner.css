@@ -47,6 +47,14 @@ body[data-page=step3]{--fx:.845;--fy:-4px}
 .slate .opt:hover:not(:disabled){outline-color:var(--clay-lo)}
 .slate .open .mratio,.slate .task-foot .btn-ghost{color:#8a3a12}
 #qNext{background:var(--clay-hi);color:#1a0d06}
+/* 영상 포스터의 '영상 보기': 흙 주홍 단추 + 단추 둘레만 살짝 어둡게 해서 포스터 그림 위로 떠 보이게 */
+#p-step .player .poster::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 34% 30% at 50% 50%,rgba(11,6,5,.62),rgba(11,6,5,.34) 55%,rgba(11,6,5,0) 100%);transition:opacity .2s}
+#p-step .player .poster-cta{z-index:2;background:var(--clay-hi);color:#1a0d06;border:0;border-radius:999px;box-shadow:0 0 0 6px rgba(11,6,5,.45),0 14px 34px rgba(0,0,0,.5)}
+#p-step .player .poster:hover .poster-cta{background:#f6a066}
+#p-step .player .poster:hover::after{opacity:.8}
+#p-step .player .poster:active .poster-cta{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 0 0 6px rgba(11,6,5,.45),0 6px 16px rgba(0,0,0,.5)}
+#p-step .player .poster-cta .num{color:inherit;font-weight:700}
+@media(max-width:620px){#p-step .player .poster-cta{min-height:52px;font-size:18px;padding:6px 20px}#p-step .player .poster::after{background:radial-gradient(ellipse 48% 38% at 50% 50%,rgba(11,6,5,.6),rgba(11,6,5,0) 100%)}}
 #qNext:hover{background:#ffa367}
 
 /* ── 4 끝낸 과제: 번호 줄 아래 주홍 선이 끝낸 만큼 차오름(위 #questions::after) ── */
