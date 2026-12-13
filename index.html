@@ -5,31 +5,157 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>학습지 모음</title>
 <style>
-:root{--bg:#f5f6f3;--card:#fff;--ink:#1f2a24;--muted:#5d6a63;--line:#dde3de;--accent:#244b3a}
-@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2420;--ink:#e8eee9;--muted:#a3b0a8;--line:#2e3833;--accent:#8fc5a8}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-main{max-width:640px;margin:0 auto;padding:32px 16px}
-h1{font-size:24px;margin:0 0 6px}p{color:var(--muted);margin:0 0 20px}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;color:inherit;text-decoration:none}
-a.card:hover{border-color:var(--accent)}a.card b{display:block;font-size:17px;margin-bottom:4px}a.card span{color:var(--muted);font-size:14px}
+:root{--bg:#f5f6f3;--card:#fff;--ink:#1f2a24;--muted:#5d6a63;--line:#dde3de;--accent:#244b3a;--tint:#e9efea;--focus:#2f6b50}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2420;--ink:#e8eee9;--muted:#a3b0a8;--line:#2e3833;--accent:#8fc5a8;--tint:#243029;--focus:#8fc5a8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+::selection{background:var(--accent);color:var(--card)}
+main{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+header{margin-bottom:24px}
+h1{font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+header p{color:var(--muted);margin:0;font-size:15px}
+
+/* 분류 막대 */
+.cat{margin:0 0 8px}
+.cat h2{margin:0;font:inherit}
+.cat-btn{display:flex;align-items:center;width:100%;min-height:60px;padding:10px 16px 10px 10px;
+  background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;font:inherit;text-align:left;cursor:pointer}
+.cat-btn>*+*{margin-left:14px}
+.cat-btn:hover{border-color:var(--accent)}
+.cat-btn:focus-visible,a.card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cat-icon{flex:none;width:40px;height:40px;border-radius:10px;background:var(--tint);object-fit:cover;display:block}
+.cat-name{font-size:17px;font-weight:700;flex:1 1 auto;min-width:0}
+.cat-count{flex:none;font-size:14px;font-weight:600;color:var(--accent);background:var(--tint);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.cat-state{flex:none;font-size:14px;color:var(--muted);min-width:3.5em;text-align:right}
+.cat-btn[aria-expanded="true"]{border-color:var(--accent);background:var(--tint)}
+.cat-btn[aria-expanded="true"] .cat-count{background:var(--card)}
+.cat-btn[aria-expanded="true"] .cat-state{color:var(--accent);font-weight:600}
+
+/* 펼친 학습지 카드 */
+.cat-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-gap:10px;gap:10px;padding:10px 0 18px 14px}
+.cat-panel[hidden]{display:none}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--accent)}
+a.card b{display:block;font-size:17px;line-height:1.35;margin-bottom:4px}
+a.card span{display:block;color:var(--muted);font-size:14px}
+
+@media (max-width:560px){
+  main{padding:28px 14px 48px}
+  h1{font-size:23px}
+  .cat-btn{padding:8px 12px 8px 8px;min-height:56px}
+  .cat-btn>*+*{margin-left:12px}
+  .cat-icon{width:36px;height:36px}
+  .cat-panel{grid-template-columns:1fr;grid-gap:8px;gap:8px;padding:8px 0 14px 10px}
+  a.card{padding:14px 16px}
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>학습지 모음</h1>
-  <p>선생님이 알려 준 학습지를 눌러 시작하세요.</p>
-  <a class="card" href="beat-school/"><b>비트놀이터</b><span>드럼으로 리듬 만들기</span></a>
-  <a class="card" href="synth-guide/"><b>신디사이저 교실</b><span>XY 패드·14개 조절기·실시간 파형·프리셋 16종·시퀀스 9곡 자유 연주</span></a>
-  <a class="card" href="ukulele/"><b>우쿨렐레 손 모양 3D</b><span>코드 손 모양 보기 · 스트럼 연습 · 곡별 영상</span></a>
-  <a class="card" href="song-drawer/"><b>나도 작곡가 · 송드로워</b><span>코드 고르기 → 음정 잇기 · 8마디 곡 만들어 듣고 저장하기</span></a>
-  <a class="card" href="pythagoras/"><b>비율로 만드는 도레미파솔라시도</b><span>피타고라스와 대장장이 · 가이드 영상 → 체험 → 과제 13개 3단계</span></a>
-  <a class="card" href="kpop-history-plus/"><b>한국 대중음악사 · 개선판</b><span>일제강점기~K-POP 3차시 · 먼저 듣고 고르는 줄자 · 수업 모드</span></a>
-  <a class="card" href="gugak-class/"><b>국악기 · 수업과 학습지</b><span>관악기·현악기·타악기 22종 2차시 · 장마다 종이 학습지 · 수업 모드</span></a>
-  <a class="card" href="music-festival/"><b>사시사철 음악 축제 · 수업과 학습지</b><span>단계별 색·큰 번호 6장 · 티켓형 초대장·요약 정리 · 수업 모드</span></a>
-  <a class="card" href="stage-plus/"><b>세계의 음악극 · 수업과 학습지</b><span>뮤지컬·오페라·판소리 2차시 · 장마다 종이 학습지 · 수업 모드</span></a>
-  <a class="card" href="world-music/"><b>방구석 세계 음악 여행 · 수업과 학습지</b><span>세계 여러 나라 노래 4곡 2차시 · 짐작하고 듣기 · 수업 모드</span></a>
-  <a class="card" href="dance-class/"><b>춤을 세계 음악 속으로 · 수업과 학습지</b><span>춤 감상 → 춤별 빈칸 → 종합 퀴즈 → 제출하기</span></a>
-  <a class="card" href="pansori-plus/"><b>판소리와 창극 · 수업과 학습지 (개선판)</b><span>왼쪽 목차 · 장마다 종이 학습지 · 수업 모드</span></a>
+  <header>
+    <h1>학습지 모음</h1>
+    <p>선생님이 알려 준 학습지를 눌러 시작하세요. 분류를 누르면 학습지가 펼쳐져요.</p>
+  </header>
+  <div id="list"></div>
+  <noscript><p>학습지 목록을 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
 </main>
+<script src="hub-list.js"></script>
+<script>
+(function () {
+  var data = window.HUB_LIST || { CATEGORIES: [], SHEETS: [] };
+  var list = document.getElementById('list');
+  var KEY = 'hub-open-cats';           // 같은 탭에서 학습지에 들어갔다 돌아올 때만 펼침 상태를 기억
+  var open = [];
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(KEY) || '[]');
+    if (Array.isArray(saved)) open = saved;
+  } catch (e) {}
+
+  var known = Object.create(null);
+  var cats = data.CATEGORIES.filter(function (c) {   // 같은 분류 id가 두 번 있으면 앞의 것만 쓴다
+    if (known[c.id]) { console.warn('분류 id가 두 번 있어요:', c.id); return false; }
+    known[c.id] = true;
+    return true;
+  });
+  // 분류를 잘못 적은 학습지도 사라지지 않게 '기타'로 모은다
+  if (data.SHEETS.some(function (s) { return !known[s.cat]; })) cats.push({ id: '_etc', name: '기타' });
+
+  var seen = Object.create(null);
+  data.SHEETS.forEach(function (s) {
+    if (seen[s.url]) console.warn('학습지 주소가 두 번 있어요:', s.url);
+    seen[s.url] = true;
+  });
+
+  function save() {
+    try { sessionStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {}
+  }
+
+  cats.forEach(function (c, n) {
+    var items = data.SHEETS.filter(function (s) { return (known[s.cat] ? s.cat : '_etc') === c.id; });
+    if (!items.length) return;                       // 빈 분류는 보이지 않는다
+
+    var isOpen = open.indexOf(c.id) !== -1;
+    var sec = document.createElement('section');
+    sec.className = 'cat';
+    var h = document.createElement('h2');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-btn';
+    btn.id = 'cat-' + n;                             // 화면 안 id는 순번(분류 id에 공백이 있어도 안전)
+    btn.setAttribute('aria-controls', 'panel-' + n);
+    btn.setAttribute('aria-expanded', String(isOpen));
+
+    if (c.icon) {
+      var img = document.createElement('img');
+      img.className = 'cat-icon';
+      img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };   // 아이콘 파일이 없어도 목록은 그대로
+      img.src = c.icon; img.alt = ''; img.width = 40; img.height = 40;
+      btn.appendChild(img);
+    }
+    var name = document.createElement('span');
+    name.className = 'cat-name';
+    name.id = 'cat-name-' + n;
+    name.textContent = c.name;
+    var count = document.createElement('span');
+    count.className = 'cat-count';
+    count.textContent = items.length + '개';
+    var state = document.createElement('span');
+    state.className = 'cat-state';
+    state.setAttribute('aria-hidden', 'true');
+    state.textContent = isOpen ? '접기' : '펼치기';
+    btn.appendChild(name); btn.appendChild(document.createTextNode(' ')); btn.appendChild(count); btn.appendChild(state);
+    h.appendChild(btn);
+
+    var panel = document.createElement('div');
+    panel.className = 'cat-panel';
+    panel.id = 'panel-' + n;
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-labelledby', name.id);
+    panel.hidden = !isOpen;
+    items.forEach(function (s) {
+      var a = document.createElement('a');
+      a.className = 'card';
+      a.href = s.url;
+      var b = document.createElement('b'); b.textContent = s.title;
+      var d = document.createElement('span'); d.textContent = s.desc || '';
+      a.appendChild(b); a.appendChild(d);
+      panel.appendChild(a);
+    });
+
+    btn.addEventListener('click', function () {
+      var next = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(next));
+      panel.hidden = !next;
+      state.textContent = next ? '접기' : '펼치기';
+      open = open.filter(function (id) { return id !== c.id; });
+      if (next) open.push(c.id);
+      save();
+    });
+
+    sec.appendChild(h); sec.appendChild(panel);
+    list.appendChild(sec);
+  });
+})();
+</script>
 </body>
 </html>
