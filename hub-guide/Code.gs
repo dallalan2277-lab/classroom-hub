@@ -104,7 +104,7 @@ function showDashboardLink() {
   const url = (ScriptApp.getService().getUrl() || '').replace(/\/dev$/, '/exec');
   if (!url) throw new Error('아직 웹 앱으로 배포되지 않았어요. 배포 > 새 배포를 먼저 하세요.');
   const link = url + '?dash=' + encodeURIComponent(key);
-  console.log('선생님 현황판(선생님 계정으로 로그인한 브라우저에서 열려요): ' + link);
+  console.log('선생님 현황판(주소가 비밀번호입니다. AI를 포함해 누구에게도 공유하지 마세요) ' + link);
   console.log('학습지에는 이 주소가 아니라, 배포할 때 나온 웹 앱 URL(/exec)을 넣으세요. 이 로그는 통째로 AI에게 붙여 넣지 마세요.');
 }
 

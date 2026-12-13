@@ -32,7 +32,10 @@ document.getElementById('send').addEventListener('click', function () {
     });
 });
 // 다른 학생으로 바꾸면(왼쪽 아래 이름표) 이 학습지에 저장해 둔 답을 지워요.
-document.addEventListener('classroom:switch', function () { /* 저장해 둔 답이 있으면 여기서 지움 */ });
+document.addEventListener('classroom:switch', function () {
+  document.querySelectorAll('input[name=q1]').forEach(function (item) { item.checked = false; });
+  document.getElementById('msg').textContent = '';
+});
 </script>
 </body>
 </html>

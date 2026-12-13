@@ -44,10 +44,21 @@
 
   // ---- 이 기기에 저장해 두는 것 ------------------------------------------------
   var S = {num: '', name: '', sid: '', day: '', seenAt: 0, away: 0, awayAt: 0, awayWhy: '', big: {}, startAt: 0, attempt: 0, queue: []};
+  // 이전 버전에는 연결 여부가 없었어요. 모드가 다르거나 불명확하면 새로 로그인해요.
+  var modeChanged = false;
   if (!TEACHER) try {
     var old = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (old && typeof old === 'object') for (var k in S) if (k in old) S[k] = old[k];
+    if (old && typeof old === 'object') {
+      modeChanged = old.connected !== ONLINE;
+      if (!modeChanged) {
+        for (var k in S) if (k in old) S[k] = old[k];
+      } else {
+        // 실제 연결 때 전송을 기다리던 신호만 보존해요. 연습 기록은 보내지 않아요.
+        S.queue = old.queue || [];
+      }
+    }
   } catch (e) {}
+  S.connected = ONLINE;
   if (!Array.isArray(S.queue)) S.queue = [];
   if (!S.big || typeof S.big !== 'object') S.big = {};
   function save() { if (TEACHER) return; S.seenAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -117,7 +128,7 @@
       chip = el('button', 'cr-chip'); chip.type = 'button';
       chip.addEventListener('click', function () {
         if (TEACHER) { if (confirm('교사 모드를 끄고 학생 화면으로 열까요?')) location.href = location.pathname; return; }
-        if (confirm(S.num + ' ' + S.name + ' 학생이 아닌가요?\n확인을 누르면 이 기기의 학습 기록을 지우고 다시 입력해요.')) switchStudent();
+        if (confirm('이 기기에서 ' + S.num + ' ' + S.name + ' 학생의 사용을 마칠까요?\n확인을 누르면 이름표와 이 학습지의 입력 내용을 지우고 처음 화면으로 돌아가요. 선생님께 보낸 기록은 남아요.')) switchStudent();
       });
       document.body.appendChild(chip);
     }
@@ -322,6 +333,10 @@
   }
   function boot() {
     if (TEACHER) { S.num = '00000'; S.name = '교사 모드'; renderChip(); resolveReady({num: S.num, name: S.name}); return; }
+    if (modeChanged) {
+      document.dispatchEvent(new CustomEvent('classroom:switch'));
+      save();
+    }
     // 같은 날 같은 기기에서 다시 열면 그대로 이어 가고, 날짜가 바뀌었으면 다시 물어요(공용 태블릿 대비).
     // 같은 날이라도 40분 넘게 쉬었다 열면(다음 시간에 다른 학생이 쓰는 경우) 본인인지 먼저 물어요.
     if (S.num && S.name && S.sid && S.day === today()) {
