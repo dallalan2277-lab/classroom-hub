@@ -16,6 +16,25 @@
 @media(max-width:820px){.top{height:60px;padding:0 16px}.brand{font-size:12px}.tools{gap:5px}.tool{font-size:12px;padding:7px 9px}.stepbar{padding:10px 16px 0;gap:4px}.step .name{display:none}.step .num{font-size:12px}.step{padding:6px 2px 9px;align-items:center}.canvas{padding:30px 20px;align-items:flex-start}.split{grid-template-columns:1fr;gap:24px}.title{font-size:clamp(33px,7vw,56px)}.lead{font-size:19px;margin-top:16px}.qrbox{max-width:260px}.steps3,.two{grid-template-columns:1fr}.flow,.flow.exam{grid-template-columns:1fr;gap:8px}.flow .tile{min-height:auto}.arrow{transform:rotate(90deg);text-align:center;font-size:22px;line-height:1}.resources{grid-template-columns:1fr}.resource{grid-template-columns:100px 1fr}.gallery{grid-template-columns:1fr 1fr;gap:8px}
 .gallery.qr5{grid-template-columns:1fr 1fr;gap:8px}
 .gallery.qr5 img{max-width:150px}.gallery a{padding:13px;min-height:110px}.footer{position:sticky;bottom:0;background:var(--paper);padding:12px 16px;gap:9px}.footmeta{font-size:11px}.footmeta strong{font-size:12px}.navbuttons .btn{padding:9px 13px;font-size:13px}.shortcut{display:none}.prompt{align-items:flex-start;flex-direction:column;gap:10px}.tile{min-height:auto}.kicker{margin-bottom:10px}.actions{margin-top:20px}.notes{bottom:76px}}
+@media(min-width:821px){
+.brand{font-size:clamp(14px,1.3vw,19px)}.tool{font-size:clamp(13px,1.15vw,17px)}
+.step .num{font-size:clamp(11px,1vw,15px)}.step .name{font-size:clamp(12px,1.3vw,20px)}
+.canvas{padding-top:clamp(20px,3.5vh,56px);padding-bottom:clamp(20px,3.5vh,56px)}
+.kicker{font-size:clamp(13px,1.35vw,22px)}
+.lead{font-size:clamp(20px,2.4vw,40px)}
+.qrbox b{font-size:clamp(19px,2.1vw,34px)}.qrbox a{font-size:clamp(15px,1.4vw,22px)}.qrbox small{font-size:clamp(14px,1.25vw,20px)}
+.btn{font-size:clamp(16px,1.7vw,26px)}
+.smallnote{font-size:clamp(15px,1.6vw,25px)}
+.tile .n{font-size:clamp(14px,1.3vw,20px)}.tile h3{font-size:clamp(21px,2.6vw,42px)}.tile p{font-size:clamp(16px,1.85vw,29px)}
+.callout{font-size:clamp(18px,2.1vw,34px)}
+.exam .tile h3{font-size:clamp(19px,2.2vw,36px)}.exam .tile p{font-size:clamp(15px,1.6vw,25px)}
+.resource h3{font-size:clamp(20px,2.2vw,34px)}.resource p{font-size:clamp(15px,1.6vw,24px)}.resource a{font-size:clamp(15px,1.4vw,22px)}
+.prompt span{font-size:clamp(22px,2.6vw,42px)}.prompt button{font-size:clamp(15px,1.4vw,21px)}
+.gallery.qr5 b{font-size:clamp(16px,1.9vw,30px)}.gallery.qr5 span{font-size:clamp(13px,1.35vw,21px)}
+.footmeta{font-size:clamp(13px,1.2vw,18px)}.footmeta strong{font-size:clamp(15px,1.4vw,22px)}.navbuttons .btn{font-size:clamp(15px,1.4vw,21px)}
+.toast{font-size:clamp(14px,1.2vw,18px)}
+.dialog .btn{font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div class="shell">
 <header class="top"><div class="brand"><span class="brandmark">AI</span> 교사 AI 활용 연수</div><div class="tools"><button class="tool" id="notesBtn" aria-expanded="false">진행 메모</button><button class="tool" id="settingsBtn">연결 설정</button><button class="tool" id="fullBtn">전체 화면</button></div></header>
@@ -34,4 +53,29 @@
 <div class="overlay" id="settings" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">현황판 연결 설정</h2><p>개인 정보 보호를 위해 현황판 접속 주소는 HTML 파일에 저장하지 않습니다. 이 창에서 입력하면 현재 탭을 열어 둔 동안만 사용할 수 있습니다.</p><label for="dashboard">교사 현황판 주소 (선택)</label><input id="dashboard" type="password" placeholder="https://…" autocomplete="off" spellcheck="false"><p>실제 학생이 아닌 테스트 반/가명으로 시연하고, 현황판 및 성적 통계에는 실제 학생 정보가 투사되지 않도록 확인하세요.</p><div id="settingsError" class="toast" role="alert"></div><div class="actions"><button class="btn" id="cancelSettings">닫기</button><button class="btn primary" id="saveSettings">적용</button></div></section></div>
 <script>
 (()=>{'use strict';const meta=[['들어오기',2],['학생 체험',7],['교사 화면',4],['원리와 한계',2],['수행평가',5],['제작 방법',5],['선택 사례',5]];const notes=['연수 전 실제 학생 기록과 구분되는 테스트용 반/번호/가명을 준비해 둡니다. 참가자가 QR로 접속하면 기존 춤 학습지가 열립니다.','앞 화면은 교사용 수업 화면을 열어 영상·설명·빈칸 또는 퀴즈를 시연하세요. 참가자 휴대폰에서는 학습지를 실제로 조작하고 잠깐 다른 앱으로 이동했다 돌아오도록 안내합니다. 이탈 기록 확인을 위해 돌아오기까지 충분한 시간을 주세요.','테스트 반으로 필터링된 현황판을 미리 열어 두세요. 필요하면 연결 설정에서 현황판 주소를 입력합니다. 교사 알림판은 기존 연결 정보를 사용하거나 주소 입력이 필요할 수 있습니다. 실제 학생 정보는 공개하지 않습니다.','브라우저가 제공하는 화면 상태 신호를 이용하며, 다른 앱의 화면 내용을 읽거나 모든 부정행위를 잡는 것이 아님을 설명합니다.','교사 모드에서 실제 시험 UI를 보여주고, 자동 제출은 별도의 테스트 응시 화면 또는 사전 준비한 시연 결과로 보여주세요. 성적 통계와 나이스용 엑셀은 테스트 데이터로만 시연합니다.','QR로 안내문 페이지를 열게 하고, 안내문을 복사해 AI에 붙여 넣는 장면을 보여주세요. 직접 누르는 것은 시트 만들기·권한 허용·배포 세 가지뿐이라고 알려 줍니다. 여기서 정규 연수를 종료합니다.','시간이 남거나 요청이 있을 때만 기존 작업물을 보여주세요. 자유 탐색은 강제 활동이 아닙니다.','정규 연수 종료. QR만 남겨 놓고 자유 질문을 받거나 바로 마칩니다.'];let page=0,fromSettings=false,dashUrl='';const $=id=>document.getElementById(id);const slides=[...document.querySelectorAll('.slide')];const nav=$('stepbar');meta.forEach(([name,time],i)=>{const b=document.createElement('button');b.className='step'+(i===6?' bonus':'');b.innerHTML=`<span class="num">${i===6?'BONUS':String(i+1).padStart(2,'0')}</span><span class="name">${name}</span>`;b.setAttribute('aria-label',`${name} ${time}분${i===6?' 선택 단계':''}`);b.onclick=()=>go(i);nav.appendChild(b)});function go(i){page=Math.max(0,Math.min(7,i));slides.forEach((s,j)=>s.hidden=j!==page);[...nav.children].forEach((b,j)=>{b.classList.toggle('active',j===page);b.classList.toggle('past',j<page&&j<6);if(j===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});$('prev').disabled=page===0;$('next').textContent=page===5||page===6?'연수 마치기 →':page===7?'처음으로':'다음 →';$('footTitle').textContent=page===7?'연수 종료':page===6?'선택 단계 · 사례 탐색':`${page+1} / 6 · ${meta[page][0]}`;$('footTime').textContent=page===7?'필수 25분 · 여유 5분':page===6?'최대 5분 · 생략 가능':`${meta[page][1]}분 · 누적 ${meta.slice(0,page+1).reduce((a,x)=>a+x[1],0)} / 25분`;$('noteText').textContent=notes[page];window.scrollTo(0,0)}function next(){go(page===7?0:page===5||page===6?7:page+1)}function prev(){go(page===7?5:page===6?5:page-1)}$('next').onclick=next;$('prev').onclick=prev;$('bonusBtn').onclick=()=>go(6);$('endBonusBtn').onclick=()=>go(6);function toggleNotes(){const n=$('notes');n.hidden=!n.hidden;$('notesBtn').setAttribute('aria-expanded',String(!n.hidden))}$('notesBtn').onclick=toggleNotes;$('closeNotes').onclick=toggleNotes;$('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('브라우저의 전체 화면 기능(F11)을 이용해 주세요.')}};document.addEventListener('fullscreenchange',()=>$('fullBtn').textContent=document.fullscreenElement?'전체 화면 종료':'전체 화면');function settings(openForDash=false){fromSettings=openForDash;$('settings').hidden=false;$('dashboard').value=dashUrl;$('settingsError').textContent='';$('dashboard').focus()}function closeSettings(){$('settings').hidden=true;fromSettings=false;$('settingsBtn').focus()}$('settingsBtn').onclick=()=>settings();$('cancelSettings').onclick=closeSettings;$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};$('saveSettings').onclick=()=>{let v=$('dashboard').value.trim();if(v){try{const u=new URL(v);if(u.protocol!=='https:')throw Error();v=u.href}catch(e){$('settingsError').textContent='https://로 시작하는 올바른 주소를 입력해 주세요.';return}}const open=fromSettings;dashUrl=v;closeSettings();if(open&&dashUrl)window.open(dashUrl,'_blank','noopener')};$('dashBtn').onclick=()=>dashUrl?window.open(dashUrl,'_blank','noopener'):settings(true);$('copyPrompt').onclick=async()=>{const t='아래 안내문을 읽고, 내 학습지에 수업·평가 관리 허브를 연결하도록 한 단계씩 안내해 줘.';try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(t);else{const el=document.createElement('textarea');el.value=t;document.body.append(el);el.select();const ok=document.execCommand('copy');el.remove();if(!ok)throw Error()}$('copyStatus').textContent='예시 프롬프트를 복사했습니다.'}catch(e){$('copyStatus').textContent='복사가 차단되었습니다. 예시 문장을 직접 선택해 복사하세요.'}};document.addEventListener('keydown',e=>{if(!$('settings').hidden){if(e.key==='Escape')closeSettings();return}if(e.target.matches('input,textarea,button,a')||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='Escape'&&!$('notes').hidden)toggleNotes()});go(0)})();
-</script></body></html>
+</script><script>
+/* 발표 화면에 맞추기: 글씨를 키운 장이 화면보다 길면 그 장만 화면에 들어올 만큼 줄인다(예전 글씨보다 작아지지는 않게 0.82배까지만) */
+(function(){
+  var q=function(x){return document.querySelector(x)};
+  function fit(){
+    var s=q('.slide:not([hidden])'),c=q('.canvas');if(!s||!c)return;
+    s.style.zoom='';
+    if(innerWidth<=820)return;
+    var cs=getComputedStyle(c),used=0;
+    ['.top','.stepbar','.footer'].forEach(function(x){var e=q(x);if(e)used+=e.getBoundingClientRect().height});
+    var avail=innerHeight-used-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=1;
+    for(var i=0;i<5;i++){
+      var h=s.getBoundingClientRect().height;
+      if(h<=avail+1)break;
+      z=Math.max(.82,z*avail/h*.985);s.style.zoom=z;
+      if(z<=.82)break;
+    }
+  }
+  var t;function later(){clearTimeout(t);t=setTimeout(fit,30)}
+  new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',later);addEventListener('load',fit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  fit();
+})();
+</script>
+</body></html>
