@@ -13,7 +13,22 @@
 - 쉬운 말로, 어느 메뉴의 어느 버튼을 누르는지까지 알려 주세요.
 - 허브 코드(`Code.gs`)와 연결 파일(`classroom.js`)은 **새로 짜지 마세요.** 아래 주소의 공개 코드를 그대로 쓰게 안내하세요. 이미 교실에서 써 본 코드입니다.
 - 막히면 화면에 보이는 글자를 그대로 알려 달라고 하세요.
+- 안내를 시작하기 전에 아래 「먼저 읽어 볼 실제 코드」의 주소를 열어 직접 읽어 보세요. 링크를 열 수 없으면 추측하지 말고, 선생님께 그 주소를 열어 내용을 붙여 넣어 달라고 하세요.
 - 시작할 때 먼저 물어보세요: "이탈 감지를 붙일 웹 학습지가 이미 있나요, 아니면 학습지부터 만들어야 하나요?"
+
+## 먼저 읽어 볼 실제 코드
+
+교실에서 실제로 쓰고 있는 코드입니다. 글자만 나오는 주소라 그대로 열어 읽을 수 있습니다.
+
+| 파일 | 주소 | 볼 것 |
+|---|---|---|
+| 허브 코드 | https://raw.githubusercontent.com/dallalan2277-lab/classroom-hub/main/hub/Code.gs | 맨 위 설정(`ALERT_EMAIL`, `DASH_SHEETS`), `setup`, `showDashboardLink`, `doGet`, `doPost` |
+| 연결 파일 | https://raw.githubusercontent.com/dallalan2277-lab/classroom-hub/main/classroom.js | 맨 위 주석에 쓰는 법이 정리되어 있음 (`data-ws`, `data-title`, `data-hub`, `Classroom.submit`) |
+| 설치 순서 | https://raw.githubusercontent.com/dallalan2277-lab/classroom-hub/main/%EC%84%A4%EC%B9%98%EB%B0%A9%EB%B2%95.md | 실제로 따라 한 설치 순서와 주의점 |
+| 연결된 학습지 본보기 | https://raw.githubusercontent.com/dallalan2277-lab/classroom-hub/main/dance/index.html | 한 장짜리 학습지. 연결 한 줄과 제출 부분이 어떻게 들어가는지 |
+
+- 본보기 학습지는 같은 저장소 안에 있어서 `../classroom.js`로 불러오고 `data-hub`가 없습니다. 다른 선생님은 2부처럼 전체 주소와 `data-hub`를 써야 합니다.
+- 허브 코드의 `DASH_SHEETS`와 `EXAM_WORKSHEETS`에는 만든 사람의 학습지 이름이 들어 있습니다. `DASH_SHEETS`는 2부에서 선생님 것으로 바꾸고, `EXAM_WORKSHEETS`(시험 채점용, 비공개 정답 파일이 따로 필요함)는 건드리지 않아도 됩니다.
 
 ## 무엇을 만드나요
 
