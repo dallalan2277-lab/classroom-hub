@@ -891,6 +891,7 @@ function updatePage(){
   if(blind) $('plStat2').textContent=$('earNo').textContent;
   const done=list.filter(isDone).length;
   $('questions').setAttribute('aria-label','과제 선택, 총 '+list.length+'개 중 '+done+'개 완료');
+  $('questions').style.setProperty('--p',String(done/list.length));
   $('plStat3').textContent='완료 '+count(stage).join(' / ');
   list.forEach((q,i)=>{
     $('task-'+q.id).hidden=i!==activeQ;
@@ -970,7 +971,7 @@ function show(p, nav) {
   if (n) {
     const S = STEPS[n];
     setHTML($('stepEyebrow'), nw(n + '단계 · 영상 ' + S.len + ' · 과제 ' + TASKS[n].length + '개'));
-    setText($('stepNo'), S.no); setText($('h-step'), S.title); setText($('stepLead'), S.lead);
+    setText($('stepNo'), String(n)); setText($('h-step'), S.title); setText($('stepLead'), S.lead);
     [1, 2, 3].forEach(i => { $('exp' + i).hidden = i !== n; $('tasks' + i).hidden = i !== n; });
     setStage(n);
     prepare(n);
@@ -1074,9 +1075,9 @@ function renderFinish() {
   let d = 0;
   $('status').innerHTML = [1, 2, 3].map(n => {
     const c = count(n); d += c[0];
-    return '<section class="st-col"><h3>' + nw(n + ' ' + STEPS[n].name + ' · ' + c[0] + '/' + c[1]) + '</h3><ul>' + TASKS[n].map(t => {
+    return '<section class="st-col" style="--p:' + (c[0] / c[1]) + '"><h3><span class="st-no num">' + n + '</span> <span class="st-name">' + STEPS[n].name + '</span> <span class="st-count num">' + c[0] + '/' + c[1] + '</span></h3><ul>' + TASKS[n].map(t => {
       const ok = isDone(t);
-      return '<li><button type="button" class="st-row' + (ok ? ' ok' : '') + '" data-task="' + t.id + '"><span class="st-state">' + (ok ? '했어요 ✓' : '아직') + '</span><span class="st-q">' + plain(t.q) + '</span></button></li>';
+      return '<li><button type="button" class="st-row' + (ok ? ' ok' : '') + '" data-task="' + t.id + '"><span class="st-state"><i class="st-dot" aria-hidden="true"></i><span class="sr">' + (ok ? '했어요, ' : '아직, ') + '</span></span><span class="st-q">' + plain(t.q) + '</span></button></li>';
     }).join('') + '</ul></section>';
   }).join('');
   setHTML($('plStatAll'), nw(d + '/' + ALL.length));

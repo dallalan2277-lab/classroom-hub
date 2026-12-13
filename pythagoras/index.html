@@ -16,8 +16,9 @@
 <link rel="stylesheet" href="stage.css?v=3">
 <link rel="stylesheet" href="workshop.css?v=3">
 <link rel="stylesheet" href="start.css?v=2">
+<link rel="stylesheet" href="inner.css?v=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 <script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/pythagoras/" data-title="비율로 만드는 도레미파솔라시도" data-theme="light" defer></script>
 <script src="hero.js?v=2" defer></script>
 </head>
@@ -71,6 +72,7 @@
  <div class="step-title"><span class="step-no num" id="stepNo" aria-hidden="true"></span><h1 id="h-step" tabindex="-1"></h1></div>
  <p class="lead" id="stepLead"></p>
  <p id="stepEyebrow" class="sr"></p>
+ <div class="step-fig" aria-hidden="true"></div>
  <div class="switch" aria-label="이 단계의 활동">
   <button id="watch" type="button">영상 보기</button><button id="work" type="button">실험과 과제</button>
  </div>
@@ -293,16 +295,17 @@
 
 <!-- ===== 마무리 ===== -->
 <section class="page" id="p-finish" aria-labelledby="h-finish" hidden>
-<div class="wrap">
-<header class="step-head">
-  <div class="step-title"><h1 id="h-finish" tabindex="-1">오늘의 발견</h1></div>
-</header>
-<div class="finish-text">
-  <img class="seal" width="180" height="180" src="media/lyre.webp" alt="">
-  <p>1:2와 2:3, 두 비율만으로 도레미파솔라시도를 만들었어요.</p>
-  <p>2:3을 쌓아 일곱 음을 만들면 음 사이 간격이 온음과 반음, 두 가지로만 정리돼요. 하나만 더 쌓아도 파♯ 같은 음이 끼어들어 간격이 들쭉날쭉해져요.</p>
-  <p class="quote">그래서 음계의 음은 7개예요.</p>
+<div class="fin-hero">
+ <div class="fin-in">
+  <div class="fin-copy">
+   <h1 id="h-finish" tabindex="-1">오늘의 발견</h1>
+   <p>1:2와 2:3, 두 비율만으로 도레미파솔라시도를 만들었어요.</p>
+   <p>2:3을 쌓아 일곱 음을 만들면 음 사이 간격이 온음과 반음, 두 가지로만 정리돼요. 하나만 더 쌓아도 파♯ 같은 음이 끼어들어 간격이 들쭉날쭉해져요.</p>
+   <p class="quote">그래서 음계의 음은 <span class="num">7</span>개예요.</p>
+  </div>
+ </div>
 </div>
+<div class="wrap">
 <h2 class="part-label" id="statusLabel"><span class="pl-name">과제 현황</span><span class="pl-line" aria-hidden="true"></span><span class="pl-stat num" id="plStatAll"></span></h2>
 <div class="status" id="status"></div>
 <div class="finish-actions">
