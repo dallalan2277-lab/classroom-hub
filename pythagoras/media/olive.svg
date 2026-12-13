@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 120">
+ <defs>
+  <path id="leaf" d="M0 0Q12-15 47-8Q27 8 0 0L35-7Z" fill="#cb7644"/>
+  <g id="branch">
+   <path d="M0 0Q60 6 141-45M66-9l22-26m13 12 28-5" stroke="#db9058" stroke-width="2" fill="none"/>
+   <use href="#leaf" transform="translate(9 0) rotate(-147)"/>
+   <use href="#leaf" transform="translate(17 -1) rotate(-46)"/>
+   <use href="#leaf" transform="translate(25 -2) rotate(28)"/>
+   <use href="#leaf" transform="translate(42 -5) rotate(-38)"/>
+   <use href="#leaf" transform="translate(69 -10) rotate(15)"/>
+   <use href="#leaf" transform="translate(87 -18) rotate(-39)"/>
+   <use href="#leaf" transform="translate(105 -25) rotate(13)"/>
+   <use href="#leaf" transform="translate(119 -33) rotate(-17)"/>
+   <g fill="#e49b60"><circle cx="86" cy="-32" r="4"/><circle cx="124" cy="-26" r="4"/></g>
+  </g>
+ </defs>
+ <g transform="translate(170 86)">
+  <use href="#branch" x="8"/><use href="#branch" x="8" transform="scale(-1 1)"/>
+  <g transform="translate(0 -42)" stroke="#efa869" stroke-width="2">
+   <circle r="18" fill="none"/><circle r="6" fill="#d98346"/>
+   <path d="M-28 0h56M0-28v56M-17-17l34 34M-17 17l34-34"/>
+  </g>
+ </g>
+</svg>
