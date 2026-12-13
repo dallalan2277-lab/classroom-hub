@@ -61,7 +61,9 @@ const ctx = {
   ScriptApp: {getService: () => ({getUrl: () => 'https://script.google.com/macros/s/X/exec'})}
 };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'hub', 'Code.gs'), 'utf8'), ctx);
+// HUB_CODE=hub-guide/Code.gs 로 실행하면 다른 선생님께 나눠 줄 허브를 시험해요(시험 채점 부분은 건너뜀).
+const HUB_CODE = process.env.HUB_CODE ? path.resolve(process.env.HUB_CODE) : path.join(__dirname, '..', 'hub', 'Code.gs');
+vm.runInContext(fs.readFileSync(HUB_CODE, 'utf8'), ctx);
 const run = src => vm.runInContext(src, ctx);
 
 run('setup()');
@@ -273,6 +275,15 @@ assert.strictEqual(sheets['명단'].getRange(1, 1, 1, 2).getDisplayValues()[0][0
   post({...b4, t: T(10), type: 'away', away: 2, data: {reason: 'hidden'}});
   assert.strictEqual(pick().small, 0, 'hidden away is plain red');
   assert.strictEqual(post({...b4, t: T(11), type: 'away', away: 3, data: {reason: 'zzz'}}).ok, false);
+}
+// 나눠 줄 허브: 학습지 목록·시험 설정이 비어 있고, 현황판이 신호 온 학습지를 스스로 목록에 올려요.
+if (process.env.HUB_CODE) {
+  assert.strictEqual(run('DASH_SHEETS.length'), 0);
+  assert.strictEqual(run('EXAM_WORKSHEETS.length'), 0);
+  assert(html.includes('function addSheets()') && html.includes('SHEETS[0]?SHEETS[0][0]:""'), 'auto-register dashboard');
+  assert(!/dallalan|gugak-exam/.test(fs.readFileSync(HUB_CODE, 'utf8')), 'no personal traces');
+  console.log('hub harness (나눠 줄 허브): all checks passed');
+  return;
 }
 // 9) 시험 서버 채점·중복 제출 방지·exam JSON
 {
