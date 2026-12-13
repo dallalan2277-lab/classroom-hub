@@ -47,6 +47,17 @@ body[data-page=step3]{--fx:.845;--fy:-4px}
 .slate .opt:hover:not(:disabled){outline-color:var(--clay-lo)}
 .slate .open .mratio,.slate .task-foot .btn-ghost{color:#8a3a12}
 #qNext{background:var(--clay-hi);color:#1a0d06}
+/* 음계 퍼즐 '내리치기': 바늘이 오가는 타이밍 막대(보는 판)와 누르는 버튼을 나눔 */
+#exp3 .forge{display:flex;flex-direction:column;gap:7px;min-width:0}
+#exp3 .meter{padding:8px 10px;background:#0d0806;border:1px solid #3a2a1f;border-radius:3px;transition:opacity .2s}
+#exp3 .forge .gauge{display:block;width:100%;height:12px;border:1px solid #6d4e35;border-radius:2px;background:linear-gradient(90deg,#2a1812 34%,#ffce5e 34% 66%,#2a1812 66%)}
+#exp3 .forge #needle{top:-6px;bottom:-6px;width:4px;background:#fff;box-shadow:0 0 0 1px #3b1a0b}
+#exp3 .forge:has(#forgeBtn:disabled) .meter{opacity:.4}
+#exp3 #forgeBtn{flex:1 1 auto;min-height:48px;gap:0;flex-direction:row;font-size:clamp(19px,1.5vw,27px);background:#c2381b;color:#fff6e3;border:0;border-radius:6px;box-shadow:0 4px 0 #6f1d0c,0 8px 18px rgba(0,0,0,.35)}
+#exp3 #forgeBtn:enabled:hover{background:#d74522}
+#exp3 #forgeBtn:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #6f1d0c,0 3px 8px rgba(0,0,0,.35)}
+#exp3 #forgeBtn:disabled{background:#33261f;color:#b9a690;box-shadow:none;border:1px dashed #6d553f}
+@media(prefers-reduced-motion:reduce){#exp3 .meter{display:none}}
 /* 영상 포스터의 '영상 보기': 흙 주홍 단추 + 단추 둘레만 살짝 어둡게 해서 포스터 그림 위로 떠 보이게 */
 #p-step .player .poster::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 34% 30% at 50% 50%,rgba(11,6,5,.62),rgba(11,6,5,.34) 55%,rgba(11,6,5,0) 100%);transition:opacity .2s}
 #p-step .player .poster-cta{z-index:2;background:var(--clay-hi);color:#1a0d06;border:0;border-radius:999px;box-shadow:0 0 0 6px rgba(11,6,5,.45),0 14px 34px rgba(0,0,0,.5)}
