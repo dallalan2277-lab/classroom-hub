@@ -402,6 +402,80 @@ body:not(.s1) #chordView{display:none}
 .cbtns .sm{flex:1 1 0;min-width:0}
 .cbtns .pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 @media (prefers-reduced-motion:reduce){.cslot.act,.cmap .pulse,.ccard.shake{animation:none}}
+
+/* 0단계(화음 탐색): 기존 카드·칸·안내 모양을 그대로 쓰고, 음계 띠만 새로(누르는 곳이 아니라 표시) */
+#exploreView{display:grid;gap:12px;min-width:0}
+body:not(.s0) #exploreView{display:none}
+body.s0 #chordView,body.s0 #pitchView{display:none!important}
+body.s0 #tdim,body.s0 #tring,body.s0 #tcoach{display:none!important}   /* 튜토리얼 덮개는 상태를 그대로 둔 채 숨김 */
+.exhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.exhd h2{margin:0;font:400 22px/1.25 var(--f-display)}
+.exhd h2:focus{outline:none}
+.exhd .exskip{min-height:44px;color:var(--accent);border-color:var(--accent);font-weight:600}
+.expanel{display:grid;gap:10px;min-width:0}
+.expanel+.expanel{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+.expanel h3{margin:0;font:400 19px/1.3 var(--f-display)}
+.extx{margin:0;font-size:14.5px;line-height:1.6;max-width:65ch}
+.exinfo{margin:0;font-size:13px;line-height:1.55;color:var(--muted);max-width:65ch}
+.exscale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+@media (max-width:520px){.exscale{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.exnt{display:grid;justify-items:center;align-content:start;gap:1px;padding:6px 1px 5px;border-radius:10px;background:var(--surface);border:1.5px solid transparent;min-width:0;text-align:center;cursor:default}
+.exnt.hi{background:transparent;border:1.5px dashed var(--line)}
+.exnt .nn{font:400 18px/1.15 var(--f-display);color:var(--ink);white-space:nowrap}
+.exnt .nn small{display:block;font:500 11px/1.2 var(--f-ui);color:var(--muted)}
+.exnt .np{font-size:11.5px;line-height:1.2;color:var(--muted);min-height:14px;font-variant-numeric:tabular-nums}
+.exnt .tg{font-size:11.5px;line-height:1.3;min-height:15px;font-weight:600;white-space:nowrap;letter-spacing:-.04em}
+.exnt.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1.5px solid var(--accent)}
+.exnt.on .tg,.exnt.on .np,.exnt.on .nn small{color:var(--ink)}
+.exnt.rt{background:var(--accent);border:1.5px solid var(--accent)}
+.exnt.rt .nn,.exnt.rt .np,.exnt.rt .tg,.exnt.rt .nn small{color:var(--on-accent)}
+#exCards .ccard{min-height:68px}
+#exCards .ccard[aria-pressed="true"]{border:1.5px solid var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#exCards .ccard[aria-pressed="true"] .r{color:var(--accent)}
+#exSay{min-height:0}
+#exSay b{margin:1px 0}
+.exrow{display:flex;gap:8px;flex-wrap:wrap}
+.exrow .sm,.exbtns .sm,.exopts .sm{min-height:44px}
+.exbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exbtns .sm{display:grid;justify-items:center;align-content:center;gap:1px;padding:6px 8px;line-height:1.3;min-width:0}
+.exbtns .pn{font:400 17px/1.2 var(--f-display)}
+.exbtns .pl{font-size:13.5px}
+.exbtns .sm.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600}
+#exSlots .cslot .r{color:var(--ink)}
+#exSlots .cslot .fn{color:var(--ink);font-size:11.5px}
+#exSlots .cslot.play{outline:3px solid var(--accent);outline-offset:1px}
+#exSlots .cslot.play .n::after{content:" · 지금"}
+.exnote:empty{display:none}
+.exq{display:grid;gap:7px;margin:0 0 10px}
+.exq:last-child{margin-bottom:0}
+.exqt{margin:0;font-size:14.5px;line-height:1.5}
+.exqt b{font-weight:600;color:var(--muted);margin-right:4px}
+.exopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.exopts .sm{font:400 19px/1.2 var(--f-display);padding:0 6px}
+.exopts .sm.ok{border:2px solid var(--good);box-shadow:none}
+.exopts .sm.no{border:2px dashed var(--bad);box-shadow:none}
+.exfb{margin:0;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:14px;line-height:1.55}
+.exfb:empty{display:none}
+.exfb.ok{border-color:var(--good)}
+.exfb.no{border-color:var(--bad)}
+.exwarn{display:grid;gap:8px}
+.exwarn .exbtns{margin-top:2px}
+.cstg .cextra{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.cextra .helpbtn{margin:0;min-height:40px;padding:5px 12px;display:inline-flex;align-items:center}
+.exrom{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+.exrom li{display:grid;grid-template-rows:28px 26px 22px 15px;justify-items:center;align-items:center;gap:1px;padding:7px 1px 5px;border-radius:10px;background:var(--surface);min-width:0;text-align:center}
+.exrom li.lab{background:transparent;justify-items:start;padding-left:0;padding-right:4px;font:600 11.5px/1.2 var(--f-ui);color:var(--muted);white-space:nowrap}
+.exrom b{font:400 22px/1.15 var(--f-display);color:var(--ink);white-space:nowrap}
+.exrom b.lo{font-size:20px}
+.exrom .ar{font:600 15px/1.25 var(--f-ui);color:var(--ink);font-variant-numeric:tabular-nums}
+.exrom .hw{font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.exmore summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--accent);font:600 13px/1.35 var(--f-ui);list-style:none}
+.exmore summary::-webkit-details-marker{display:none}
+.exmore summary::before{content:"+";font-weight:600}
+.exmore[open] summary::before{content:"−"}
+.exmore .exinfo{margin:0 0 6px}
+.exsym ul{margin:0 0 4px;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.exsym li{margin-bottom:6px}
 </style>
 
 <div class="app">
@@ -409,6 +483,66 @@ body:not(.s1) #chordView{display:none}
   <header class="top">
     <ol class="flow" aria-label="작곡 단계"></ol>
   </header>
+
+  <section id="exploreView" aria-label="0단계 화음 탐색">
+    <div class="exhd">
+      <h2 id="exTitle" tabindex="-1">0단계 · 화음 탐색</h2>
+      <button type="button" class="sm exskip" data-ex="skip">코드 선택으로 바로 가기 ▶</button>
+    </div>
+    <div class="expanel" role="group" aria-labelledby="exH0">
+      <h3 id="exH0">① 로마 숫자 읽기</h3>
+      <p class="extx">코드 이름은 로마 숫자로 써요. <b>I는 1, V는 5</b>예요.</p>
+      <ol class="exrom" aria-label="로마 숫자 1부터 6까지: 대문자, 소문자, 숫자">
+        <li class="lab" aria-hidden="true"><span>대문자</span><span>소문자</span><span>숫자</span><span></span></li>
+        <li><b>I</b><b class="lo">i</b><span class="ar">1</span><span class="hw"></span></li>
+        <li><b>II</b><b class="lo">ii</b><span class="ar">2</span><span class="hw"></span></li>
+        <li><b>III</b><b class="lo">iii</b><span class="ar">3</span><span class="hw"></span></li>
+        <li><b>IV</b><b class="lo">iv</b><span class="ar">4</span><span class="hw">5 − 1</span></li>
+        <li><b>V</b><b class="lo">v</b><span class="ar">5</span><span class="hw"></span></li>
+        <li><b>VI</b><b class="lo">vi</b><span class="ar">6</span><span class="hw">5 + 1</span></li>
+      </ol>
+      <p class="exinfo">I가 V 앞에 있으면 빼고(IV = 4), 뒤에 있으면 더해요(VI = 6).</p>
+      <p class="extx"><b>소문자</b>도 똑같이 읽어요(ii = 2, vi = 6). 소문자는 단화음에 써요.</p>
+    </div>
+    <div class="expanel" role="group" aria-labelledby="exH1">
+      <h3 id="exH1">② 음계에서 화음 만들기</h3>
+      <p class="extx">숫자 자리의 음(<b>근음</b>)에서 시작해 <b>한 칸씩 건너 세 음</b>을 쌓으면 화음이에요. 카드를 눌러 보세요.</p>
+      <ol class="exscale" id="exScale" aria-hidden="true"></ol>
+      <div class="ccards" id="exCards" role="group" aria-label="화음 고르기 (누르면 소리가 나요)"></div>
+      <div class="csay" id="exSay" aria-live="polite"></div>
+      <div class="exrow"><button type="button" class="sm" data-ex="hear" id="exHear">▶ 이 화음 들어보기</button></div>
+      <p class="extx"><b>대문자</b>는 장3화음, <b>소문자</b>는 단3화음이에요.</p>
+      <details class="exmore"><summary>더 알아보기</summary>
+        <p class="exinfo">I가 항상 C는 아니에요. C장조의 I는 C–E–G, G장조의 I는 G–B–D예요. 조가 달라져도 첫째 음에서 시작하는 장3화음은 I라고 적어요.</p>
+        <p class="exinfo">7도 화음 vii°(시·레·파)도 있지만 이 앱에서는 쓰지 않아요.</p>
+      </details>
+    </div>
+    <div class="expanel" role="group" aria-labelledby="exH2">
+      <h3 id="exH2">③ 화음의 역할 듣기</h3>
+      <p class="extx"><b>I</b>는 집, <b>IV</b>는 나들이, <b>V</b>는 집에 가고 싶은 마음이에요.</p>
+      <div class="cslots" id="exSlots">
+        <div class="cslot fill fT"><span class="n">1</span><span class="r">I</span><span class="fn"><i></i>안정</span></div>
+        <div class="cslot fill fS"><span class="n">2</span><span class="r">IV</span><span class="fn"><i></i>이동</span></div>
+        <div class="cslot fill fD"><span class="n">3</span><span class="r">V</span><span class="fn"><i></i>긴장</span></div>
+        <div class="cslot fill fT"><span class="n">4</span><span class="r">I</span><span class="fn"><i></i>안정</span></div>
+      </div>
+      <div class="exbtns">
+        <button type="button" class="sm" data-ex="A" id="exA"><span class="pn">I–IV–V</span><span class="pl">▶ 들어보기</span></button>
+        <button type="button" class="sm" data-ex="B" id="exB"><span class="pn">I–IV–V–I</span><span class="pl">▶ 들어보기</span></button>
+      </div>
+      <p class="extx exnote" id="exNote" aria-live="polite"></p>
+      <p class="exinfo" id="exSnd" role="status" hidden>소리가 나오지 않으면 음계와 화음 표시를 확인하거나 선생님과 함께 들어보세요.</p>
+      <p class="exinfo">늘 이렇게 흐르는 것은 아니에요. 대표적인 느낌이에요.</p>
+    </div>
+    <div class="expanel" role="group" aria-labelledby="exH3">
+      <h3 id="exH3">④ 확인하고 시작</h3>
+      <div id="exQ"></div>
+      <p class="exinfo">점수는 없어요.</p>
+      <div class="csay warn exwarn" id="exWarn" hidden><b id="exWarnT"></b><span class="cn">풀지 않아도 넘어갈 수 있어요.</span>
+        <div class="exbtns"><button type="button" class="sm" data-ex="solve">풀고 갈래요</button><button type="button" class="sm" data-ex="go2">그냥 넘어가기</button></div></div>
+      <div class="cctl"><button type="button" class="sm cgo" data-ex="go">코드 선택 시작 ▶</button></div>
+    </div>
+  </section>
 
   <section id="chordView" aria-label="1단계 코드 선택">
     <div class="cstg"><span class="lvlab">레벨</span>
@@ -418,6 +552,7 @@ body:not(.s1) #chordView{display:none}
         <button type="button" data-s="2" aria-pressed="false">단조연습</button>
         <button type="button" data-s="3" aria-pressed="false">자유작곡</button>
       </div>
+      <div class="cextra"><button type="button" class="helpbtn" id="cSym" aria-haspopup="dialog" hidden>기호 읽는 법</button><button type="button" class="helpbtn" id="cExplore">화음 탐색</button></div>
     </div>
     <div class="caid" id="cAid"></div>
     <h3 class="clvd" id="cTrayH"></h3>
@@ -3827,6 +3962,7 @@ function renderChord(){
   $('#cGo').disabled=!done||bads.length>0;
   {$('#cUndo').disabled=cedit!==null?!cp[cedit]:cp.length<=0;$('#cReset').disabled=cp.length<=0;}
   $('#cListen').disabled=cbusy||cp.filter(Boolean).length<2;
+  $('#cSym').hidden=clv<2;                                    // ‘기호 읽는 법’은 단조연습·자유작곡에서만
 }
 let cmapFrom=null;
 const HB='<button type="button" class="helpbtn" id="cTourBtn" aria-haspopup="dialog">? 설명 보기</button>';
@@ -3919,6 +4055,10 @@ function cListen(){
   renderChord();
 }
 function showView(n){
+  if(n===0){                                                   // 0단계(화음 탐색): 1단계 상태(cp·레벨·튜토리얼)는 그대로 두고 화면만 바꿈. s1을 함께 켜 둬서 튜토리얼 동기화가 ‘음정 화면’으로 착각하지 않게 함
+    document.body.classList.add('s0','s1');stopPlay();cStopPlay();exStop();exSync();window.scrollTo(0,0);return;
+  }
+  if(document.body.classList.contains('s0')){document.body.classList.remove('s0');exStop();}
   document.body.classList.toggle('s1',n===1);
   stopPlay();cStopPlay();
   if(n===1)renderChord();
@@ -3964,6 +4104,7 @@ let tl=false;const tutKick=()=>{if(!tl){tl=true;requestAnimationFrame(tutLoop);}
 function tutStart(){tutEnsure();TUT.on=true;TUT.ph='intro';TUT.fb=null;TUT.last=null;TUT.len=cp.length;TUT.seenWrong=false;TUT.nudge=false;TUT.spotKey='';tutRender();tutKick();}
 function tutStop(){TUT.on=false;if(!TP.on)['tdim','tring','tcoach'].forEach(i=>{const e=$('#'+i);if(e)e.remove();});}
 function tutSync(){
+  if(document.body.classList.contains('s0'))return;          // 0단계(화음 탐색)를 보는 동안에는 튜토리얼을 시작·정지하지 않음(돌아오면 renderChord가 다시 맞춤)
   if(!document.body.classList.contains('s1')||clv!==0){if(TUT.on)tutStop();return;}
   if(!TUT.on){if(cp.length===0&&!TUT.skipped&&!TUT.finished)tutStart();return;}
   if(cp.length>TUT.len){
@@ -4168,15 +4309,143 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#fl1'))showView(1);
   else if(e.target.closest('#fl2'))cGo();
 });
+/* ---------- 0단계: 화음 탐색 (음계에서 3화음 만들기 → 역할 듣기 → 확인) · 저장은 ‘본 적 있음(sd_ex)’ 하나뿐, 서버 전송 없음 ---------- */
+const EXC=[{r:'I',root:0,kind:'장3화음',cs:'대문자'},{r:'ii',root:1,kind:'단3화음',cs:'소문자'},{r:'iii',root:2,kind:'단3화음',cs:'소문자'},
+  {r:'IV',root:3,kind:'장3화음',cs:'대문자'},{r:'V',root:4,kind:'장3화음',cs:'대문자'},{r:'vi',root:5,kind:'단3화음',cs:'소문자'}];
+const EXROLE={I:'으뜸화음',IV:'버금딸림화음',V:'딸림화음'};
+const EXP={A:{roots:[0,3,4],nm:'I–IV–V'},B:{roots:[0,3,4,0],nm:'I–IV–V–I'}};
+const EXQ=[
+  {q:'레·파·라 화음은 무엇일까요?',o:['I','ii','IV'],a:'ii',
+   ok:'<b>맞아요.</b> 레·파·라는 레에서 시작해요. 레는 음계의 두 번째 자리라서 2도 화음 ii예요.',
+   no:'<b>다시 골라 보세요.</b> 근음은 레, 음계의 두 번째 자리예요(도 1 · <b>레 2</b>). 2도는 ii예요.'},
+  {q:'IV는 어느 음에서 시작할까요?',o:['도','파','솔'],a:'파',
+   ok:'<b>맞아요.</b> IV는 네 번째 자리 파에서 시작해서 파·라·높은 도예요.',
+   no:'<b>다시 골라 보세요.</b> IV는 4도 화음이에요. 도부터 세어 네 번째 자리에서 시작해요(도 1 · 레 2 · 미 3 · <b>파 4</b>).'}];
+const EX_STEP=.9;                                             // 진행 듣기: 화음 하나 0.9초(두 진행 모두 같은 빠르기·음색·크기·자리)
+let exSel=0,exMode=null,exIdx=-1,exEnded=null,exT=[],exBus=null,exWelcomed=false;
+const exHeard={A:false,B:false},exOk=[false,false];
+const exNotes=root=>[0,2,4].map(k=>nameOf(root+k,null));       // 띠에 보이는 그대로(높은 도·레·미 포함), ♭ 없이
+const exTeacher=()=>{try{if(window.Classroom&&typeof Classroom.teacher==='boolean')return Classroom.teacher;}catch(e){}
+  try{const q=new URLSearchParams(location.search);return q.has('교사')||q.has('teacher');}catch(e){return false;}};
+function exOut(){                                             // 0단계 소리는 전용 통로로: 멈출 때 통로째 끊어 예약된 소리까지 바로 조용해짐
+  if(!ac)return null;
+  if(!exBus||exBus.context!==ac){exBus=ac.createGain();exBus.gain.value=1;exBus.connect(ac.destination);}
+  return exBus;
+}
+function exTone(f,t,d,v){                                     // bt(반주 화음)와 같은 음색: 삼각파 · 같은 소리 모양 · 같은 크기(×BK)
+  const out=exOut();if(!out)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t0=acNow()+t;
+  o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v*BK,t0+.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(out);o.start(t0);o.stop(t0+d+.05);
+}
+const exChord=(root,at,d)=>[0,2,4].forEach(k=>exTone(fOf(root+k,null),at,d,.085));   // 근음·3음·5음을 띠의 자리 그대로(접지 않음)
+function exStop(){                                            // 한 번에 한 소리만: 강조 타이머와 예약된 소리를 모두 끊음
+  exT.forEach(clearTimeout);exT=[];
+  if(exBus){const b=exBus;exBus=null;
+    try{const t=b.context.currentTime;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+.03);}catch(e){}
+    setTimeout(()=>{try{b.disconnect();}catch(e){}},60);}
+  const was=exMode;exMode=null;exIdx=-1;if(was)exSync();
+}
+function exSnd(bad){const e=$('#exSnd');if(e)e.hidden=!bad;}
+function exStart(mode,roots){
+  exStop();ensureAC();
+  if(!ac){exSnd(true);exSync();return;}
+  exMode=mode;
+  const one=mode==='one';
+  if(!one)exEnded=null;                                       // 새 진행을 틀면 앞 진행의 ‘끝났어요’ 안내는 지움(끝까지 들었을 때만 다시 표시)
+  roots.forEach((r,i)=>{const at=.05+i*EX_STEP;exChord(r,at,one?1.4:EX_STEP*.95);
+    if(!one)exT.push(setTimeout(()=>{if(exMode!==mode)return;exIdx=i;exSync();},at*1000));});
+  const end=one?1.5:.05+roots.length*EX_STEP;
+  exT.push(setTimeout(()=>{if(exMode!==mode)return;exT=[];exMode=null;exIdx=-1;if(!one&&ac&&ac.state==='running'){exHeard[mode]=true;exEnded=mode;}exSync();},end*1000+150));   // 소리 장치가 실제로 켜졌을 때만 ‘들었음’으로
+  exT.push(setTimeout(()=>{exSnd(!ac||ac.state!=='running');},700));   // 소리 장치가 켜지지 않았으면 안내(켜지는 데 시간이 걸려 조금 뒤에 확인)
+  exSync();
+}
+function exSync(){                                            // 재생 버튼·칸 강조·안내 글을 실제 상태대로
+  const h=$('#exHear');if(h)h.textContent=exMode==='one'?'■ 멈추기':'▶ 이 화음 들어보기';
+  ['A','B'].forEach(k=>{const b=$('#ex'+k);if(!b)return;b.querySelector('.pl').textContent=exMode===k?'■ 멈추기':exHeard[k]?'▶ 다시 들어보기':'▶ 들어보기';b.classList.toggle('on',exMode===k);});
+  document.querySelectorAll('#exSlots .cslot').forEach((s,i)=>s.classList.toggle('play',(exMode==='A'||exMode==='B')&&i===exIdx));
+  const n=$('#exNote');if(!n)return;
+  const t=exMode==='A'||exMode==='B'?`${EXP[exMode].nm}를 들려주는 중이에요.`
+    :exEnded==='A'?`I–IV–V가 끝났어요. V에서 멈출 때의 느낌을 I–IV–V–I와 비교해 보세요.`
+    :exEnded==='B'?`I–IV–V–I가 끝났어요. 마지막에 I가 더해졌어요. V에서 I로 돌아오는 흐름을 들어 보세요.`
+    :'두 진행을 듣고 끝 느낌을 비교해 보세요.';
+  if(n.textContent!==t)n.textContent=t;
+}
+function exSelect(i,play){                                    // 화음 카드: 음계 띠·설명을 그 자리에서 바꾸고(카드 포커스 유지), 누른 경우에만 소리
+  exSel=i;const c=EXC[i],mem=[c.root,c.root+2,c.root+4];
+  document.querySelectorAll('#exCards .ccard').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+  $('#exScale').innerHTML=Array.from({length:NR},(_,n)=>{const rt=n===c.root,on=mem.includes(n);
+    return `<li class="exnt${n>=7?' hi':''}${rt?' rt':on?' on':''}"><span class="nn">${n>=7?'<small>높은</small>':''}${SCALE[n%7]}</span><span class="np">${n<7?n+1:''}</span><span class="tg">${rt?'근음':on?'구성음':''}</span></li>`;}).join('');
+  const ns=exNotes(c.root).join('·'),rn=sn(c.root,null);
+  $('#exSay').innerHTML=`<small>고른 화음</small><b>${c.r} · ${c.root+1}도 화음${EXROLE[c.r]?` (${EXROLE[c.r]})`:''}</b><span class="cn">근음 ${rn}(음계 ${c.root+1}번째 자리) · 구성음 ${ns} · ${c.kind}(${c.cs})</span>`;
+  if(play)exStart('one',[c.root]);
+}
+function exRemain(){return exOk.filter(x=>!x).length;}
+function exWarnSync(){const w=$('#exWarn');if(w.hidden)return;const n=exRemain();if(!n){w.hidden=true;return;}$('#exWarnT').textContent=`확인 문제가 ${n}개 남았어요`;}
+function exAnswer(qi,o){
+  const q=EXQ[qi],ok=o===q.a;exOk[qi]=ok;
+  document.querySelectorAll(`#exQ [data-q="${qi}"]`).forEach(b=>{const me=b.dataset.o===o;b.setAttribute('aria-pressed',String(me));b.classList.toggle('ok',me&&ok);b.classList.toggle('no',me&&!ok);});
+  const fb=$('#exfb'+qi);fb.className='exfb '+(ok?'ok':'no');fb.innerHTML=ok?q.ok:q.no;
+  exWarnSync();
+}
+function exLeave(){                                           // 0단계를 어떤 길로 나가든: 소리 멈춤 · 본 적 있음 저장 · 1단계로(처음 온 학생은 이때 환영 카드)
+  exStop();$('#exWarn').hidden=true;lsSet('sd_ex','1');showView(1);
+  if(lsGet('sd_seen')!=='1'&&!exWelcomed&&!document.querySelector('.rm')){exWelcomed=true;showWelcome();const f=document.querySelector('.rm button');if(f)try{f.focus();}catch(e){}}
+  else{const b=$('#cExplore');if(b)try{b.focus({preventScroll:true});}catch(e){}}
+}
+function exEnter(){                                           // 1단계에서 다시 들어오기: 레벨·코드·튜토리얼은 그대로
+  if(ac){const old=ac;ac=null;nbuf=null;try{const p=old.close();if(p&&p.catch)p.catch(()=>{});}catch(e){}}   // 1단계에서 예약해 둔 소리(코드 들어보기 · 방금 누른 카드 소리)를 모두 끊음(다음에 누르면 ensureAC가 새로 만듦)
+  $('#exWarn').hidden=true;showView(0);
+  try{$('#exTitle').focus({preventScroll:true});}catch(e){}
+}
+function exBuild(){
+  $('#exCards').innerHTML=EXC.map((c,i)=>`<button type="button" class="ccard fN" data-i="${i}" aria-pressed="false"><span class="r">${c.r}</span><span class="nt">${c.root+1}도 화음</span><span class="nm">${c.kind}</span></button>`).join('');
+  $('#exQ').innerHTML=EXQ.map((q,qi)=>`<div class="exq" id="exq${qi}"><p class="exqt" id="exqt${qi}"><b>확인 ${qi+1}</b>${q.q}</p><div class="exopts" role="group" aria-labelledby="exqt${qi}">${q.o.map(o=>`<button type="button" class="sm" data-q="${qi}" data-o="${o}" aria-pressed="false">${o}</button>`).join('')}</div><p class="exfb" id="exfb${qi}" aria-live="polite"></p></div>`).join('');
+  exSelect(0,false);exSync();
+}
+$('#exploreView').addEventListener('click',e=>{
+  const card=e.target.closest('#exCards .ccard');if(card){exSelect(+card.dataset.i,true);return;}
+  const qb=e.target.closest('#exQ button[data-q]');if(qb){exAnswer(+qb.dataset.q,qb.dataset.o);return;}
+  const b=e.target.closest('button[data-ex]');if(!b)return;const k=b.dataset.ex;
+  if(k==='hear'){if(exMode==='one')exStop();else exStart('one',[EXC[exSel].root]);}
+  else if(k==='A'||k==='B'){if(exMode===k)exStop();else exStart(k,EXP[k].roots);}
+  else if(k==='skip'||k==='go2')exLeave();
+  else if(k==='go'){
+    if(exRemain()&&!exTeacher()){const w=$('#exWarn');w.hidden=false;exWarnSync();const s=w.querySelector('[data-ex="solve"]');if(s)s.focus();return;}
+    exLeave();
+  }
+  else if(k==='solve'){$('#exWarn').hidden=true;const i=exOk.findIndex(x=>!x),f=i>=0&&document.querySelector(`#exQ [data-q="${i}"]`);
+    if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true});}}
+});
+$('#cExplore').addEventListener('click',exEnter);
+function openSym(){                                           // 단조·응용 코드의 기호(♭ · 7 · 대문자 V) 읽는 법
+  if(document.querySelector('.rm'))return;
+  const btn=$('#cSym');
+  const m=mk('div','rm',`<div class="box exsym" role="dialog" aria-modal="true" aria-labelledby="symH"><h3 id="symH">기호 읽는 법</h3><p>외우지 않아도 돼요. 카드의 기호가 궁금할 때 보세요.</p><ul>
+<li>대문자(I, V)는 장3화음, 소문자(i, iv)는 단3화음이에요.</li>
+<li><b>♭</b>은 이 앱의 장음계(도레미파솔라시) 자리에서 근음이 반음 내려갔다는 뜻이에요. 예: ♭VI는 라♭에서 시작해요(라♭·도·미♭).</li>
+<li><b>7</b>은 3화음 위에 7음을 하나 더 얹은 화음이에요. maj7은 장7도(Imaj7 = 도·미·솔·시), V7·ii7·vi7의 7은 단7도예요(V7 = 솔·시·레·파).</li>
+<li>C단조에서도 딸림화음은 솔·시·레로 써서 대문자 <b>V</b>예요.</li>
+<li>7도 화음 vii°(시·레·파, 감3화음)도 있지만 이 앱의 코드 목록에는 없어요.</li></ul><button type="button" class="ok">닫기</button></div>`);
+  document.body.appendChild(m);
+  const close=()=>{m.remove();if(btn)btn.focus();};
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.ok'))close();});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  m.querySelector('.ok').focus();
+}
+$('#cSym').addEventListener('click',openSym);
+
 /* ---------- 학습지 허브(classroom.js) 연결 ---------- */
 document.addEventListener('classroom:away',()=>{            // 자리를 비우면: 들어보기를 멈추고, 예약해 둔 소리까지 모두 끊음(돌아와서 화면을 누르면 ensureAC가 소리 장치를 새로 만듦)
   awayMute=true;
+  try{exStop();}catch(e){}
   try{stopPlay();cStopPlay();renderChord();}catch(e){}
   if(ac){const old=ac;ac=null;nbuf=null;try{const p=old.close();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 });
 ['pointerdown','keydown'].forEach(t=>window.addEventListener(t,()=>{awayMute=false;},{capture:true,passive:true}));   // 돌아와서 화면을 누르면 다시 소리를 낼 수 있음(문서의 pointerdown → ensureAC보다 먼저 실행됨)
 document.addEventListener('classroom:switch',()=>{          // 학생이 바뀌면: 이 기기에 남은 앞 학생의 기록(본 적 있음·마지막 레벨·의견 보낸 시각)을 지움. 화면은 classroom.js가 새로 엶
-  ['sd_seen','sd_lv','devfb-last'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  ['sd_seen','sd_lv','sd_ex','devfb-last'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 });
 PROG=PRESETS[0].slice();
 renderFlow(2);
@@ -4184,14 +4453,16 @@ newRun();
 const SEEN=lsGet('sd_seen')==='1';
 if(SEEN){const lv=lsGet('sd_lv'),n=lv===null?1:+lv;if(n>=1&&n<=3){clv=n;state.mode='real';resetOpts();}TUT.finished=true;}   // 다시 온 학생은 마지막 레벨(없으면 장조연습)로, 환영 카드 없이 시작
 else TUT.skipped=true;                                                                                             // 처음 온 학생은 환영 카드에서 고른 뒤 시작
-showView(1);
+exBuild();
+const EXFIRST=lsGet('sd_ex')!=='1';                                                                                // 화음 탐색을 본 적이 없으면 0단계부터(환영 카드는 0단계를 나갈 때)
+showView(EXFIRST?0:1);
 function showWelcome(){
   const m=mk('div','rm',`<div class="box" role="dialog" aria-modal="true" aria-label="환영해요"><h3>🎼 나도 작곡가</h3><p style="font-size:14.5px;color:var(--ink);line-height:1.6;margin:6px 0 14px">8마디짜리 곡을 만들어요.<br><b>① 코드</b>(반주 화음)를 고르고 → <b>② 음정</b>(멜로디)을 골라요.<br>어디서 시작할까요?</p><button type="button" class="ok" data-k="t" style="margin:0 0 8px">🌱 처음이에요 — 가이드와 함께 시작</button><button type="button" class="rnd" data-k="1" style="width:100%;margin:0 0 8px">🎼 해 본 적 있어요 — 장조연습</button><div style="display:flex;gap:8px;justify-content:center;font-size:13px"><button type="button" class="rnd" data-k="2" style="flex:1">단조연습</button><button type="button" class="rnd" data-k="3" style="flex:1">자유작곡</button></div></div>`);
   document.body.appendChild(m);
   m.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;m.remove();lsSet('sd_seen','1');
     if(b.dataset.k==='t'){setLevel(0);}else setLevel(+b.dataset.k);});
 }
-if(!SEEN)showWelcome();
+if(!SEEN&&!EXFIRST){exWelcomed=true;showWelcome();}
 })();
 </script>
 
