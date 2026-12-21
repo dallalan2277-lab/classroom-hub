@@ -6,8 +6,14 @@
   <meta name="color-scheme" content="light dark">
   <title>자유 연주 공간 · 신디사이저 교실</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="learn/tokens.css">
+  <link rel="stylesheet" href="learn/stage/kit.css">
   <link rel="stylesheet" href="learn/learn.css">
+  <link rel="stylesheet" href="learn/stage/scenes-1.css">
+  <link rel="stylesheet" href="learn/stage/scenes-2.css">
   <script src="../classroom.js" data-ws="synth-guide" data-title="신디사이저 교실"></script>
   <script src="../qr-dock.js" data-mode="attach" data-theme="light" data-title="신디사이저 교실" data-image="student-qr.png" defer></script>
   <script src="app/main.js" type="module"></script>
@@ -28,8 +34,16 @@
       <p id="app-status" role="status">연주를 시작하려면 먼저 학생 정보를 확인해요.</p>
       <div id="session-state"></div>
     </div>
-    <section id="learn" class="learn-dock" aria-labelledby="learn-title" hidden></section>
-    <div id="board" class="board" aria-label="신디사이저 조작판"></div>
+    <section id="learn" class="learn" aria-labelledby="learn-title" hidden></section>
+    <div class="lr-boardfold" data-open="true">
+      <div class="lr-boardfold-head" hidden>
+        <button type="button" class="lr-boardfold-toggle" aria-expanded="true" aria-controls="board">
+          <span class="lr-boardfold-name">전체 조작판</span>
+          <span class="lr-boardfold-note">이 단계에서 쓰는 손잡이는 위에 있어요</span>
+        </button>
+      </div>
+      <div id="board" class="board" aria-label="신디사이저 조작판"></div>
+    </div>
   </main>
   <dialog id="contents" aria-labelledby="contents-title">
     <div class="drawer-head"><h2 id="contents-title">수업 목차</h2><button type="button" id="contents-close" aria-label="목차 닫기">×</button></div>

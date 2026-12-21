@@ -1,0 +1,292 @@
+/* 소리 실험실 조작 부품(kit.js의 모양).
+   값은 learn/tokens.css 변수만 쓴다. 그림자·그라데이션·알약 모양 없음, 모서리는 --radius-1.
+   순서: styles.css → tokens.css → kit.css → learn.css. styles.css의 components 층에 함께 들어간다
+   (층 없는 learn.css·장면 CSS가 여기 규칙을 이긴다 → 자리 배치는 그쪽에서 자유롭게 덮어쓴다).
+   움직이는 것은 transform·opacity뿐이고, 색 바뀜만 짧게 잇는다. */
+
+@layer components {
+  /* ------------------------------------------------------------ 놓인 면에 따른 색 */
+  /* 밝은 작업대 위(기본) */
+  .k-fader, .k-seg, .k-chips, .k-play, .k-btn, .k-readout {
+    --k-ink: var(--ink);
+    --k-ink-2: var(--ink-2);
+    --k-ink-3: var(--ink-3);
+    --k-on-ink: var(--on-ink);
+    --k-face: var(--panel);        /* 단추 바탕 */
+    --k-press: var(--panel-2);     /* 누르는 동안 */
+    --k-well: var(--panel-2);      /* 트랙 */
+    --k-line: var(--line-2);
+    --k-ring: var(--focus, var(--ink));
+    /* 칸이 없는 자리의 신호색은 남색 계열(밝은 --sig 기본값은 밝은 면에서 안 보인다) */
+    --k-sig: var(--ink-2);
+    --k-sig-line: var(--ink);
+  }
+  /* 칸(① ~ ④) 안: 채움은 화면과 같은 밝은 신호색, 선·글자는 진한 쪽 */
+  body[data-mode="learn"] :is([data-cell="1"], [data-cell="2"], [data-cell="3"], [data-cell="4"]) :is(.k-fader, .k-readout),
+  body[data-mode="learn"] :is(.k-fader, .k-readout):is([data-cell="1"], [data-cell="2"], [data-cell="3"], [data-cell="4"]) {
+    --k-sig: var(--sig);
+    --k-sig-line: var(--sig-ink);
+  }
+  /* 어두운 화면 위: 부모에 .on-screen */
+  body[data-mode="learn"] .on-screen :is(.k-fader, .k-seg, .k-chips, .k-play, .k-btn, .k-readout) {
+    --k-ink: var(--screen-ink);
+    --k-ink-2: var(--screen-dim);
+    --k-ink-3: var(--screen-dim);
+    --k-on-ink: var(--screen);
+    --k-face: var(--screen-2);
+    --k-press: var(--screen);
+    --k-well: var(--screen-2);
+    --k-line: var(--screen-line);
+    --k-ring: var(--focus, var(--screen-ink));
+    --k-sig: var(--sig);
+    --k-sig-line: var(--sig);
+  }
+
+  .k-icon { display: block; flex: none; }
+  .k-sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+
+  /* ------------------------------------------------------------ 누르는 것(공통) */
+  .k-btn, .k-play, .k-nudge, .k-chip, .k-seg-opt {
+    appearance: none; box-sizing: border-box; margin: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    min-width: var(--hit); min-height: var(--hit); padding: var(--s-2) var(--s-4);
+    border: var(--hair) solid var(--k-line); border-radius: var(--radius-1);
+    background: var(--k-face); color: var(--k-ink);
+    font: var(--t-ui); text-align: center; word-break: keep-all; overflow-wrap: break-word;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: transform var(--d-1) var(--ease-out), background-color var(--d-1), color var(--d-1), border-color var(--d-1);
+  }
+  .k-btn:focus-visible, .k-play:focus-visible, .k-nudge:focus-visible, .k-chip:focus-visible, .k-seg-opt:focus-visible {
+    outline: 2px solid var(--k-ring); outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .k-btn:hover, .k-play:hover, .k-nudge:hover, .k-chip:hover { border-color: var(--k-ink); }
+    .k-seg-opt:hover { background: var(--k-press); }
+  }
+  .k-btn:active, .k-play:active, .k-nudge:active, .k-chip:active, .k-seg-opt:active {
+    transform: translateY(1px); background: var(--k-press);
+  }
+  /* 켜짐: 남색 채움으로 뒤집힌다 */
+  .k-btn[aria-pressed="true"], .k-play[aria-pressed="true"], .k-play.is-playing, .k-chip[aria-pressed="true"], .k-seg-opt[aria-pressed="true"] {
+    background: var(--k-ink); border-color: var(--k-ink); color: var(--k-on-ink);
+  }
+  /* 주 단추: 화면에 하나 */
+  .k-btn[data-variant="main"], .k-play[data-variant="main"] {
+    min-height: var(--hit-lg); padding-inline: var(--s-5);
+    background: var(--k-ink); border-color: var(--k-ink); color: var(--k-on-ink);
+  }
+  .k-btn[data-variant="main"]:active, .k-play[data-variant="main"]:active,
+  .k-btn[aria-pressed="true"]:active, .k-play[aria-pressed="true"]:active, .k-chip[aria-pressed="true"]:active, .k-seg-opt[aria-pressed="true"]:active {
+    background: var(--k-ink-2); border-color: var(--k-ink-2);
+  }
+  /* 못 누름: 흐리게 하지 않고 점선 테두리 + 빈 바탕 + 한 단 약한 글자(--bench 위에서도 4.5:1 이상) */
+  .k-btn:disabled, .k-play:disabled, .k-chip:disabled, .k-seg-opt:disabled, .k-nudge[aria-disabled="true"] {
+    opacity: 1; border-style: dashed; border-color: var(--k-ink-3); background: transparent; color: var(--k-ink-2); cursor: not-allowed; transform: none;
+  }
+
+  /* ------------------------------------------------------------ 재생 단추 */
+  .k-play { position: relative; }
+  .k-play-label { min-width: 0; }
+  .k-play[data-icon-only] { padding: 0; }
+  .k-play[data-icon-only] .k-play-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* 진행선: 뼈대(ui.js)가 .is-playing 과 --play-ms 를 준다. --play-ms 는 단위가 붙은 시간('2000ms'). */
+  .k-play-bar { position: absolute; inset: auto 0 0 0; height: 2px; pointer-events: none; }
+  .k-play-bar::before {
+    content: ""; position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: 0 50%;
+  }
+  .k-play.is-playing .k-play-bar::before { animation: k-play-run var(--play-ms, 2000ms) linear forwards; }
+  @keyframes k-play-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* ------------------------------------------------------------ 손잡이(fader) */
+  .k-fader {
+    --x: 0; --x0: 0; --f0: 0; --fw: 0;
+    --k-pad-a: 7px; --k-pad-b: 7px;   /* 트랙 안쪽 여백(기본은 머리 너비의 반). fader({ track }) 로 바꾼다 */
+    --k-len: 148px;                   /* 세로형 트랙 길이. 장면 CSS가 바꿔도 된다 */
+    --k-fill: var(--k-ink-3);
+    --k-rail-line: var(--k-line);
+    position: relative; display: grid; gap: var(--s-1); min-width: 0; color: var(--k-ink);
+  }
+  /* 지금 쓸 손잡이 · 잡고 있는 손잡이: 그 칸의 색 */
+  .k-fader[data-rule="spotlight"], .k-fader[data-grab] { --k-fill: var(--k-sig); --k-rail-line: var(--k-sig-line); }
+  .k-fader[data-rule="locked"] { --k-rail-line: var(--k-ink-3); }
+
+  .k-fader-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+    min-width: 0;
+  }
+  /* 미세 조절 단추가 없으면 트랙 위 빈 자리(터치 영역)만큼 이름 줄을 당긴다 */
+  .k-fader:not([data-nudge]) .k-fader-head { margin-bottom: calc(var(--s-1) * -1); }
+  .k-fader-name { flex: 1 1 auto; min-width: 0; font: var(--t-ui); word-break: keep-all; overflow-wrap: break-word; }
+  .k-fader[data-rule="spotlight"] .k-fader-name::before {
+    content: ""; display: inline-block; box-sizing: border-box; width: 9px; height: 9px; margin-right: 7px;
+    background: var(--k-sig); border: var(--hair) solid var(--k-sig-line);
+  }
+  /* 이름이 두 줄이 되면 둘째 줄은 글자 밑에서 시작한다(점·자물쇠 밑이 아니라) */
+  .k-fader[data-rule="spotlight"] .k-fader-name { padding-left: 16px; text-indent: -16px; }
+  .k-fader[data-rule="locked"] .k-fader-name { padding-left: 20px; text-indent: -20px; }
+  .k-fader-lock { display: none; }
+  .k-fader[data-rule="locked"] .k-fader-lock { display: inline-block; margin-right: var(--s-1); vertical-align: -2px; }
+  .k-fader[data-rule="locked"] :is(.k-fader-name, .k-fader-value) { color: var(--k-ink-2); }
+
+  .k-fader-value, .k-readout-value {
+    display: inline-flex; align-items: baseline; gap: 3px; flex: none; white-space: nowrap;
+    font-family: var(--font-readout); font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .k-fader-value b, .k-readout-value b { font-weight: 400; font-size: var(--r-md); }
+  .k-fader-value small, .k-readout-value small { font-size: var(--r-sm); }
+  .k-fader-value { color: var(--k-ink); transition: color var(--d-1); }
+  .k-fader-value b { min-width: 4ch; text-align: right; }   /* 값이 바뀌어도 이름 줄이 다시 접히지 않게 */
+  .k-fader-value small { color: var(--k-ink-2); }
+  .k-fader[data-grab] .k-fader-value { color: var(--k-sig-line); }
+
+  .k-fader-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .k-nudge { flex: none; width: var(--hit); height: var(--hit); padding: 0; }
+
+  .k-fader-track {
+    position: relative; flex: 1 1 auto; min-width: 0; height: var(--hit); border-radius: var(--radius-1);
+    cursor: ew-resize; touch-action: pan-y;   /* 세로 스크롤은 브라우저에 맡기고, 가로로 갈 때만 잡는다 */
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none;
+  }
+  .k-fader-track:focus-visible { outline: 2px solid var(--k-ring); outline-offset: 2px; }
+  .k-fader-lane { position: absolute; inset: 0 var(--k-pad-b) 0 var(--k-pad-a); display: block; }
+  .k-fader-rail {
+    position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; box-sizing: border-box;
+    background: var(--k-well); border: var(--hair) solid var(--k-rail-line); border-radius: var(--radius-1); overflow: hidden;
+  }
+  .k-fader-fill {
+    position: absolute; inset: 0; background: var(--k-fill); transform-origin: 0 50%;
+    transform: translateX(calc(var(--f0) * 100%)) scaleX(var(--fw));
+  }
+  .k-fader-zero {
+    position: absolute; left: calc(var(--x0) * 100%); top: 50%; width: 1px; height: 18px; margin: -9px 0 0 -.5px;
+    background: var(--k-line);
+  }
+  /* 머리를 싣는 칸: 트랙만큼 넓고 왼쪽 밖에서 출발한다(왼쪽 넘침은 스크롤을 만들지 않는다).
+     translateX(%)가 트랙 너비를 기준으로 삼게 되어, 레이아웃을 읽지 않고 --x 하나로 자리를 준다. */
+  .k-fader-carrier {
+    position: absolute; top: 0; bottom: 0; left: -100%; width: 100%; pointer-events: none;
+    transform: translateX(calc(var(--x) * 100%));
+  }
+  .k-fader-thumb {
+    position: absolute; right: -7px; top: 50%; width: 14px; height: 28px; margin-top: -14px; box-sizing: border-box;
+    background: var(--k-ink); border: var(--hair) solid var(--k-ink); border-radius: 2px;
+    transition: transform var(--d-1) var(--ease-out), background-color var(--d-1);
+  }
+  .k-fader-thumb::after {   /* 자리를 가리키는 금 */
+    content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 12px; margin: -6px 0 0 -1px;
+    background: var(--k-on-ink);
+  }
+  /* 밖에서 값이 바뀌면(처음 소리로 등) 짧게 미끄러지고, 잡고 있을 때는 손을 그대로 따라간다 */
+  .k-fader-fill, .k-fader-carrier { transition: transform var(--d-2) var(--ease-out); }
+  .k-fader[data-grab] :is(.k-fader-fill, .k-fader-carrier) { transition: none; }
+  .k-fader[data-grab] .k-fader-thumb { transform: scale(1.1); background: var(--k-sig); }
+  .k-fader[data-grab] .k-fader-thumb::after { background: var(--k-ink); }
+
+  /* 잠김: 흐리게 하지 않고 점선 트랙 + 자물쇠 + 빈 머리 */
+  .k-fader[data-rule="locked"] .k-fader-track { cursor: not-allowed; }
+  .k-fader[data-rule="locked"] .k-fader-rail { border-style: dashed; background: transparent; }
+  .k-fader[data-rule="locked"] .k-fader-fill { display: none; }
+  .k-fader[data-rule="locked"] .k-fader-thumb { background: var(--k-face); border-color: var(--k-ink-2); }
+  .k-fader[data-rule="locked"] .k-fader-thumb::after { background: var(--k-ink-2); }
+  .k-fader.is-refused .k-fader-row { animation: k-refuse var(--d-2) var(--ease-in-out) 1; }
+  @keyframes k-refuse { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+
+  .k-fader-ends {
+    display: flex; justify-content: space-between; gap: var(--s-3); margin-top: calc(var(--s-2) * -1);
+    padding-inline: var(--k-pad-a) var(--k-pad-b);
+    font: var(--t-label); letter-spacing: var(--track-label); color: var(--k-ink-2); word-break: keep-all;
+  }
+  .k-fader-ends > :last-child { text-align: right; }
+  .k-fader[data-nudge] .k-fader-ends {
+    padding-inline: calc(var(--hit) + var(--s-2) + var(--k-pad-a)) calc(var(--hit) + var(--s-2) + var(--k-pad-b));
+  }
+
+  /* 좁은 자리용 */
+  .k-fader[data-compact] { gap: 0; }
+  .k-fader[data-compact]:not([data-nudge]) .k-fader-head { margin-bottom: calc(var(--s-2) * -1); }
+  .k-fader[data-compact] .k-fader-name { font: var(--t-label); letter-spacing: var(--track-label); }
+
+  /* 세로형(재료 믹서). 위가 큰 값. + 단추가 위, − 단추가 아래 */
+  .k-fader[data-orient="v"] { justify-items: center; gap: var(--s-2); text-align: center; }
+  .k-fader[data-orient="v"] .k-fader-head { flex-direction: column; align-items: center; gap: var(--s-1); margin-bottom: 0; }
+  .k-fader[data-orient="v"] .k-fader-name { flex: none; }
+  .k-fader[data-orient="v"] .k-fader-value b { min-width: 0; }
+  .k-fader[data-orient="v"] .k-fader-row { flex-direction: column-reverse; }
+  .k-fader[data-orient="v"] .k-fader-track { flex: none; width: var(--hit); height: var(--k-len); cursor: ns-resize; touch-action: none; }
+  .k-fader[data-orient="v"] .k-fader-lane { inset: var(--k-pad-b) 0 var(--k-pad-a) 0; }
+  .k-fader[data-orient="v"] .k-fader-rail { left: 50%; right: auto; top: 0; bottom: 0; width: 8px; height: auto; margin: 0 0 0 -4px; }
+  .k-fader[data-orient="v"] .k-fader-fill { transform-origin: 50% 100%; transform: translateY(calc(var(--f0) * -100%)) scaleY(var(--fw)); }
+  .k-fader[data-orient="v"] .k-fader-zero { left: 50%; top: auto; bottom: calc(var(--x0) * 100%); width: 18px; height: 1px; margin: 0 0 -.5px -9px; }
+  .k-fader[data-orient="v"] .k-fader-carrier {
+    left: 0; right: 0; top: -100%; bottom: auto; width: auto; height: 100%;
+    transform: translateY(calc((1 - var(--x)) * 100%));
+  }
+  .k-fader[data-orient="v"] .k-fader-thumb { right: auto; left: 50%; top: auto; bottom: -7px; width: 28px; height: 14px; margin: 0 0 0 -14px; }
+  .k-fader[data-orient="v"] .k-fader-thumb::after { width: 12px; height: 2px; margin: -1px 0 0 -6px; }
+  .k-fader[data-orient="v"][data-ends] {
+    grid-template: "head head head" auto ". row ends" auto / minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--s-2);   /* 트랙은 가운데 그대로 */
+  }
+  .k-fader[data-orient="v"][data-ends] .k-fader-head { grid-area: head; }
+  .k-fader[data-orient="v"][data-ends] .k-fader-row { grid-area: row; }
+  .k-fader[data-orient="v"] .k-fader-ends {
+    grid-area: ends; justify-self: start; flex-direction: column-reverse; margin: 0; padding: var(--k-pad-b) 0 var(--k-pad-a); text-align: left;
+  }
+  .k-fader[data-orient="v"] .k-fader-ends > :last-child { text-align: left; }
+  .k-fader[data-orient="v"][data-nudge] .k-fader-ends {
+    padding: calc(var(--hit) + var(--s-2) + var(--k-pad-b)) 0 calc(var(--hit) + var(--s-2) + var(--k-pad-a));
+  }
+
+  /* ------------------------------------------------------------ 하나 고르기(segmented) */
+  .k-seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0;
+    border: var(--hair) solid var(--k-line); border-radius: var(--radius-1); background: var(--k-face);
+  }
+  .k-seg-opt { min-width: 0; padding-inline: var(--s-3); border: 0; border-radius: 0; background: transparent; }
+  .k-seg-opt + .k-seg-opt { border-inline-start: var(--hair) solid var(--k-line); }
+  .k-seg-opt:first-child { border-start-start-radius: 2px; border-end-start-radius: 2px; }
+  .k-seg-opt:last-child { border-start-end-radius: 2px; border-end-end-radius: 2px; }
+  .k-seg-opt:focus-visible { position: relative; z-index: 1; }
+  /* 보기가 길거나 많을 때: 떨어진 단추로 줄바꿈 */
+  .k-seg[data-wrap] { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; background: none; }
+  .k-seg[data-wrap] .k-seg-opt {
+    flex: 1 1 auto; border: var(--hair) solid var(--k-line); border-radius: var(--radius-1); background: var(--k-face);
+  }
+  .k-seg[data-wrap] .k-seg-opt[aria-pressed="true"] { background: var(--k-ink); border-color: var(--k-ink); }
+
+  /* ------------------------------------------------------------ 여러 개 고르기(chips) */
+  .k-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; }
+  /* 고르면 체크가 들어오되 너비는 그대로(안쪽 여백 10px + 10px = 체크 16px + 틈 4px) → 줄이 다시 접히지 않는다 */
+  .k-chip { gap: var(--s-1); padding-inline: calc(var(--s-3) + 10px); }
+  .k-chip-mark { display: none; }
+  .k-chip[aria-pressed="true"] { padding-inline: var(--s-3); }
+  .k-chip[aria-pressed="true"] .k-chip-mark { display: inline-flex; }
+
+  /* ------------------------------------------------------------ 측정값(readout) */
+  .k-readout { display: inline-flex; flex-direction: column; gap: var(--s-1); min-width: 0; color: var(--k-ink-2); }
+  .k-readout-label { font: var(--t-label); letter-spacing: var(--track-label); }
+  .k-readout-value { color: var(--k-sig-line); }
+
+  /* ------------------------------------------------------------ 한 번 깜빡(초점 옮긴 자리 알림) */
+  .k-pulse { animation: k-blink var(--d-4) var(--ease-out) 1; }
+  @keyframes k-blink { from { opacity: .25; } to { opacity: 1; } }
+
+  /* ------------------------------------------------------------ 좁은 화면 · 움직임 줄이기 */
+  @media (max-width: 480px) {
+    .k-fader-head { gap: var(--s-2); }
+    .k-btn, .k-play, .k-chip { padding-inline: var(--s-3); }
+    .k-chip { padding-inline: calc(var(--s-2) + 10px); }
+    .k-chip[aria-pressed="true"] { padding-inline: var(--s-2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-pulse, .k-fader.is-refused .k-fader-row { animation: none; }
+    .k-play.is-playing .k-play-bar::before { animation: none; transform: scaleX(1); }   /* 차오르지 않고 켜짐만 */
+    .k-btn:active, .k-play:active, .k-nudge:active, .k-chip:active, .k-seg-opt:active { transform: none; }
+    .k-fader[data-grab] .k-fader-thumb { transform: none; }
+  }
+}

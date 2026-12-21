@@ -16,7 +16,7 @@
     --mint: #00d692;
     --amber: #febc2d;
     --coral: #e4525a;
-    font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+    font-family: "Wanted Sans Variable", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
     font-size: 100%;
   }
   .control { --accent: #00004c; --strong: #00004c; }
@@ -91,6 +91,10 @@
     .slider-hit { min-height:28px; }
   }
 }
+/* 소리 실험실(학습 모드)에서만: 전체 조작판 접기. learn/ui.js가 .lr-boardfold의 data-open을 바꾼다.
+   자유 연주 공간에서는 머리(단추)가 없고 조작판이 늘 보인다. */
+body:not([data-mode="learn"]) .lr-boardfold-head { display:none; }
+body[data-mode="learn"] .lr-boardfold[data-open="false"] > .board { display:none; }
 #session-state { margin-inline-start:auto; min-width:0; }
 #session-state:empty { display:none; }
 #session-state .cr-chip { position:static; box-shadow:none; }

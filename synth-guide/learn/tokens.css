@@ -1,0 +1,117 @@
+/* 소리 실험실 디자인 토큰 — "밝은 작업대 위의 악기, 소리는 어두운 화면에 산다".
+   이 파일이 색·글자·간격·움직임의 유일한 출처다. learn/ 아래의 다른 CSS·JS는 여기 변수만 쓴다(새 색·새 글꼴 금지).
+   캔버스(visualizers)가 읽는 값은 #rrggbb 로만 적는다(parseColor가 hex·rgb만 읽는다). */
+
+@font-face {
+  font-family: "Departure Mono";
+  src: url("../fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+body[data-mode="learn"] {
+  /* ---- 글자 ---- */
+  --font-text: "Wanted Sans Variable", "Wanted Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  /* 측정값·단계 번호·시간에만 쓴다. 한글은 --font-text 로 떨어진다. 크기는 11px의 배수(11·22·33)만. */
+  --font-readout: "Departure Mono", "Wanted Sans Variable", ui-monospace, monospace;
+  --t-display: 780 clamp(1.5rem, 1.1rem + 1.7vw, 2.375rem)/1.14 var(--font-text);
+  --t-title: 740 1.3125rem/1.28 var(--font-text);
+  --t-body: 470 1.0625rem/1.62 var(--font-text);
+  --t-ui: 640 .9375rem/1.3 var(--font-text);
+  --t-label: 640 .8125rem/1.3 var(--font-text);
+  --track-display: -.028em;
+  --track-title: -.018em;
+  --track-label: .012em;
+  --r-sm: 11px; --r-md: 22px; --r-lg: 33px;
+
+  /* ---- 작업대(밝은 몸체) ---- */
+  --bench: #e7e9ef;        /* 학습 모드 바탕 */
+  --panel: #f8f9fb;        /* 글·문항이 놓이는 면 */
+  --panel-2: #eef0f4;      /* 한 단 들어간 면(우물) */
+  --ink: #00004c;          /* 본문·채운 단추. 브랜드 남색 */
+  --ink-2: #474a66;        /* 보조 글자(panel 위 7.9:1) */
+  --ink-3: #6a6d87;        /* 가장 약한 글자(panel 위 4.9:1). 본문에는 쓰지 않는다 */
+  --line: #c6c9d4;         /* 가는 선 */
+  --line-2: #868aa1;       /* 조작 부품의 테두리(panel 위 3.2:1) */
+  --on-ink: #f8f9fb;       /* 남색 위 글자 */
+
+  /* ---- 화면(늘 어둡다. 밝은·어두운 테마 공통) ---- */
+  --screen: #0c0f1f;
+  --screen-2: #151a31;     /* 화면 안에서 한 단 올라온 면 */
+  --screen-grid: #252a47;  /* 눈금 */
+  --screen-line: #565d8f;  /* 화면 안 테두리·축(screen 위 3:1) */
+  --screen-ink: #eef0ff;   /* 화면 글자 */
+  --screen-dim: #9ba1c6;   /* 화면 보조 글자(7:1) */
+
+  /* ---- 신호 네 가지(소리 만들기 지도의 네 칸). 화면 위에서는 밝은 값, 작업대 위에서는 진한 글자 + 옅은 바탕 ---- */
+  --sig-1: #3dbbff; --sig-1-ink: #005784; --sig-1-tint: #dcf1ff;   /* ① 재료 */
+  --sig-2: #ffc23d; --sig-2-ink: #785100; --sig-2-tint: #fff0cc;   /* ② 깎기 */
+  --sig-3: #1fe0a0; --sig-3-ink: #006448; --sig-3-tint: #d3f7e9;   /* ③ 모양 */
+  --sig-4: #ff7a80; --sig-4-ink: #9c2834; --sig-4-tint: #ffe2e3;   /* ④ 움직임 */
+  /* 지금 단계의 신호색. ui.js가 단계에 맞춰 --sig / --sig-ink / --sig-tint 를 바꿔 끼운다. 칸이 없는 단계는 기본값(화면 글자색). */
+  --sig: var(--screen-ink); --sig-ink: var(--ink); --sig-tint: var(--panel-2);
+  --target: #eef0ff;       /* 목표 소리 선: 늘 점선(색이 아니라 선 모양으로 구별) */
+
+  /* ---- 상태. 색만으로 알리지 않는다: 통과=채운 표 + ✓, 아직=빈 점선 표 ---- */
+  --ok: #006448; --ok-tint: #d3f7e9;
+  --no: #9c2834; --no-tint: #ffe2e3;
+  --wait: #785100; --wait-tint: #fff0cc;
+
+  /* ---- 모양 ---- */
+  --radius-1: 3px;   /* 단추·칩·조작 부품 */
+  --radius-2: 6px;   /* 면·화면 */
+  --hair: 1px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --hit: 44px;       /* 가장 작은 터치 크기 */
+  --hit-lg: 52px;    /* 주 행동 단추 */
+
+  /* ---- 움직임: "신호가 흐른다". transform·opacity·clip-path 만 움직인다 ---- */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --d-1: 110ms;   /* 누름·값 바뀜 */
+  --d-2: 200ms;   /* 상태 바뀜 */
+  --d-3: 360ms;   /* 단계 넘김·면 바뀜 */
+  --d-4: 640ms;   /* 통과했을 때 신호가 다음 칸으로 흐르는 한 번 */
+
+  /* ---- visualizers.js 가 읽는 이름(기존 계약) ---- */
+  --viz-scope: var(--sig-1);
+  --viz-env: var(--sig-3);
+  --viz-pitch: var(--sig-4);
+  --viz-filter: var(--sig-2);
+  --viz-target: var(--target);
+  --viz-grid: var(--screen-grid);
+  --viz-text: var(--screen-ink);
+  --viz-muted: var(--screen-dim);
+  --viz-bg: var(--screen);
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-mode="learn"] {
+    --bench: #121318;
+    --panel: #1c1e27;
+    --panel-2: #262934;
+    --ink: #f1f1ff;
+    --ink-2: #bcbed4;
+    --ink-3: #9396b0;
+    --line: #363a4a;
+    --line-2: #6b7190;
+    --on-ink: #121318;
+    --screen: #07091a;
+    --sig-1-ink: #9edcff; --sig-1-tint: #10314a;
+    --sig-2-ink: #ffda85; --sig-2-tint: #3d2f0c;
+    --sig-3-ink: #74f4ca; --sig-3-tint: #0d3a2c;
+    --sig-4-ink: #ffa3a8; --sig-4-tint: #46191d;
+    --ok: #74f4ca; --ok-tint: #0d3a2c;
+    --no: #ffa3a8; --no-tint: #46191d;
+    --wait: #ffda85; --wait-tint: #3d2f0c;
+  }
+}
+
+/* 단계별 신호색 끼우기(ui.js가 #learn 에 data-cell="1..4" 를 단다) */
+body[data-mode="learn"] [data-cell="1"] { --sig: var(--sig-1); --sig-ink: var(--sig-1-ink); --sig-tint: var(--sig-1-tint); }
+body[data-mode="learn"] [data-cell="2"] { --sig: var(--sig-2); --sig-ink: var(--sig-2-ink); --sig-tint: var(--sig-2-tint); }
+body[data-mode="learn"] [data-cell="3"] { --sig: var(--sig-3); --sig-ink: var(--sig-3-ink); --sig-tint: var(--sig-3-tint); }
+body[data-mode="learn"] [data-cell="4"] { --sig: var(--sig-4); --sig-ink: var(--sig-4-ink); --sig-tint: var(--sig-4-tint); }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-mode="learn"] { --d-1: 0ms; --d-2: 0ms; --d-3: 0ms; --d-4: 0ms; }
+}

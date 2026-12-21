@@ -1,0 +1,215 @@
+/* 소리 실험실 맞춤 장면 a01 · a02 · a03 · a04 (워커 D1).
+   층(@layer)으로 감싸지 않는다: learn.css · kit.css의 층 규칙을 늘 이긴다. 선택자는 .st-scene[data-scene="aNN"] 아래로만.
+   값은 learn/tokens.css 변수만(새 색 · 새 글꼴 없음). 그림자 · 그라데이션 · 블러 없음, 움직이는 것은 transform · opacity뿐. */
+
+/* ============================================================ 공통: 화면 오른쪽 위 측정값(이름 + 숫자) */
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .st-screen-label { line-height: 24px; }
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-readouts { gap: var(--s-5); }
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-ro {
+  margin: 0; display: flex; align-items: baseline; gap: var(--s-2); white-space: nowrap;
+}
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-ro-name {
+  font: var(--t-label); letter-spacing: var(--track-label); color: var(--screen-dim);
+}
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-ro-num {
+  display: inline-flex; align-items: baseline; gap: 3px;
+  font-family: var(--font-readout); font-variant-numeric: tabular-nums; line-height: 1; color: var(--sig);
+  transition: color var(--d-1);
+}
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-ro-num b { font-weight: 400; font-size: var(--r-md); min-width: 3ch; text-align: right; }
+.st-scene:is([data-scene="a01"], [data-scene="a03"], [data-scene="a04"]) .d1-ro-num small { font-size: var(--r-sm); color: var(--screen-dim); }
+/* 한 손잡이를 잡는 동안: 그 값만 밝게, 다른 값은 한 단 낮춘다 */
+.st-scene:is([data-scene="a01"], [data-scene="a04"]) .d1-readouts:has([data-grab]) .d1-ro:not([data-grab]) .d1-ro-num { color: var(--screen-dim); }
+.st-scene:is([data-scene="a01"], [data-scene="a04"]) .d1-ro[data-grab] .d1-ro-name { color: var(--screen-ink); }
+
+/* ============================================================ a01 한 기계, 세 소리 — 아직 색이 없는 첫 소리 */
+.st-scene[data-scene="a01"] .st-display { --st-canvas-h: clamp(170px, 31vh, 300px); }
+/* 이 단계에는 지도 칸이 없다: 파형 선은 칸 색이 아니라 화면 글자색 */
+.st-scene[data-scene="a01"] canvas { --viz-scope: var(--screen-ink); }
+
+.st-scene[data-scene="a01"] .lr-transport { justify-items: center; }
+.st-scene[data-scene="a01"] .lr-transport-row { justify-content: center; width: 100%; }
+
+.st-scene[data-scene="a01"] .st-deck {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-7);
+  padding: var(--s-4) var(--s-5);
+}
+
+.st-scene[data-scene="a01"] > .st-guide { display: grid; columns: auto; gap: var(--s-5); }
+.st-scene[data-scene="a01"] > .st-guide > * { margin-bottom: 0; }
+.st-scene[data-scene="a01"] .d1-after { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
+
+@media (min-width: 640px) {
+  .st-scene[data-scene="a01"] .lr-transport .k-play[data-play] { flex: 0 1 14rem; }
+}
+@media (min-width: 900px) {
+  /* 할 일 01 → 02 → 03: 가로 세 칸. 위 선이 순서를 잇고, 지금 할 칸의 선이 진해진다 */
+  .st-scene[data-scene="a01"] .g-tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .st-scene[data-scene="a01"] .g-task,
+  .st-scene[data-scene="a01"] .g-task:first-child {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: var(--s-2);
+    padding: var(--s-3) 0 0; border-top: 2px solid var(--line);
+  }
+  .st-scene[data-scene="a01"] .g-task[data-now="true"] { border-top-color: var(--ink); }
+  .st-scene[data-scene="a01"] .d1-after { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .st-scene[data-scene="a01"] .d1-after > .g-hints { grid-column: 1; }
+  .st-scene[data-scene="a01"] .d1-after > .g-principle { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 899px) {
+  .st-scene[data-scene="a01"] .st-display { --st-canvas-h: clamp(110px, 19vh, 220px); }
+}
+@media (max-width: 639px) {
+  .st-scene[data-scene="a01"] .st-display { --st-canvas-h: clamp(96px, 17vh, 150px); }
+  .st-scene[data-scene="a01"] .st-deck { grid-template-columns: minmax(0, 1fr); padding: var(--s-3); }
+  .st-scene[data-scene="a01"] .d1-readouts { gap: var(--s-3); }
+  .st-scene[data-scene="a01"] .d1-ro-name { display: none; }   /* 좁은 화면: 숫자와 단위만(이름은 바로 아래 손잡이에 있다) */
+}
+
+/* ============================================================ a02 ① 재료 — 세 재료가 나란한 믹서 */
+.st-scene[data-scene="a02"] .st-display { --st-canvas-h: clamp(120px, 19vh, 176px); }
+.st-scene[data-scene="a02"] .st-screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.st-scene[data-scene="a02"] .st-screen + .st-screen {
+  padding-top: 0; border-top: 0; padding-left: var(--s-3); border-left: var(--hair) solid var(--screen-grid);
+}
+
+/* 믹서: 세 채널이 같은 폭으로 나란히. 채널 사이는 가는 선, 소리가 들어가는 채널은 위 선이 그 칸의 색 */
+.st-scene[data-scene="a02"] .d1-mixer { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+.st-scene[data-scene="a02"] .d1-ch {
+  display: grid; justify-items: center; align-content: start; gap: var(--s-2); min-width: 0;
+  padding: var(--s-3) var(--s-2) var(--s-4); border-top: 2px solid var(--line);
+  transition: border-color var(--d-2);
+}
+.st-scene[data-scene="a02"] .d1-ch + .d1-ch { border-left: var(--hair) solid var(--line); }
+.st-scene[data-scene="a02"] .d1-ch[data-on="true"] { border-top-color: var(--sig-ink); }
+.st-scene[data-scene="a02"] .d1-ch-head { display: grid; justify-items: center; gap: var(--s-1); width: 100%; min-width: 0; }
+/* 모양 표: 밝은 면 위라 선 색을 작업대용으로 다시 준다(꺼짐 = 약한 잉크, 켜짐 = 재료 칸의 진한 색) */
+.st-scene[data-scene="a02"] .d1-glyph {
+  display: block; width: min(100%, 7.5rem); height: 34px;
+  --viz-scope: var(--sig-ink); --viz-muted: var(--ink-3);
+}
+.st-scene[data-scene="a02"] .d1-ch-name { margin: 0; font: var(--t-ui); text-align: center; }
+.st-scene[data-scene="a02"] .d1-listen { width: min(100%, 8.5rem); padding-inline: var(--s-2); }
+
+/* 세로 손잡이: 트랙은 채널 가운데, + 는 위 · − 는 아래로 트랙 오른쪽에 */
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] { --k-len: 136px; width: 100%; }
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-fader-name { font: var(--t-label); letter-spacing: var(--track-label); }
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-fader-row {
+  display: grid; grid-template-columns: var(--hit) var(--hit) var(--hit);
+  grid-template-areas: ". track plus" ". track minus"; gap: var(--s-2); justify-content: center;
+}
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-fader-track { grid-area: track; }
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-nudge[data-k^="plus-"] { grid-area: plus; align-self: start; }
+.st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-nudge[data-k^="minus-"] { grid-area: minus; align-self: end; }
+
+@media (max-width: 899px) {
+  .st-scene[data-scene="a02"] .st-display { --st-canvas-h: clamp(84px, 14vh, 160px); }
+}
+@media (max-width: 639px) {
+  .st-scene[data-scene="a02"] .st-display { --st-canvas-h: clamp(64px, 11vh, 96px); }
+  .st-scene[data-scene="a02"] .st-screens { gap: var(--s-2); }
+  .st-scene[data-scene="a02"] .st-screen + .st-screen { padding-left: var(--s-2); }
+  .st-scene[data-scene="a02"] .d1-ch { padding: var(--s-2) var(--s-1) var(--s-3); }
+  .st-scene[data-scene="a02"] .d1-ch-name { font: var(--t-label); }
+  .st-scene[data-scene="a02"] .k-fader[data-orient="v"] { --k-len: 104px; }
+  /* 좁은 채널: 트랙 아래에 − · + 를 나란히 */
+  .st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-fader-row {
+    grid-template-columns: var(--hit) var(--hit); grid-template-areas: "track track" "minus plus";
+  }
+  .st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-fader-track { justify-self: center; }
+  .st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-nudge[data-k^="plus-"],
+  .st-scene[data-scene="a02"] .k-fader[data-orient="v"] .k-nudge[data-k^="minus-"] { align-self: center; }
+}
+
+/* ============================================================ a03 ② 깎기 — 화면과 손잡이가 한 몸 */
+.st-scene[data-scene="a03"] .st-display { --st-canvas-h: clamp(170px, 30vh, 264px); }
+
+/* 손잡이 줄: 화면 바로 아래, 같은 바깥 폭. 트랙의 좌우 끝은 장면 JS가 화면 가로축 끝에 맞춘다(--k-pad-a/b) */
+.st-scene[data-scene="a03"] .d1-under {
+  display: block; padding: var(--s-2) var(--s-3) var(--s-3);
+  border: var(--hair) solid var(--line-2); border-radius: var(--radius-2);
+}
+.st-scene[data-scene="a03"] .k-fader {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "head minus plus" "track track track" "ends ends ends";
+  column-gap: var(--s-2); row-gap: 0; align-items: center;
+}
+.st-scene[data-scene="a03"] .k-fader-row { display: contents; }
+.st-scene[data-scene="a03"] .k-fader-head { grid-area: head; }
+.st-scene[data-scene="a03"] .k-nudge[data-k^="minus-"] { grid-area: minus; }
+.st-scene[data-scene="a03"] .k-nudge[data-k^="plus-"] { grid-area: plus; }
+.st-scene[data-scene="a03"] .k-fader-track { grid-area: track; overflow: visible; }
+.st-scene[data-scene="a03"] .k-fader-ends,
+.st-scene[data-scene="a03"] .k-fader[data-nudge] .k-fader-ends {
+  grid-area: ends; margin-top: calc(var(--s-1) * -1); padding-inline: var(--k-pad-a) var(--k-pad-b);
+}
+
+@media (min-width: 900px) {
+  /* 넓은 화면: 화면과 손잡이 줄을 붙여 한 몸으로 */
+  .st-scene[data-scene="a03"] > .st-main { row-gap: 0; }
+  .st-scene[data-scene="a03"] > .st-main > .st-display { border-radius: var(--radius-2) var(--radius-2) 0 0; }
+  .st-scene[data-scene="a03"] .d1-under { border-top: 0; border-radius: 0 0 var(--radius-2) var(--radius-2); }
+  .st-scene[data-scene="a03"] > .st-main > .st-transport { margin-top: var(--s-4); }
+}
+@media (max-width: 899px) {
+  .st-scene[data-scene="a03"] .st-display { --st-canvas-h: clamp(120px, 20vh, 230px); }
+}
+@media (max-width: 639px) {
+  .st-scene[data-scene="a03"] .st-display { --st-canvas-h: clamp(110px, 19vh, 160px); }
+  .st-scene[data-scene="a03"] .d1-ro-name { display: none; }
+  /* 좁은 화면: 이름 줄은 이름과 값만, − · + 는 트랙 아래 양 끝(그 사이에 양 끝 낱말) */
+  .st-scene[data-scene="a03"] .k-fader {
+    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head head head" "track track track" "minus ends plus";
+  }
+  .st-scene[data-scene="a03"] .k-fader-ends,
+  .st-scene[data-scene="a03"] .k-fader[data-nudge] .k-fader-ends { margin: 0; padding-inline: 0; }
+}
+
+/* ============================================================ a04 ③ 모양 — 가로가 시간인 긴 화면 */
+.st-scene[data-scene="a04"] .st-display { --st-canvas-h: clamp(152px, 25vh, 212px); }
+.st-scene[data-scene="a04"] .st-canvas-scope { height: 44px; }
+
+/* 손잡이 두 칸: 바깥 여백을 시간 막대의 그리기 영역(캔버스 왼쪽 10px · 오른쪽 12px 안쪽)과 맞추고,
+   두 칸의 경계를 손 뗀 순간(누르는 시간 : 뗀 뒤 시간)에 둔다. 경계 점선은 화면의 '손 뗌' 점선을 이어 받는다. */
+.st-scene[data-scene="a04"] .d1-split {
+  grid-template-columns: minmax(0, var(--d1-hold, 2fr)) minmax(0, var(--d1-rest, 3fr)); gap: 0;
+  padding: var(--s-2) calc(var(--s-3) + var(--hair) + 12px) var(--s-3) calc(var(--s-3) + var(--hair) + 10px);
+  border: var(--hair) solid var(--line-2); border-radius: var(--radius-2);
+}
+.st-scene[data-scene="a04"] .d1-zone { min-width: 0; }
+/* 트랙이 구간 폭을 그대로 쓰게: − · + 는 트랙 아래 양 끝, 그 사이에 양 끝 낱말 */
+.st-scene[data-scene="a04"] .k-fader {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head head head" "track track track" "minus ends plus";
+  column-gap: var(--s-2); row-gap: 0; align-items: center;
+}
+.st-scene[data-scene="a04"] .k-fader-row { display: contents; }
+.st-scene[data-scene="a04"] .k-fader-head { grid-area: head; }
+.st-scene[data-scene="a04"] .k-fader-track { grid-area: track; }
+.st-scene[data-scene="a04"] .k-nudge[data-k^="minus-"] { grid-area: minus; }
+.st-scene[data-scene="a04"] .k-nudge[data-k^="plus-"] { grid-area: plus; }
+.st-scene[data-scene="a04"] .k-fader-ends,
+.st-scene[data-scene="a04"] .k-fader[data-nudge] .k-fader-ends { grid-area: ends; margin: 0; padding-inline: 0; }
+.st-scene[data-scene="a04"] .d1-zone[data-zone="press"] { padding-right: var(--s-4); }
+.st-scene[data-scene="a04"] .d1-zone[data-zone="after"] { padding-left: var(--s-4); border-left: var(--hair) dashed var(--line-2); }
+
+@media (min-width: 900px) {
+  .st-scene[data-scene="a04"] > .st-main { row-gap: 0; }
+  .st-scene[data-scene="a04"] > .st-main > .st-display { border-radius: var(--radius-2) var(--radius-2) 0 0; }
+  .st-scene[data-scene="a04"] .d1-split { border-top: 0; border-radius: 0 0 var(--radius-2) var(--radius-2); }
+  .st-scene[data-scene="a04"] > .st-main > .st-transport { margin-top: var(--s-4); }
+}
+@media (max-width: 899px) {
+  .st-scene[data-scene="a04"] .st-display { --st-canvas-h: clamp(130px, 18vh, 200px); }
+  .st-scene[data-scene="a04"] .st-canvas-scope { height: 40px; }
+}
+@media (max-width: 639px) {
+  /* 휴대폰: 붙는 화면의 높이가 작으니 주인공(시간 막대)만 */
+  .st-scene[data-scene="a04"] .st-display { --st-canvas-h: clamp(118px, 18vh, 150px); }
+  .st-scene[data-scene="a04"] .st-screen[data-viz="scope"] { display: none; }
+  .st-scene[data-scene="a04"] .st-screen + .st-screen { padding-top: 0; border-top: 0; }
+  .st-scene[data-scene="a04"] .d1-split { grid-template-columns: minmax(0, 1fr); padding: var(--s-2) var(--s-3) var(--s-3); }
+  .st-scene[data-scene="a04"] .d1-zone[data-zone="press"] { padding: 0 0 var(--s-3); }
+  .st-scene[data-scene="a04"] .d1-zone[data-zone="after"] { padding: var(--s-3) 0 0; border-left: 0; border-top: var(--hair) dashed var(--line-2); }
+  .st-scene[data-scene="a04"] .d1-readouts { gap: var(--s-3); }
+  .st-scene[data-scene="a04"] .d1-ro-name { display: none; }   /* 이름은 바로 아래 손잡이에 있다 */
+}
