@@ -1,0 +1,65 @@
+/* 활동 화면: 글은 바닥에 바로, 칸 대신 여백과 선. 색은 소리가 난 뒤에만 */
+#sheet > * { flex: none; }
+.ask { margin-top: 1.5rem; } .ask h2 { font-size: clamp(1.3rem, 2.1vw, 1.8rem); } #sheet .ask p.sub { margin-top: .4em; } .ask .opts { margin-top: .8rem; }
+.opt:disabled { opacity: .5; cursor: default; } .opt.yes:disabled, .opt.nope:disabled { opacity: 1; } .opt.soft { border-style: dashed; color: var(--soft); }
+#sheet p.q { font-size: 1.24rem; font-weight: 700; line-height: 1.45; letter-spacing: -.02em; }
+#sheet p.fb { font-size: 1.08rem; line-height: 1.5; min-height: 0; } #sheet p.fb:empty { position: absolute; margin: 0; } /* 화면 낭독기가 첫 말을 놓치지 않게 지우지 않고 자리만 없애요 */ body[data-wash] { --soft: var(--ink); } body[data-wash] .mix4 .opt[aria-pressed=false] { background: var(--bg); } /* 물든 바닥 위에서도 글자가 또렷하게 */
+#sheet p.now { font-size: 1.16rem; font-weight: 700; line-height: 1.5; min-height: 3em; }
+
+/* 두 자리로 나누기 */
+.sort { margin-top: 1.1rem; display: grid; gap: 12px; } .so { display: grid; grid-template-columns: 6.4em 1fr 1fr; gap: 8px; align-items: center; } .so b { font-weight: 800; font-size: 1.12rem; letter-spacing: -.02em; } .so .opt { padding: 6px 10px; text-align: center; }
+.lb.big { font-size: 1.12rem; }
+
+/* 두 파형 겹쳐 보기 */
+.duel { margin-top: .9rem; } .duel svg { display: block; width: 100%; height: 84px; overflow: visible; } .duel path { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; } .duel .m { stroke: var(--ink); } .duel .g { stroke: var(--fam); stroke-width: 4; } .duel.same .m { opacity: 0; transition: opacity .5s .5s; } #sheet .duel p.sub { margin-top: .4em; }
+
+/* 틀린 악기는 고개를 저어요 */
+.lb.no { opacity: 1; } .lb.no > * { animation: no .42s var(--press); } @keyframes no { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+
+/* 더 알아보기 */
+.more { margin-top: 1.2rem; border-top: 2px solid var(--line); } .more summary { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 800; cursor: pointer; list-style: none; } .more summary::-webkit-details-marker { display: none; } .more summary::after { content: '펼치기'; font-weight: 700; font-size: .88rem; color: var(--soft); } .more[open] summary::after { content: '접기'; } .more h3:first-of-type { margin-top: .4em; } .more + .more { margin-top: 0; } .vid .tube { margin-top: .2rem; } #sheet .vid p.sub { margin: .5em 0 1em; }
+
+/* 영상: 연주 화면 옆에 악기가 크게 서요 */
+#sheet.film { width: min(44vw, 54rem); } #sheet.film p.lead { font-size: 1rem; } .cues { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px 22px; } .cues li { flex: none; } #sheet p.by { font-size: .86rem; margin-top: .5em; } .by .tx { min-height: 44px; } :root[data-board] .cues time { display: none; } #sheet.asks > .now, #sheet.asks > .lead, #sheet.asks > .cues, #sheet.asks > .by { display: none; } .vq .opts { margin-top: .7rem; } #sheet .vq p.q { font-weight: 800; font-size: 1.24rem; }
+body:not([data-lay=film]) > .stairs { display: none; } .stairs { position: fixed; z-index: 3; left: calc(var(--pad) + min(44vw, 54rem) + 30px); right: var(--pad); bottom: calc(var(--hud) + 4px); --p: 0%; } .stairs .sub { color: var(--soft); font-size: .92rem; max-width: 24em; margin-bottom: 4px; } .stairs .sub strong { color: var(--ink); }
+.st { position: relative; } .st button { display: block; position: relative; width: 100%; height: 24px; } .st i { position: absolute; left: var(--x); right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--line); } .st i::after { content: ''; position: absolute; left: 0; top: 50%; width: 3.2vw; height: 9px; margin-top: -4.5px; background: var(--line); border-radius: 5px; } .st .gold i { height: 9px; margin-top: -4.5px; border-radius: 5px; } .st .gold i::after { width: 100%; }
+.st span { position: absolute; right: calc(100% - var(--x) + 8px); top: 50%; transform: translateY(-50%); font-weight: 700; font-size: .84rem; line-height: 1; white-space: nowrap; color: var(--soft); } .st button:first-child span, .st button:nth-child(2) span, .st button:nth-child(3) span { right: auto; left: calc(var(--x) + 3.2vw); padding: 0 6px 0 10px; background: var(--sky, var(--bg)); } .st .in i, .st .in i::after { background: var(--fam); } .st .in i { opacity: .8; } .st .in span { color: var(--ink); } .st .on span { color: var(--fam); font-weight: 800; }
+.st .ph { position: absolute; top: -4px; bottom: -4px; left: var(--p); width: 2px; background: var(--ink); pointer-events: none; }
+
+/* 합주 */
+.top { min-height: 5.2em; } #sheet .top p { margin-top: .6em; } .band .role { min-height: 44px; }
+#title.mid { top: 42%; left: 34vw; } #title.mid span { font-size: clamp(3.4rem, 13vw, 12rem); } body[data-lay=stage] #title.mid { left: 0; top: 19%; }
+/* 무대 가득: 글은 한두 줄만, 무대가 주인공이에요 */
+.wl { display: none; } #sheet.whole > :not(.wl) { display: none; } #sheet.whole { -webkit-mask-image: none; mask-image: none; } #sheet.whole > .wl { display: block; } .wl.wait > * { opacity: 0; } .wl > * { transition: opacity .5s; } #sheet .wl p.q { font-weight: 800; font-size: clamp(1.25rem, 2.1vw, 2rem); line-height: 1.35; letter-spacing: -.03em; margin: 0; text-wrap: balance; } #sheet .wl p.sub { margin-top: .3em; }
+.mix4 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: .9rem; } .mix4 .opt { text-align: center; } .mix4 .tx { margin-left: 10px; } .mix4 .opt { color: var(--fam); border-color: currentColor; } .mix4 .opt[aria-pressed=true] { background: var(--fam); border-color: var(--fam); color: var(--bg); } .wl .tx { min-width: 44px; }
+@media (min-aspect-ratio: 1/1) and (min-width: 761px), (min-aspect-ratio: 5/4) { body[data-lay=stage] #sheet.whole { left: 0; right: 0; width: auto; top: calc(var(--top) + 4px); bottom: auto; padding: 0 var(--pad); display: block; overflow: visible; text-align: center; } body[data-lay=stage] #sheet.whole::before { display: none; } body[data-lay=stage] .wl { pointer-events: none; } body[data-lay=stage] .wl button { pointer-events: auto; } #sheet .wl p { max-width: none; } .mix4 { justify-content: center; } }
+.lvs { flex-wrap: wrap; } .lvs .tx { color: var(--soft); text-decoration-color: transparent; } .lvs .tx[aria-pressed=true] { color: var(--ink); text-decoration-color: currentColor; }
+.talk { margin-top: 1rem; } #sheet .talk p.q { font-weight: 800; font-size: 1.3em; } .me { margin-top: .4rem; } [data-board] .me.solo { display: none; }
+
+@media (max-aspect-ratio: 1/1), (max-width: 760px) and (max-aspect-ratio: 5/4) {
+  #sheet.film { width: auto; max-height: 52svh; } #sheet.film .lead { order: 3; } #sheet.film .cues { order: 2; } #sheet.film .by { order: 4; } #sheet.asks h2 { display: none; } .vq .row { margin-top: .4rem; } .vq .opts { margin-top: .5rem; } .vq .bt, .vq .opt { min-height: 44px; } #sheet .vq p.q { font-size: 1.1rem; margin: .5rem 0 0; } .duel svg { height: 62px; } .so { grid-template-columns: 5.6em 1fr 1fr; } .so .opt { font-size: .95rem; min-height: 48px; } .lvs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; } .lvs .tx { white-space: nowrap; flex: none; } .opts { gap: 8px; } .opt { min-height: 50px; padding: 6px 16px; }
+  .stairs { left: var(--pad); right: var(--pad); top: 58px; bottom: auto; height: var(--h, 200px); pointer-events: none; } .stairs .sub { display: none; } .st { height: 100%; display: grid; grid-auto-rows: 1fr; } .st button { height: auto; min-height: 0; } .st span { display: none; } .st i::after { width: 26px; } .st .in i { opacity: .55; } #title.mid, body[data-lay=stage] #title.mid { left: 0; top: 24%; } .top { min-height: 0; } .mix4 .opt { flex: 1 1 40%; } .mix4 .tx { margin-left: 0; } #sheet p.now { min-height: 2.9em; font-size: 1.06rem; margin-top: .7em; }
+}
+@media (max-width: 760px) and (min-aspect-ratio: 5/4) { .so { grid-template-columns: 3.6em minmax(0, 1fr) minmax(0, 1fr); } .so .opt { padding: 4px; font-size: .86rem; white-space: nowrap; } }
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { .stairs { left: 50vw; pointer-events: none; } .st button { height: 13px; } .st span { font-size: .72rem; } .stairs .sub, .duel { display: none; } #sheet p.fb { font-size: 1rem; } }
+/* 폰에서 문제를 푸는 동안: 위에 이미 있는 제목과, 아래 큰 단추와 같은 '다시 듣기'는 접어요(화면 낭독기에는 남아요) */
+@media (max-width: 700px) and (orientation: portrait) { #sheet.play h1 { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); } #sheet.play .row { margin-top: 0; } }
+/* 타악기 영상: 안내가 한 줄뿐이라 폰에서는 차례 목록을 바로 아래로 올려요 */
+@media (max-width: 700px) and (orientation: portrait) { #sheet.film.one p.now { min-height: 1.5em; margin-top: .45em; } #sheet.film.one .cues { margin-top: 0; } #sheet.film.one p.lead { margin-top: .2em; } }
+/* 악기군 이름은 악기 위에 겹치므로 바닥색 종이띠 위에 얹어요 */
+.lb.fam4 span { padding: 3px 13px 4px; border-radius: 99px; background: color-mix(in srgb, var(--bg) 90%, #fff); box-shadow: 0 0 0 1px var(--line); }
+.lb.fam4.on span { background: var(--fam); color: #fff; box-shadow: none; }
+/* 가로로 든 폰: 연습 단계는 한 줄로 밀고, 고르기가 바로 보이게 */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { .lvs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; } .lvs > * { flex: none; } #sheet:has(.ch:not(:empty)) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #sheet:has(.ch:not(:empty)) .what { display: none; } .ch .opt { min-height: 44px; } }
+@media (min-width: 900px) and (min-height: 700px) and (min-aspect-ratio: 1/1) { .st button { height: clamp(24px, 2.7vh, 28px); } }
+.soft2 { color: var(--soft); font-weight: 400; }
+@media (orientation: portrait) { #sheet.film.fug .cues { order: 0; margin-top: 2px; } #sheet.film.fug .now { order: 1; min-height: 0; margin-top: .3em; } }
+/* 푸가 계단(세로 화면): 태블릿은 이름을 모두, 폰은 지금 들어온 악기만. 뒤의 악기는 흐리게 */
+@media (orientation: portrait) { .stairs::before { content: ''; position: absolute; inset: -8px calc(var(--pad) * -1); background: var(--sky, var(--bg)); opacity: .62; } .stairs > * { position: relative; } .st .on span { display: block; color: var(--ink); background: var(--sky, var(--bg)); padding: 1px 6px 2px; z-index: 1; } }
+@media (orientation: portrait) and (min-width: 600px) { .st span { display: block; font-size: .8rem; } }
+/* 지금 소리 내는 악기의 이름: 바닥이 같은 색으로 빛나도 읽히게 어두운 판 위에 */
+body[data-house=dark] .lb.on:not(.pt):not(.fam4) > span:first-child { padding: 1px 11px 3px; border-radius: 99px; background: rgb(8 10 16 / .82); text-shadow: none; }
+/* 폰에서 악기가 많을 때: 만난 악기는 이름 밑줄로 */
+.lb.met > span:first-child { color: var(--fam); box-shadow: 0 2px 0 var(--fam); }
+/* 같은 일을 하는 단추가 둘 보이지 않게: 다시 듣기는 오른쪽 아래 큰 단추로 */
+#sheet.play .bt.again { display: none; }
