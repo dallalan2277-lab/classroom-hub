@@ -1,6 +1,6 @@
 // 화면 도구: 기록 저장, 3D 위 이름표, 유튜브, 파형 그림
 import { INST, FAMILY } from './data.js';
-import { WAVE, THEME } from './sound.js';
+import { WAVE, SUBJ, SAME, ANSWER } from './sound.js';
 
 export const $ = (q, r = document) => r.querySelector(q);
 export const $$ = (q, r = document) => [...r.querySelectorAll(q)];
@@ -84,14 +84,16 @@ export class Labels {
 // ---- 실제 녹음에서 잰 파형 한 주기 → 선 그림
 export function wavePath(id, w, h, n = 2) { const W = WAVE[id] || { h: [1], p: [0] }; let mx = 0; const N = 160, v = []; for (let i = 0; i <= N; i++) { const t = i / N * n; let s = 0; for (let k = 0; k < W.h.length; k++) s += W.h[k] * Math.sin(2 * Math.PI * (k + 1) * t + (W.p[k] || 0)); v.push(s); mx = Math.max(mx, Math.abs(s)); } return v.map((s, i) => `${i ? 'L' : 'M'}${(i / N * w).toFixed(1)} ${(h / 2 - s / mx * h * .46).toFixed(1)}`).join(''); }
 export const waveSVG = (id, w = 84, h = 26, n = 2) => `<svg class="wv" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${wavePath(id, w, h, n)}"/></svg>`;
-// ---- 가락 선: 음높이가 오르내리는 모양 + 지금 자리
+// ---- 멜로디 선: 음높이가 오르내리는 모양 + 지금 자리. 사람마다 빠르기가 조금씩 달라서, 녹음에서 잰 음마다의 시각(SAME)으로 자리를 맞춰요
 export class Contour {
-  constructor(cv, sound) { this.cv = cv; this.s = sound; const m = THEME.map((n) => n[2]); this.lo = Math.min(...m); this.hi = Math.max(...m); this.T = THEME[THEME.length - 1][0] + THEME[THEME.length - 1][1]; this.trail = []; this.on = true; const f = () => { if (!this.on || !cv.isConnected) return; requestAnimationFrame(f); this.draw(); }; requestAnimationFrame(f); }
+  constructor(cv, sound) { this.cv = cv; this.s = sound; this.T = SUBJ[SUBJ.length - 1][0] + SUBJ[SUBJ.length - 1][1]; this.on = true; const f = () => { if (!this.on || !cv.isConnected) return; requestAnimationFrame(f); this.draw(); }; requestAnimationFrame(f); }
+  // 지금 몇 박째인지: 음과 음 사이는 고르게 나눠요
+  beat(id) { const o = SAME[id], t = this.s.now('p', id + '0'); if (!o || t < 0) return -1; if (t < o[0]) return 0; let k = 0; while (k < SUBJ.length - 1 && t >= o[k + 1]) k++; const b0 = SUBJ[k][0], b1 = k < SUBJ.length - 1 ? SUBJ[k + 1][0] : this.T; return Math.min(this.T, b0 + (b1 - b0) * (t - o[k]) / (o[k + 1] - o[k])); }
   draw() {
-    const cv = this.cv, r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); } const g = cv.getContext('2d'), b = this.s.on && this.who ? this.s.beat : -1; const key = b.toFixed(2) + this.who + getComputedStyle(cv).color + w; if (key === this.key) return; this.key = key; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); const ink = getComputedStyle(cv).color; const X = (t) => t / this.T * w, Y = (m) => h - 5 - (m - this.lo) / (this.hi - this.lo) * (h - 10);
-    if (b >= 0) { const l = this.trail[this.trail.length - 1]; if (!l || l.who !== this.who || b < l.b) { if (l && b < l.b) this.trail = []; this.trail.push({ who: this.who, a: b, b }); } else l.b = b; }
-    g.lineWidth = 3.2; g.lineCap = 'round'; for (const [t, L, m] of THEME) { g.globalAlpha = .26; g.strokeStyle = ink; g.beginPath(); g.moveTo(X(t) + 1.6, Y(m)); g.lineTo(X(t + L) - 2.4, Y(m)); g.stroke(); g.globalAlpha = 1; for (const s of this.trail) { const a = Math.max(t, s.a), e = Math.min(t + L, s.b); if (e > a) { g.strokeStyle = this.color(s.who); g.beginPath(); g.moveTo(X(a) + 1.6, Y(m)); g.lineTo(Math.max(X(a) + 1.7, X(e) - 2.4), Y(m)); g.stroke(); } } }
-    if (b >= 0) { const n = THEME.find((q) => b >= q[0] && b < q[0] + q[1]); if (n) { g.fillStyle = this.color(this.who); g.beginPath(); g.arc(X(b), Y(n[2]), 5.5, 0, 7); g.fill(); } }
+    const cv = this.cv, r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); } const g = cv.getContext('2d'), b = this.who ? this.beat(this.who) : -1, ink = getComputedStyle(cv).color, key = b.toFixed(2) + this.who + ink + w; if (key === this.key) return; this.key = key; g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+    const up = ANSWER.includes(this.who), X = (t) => t / this.T * w, Y = (m) => h - 5 - (m + 1) / 8 * (h - 10), P = (i) => (i === 1 && up ? 5 : SUBJ[i][2]); // 응답꼴은 첫 도약이 조금 좁아요
+    g.lineWidth = 3.2; g.lineCap = 'round'; SUBJ.forEach(([t, L], i) => { const y = Y(P(i)), a = X(t) + 1.6, z = X(t + L) - 2.4; g.globalAlpha = .26; g.strokeStyle = ink; g.beginPath(); g.moveTo(a, y); g.lineTo(z, y); g.stroke(); g.globalAlpha = 1; if (b > t) { g.strokeStyle = this.color(this.who); g.beginPath(); g.moveTo(a, y); g.lineTo(Math.max(a + .1, Math.min(z, X(b) - 2.4)), y); g.stroke(); } });
+    if (b >= 0) { const i = SUBJ.findIndex((q) => b >= q[0] && b <= q[0] + q[1]); if (i >= 0) { g.fillStyle = this.color(this.who); g.beginPath(); g.arc(X(b), Y(P(i)), 5.5, 0, 7); g.fill(); } }
   }
   color(id) { return getComputedStyle(document.documentElement).getPropertyValue(`--${fam(id)}-${document.body.dataset.house === 'dark' ? 'd' : 'l'}`).trim() || '#888'; }
 }
