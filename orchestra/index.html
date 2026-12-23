@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>오케스트라는 무슨 색일까 · 브리튼 〈청소년을 위한 관현악 입문〉</title>
+  <meta name="description" content="같은 가락을 여러 악기의 소리로 이어 들으며, 소리만 듣고 오케스트라 악기를 알아맞히는 음악 수업 화면">
+  <meta name="theme-color" content="#0b0d14">
+  <script src="../classroom.js" data-ws="orchestra" data-title="오케스트라는 무슨 색일까"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/asta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="app.js?v=3">
+  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="activities.css?v=1">
+</head>
+<body data-house="dark" data-f="">
+  <div id="stage"><canvas id="gl" aria-label="둥글게 모인 오케스트라 악기들" role="img"></canvas></div>
+  <div id="veil" aria-hidden="true"></div>
+  <!-- 앱이 열리기 전에도 제목이 보여요(첫 장이 그려지면 지워요) -->
+  <p id="boot">오케스트라는<br>무슨 색일까</p>
+  <header id="top">
+    <button type="button" id="btIndex" aria-expanded="false" aria-controls="index"><b id="stNo">1</b> <span id="stName">문 열기</span><span class="sr">차례 보기</span></button>
+    <div class="tools"><button type="button" id="btMute">소리 끄기</button><div class="ext"><button type="button" id="btBoard">수업 모드</button><button type="button" id="btPrint">인쇄하기</button><button type="button" id="btQR" data-action="class-qr">QR</button></div></div>
+  </header>
+  <main id="sheet" tabindex="-1"></main>
+  <!-- 3D 위 이름 단추: 글 다음, 아래 막대 앞에 읽혀요 -->
+  <div id="labels"></div>
+  <div id="strip" role="status"></div>
+  <nav id="hud" aria-label="차례 이동">
+    <button type="button" id="btPrev" hidden>이전</button>
+    <p id="where" aria-live="polite"></p>
+    <button type="button" id="btSkip" hidden></button>
+    <button type="button" id="btDo" class="go" disabled>여는 중이에요</button>
+  </nav>
+  <div id="index" role="dialog" aria-modal="true" aria-label="차례" hidden></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <section id="print" hidden></section>
+  <noscript>이 화면은 자바스크립트가 켜져 있어야 열려요.</noscript>
+  <script>setTimeout(function () { if (!window.A) document.getElementById('where').textContent = '화면을 열지 못했어요. 새로고침해도 그대로면 크롬이나 엣지를 최신판으로 바꿔 열어 주세요.'; }, 15000);</script>
+  <script type="module" src="app.js?v=3"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+  <script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/orchestra/" data-title="오케스트라는 무슨 색일까" data-theme="light" data-mode="attach" defer></script>
+</body>
+</html>

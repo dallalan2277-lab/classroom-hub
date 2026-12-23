@@ -1,0 +1,144 @@
+진짜 연주 소리 파일의 출처와 이용 조건
+==============================
+
+이 폴더의 r**.m4a는 아래 녹음의 일부를 잘라 처음과 끝을 부드럽게 하고, 잡음과 소리 크기를 고르고, 필요하면 한 채널로 바꾼 것입니다.
+CC BY-SA 녹음으로 만든 소리 파일은 원본과 같은 이용 조건(CC BY-SA)으로 나눕니다. 학습지의 다른 부분에는 걸리지 않습니다.
+
+rp8.m4a  드뷔시 〈시링크스〉 첫머리 / 연주 세라 배싱스웨이트(Sarah Bassingthwaighte) / CC BY-SA 2.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Debussy_-_Syrinx.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+rc5.m4a  페를링 〈오보에를 위한 48개 연습곡〉 작품 31 중 28번 / 연주 에런 힐(Aaron Hill) / CC BY 3.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Ferling_Oboe_Study_No_28_Aaron_Hill.ogg
+    이용 조건: CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+rt4.m4a  거슈윈 〈랩소디 인 블루〉 첫머리 / 연주 미국 해병대 군악대(The United States Marine Band) / 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps) / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:US_Marine_Band_Rhapsody_in_Blue.oga
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+rf8.m4a  닐센 〈목관 5중주〉 작품 43 3악장 중 바순 변주 / 연주 카리온 목관 5중주단(Carion Quintet)의 바순 연주자 / CC BY-SA 2.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Carl_Nielsen_-_Wind_Quintet_-_3._Praeludium_-_Adagio._Tema_con_variazioni_-_Un_poco_andantino.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+rn5.m4a  바흐 〈무반주 바이올린 소나타 1번〉 BWV 1001 1악장 아다지오 첫머리 / 연주자 이름은 원본에 없음 / CC0 1.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:J._S._Bach_%E2%80%93_Violin_Sonata_No.1_in_G_minor,_BWV_1001,_I._Adagio.ogg
+    이용 조건: CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+rf7.m4a  바흐 〈무반주 첼로 모음곡 5번〉 BWV 1011 전주곡 첫머리(비올라 연주) / 연주 일라이어스 골드스타인(Elias Goldstein) / CC BY-SA 2.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Bach_-_Cello_Suite_No._5_-_1._Prelude.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+rw9.m4a  바흐 〈무반주 첼로 모음곡 1번〉 BWV 1007 전주곡 끝부분 / 연주 존 미셸(John Michel) / CC BY-SA 3.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg
+    이용 조건: CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+
+rb5.m4a  베토벤 〈교향곡 8번〉 작품 93 4악장 중 더블베이스 파트 / 연주 발터 바흐쾨니히(Walter Bachkönig), 빈 아카데미 오케스트라 / CC BY 4.0 / 녹음 자료: Böhm, Ackermann, Weinzierl, 'A Multi-channel Anechoic Orchestra Recording of Beethoven's Symphony No. 8 op. 93', TU Berlin / 일부를 잘라 소리를 다듬음
+    원본: https://doi.org/10.14279/depositonce-6729
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+rm6.m4a  라벨 〈서주와 알레그로〉 중 하프 카덴차 / 연주 캐런 그림지(MGySgt Karen Grimsey), 미국 해병대 군악대 / 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps) / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:US_Marine_Band_Introduction_and_Allegro_(Ravel).opus
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+rv5.m4a  바그너 〈지크프리트〉 중 지크프리트의 뿔피리 신호 / 연주 미국 해병대 군악대의 호른 연주자 / 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps) / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Siegfried_Fantasie_(military_band_pastiche).ogg
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+rc3.m4a  하이든 〈트럼펫 협주곡〉 Hob. VIIe:1 1악장 카덴차 / 연주 에스테반 바타얀(Esteban Batallán), 갈리시아 왕립 필하모니아(Real Filharmonía de Galicia) / CC BY 3.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Real_Filharmon%C3%ADa_de_Galicia_-_Haydn's_Trumpet_Concerto_in_E-flat_major,_Hob.VIIe-1_-_I._Allegro.ogg
+    이용 조건: CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+rr9.m4a  프라이어 〈스코틀랜드의 블루벨〉 변주곡 중 카덴차 / 연주 데니스 스미스(Dennis Smith) / CC BY-SA 2.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Arthur_Pryor_-_Blue_Bells_of_Scotland,_for_Trombone_and_Band.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+rh7.m4a  텔레만 코랄 〈사랑스러운 해의 빛과 찬란함(Der lieben Sonne Licht und Pracht)〉의 튜바 성부 / 연주자 이름은 원본에 없음 / CC BY 4.0 / 녹음 자료: Balke, Berndt, Müller, 'ChoraleBricks: A Modular Multitrack Dataset for Wind Music Research', TISMIR 2025 / 일부를 잘라 소리를 다듬음
+    원본: https://www.audiolabs-erlangen.de/resources/MIR/2025-ChoraleBricks/Telemann_DerLiebenSonneLichtUndPracht
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+rb6.m4a  베토벤 〈교향곡 8번〉 작품 93 1악장 중 팀파니 파트 / 연주 파울 브람뵈크(Paul Bramböck), 빈 아카데미 오케스트라 / CC BY 4.0 / 녹음 자료: Böhm, Ackermann, Weinzierl, 'A Multi-channel Anechoic Orchestra Recording of Beethoven's Symphony No. 8 op. 93', TU Berlin / 일부를 잘라 소리를 다듬음
+    원본: https://doi.org/10.14279/depositonce-6729
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+rf1.m4a  생상스 〈동물의 사육제〉 중 '화석' / 연주 시애틀 청소년 교향악단(지휘 빌렘 소콜, 피아노 닐·낸시 오도언) / CC BY-SA 2.0 / 일부를 잘라 소리를 다듬음
+    원본: https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_12_Fossiles.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+귀로 맞히기와 '진짜 연주자'에 나오는 짧은 토막
+(연주자와 녹음 자료 이름은 위 목록과 같습니다. 처음과 끝을 부드럽게 하고 소리 크기를 고른 토막입니다. 울림 없는 방에서 녹음한 튜바·팀파니·더블베이스에는 가벼운 홀 울림을 더했습니다)
+
+pn55.m4a, pn56.m4a, pn57.m4a, rn51.m4a  바흐 〈무반주 바이올린 소나타 1번〉 BWV 1001 1악장 아다지오 / 연주자 이름은 원본에 없음(2014년 런던 굿이너프 칼리지 녹음)
+    원본: https://commons.wikimedia.org/wiki/File:J._S._Bach_%E2%80%93_Violin_Sonata_No.1_in_G_minor,_BWV_1001,_I._Adagio.ogg
+    이용 조건: CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+pf75.m4a, pf76.m4a, rf71.m4a  바흐 〈무반주 첼로 모음곡 5번〉 BWV 1011 전주곡 / 연주 일라이어스 골드스타인(Elias Goldstein)
+    원본: https://commons.wikimedia.org/wiki/File:Bach_-_Cello_Suite_No._5_-_1._Prelude.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+pw95.m4a  바흐 〈무반주 첼로 모음곡 1번〉 BWV 1007 전주곡 첫머리 / 연주 존 미셸(John Michel)
+    원본: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg
+    이용 조건: CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+
+pw96.m4a, pw97.m4a, rw91.m4a  바흐 〈무반주 첼로 모음곡 1번〉 BWV 1007 전주곡 / 연주 존 미셸(John Michel)
+    원본: https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg
+    이용 조건: CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+
+pb55.m4a, rb51.m4a  베토벤 〈교향곡 8번〉 작품 93 4악장 중 더블베이스 파트 / 연주 발터 바흐쾨니히(Walter Bachkönig), 빈 아카데미 오케스트라
+    원본: https://doi.org/10.14279/depositonce-6729
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+pm65.m4a  라벨 〈서주와 알레그로〉 / 연주 캐런 그림지(MGySgt Karen Grimsey), 미국 해병대 군악대
+    원본: https://commons.wikimedia.org/wiki/File:US_Marine_Band_Introduction_and_Allegro_(Ravel).opus
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+pm66.m4a  라벨 〈서주와 알레그로〉 카덴차 첫머리 / 연주 캐런 그림지(MGySgt Karen Grimsey), 미국 해병대 군악대
+    원본: https://commons.wikimedia.org/wiki/File:US_Marine_Band_Introduction_and_Allegro_(Ravel).opus
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+pm67.m4a, rm61.m4a  라벨 〈서주와 알레그로〉 카덴차 / 연주 캐런 그림지(MGySgt Karen Grimsey), 미국 해병대 군악대
+    원본: https://commons.wikimedia.org/wiki/File:US_Marine_Band_Introduction_and_Allegro_(Ravel).opus
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+pp85.m4a, rp81.m4a  드뷔시 〈시링크스〉 / 연주 세라 배싱스웨이트(Sarah Bassingthwaighte)
+    원본: https://commons.wikimedia.org/wiki/File:Debussy_-_Syrinx.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+rc51.m4a  페를링 〈오보에를 위한 48개 연습곡〉 작품 31 중 28번 / 연주 에런 힐(Aaron Hill)
+    원본: https://commons.wikimedia.org/wiki/File:Ferling_Oboe_Study_No_28_Aaron_Hill.ogg
+    이용 조건: CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+rt41.m4a  닐센 〈목관 5중주〉 작품 43 3악장 / 연주 카리온 목관 5중주단(Carion Quintet)의 클라리넷 연주자
+    원본: https://commons.wikimedia.org/wiki/File:Carl_Nielsen_-_Wind_Quintet_-_3._Praeludium_-_Adagio._Tema_con_variazioni_-_Un_poco_andantino.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+pf85.m4a, pf86.m4a, rf81.m4a  닐센 〈목관 5중주〉 작품 43 3악장 / 연주 카리온 목관 5중주단(Carion Quintet)의 바순 연주자
+    원본: https://commons.wikimedia.org/wiki/File:Carl_Nielsen_-_Wind_Quintet_-_3._Praeludium_-_Adagio._Tema_con_variazioni_-_Un_poco_andantino.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+pv55.m4a, pv56.m4a, rv51.m4a  닐센 〈목관 5중주〉 작품 43 3악장 / 연주 카리온 목관 5중주단(Carion Quintet)의 호른 연주자
+    원본: https://commons.wikimedia.org/wiki/File:Carl_Nielsen_-_Wind_Quintet_-_3._Praeludium_-_Adagio._Tema_con_variazioni_-_Un_poco_andantino.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+pv57.m4a  바그너 〈지크프리트〉의 뿔피리 신호 뒤에 이어지는 느린 가락 / 연주 미국 해병대 군악대의 호른 연주자
+    원본: https://commons.wikimedia.org/wiki/File:Siegfried_Fantasie_(military_band_pastiche).ogg
+    이용 조건: 퍼블릭 도메인(미국 연방정부 저작물, PD-USGov-Military-Marine Corps)  https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Marine_Corps
+
+pc35.m4a, pc36.m4a, rc31.m4a  하이든 〈트럼펫 협주곡〉 Hob. VIIe:1 1악장 카덴차 / 연주 에스테반 바타얀(Esteban Batallán), 갈리시아 왕립 필하모니아(Real Filharmonía de Galicia)
+    원본: https://commons.wikimedia.org/wiki/File:Real_Filharmon%C3%ADa_de_Galicia_-_Haydn's_Trumpet_Concerto_in_E-flat_major,_Hob.VIIe-1_-_I._Allegro.ogg
+    이용 조건: CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+pr95.m4a  프라이어 〈스코틀랜드의 블루벨〉 변주곡 카덴차 / 연주 데니스 스미스(Dennis Smith)
+    원본: https://commons.wikimedia.org/wiki/File:Arthur_Pryor_-_Blue_Bells_of_Scotland,_for_Trombone_and_Band.ogg
+    이용 조건: CC BY-SA 2.0  https://creativecommons.org/licenses/by-sa/2.0/
+
+ph75.m4a, ph76.m4a, ph77.m4a, rh71.m4a  텔레만 코랄 〈사랑스러운 해의 빛과 찬란함〉의 튜바 성부 / 연주자 이름은 원본에 없음(ChoraleBricks 녹음)
+    원본: https://www.audiolabs-erlangen.de/resources/MIR/2025-ChoraleBricks/Telemann_DerLiebenSonneLichtUndPracht
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+pb63.m4a, rb61.m4a  베토벤 〈교향곡 8번〉 작품 93 1악장의 팀파니 파트 / 연주 파울 브람뵈크(Paul Bramböck), 빈 아카데미 오케스트라
+    원본: https://doi.org/10.14279/depositonce-6729
+    이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+
+그 밖의 악기 소리(t**, b**, p**, i*)
+    Versilian Studios의 VSCO 2 Community Edition, VCSL(CC0 1.0), 아이오와대학교 전자음악 스튜디오 악기 녹음(제한 없음),
+    freesound의 Noted451(530437), SamuelGremaud(517651), JarredGibb(263882)(CC0 1.0)로 새로 연주해 만든 것입니다.
