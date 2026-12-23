@@ -1,0 +1,25 @@
+/* 듣고 따라 만들기 */
+.ec-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.ec-tools .btn{align-self:center}
+.ec-tools .seg.nudge{animation:no .28s 2}
+.grow[data-ec] .gname span{display:none}
+.grow[data-ec] .gname::after{font-size:15px;font-weight:800;white-space:nowrap}.grow[data-ec=ok] .gname::after{content:"✓ 같아요"}.grow[data-ec=no] .gname::after{content:"✕ 달라요"}
+.cell[data-ecb]{outline:2.5px dashed var(--ink);outline-offset:0}
+body.board .grow[data-ec] .gname::after{font-size:20px}
+@media (max-width:640px){.grow[data-ec=ok] .gname::after{content:"✓"}.grow[data-ec=no] .gname::after{content:"✕"}}
+/* 어두운 판에서도 박이 시작되는 칸이 또렷하게 */
+body[data-light=dim][data-lesson=ear-copy] .cell:not(.on){background:#1C1E22}body[data-light=dim][data-lesson=ear-copy] .cell.bt:not(.on){background:#484D55}
+/* 앞으로·제자리·뒤로를 북과 같은 차례로 한 줄에 */
+.cmp.ec-3{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp.ec-3 .cmp-b{padding:10px 8px 10px 36px}.cmp.ec-3 .cmp-b i{left:8px}
+/* 실제 곡 따라 치기: 두드린 점과 ‘쿵’의 자리 */
+.ec-dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.ec-ray{stroke:#E2332C;stroke-width:2.4;stroke-linecap:round;stroke-opacity:.75}
+/* 휴대폰: 영상 바로 아래에서 두드린다 */
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
+  body[data-lesson=ear-copy][data-scene=song] #say{order:-4}
+  body[data-lesson=ear-copy][data-scene=song] #panel{display:contents}
+  body[data-lesson=ear-copy][data-scene=song] #panel>*{margin-top:12px;order:1}
+  body[data-lesson=ear-copy][data-scene=song] #panel>.film{order:-3}
+  body[data-lesson=ear-copy][data-scene=song] #panel>p:empty{display:none}
+  body[data-lesson=ear-copy][data-scene=song] #stage{height:min(88vw,38vh);height:min(88vw,38dvh)}
+}
+/* 휴대폰: 북을 줄여 칸 판이 첫 화면에 다 보이게 한다 */
+@media (max-width:640px){body[data-lesson=ear-copy]:not([data-scene=song]) #lesson:has(#deck:not([hidden])) #stage{height:min(66vw,25vh);height:min(66vw,25dvh)}}

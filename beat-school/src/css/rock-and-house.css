@@ -1,0 +1,30 @@
+/* 레슨 8: 록과 하우스 */
+.rh-tag{position:absolute;left:2%;top:1%;display:grid;gap:2px;font-weight:800;font-size:clamp(20px,2.6vw,34px);line-height:1.15;letter-spacing:-.02em;pointer-events:none!important}
+.rh-tag b{opacity:.2}.rh-tag b.on{opacity:1}
+.rh-parts{display:grid;gap:8px}.rh-parts>.see{justify-self:start}
+.rh-parts .seg{display:grid;grid-template-columns:1fr 1fr}
+.rh-parts .seg button{display:flex;align-items:center;gap:10px;padding:6px 14px;text-align:left;min-height:50px}
+.rh-t{width:14px;height:14px;border-radius:50%;flex:none}
+.rh-head{display:grid;grid-template-columns:1fr 1fr;font-weight:800;padding:0 18px;margin-bottom:-2px}
+.rh-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;border-top:1px solid var(--line);padding-top:8px}
+.rh-row .btn{min-width:112px;display:flex;align-items:center;gap:9px}
+.rh-row .seg{justify-self:start}.rh-row p{grid-column:1/-1;font-weight:600;line-height:1.5}.rh-row p:empty{display:none}
+.rh-row p::before{font-weight:800;margin-right:.4em}.rh-row p[data-r=ok]::before{content:"✓"}.rh-row p[data-r=no]::before{content:"✕"}
+.rh-pick{display:grid;gap:8px;justify-items:start;scroll-margin-bottom:calc(var(--foot,var(--dock)) + 24px)}.rh-pick p:empty{display:none}
+/* 실제 노래: 안쪽 고리는 록, 바깥 고리는 하우스 */
+.rh-orbit{fill:none;stroke:var(--ink);stroke-opacity:.34;stroke-width:1.6}.rh-orbit.off{stroke-opacity:.12}
+.rh-song{display:grid;gap:12px;justify-items:start}.rh-song p:empty{display:none}
+body[data-lesson=rock-and-house][data-scene=song] .rh-tag{font-size:clamp(16px,2vw,26px)}
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
+  body[data-lesson=rock-and-house][data-scene=mystery] #lesson:has(.rh-parts) #stage{height:150px} /* 귀로 고르는 동안에는 단추가 한눈에 보이게 */
+  body[data-lesson=rock-and-house][data-scene=sort] #stage{height:min(80vw,36vh);height:min(80vw,36dvh);position:sticky;top:0;z-index:2;background:var(--bg)} /* 아래 줄을 고를 때도 북이 보이게 */
+  body[data-lesson=rock-and-house][data-scene=song] #say{order:-5}
+  body[data-lesson=rock-and-house][data-scene=song] :is(#panel,.rh-song){display:contents}
+  body[data-lesson=rock-and-house][data-scene=song] :is(#panel,.rh-song)>*{margin-top:12px;order:-2}
+  body[data-lesson=rock-and-house][data-scene=song] #panel>.seg{order:-4;align-self:flex-start}
+  body[data-lesson=rock-and-house][data-scene=song] .rh-song>.film{order:-3}
+  body[data-lesson=rock-and-house][data-scene=song] :is(.rh-low,.ask,#panel>.btn){order:1}
+  body[data-lesson=rock-and-house][data-scene=song] #stage{height:min(88vw,38vh);height:min(88vw,38dvh)}
+}
+/* 물음이 길어져 화면을 내려도 북이 함께 따라온다(예전에는 북이 아래로 밀려 3번 나사가 막대에 가렸다) */
+

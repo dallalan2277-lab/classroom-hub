@@ -1,0 +1,33 @@
+/* 레슨 6: 백비트 */
+.over .bb-bar{stroke:#0B9B5E;stroke-width:5;stroke-linecap:round}
+.bb-knob rect{fill:var(--ink);stroke:#fff;stroke-width:2}.over .bb-knob text{fill:#fff;font-weight:800;letter-spacing:.06em}
+.bb-corner{fill:none;stroke:var(--ink);stroke-width:2.5}
+.over .bb-n{font-weight:800;opacity:.22;transition:opacity .22s}.over .bb-n.on{opacity:1;transition:none}
+.bb-strip{fill:none;stroke:var(--line2);stroke-width:1.5}.bb-strip.long{stroke:var(--ink);stroke-width:3}
+.bb-dot{fill:var(--ink);opacity:.45}.over .bb-h{font-weight:800}.over .bb-plus{font-weight:800}
+.bb-col{fill:var(--ink);fill-opacity:.09}
+body[data-lesson=backbeats] #panel>.row{scroll-margin-bottom:calc(var(--foot,var(--dock)) + 24px)}
+/* 실제 공연: 위는 영상, 그 아래 띠에 누른 때가 남는다 */
+.bb-film{position:absolute;top:0}.bb-film .film{height:100%;aspect-ratio:auto}
+.bb-seg{fill:var(--ink);fill-opacity:.1}.bb-near{fill:var(--ink);fill-opacity:.2}.bb-five{fill:var(--ink)}
+.bb-cur{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}.bb-mark{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
+.over .bb-t{font-size:15px;font-weight:600;fill:var(--sub)}.over .bb-t.on{font-weight:800;fill:var(--ink)}.over .bb-s{font-size:16px;font-weight:700}
+.bb-zone{fill:var(--face);stroke:var(--line2);stroke-width:1.5}.bb-zone.on{fill:var(--bg2);stroke:var(--ink);stroke-width:4}.over .bb-s.bb-off{fill:var(--sub);font-weight:500}.over .bb-here{font-size:19px;font-weight:700}
+body[data-lesson=backbeats][data-scene=show] #stage{touch-action:pan-y}
+body.board .over .bb-t,body.board .over .bb-s{font-size:21px}body.board .over .bb-here{font-size:28px}
+/* 휴대폰: 영상 바로 아래에서 두드리고, 물음은 그 밑에 온다 */
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
+  body[data-lesson=backbeats][data-scene=show] #stage{height:432px}
+  body[data-lesson=backbeats][data-scene=show] #stage:has(.bb-told){height:384px}
+  body[data-lesson=backbeats][data-scene=song] #say{order:-4}
+  body[data-lesson=backbeats][data-scene=song] #panel{display:contents}
+  body[data-lesson=backbeats][data-scene=song] #panel>*{margin-top:12px;order:-2}
+  body[data-lesson=backbeats][data-scene=song] #panel>.film{order:-3}
+  body[data-lesson=backbeats][data-scene=song] #panel>:is(.bb-low,.ask,.skip){order:1}
+  body[data-lesson=backbeats][data-scene=song] #panel>p:empty{display:none}
+  body[data-lesson=backbeats][data-scene=song] #stage{height:min(88vw,38vh);height:min(88vw,38dvh)}
+}
+/* 글쇠로 고른 자리 */
+body[data-lesson=backbeats] .bb-spot{fill:none;stroke:var(--ink);stroke-width:3}
+/* 물음이 길어져 화면을 내려도 북이 함께 따라온다(예전에는 북이 아래로 밀려 3번 나사가 막대에 가렸다) */
+
