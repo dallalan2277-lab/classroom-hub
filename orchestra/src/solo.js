@@ -17,10 +17,13 @@ export const SOLO = {
   timpani: { t: '베토벤 〈교향곡 8번〉 1악장의 팀파니 부분', by: '파울 브람뵈크', lic: 'CC BY 4.0', url: 'https://doi.org/10.14279/depositonce-6729', lurl: 'https://creativecommons.org/licenses/by/4.0/' },
   xylophone: { t: '생상스 〈동물의 사육제〉 중 \'화석\'', by: '시애틀 청소년 교향악단', lic: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_12_Fossiles.ogg', lurl: 'https://creativecommons.org/licenses/by-sa/2.0/', look: '피아노와 현악기도 함께 나와요' },
 };
+// '진짜 연주자' 단계에만 나오는 토막(assets/a/r**1.m4a)이 있는 악기. 곡이 위와 다르면 곡과 연주자도 적어요. 자동 생성: audio/mk_use.py
+export const NEXT = { violin: {}, viola: {}, cello: {}, bass: {}, harp: {}, flute: {}, oboe: {}, clarinet: { t: '닐센 〈목관 5중주〉 3악장', by: '카리온 목관 5중주단' }, bassoon: {}, horn: { t: '닐센 〈목관 5중주〉 3악장', by: '카리온 목관 5중주단' }, trumpet: {}, tuba: {}, timpani: {} };
 export const BLIND = Object.keys(SOLO).filter((i) => !SOLO[i].look);
 // 차례 화면 맨 아래에 보이는 출처
 export const CREDITS = [
   ['악기 소리', 'Versilian Studios의 VSCO 2 CE·VCSL(CC0), 아이오와대학교 전자음악 스튜디오의 악기 녹음, freesound의 Noted451·SamuelGremaud·JarredGibb(CC0)'],
+  ['문제에 나오는 진짜 연주 토막', '아래 \'진짜 연주\'와 같은 녹음의 다른 대목이에요. 클라리넷과 호른은 닐센 〈목관 5중주〉 3악장(카리온 목관 5중주단, CC BY-SA 2.0)에서도 골랐어요. 파일마다의 출처는 assets/a/CREDITS.txt에 있어요'],
   ['연주 영상', '유튜브 WDR·ARD Klassik, 클리블랜드 오케스트라, 미네소타 오케스트라, 블랙 스왐프 퍼커션'],
   ['글꼴과 도구', 'Asta Sans(OFL), three.js(MIT)'],
 ];

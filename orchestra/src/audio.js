@@ -4,6 +4,7 @@ import { LOOP, PAD, EIGHTH, CODE, THEME, WAVE } from './sound.js';
 // 음높이가 뚜렷한 악기가 낼 수 있는 진동수(Hz)와, 주제를 몇 옥타브 옮겨 부는지. 여기 없는 타악기는 한 주기가 없어서 잰 토막을 그대로 써요.
 const HZ = { piccolo: [500, 2700, 2], flute: [240, 2200, 1], oboe: [220, 1500, 0], clarinet: [135, 1500, 0], bassoon: [55, 520, -1], violin: [185, 1900, 0], viola: [120, 1050, -1], cello: [60, 620, -2], bass: [38, 280, -2], harp: [60, 1900, 0], horn: [80, 720, -1], trumpet: [155, 1150, 0], trombone: [75, 540, -1], tuba: [40, 320, -2], timpani: [60, 260], xylophone: [340, 2700, 1] };
 
+const HIGH = new Set(['triangle', 'tambourine', 'cymbals', 'whip', 'castanets']); // 높은 소리가 생명이라 저사양에서도 그대로 풀어요
 export class Sound extends EventTarget {
   constructor(base) { super(); this.base = base; this.v = new Map(); this.buf = new Map(); this.order = []; this.muted = false; this.vol = 1; this.max = 14; this.t0 = 0; this.ep = 0; }
   // 첫 손짓에서 한 번: 아이폰·아이패드 무음 스위치에서도 들리게
@@ -12,8 +13,8 @@ export class Sound extends EventTarget {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 옛 기기 */ }
       const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
       C.onstatechange = () => { if (C.state !== 'running') this.dispatchEvent(new Event('halt')); }; const lim = C.createDynamicsCompressor(); lim.threshold.value = -5; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .18; lim.knee.value = 4;
-      this.out = C.createGain(); this.out.gain.value = this.muted ? 0 : 1.15; this.out.connect(lim); lim.connect(C.destination);
-      this.dry = C.createGain(); this.dry.connect(this.out); this.wet = C.createGain(); this.wet.gain.value = .34; const cv = C.createConvolver(); cv.buffer = room(C, this.lite ? 1.1 : 1.9); this.wet.connect(cv); cv.connect(this.out);
+      this.out = C.createGain(); this.out.gain.value = this.muted ? 0 : 1.15; this.out.connect(lim); lim.connect(C.destination); this.up = C.createGain(); this.up.connect(this.out);
+      this.dry = C.createGain(); this.dry.connect(this.up); this.wet = C.createGain(); this.wet.gain.value = .34; const cv = C.createConvolver(); cv.buffer = room(C, this.lite ? 1.1 : 1.9); this.wet.connect(cv); cv.connect(this.up);
       if (!navigator.audioSession && /iP(ad|hone|od)|Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1) { const a = this.keep = new Audio(silent()); a.loop = true; a.play().catch(() => {}); }
     }
     // 전화·시리로 끊긴 뒤에는 resume이 끝내 안 돌아오는 기기가 있어서 오래 기다리지 않아요
@@ -22,10 +23,10 @@ export class Sound extends EventTarget {
   }
   get on() { return !!this.ctx && this.ctx.state === 'running'; }
   mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1.15, this.ctx.currentTime, .03); }
-  url(kind, id, n = '') { return `${this.base}a/${kind}${CODE[id]}${n}.m4a`; }
+  url(kind, id, n = '') { return `${this.base}a/${kind}${CODE[id]}${n}.m4a?v=3`; } // 소리 파일을 바꾸면 숫자를 올려요(예전에 받아 둔 소리와 섞이지 않게)
   async load(kind, id, n = '') {
     if (!this.ctx) await this.unlock(); const k = kind + id + n; let b = this.buf.get(k); if (b) { this.order = this.order.filter((x) => x !== k); this.order.push(k); return b; }
-    b = (async () => { const r = await fetch(this.url(kind, id, n)); if (!r.ok) throw new Error('소리 파일 ' + r.status); const a = await r.arrayBuffer(), D = this.low && kind === 'b' ? (this.oc = this.oc || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)) : this.ctx; return await new Promise((ok, no) => { const p = D.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })();
+    b = (async () => { const r = await fetch(this.url(kind, id, n)); if (!r.ok) throw new Error('소리 파일 ' + r.status); const a = await r.arrayBuffer(), D = this.low && kind === 'b' && !HIGH.has(id) ? (this.oc = this.oc || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)) : this.ctx; return await new Promise((ok, no) => { const p = D.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })();
     this.buf.set(k, b); this.order.push(k); while (this.order.length > this.max) { const o = this.order.find((x) => ![...this.v.values()].some((v) => v.key === x) && x !== k); if (!o) break; this.order = this.order.filter((x) => x !== o); this.buf.delete(o); }
     try { return await b; } catch (e) { this.buf.delete(k); this.order = this.order.filter((x) => x !== k); this.dispatchEvent(new CustomEvent('fail', { detail: { id, error: e } })); throw e; }
   }
@@ -33,15 +34,19 @@ export class Sound extends EventTarget {
   start() { this.t0 = this.ctx.currentTime + .08; }
   get pos() { if (!this.on || !this.t0) return 0; return (((this.ctx.currentTime - this.t0) % LOOP) + LOOP) % LOOP; }
   get beat() { return this.pos / EIGHTH; }
-  node(id, key) { const C = this.ctx, g = C.createGain(), a = C.createAnalyser(), p = C.createStereoPanner ? C.createStereoPanner() : null; a.fftSize = HZ[id] && HZ[id][0] < 110 ? 2048 : 1024; a.smoothingTimeConstant = 0; g.gain.value = 0; g.connect(a); if (p) { g.connect(p); p.connect(this.dry); } else g.connect(this.dry); const w = C.createGain(); w.gain.value = 1; g.connect(w); w.connect(this.wet); return { id, key, g, a, p, w, lv: 0, d: new Float32Array(a.fftSize) }; }
+  node(id, key) { const C = this.ctx, g = C.createGain(), a = C.createAnalyser(), p = C.createStereoPanner ? C.createStereoPanner() : null; a.fftSize = HZ[id] && HZ[id][0] < 110 ? 2048 : 1024; a.smoothingTimeConstant = 0; g.gain.value = 0; g.connect(a); if (p) { g.connect(p); p.connect(this.dry); } else g.connect(this.dry); const w = C.createGain(); w.gain.value = 1; g.connect(w); w.connect(this.wet); return { id, key, g, a, p, w, lv: 0, st: 1, d: new Float32Array(a.fftSize) }; }
+  // 두 채널 파일은 채널마다 3dB 작게 담겨 있어서, 울림으로 보내는 몫과 빛의 크기를 그만큼 되돌려요
+  feed(v, b) { v.st = b.numberOfChannels > 1 ? Math.SQRT2 : 1; v.w.gain.value = v.st; }
   async loop(kind, id, { g = 1, fade = .07, only = false } = {}) {
     const ep = this.ep; await this.unlock(); const k = kind + id; const tok = this.tok = (this.tok || 0) + 1; const cur = this.v.get(k); if (cur && !cur.dead) { if (only) this.hush(k, fade); this.ramp(cur, g, fade); return cur; }
     const b = await this.load(kind, id); if (this.ep !== ep || (only && this.tok !== tok)) return null; const again = this.v.get(k); if (again && !again.dead) { this.ramp(again, g, fade); return again; }
-    if (![...this.v.values()].some((v) => v.loop && !v.dead)) { this.start(); } const C = this.ctx, v = this.node(id, k), s = C.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOP; s.connect(v.g); const at = Math.max(C.currentTime + .012, this.t0), off = (((at - this.t0) % LOOP) + LOOP) % LOOP; s.start(at, PAD + off); v.s = s; v.loop = true; v.kind = kind; this.v.set(k, v); if (only) this.hush(k, fade); this.ramp(v, g, fade, at); this.dispatchEvent(new CustomEvent('change')); return v;
+    const first = ![...this.v.values()].some((v) => v.loop && !v.dead) ? .05 : 0; if (first) this.start(); const C = this.ctx, v = this.node(id, k), s = C.createBufferSource(); s.buffer = b; this.feed(v, b); s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOP; s.connect(v.g); const at = Math.max(C.currentTime + .012, this.t0), off = (((at - this.t0) % LOOP) + LOOP) % LOOP; s.start(at - first, PAD + off - first); /* 조용하다가 시작할 때는 조금 먼저 틀어서, 켜지는 동안 첫 타격이 묻히지 않게 */ v.s = s; v.loop = true; v.kind = kind; this.v.set(k, v); if (only) this.hush(k, fade); this.ramp(v, g, first ? .035 : fade, at - first); this.dispatchEvent(new CustomEvent('change')); return v;
   }
   ramp(v, g, fade = .07, at) { const t = at || this.ctx.currentTime; v.gain = g; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(g, t, fade / 2.4); }
   // 켜 둔 소리를 k배로(비춘 악기만 크게)
   swell(kind, id, k, fade = .5) { const v = this.v.get(kind + id); if (!v || v.dead || !this.on) return; if (v.g0 == null) v.g0 = v.gain; this.ramp(v, v.g0 * k, fade); }
+  // 몇 악기만 울릴 때 전체를 k배로(합주)
+  lift(k, t = .3) { if (this.up) this.up.gain.setTargetAtTime(k, this.ctx.currentTime, t / 2.4); }
   hush(but, fade = .07) { for (const [k, v] of this.v) if (k !== but && !v.dead) this.kill(k, fade); }
   kill(k, fade = .12) { const v = this.v.get(k); if (!v || v.dead) return; v.dead = true; this.v.delete(k); this.v.set(k + ':' + Math.random(), v); if (!this.on) v.g.disconnect(); /* 끊긴 채 멈추면 돌아왔을 때 꼬리가 새지 않게 */ this.ramp(v, 0, fade); try { v.s.stop(this.ctx.currentTime + fade * 3 + .05); } catch (e) { /* 이미 멈춤 */ } /* 끝나기를 기다리는 쪽(clip의 done)도 꼭 깨워요 */ const end = v.s.onended, bye = () => { v.s.onended = null; for (const [q, x] of this.v) if (x === v) this.v.delete(q); try { v.g.disconnect(); v.w.disconnect(); v.p && v.p.disconnect(); } catch (e) { /* */ } end && end(); }; if (this.on) v.s.onended = bye; else bye(); this.dispatchEvent(new CustomEvent('change')); }
   stop(kind, id, fade = .16) { this.kill(kind + id, fade); }
@@ -50,7 +55,7 @@ export class Sound extends EventTarget {
   // ---- 한 번만 울리는 소리(귀 연습 구절)
   async clip(id, n, { g = 1, key, stop = true, kind = 'p' } = {}) {
     const ep = this.ep; await this.unlock(); const tok = this.tok = (this.tok || 0) + 1; const b = await this.load(kind, id, n); if (this.ep !== ep || (stop && this.tok !== tok)) return null; if (stop) for (const k of [...this.v.keys()]) this.kill(k, .06);
-    const C = this.ctx, v = this.node(id, kind + id + n), s = C.createBufferSource(); s.buffer = b; s.connect(v.g); v.g.gain.value = g; v.s = s; v.as = key; const k = kind + id + n; this.v.set(k, v); s.start(C.currentTime + .02); this.dispatchEvent(new CustomEvent('change'));
+    const C = this.ctx, v = this.node(id, kind + id + n), s = C.createBufferSource(); s.buffer = b; this.feed(v, b); s.connect(v.g); v.g.gain.value = g; v.s = s; v.as = key; const k = kind + id + n; this.v.set(k, v); s.start(C.currentTime + .02); this.dispatchEvent(new CustomEvent('change'));
     v.done = new Promise((ok) => { s.onended = () => { for (const [q, x] of this.v) if (x === v) this.v.delete(q); try { v.g.disconnect(); v.w.disconnect(); v.p && v.p.disconnect(); } catch (e) { /* */ } this.dispatchEvent(new CustomEvent('change')); ok(!v.dead); }; }); return v;
   }
   // ---- 문 열기: 네 악기군 파일을 한꺼번에(각각의 크기를 따로 재요)
@@ -62,11 +67,11 @@ export class Sound extends EventTarget {
     B.forEach((b, j) => { const v = this.node('F' + j, 'i' + j), s = C.createBufferSource(); s.buffer = b; s.connect(v.g); v.g.gain.value = 1; v.s = s; this.v.set('i' + j, v); s.start(at); s.onended = () => { this.v.delete('i' + j); }; last = v; }); this.dispatchEvent(new CustomEvent('change')); return { time: () => C.currentTime - at, dur: last.s.buffer.duration };
   }
   // 화면에서 악기가 선 자리에 맞춰 왼쪽·오른쪽, 가깝고 먼 느낌
-  place(id, pan, near = 1) { if (!this.on) return; for (const v of this.v.values()) if (v.id === id && v.p) { const t = this.ctx.currentTime; v.p.pan.setTargetAtTime(Math.max(-.85, Math.min(.85, pan)), t, .12); v.w.gain.setTargetAtTime(1.5 - near * .8, t, .2); } }
+  place(id, pan, near = 1) { if (!this.on) return; for (const v of this.v.values()) if (v.id === id && v.p) { const t = this.ctx.currentTime; v.p.pan.setTargetAtTime(Math.max(-.85, Math.min(.85, pan)), t, .12); v.w.gain.setTargetAtTime((1.5 - near * .8) * v.st, t, .2); } }
   // 지금 울리는 크기 0~1 (3D 빛과 물결로)
   levels(out = {}) {
     for (const k in out) out[k] = 0; if (!this.on) return out;
-    for (const v of this.v.values()) { v.a.getFloatTimeDomainData ? v.a.getFloatTimeDomainData(v.d) : 0; let s = 0; for (let n = v.d.length, i = n - 1024; i < n; i += 2) s += v.d[i] * v.d[i]; const r = Math.sqrt(s / 512), l = Math.min(1, Math.pow(r * 6.2, .72)); v.lv = l > v.lv ? l : v.lv * .93 + l * .07; const key = v.as || v.id; out[key] = Math.max(out[key] || 0, v.lv < .02 ? 0 : v.lv); }
+    for (const v of this.v.values()) { v.a.getFloatTimeDomainData ? v.a.getFloatTimeDomainData(v.d) : 0; let s = 0; for (let n = v.d.length, i = n - 1024; i < n; i += 2) s += v.d[i] * v.d[i]; const r = Math.sqrt(s / 512) * v.st, l = Math.min(1, Math.pow(r * 6.2, .72)); v.lv = l > v.lv ? l : v.lv * .93 + l * .07; const key = v.as || v.id; out[key] = Math.max(out[key] || 0, v.lv < .02 ? 0 : v.lv); }
     return out;
   }
   // 지금 크게 울리는, 음높이가 뚜렷한 악기 n개

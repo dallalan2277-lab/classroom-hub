@@ -1,7 +1,7 @@
 // 활동에서 함께 쓰는 것: 악기 묶음, 이름표, 세우기, 실마리, 파형 겹치기, 귀 연습 한 판
 import { INST, IDS, FAMILY } from './data.js';
 import { FACTS } from './facts.js';
-import { CLIPS } from './sound.js';
+import { CLIPS, REAL } from './sound.js';
 import { $, $$, esc, ko, fam, josa, pick, shuffle, still, store, waveSVG, wavePath, famName } from './ui.js';
 
 export const FS = ['wood', 'strings', 'brass', 'perc'];
@@ -24,6 +24,13 @@ export function mark(A, id, ok, other) { if (A.mark) return A.mark(id, ok, other
 const gap = (e) => e.miss - (e.ok || 0);
 export const retry = (D, l = IDS) => l.filter((i) => D.ear[i] && gap(D.ear[i]) > 0).sort((a, b) => gap(D.ear[b]) - gap(D.ear[a]));
 
+// ---- 연습 소리: 앞쪽은 모든 악기가 똑같이 연주하는 짧은 가락, 뒤쪽 REAL개는 진짜 연주자의 토막이에요
+export const live = (i, c) => c >= CLIPS[i] - (REAL[i] || 0);
+// 어디서부터 들려줄지: 진짜 연주가 있으면 셋 중 둘은 거기서부터
+export const start = (i) => { const r = REAL[i] || 0, s = CLIPS[i] - r; return r && Math.random() < 2 / 3 ? s + Math.floor(Math.random() * r) : Math.floor(Math.random() * s); };
+// 견줘 들을 소리: 답(q)이 진짜 연주였으면 고른 악기(k)도 진짜 연주로, 가락이었으면 같은 가락으로
+export const peer = (k, q, c) => { const r = REAL[k] || 0, s = CLIPS[k] - r, s0 = CLIPS[q] - (REAL[q] || 0); return c >= s0 ? (r ? s + (c - s0) % r : 0) : Math.min(c, s - 1); };
+
 // ---- 실마리: 고른 악기(a)와 견줘 진짜 답(b)이 어떻게 다른지
 // 연습 소리(0~4번)마다 실제로 낸 높이(반음). audio/render.py practice()와 같아요. 높낮이 실마리는 두 소리가 정말 다를 때만 말해요
 const n5 = (v) => [v, v, v, v, v], REG = { piccolo: [24, 24, 12, 12, 24], flute: [12, 12, 0, 0, 12], oboe: [0, -12, 0, 0, 0], trumpet: [0, -12, 0, 0, 0], clarinet: [0, -12, -12, -12, 0], harp: [0, -12, -12, -12, 0], violin: n5(0), viola: n5(-12), bassoon: [-12, -24, -24, -24, -12], trombone: [-12, -24, -24, -24, -12], horn: [-12, -24, -12, -12, -12], cello: n5(-24), bass: n5(-24), tuba: [-24, -36, -24, -24, -24], xylophone: n5(12) };
@@ -32,7 +39,7 @@ const SAME = { 'oboe>flute': '콧소리 없이 맑고, 숨소리가 살짝 섞�
 const LINE = { 'bass>cello': '더블베이스보다 가볍고, 노래하듯 또렷해요.', 'harp>violin': '퉁기지 않고 활로 문질러서 소리가 끊기지 않고 이어져요.' }; // 고른 것>정답
 export function clue(a, b, c = 0) {
   if (LINE[`${a}>${b}`]) return LINE[`${a}>${b}`]; const m = FACTS[b].mix; if (m && m[0] === a) return m[1]; if (HIT[b] && (HIT[a] || !REG[a] || !REG[b])) return HIT[b];
-  const d = REG[a] && REG[b] ? REG[b][c % 5] - REG[a][c % 5] : 0; if (!d && SAME[`${a}>${b}`]) return `높이는 같아요. ${SAME[`${a}>${b}`]}`; if (d) return `지금 소리는 ${josa(ko(a), '이/가')} 내는 소리보다 ${d > 0 ? '높아요' : '낮아요'}.`;
+  const rl = live(b, c), d = REG[a] && REG[b] && !rl ? REG[b][c % 5] - REG[a][c % 5] : 0; /* 진짜 연주는 곡이 저마다 달라서 높이로 견주지 않아요 */ if (!d && !rl && SAME[`${a}>${b}`]) return `높이는 같아요. ${SAME[`${a}>${b}`]}`; if (d) return `지금 소리는 ${josa(ko(a), '이/가')} 내는 소리보다 ${d > 0 ? '높아요' : '낮아요'}.`;
   const w = FACTS[b].tim.filter((t) => !FACTS[a].tim.includes(t)).slice(0, 2); return `지금 소리는 ${w.join(', ')} 소리예요.`;
 }
 
