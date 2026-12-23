@@ -61,6 +61,7 @@ class App {
   go(s, k = 0, { silent } = {}) {
     s = Math.max(0, Math.min(STATIONS.length - 1, s)); this.leave(); this.reals(); const b = $('#boot'); if (b) b.remove(); if (s || k) this.back = null; this.st = s; this.step = Math.max(0, Math.min(this.count(s) - 1, k)); const X = STATIONS[s], n = this.part(s, this.step); if (!this.back) this.D.at = [this.st, this.step]; this.D.seen[X.id] = Math.max(this.D.seen[X.id] || 0, this.step + 1); store.save();
     $('#stNo').textContent = s + 1; $('#stName').innerHTML = `<span class="nm">${X.name}</span>${n ? `<span class="sp">${n}</span>` : ''}`; $('#btPrev').hidden = !s && !this.step; this['#btPrevAt'] = performance.now(); this.fam(X.f); this.where(''); this.main(''); try { history.replaceState(null, '', `#${X.id}${this.step ? '-' + (this.step + 1) : ''}`); } catch (e) { /* */ }
+    if (this.lighter && !silent) { location.reload(); return; } // 느린 기기: 장을 넘길 때 가벼운 화면으로 다시 열어요(주소와 기록에 자리가 남아 있어요)
     if (!silent) this.say(`${s + 1}. ${X.name}${n ? ', ' + n : ''}.`); X.steps[this.step](this);
     if (!silent) { const h = !n && $('h1,h2', this.el), t = h ? h.innerText.replace(/\s+/g, ' ').trim() : ''; if (t && t !== X.name) this.say(`${t}.`); this.el.focus({ preventScroll: true }); }
   }
@@ -94,13 +95,19 @@ class App {
     const wake = () => { const C = this.S.ctx; if (C && C.state !== 'running') this.S.unlock(); }; ['pointerup', 'touchend', 'keydown'].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
     document.addEventListener('classroom:switch', () => { store.wipe(); this.D = store.d; this.back = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
     this.W.addEventListener('house', (e) => this.skin(!!e.detail)); this.W.addEventListener('drawn', () => this.skin(this.W.house < .5));
-    this.W.addEventListener('tap', (e) => this.tap && this.tap(e.detail.id)); this.W.addEventListener('lost', () => this.lost()); this.W.addEventListener('back', () => { clearTimeout(this.lt); if (this.told) { this.told = false; this.where(''); } });
+    this.W.addEventListener('tap', (e) => this.tap && this.tap(e.detail.id)); this.W.addEventListener('lost', () => this.lost()); this.W.addEventListener('heavy', (e) => this.heavy(e.detail)); this.W.addEventListener('back', () => { clearTimeout(this.lt); if (this.told) { this.told = false; this.where(''); } });
     if (window.ResizeObserver) new ResizeObserver(() => this.bar()).observe($('#hud')); const chip = () => { const c = $('body > .cr-chip'); if (c) $('.ext').append(c); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
     addEventListener('beforeprint', () => this.print());
   }
   // 아래 막대는 좁은 화면에서 두세 줄이 되기도 해서, 실제 높이만큼 글을 올려요
   bar() { const s = document.body.style, h = $('#hud').offsetHeight; if (this.port && Math.abs(h - (this.hh || h)) > 12) { this.hh = h; clearTimeout(this.rb); this.rb = setTimeout(() => this.relay(), 30); } if (this.port) s.setProperty('--hud', `${h}px`); else s.removeProperty('--hud'); }
   relay() { this.bar(); this.lay(this.mode); this.L.fresh(); this.fit && this.fit(); this.W.dirty = 2; }
+  // 너무 느리면 한 단계 가볍게(3D → 가벼운 3D → 그림). 첫 화면이면 바로, 활동 중이면 물어보고 다음 장으로 갈 때 바꿔요
+  heavy(very) {
+    try { sessionStorage.orchestra_crash = this.W.tier > 0 && !very ? 1 : 2; } catch (e) { return; } const re = () => location.reload();
+    if (!this.st && !this.step && !this.S.on) { const typing = [...document.querySelectorAll('.cr-card select, .cr-card input')].some((e) => e.value); if (typing && window.Classroom && window.Classroom.ready) window.Classroom.ready.then(re); else re(); return; }
+    this.lighter = true; this.strip('화면이 느린가요? 가벼운 화면으로 바꿀 수 있어요.', [['가볍게 바꾸기', re]]);
+  }
   // 그래픽이 끊기면 3초쯤 기다렸다가(대개 저절로 돌아와요), 안 돌아오면 가벼운 모드로 다시 열게 안내해요
   lost() { clearTimeout(this.lt); this.lt = setTimeout(() => { if (document.hidden) { this.lost(); return; } try { sessionStorage.orchestra_crash = +(sessionStorage.orchestra_crash || 0) + 1; } catch (e) { /* */ } this.told = true; this.where('그림이 잠시 멈췄어요. 새로고침하면 이어서 할 수 있어요.'); }, 3000); }
   // ---- 차례 화면: 차시 → 장 → 단계. 열려 있는 동안 뒤 화면은 잠가요
@@ -123,7 +130,7 @@ class App {
     const h = location.hash.slice(1).split('?')[0].split('-'); let at = STATIONS.findIndex((s) => s.id === h[0]), k = +h[1] - 1 || 0; if (at < 0) { at = 0; k = 0; } this.reals(true); const o = this.D.at; this.back = !at && !k && (o[0] || o[1]) && STATIONS[o[0]] ? o.slice() : null; this.go(at, k, { silent: true });
     if (!at && !k) await this.S.preload(); // 첫 소리를 먼저, 악기 모형은 그다음
     this.progress(0); try { await this.W.loadStage((p) => this.progress(p)); } catch (e) { console.warn(e); this.progress(1); this.strip('악기 모형을 불러오지 못했어요. 인터넷을 확인해 주세요.', [['다시 불러오기', () => location.reload()]]); return; }
-    this.ready = true; try { sessionStorage.orchestra_gl = 'ok'; } catch (e) { /* */ } this.progress(1); this.fit && this.fit(); this.W.dirty = 3; if (Q.has('lab')) document.title = 'ready';
+    this.ready = true; try { sessionStorage.orchestra_gl = 'ok'; } catch (e) { /* */ } this.progress(1); this.fit && this.fit(); this.W.dirty = 3; if (!this.W.flat && !Q.has('tier')) setTimeout(() => { this.W.last = performance.now(); this.W.guard = true; }, 1000); if (Q.has('lab')) document.title = 'ready';
   }
 }
 const A = window.A = new App();

@@ -15,10 +15,19 @@ const STAND = ['cello', 'bass', 'harp', 'timpani', 'bassdrum', 'snare', 'xylopho
 const DIR26 = []; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) DIR26.push([x, y, z]);
 // 물체의 가장 바깥 점 26개(어느 쪽에서 봐도 화면 속 크기를 꼭 맞게 재려고)
 function outline(geos, c) { const best = DIR26.map(() => -1e9), out = DIR26.map(() => new V3()); for (const g of geos) { const a = g.attributes.position.array, st = a.length > 90000 ? 6 : 3; for (let i = 0; i < a.length; i += st) { const x = a[i], y = a[i + 1], z = a[i + 2]; for (let k = 0; k < 26; k++) { const d = DIR26[k], v = x * d[0] + y * d[1] + z * d[2]; if (v > best[k]) { best[k] = v; out[k].set(x, y, z); } } } } return out.map((p) => p.sub(c)); }
+// 컴퓨터 그래픽 이름. 그래픽 가속 없이 CPU로만 그리는 컴퓨터는 'none'(1초에 한두 장이라 멈춘 것처럼 보여요)
+function gpu() {
+  try {
+    const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return 'none';
+    const e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)), x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return n;
+  } catch (e) { return ''; }
+}
 export function detectTier() {
   const q = new URLSearchParams(location.search).get('tier'); if (q) return q === 'flat' ? -1 : +q;
   const mem = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4, mob = matchMedia('(pointer:coarse)').matches, ios = /iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  if (ios) return 1; if (mob) return mem <= 4 || c <= 6 ? 0 : 1; return 2;
+  if (ios) return 1; if (mob) return mem <= 4 || c <= 6 ? 0 : 1;
+  // 컴퓨터: 가속이 없으면 그림 모드, 내장 그래픽이면 한 단계 가볍게
+  const n = gpu(); if (n === 'none' || /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n)) return -1; return /intel|iris|\buhd\b|radeon(\(tm\))? (graphics|vega|r\d)|vega \d+ graphics|adreno|mali/i.test(n) ? 1 : 2;
 }
 // 두드려 만든 구리 그릇: 각진 면마다 갈라진 법선을 이어 옴폭한 자국이 부드럽게 보이게
 function soften(g) { const P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index ? g.index.array : P.map((_, i) => i).slice(0, P.length / 3), key = new Map(), of = new Uint32Array(P.length / 3), S = [], a = new V3(), b = new V3(), c = new V3(); for (let i = 0; i < of.length; i++) { const k = Math.round(P[i * 3] * 2e4) + ',' + Math.round(P[i * 3 + 1] * 2e4) + ',' + Math.round(P[i * 3 + 2] * 2e4); let n = key.get(k); if (n == null) { key.set(k, n = S.length); S.push(new V3()); } of[i] = n; }
@@ -47,7 +56,7 @@ export class World extends EventTarget {
     this.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); this.last = performance.now(); this.slow = 0; this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.gone = true; this.dispatchEvent(new Event('lost')); });
     canvas.addEventListener('webglcontextrestored', () => { this.gone = false; this.scene.environment = studioEnv(this.r); this.resize(); this.moving = 1; this.dirty = 3; this.dispatchEvent(new Event('back')); });
-    const loop = (n) => { this.raf = requestAnimationFrame(loop); if (n - this.last > 10.4) this.frame(n); }; this.raf = requestAnimationFrame(loop);
+    const loop = (n) => { this.raf = requestAnimationFrame(loop); if (n - this.last > (this.flat ? 30 : 10.4)) this.frame(n); /* 그림 모드는 CPU로 그리니 1초에 서른 장이면 돼요 */ }; this.raf = requestAnimationFrame(loop);
   }
   resize() { const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight; if (!w || !h) return; this.w = w; this.h = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.dprMax) * this.scale); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.dirty = 2; }
   // 배경과 글자가 같은 때 바뀌게: 진짜 배경색을 --sky로, 어두워지고 밝아지는 순간을 'house'로 알려요
@@ -214,7 +223,9 @@ export class World extends EventTarget {
   // 다섯까지는 악기마다 제 빛깔, 여섯부터는 악기군 빛깔(네 빛의 합이 흰빛)
   tint(id, o = []) { const a = colorOf(id), b = familyColor(INST[id].f), g = this.grp; for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * g; if (this.pure > 0) { const m = (o[0] + o[1] + o[2]) / 3; for (let i = 0; i < 3; i++) o[i] += (m - o[i]) * this.pure; } return o; } // pure: 네 악기군이 다 울리면 빛이 하얘져서 악기도 물들지 않아요
   frame(now) {
-    const dt = Math.min(.05, (now - this.last) / 1000); this.last = now; if (document.hidden || !this.w || this.gone) return; let act = 0; const ease = (o, t, id, k) => { const a = o[id], b = t[id]; if (Math.abs(a - b) > .0015) { o[id] = damp(a, b, k, dt); act = 1; } else if (a !== b) { o[id] = b; act = 1; } };
+    const gap = now - this.last, dt = Math.min(.05, gap / 1000); this.last = now;
+    // 한 장에 0.18초 넘게 걸리는 일이 이어지면 알려요(쉬는 화면과 어쩌다 한 번은 빼고) → main.js의 heavy
+    if (this.guard && this.drew) { const w = this.weary || 0; this.weary = gap > 180 ? w + Math.min(gap, 900) : Math.max(0, w - gap * 2); if (this.weary > 2400) { this.guard = false; this.dispatchEvent(new CustomEvent('heavy', { detail: gap > 350 })); } } this.drew = false; if (document.hidden || !this.w || this.gone) return; let act = 0; const ease = (o, t, id, k) => { const a = o[id], b = t[id]; if (Math.abs(a - b) > .0015) { o[id] = damp(a, b, k, dt); act = 1; } else if (a !== b) { o[id] = b; act = 1; } };
     IDS.forEach((i) => { ease(this.level, this.levelT, i, this.levelT[i] > this.level[i] ? 9 : 3.2); if (Math.abs(this.real[i] - this.realT[i]) > .001) { this.real[i] += Math.sign(this.realT[i] - this.real[i]) * Math.min(dt / 1.5, Math.abs(this.realT[i] - this.real[i])); act = 1; } if (this.show[i] !== this.showT[i]) { this.show[i] += Math.sign(this.showT[i] - this.show[i]) * Math.min(dt / .26, Math.abs(this.showT[i] - this.show[i])); act = 1; this.moving = 1; } if (this.level[i] > .01) act = 1; }); if (Math.abs(this.mix - this.mixT) > .0008) { this.mix = this.still ? this.mixT : damp(this.mix, this.mixT, 3.4, dt); act = 1; this.moving = 1; } else if (this.mix !== this.mixT) { this.mix = this.mixT; act = 1; this.moving = 1; if (!this.mixT) for (const id in this.items) this.items[id].line = this.items[id].lc = null; }
     for (const it of this.pick) for (const a of it.at) if ((a.m || 0) !== (a.mT || 0)) { a.m = (a.m || 0) + Math.sign(a.mT - (a.m || 0)) * Math.min(dt / .3, Math.abs(a.mT - (a.m || 0))); act = 1; this.moving = 1; }
     for (const it of this.pick) { const L = it.line, c = it.lc; if (!L || !c) continue; const q = eul(L.r, Q1); if (Math.abs(L.x - c.x) + Math.abs(L.y - c.y) + Math.abs(L.z - c.z) + Math.abs(L.s - c.s) + 1 - Math.abs(q.dot(c.q)) < 4e-4) continue; const k = this.still ? 1 : 1 - Math.exp(-5.2 * dt); c.x += (L.x - c.x) * k; c.y += (L.y - c.y) * k; c.z += (L.z - c.z) * k; c.s += (L.s - c.s) * k; c.q.slerp(q, k); act = 1; this.moving = 1; }
@@ -241,7 +252,7 @@ export class World extends EventTarget {
       const mv = this.meta[cl.id].mv; for (const k in mv) { const v = mv[k], on = this.demoAll || cl.demo === k || (!cl.demo && a > .05), tg = on ? (this.still ? .5 : .5 - .5 * Math.cos(this.t * (k === 'bow' ? (this.demoAll ? 1.9 : 3.4) : cl.demo || this.demoAll ? 2.2 : 5.5) + k.length * 1.7 + (k.charCodeAt(k.length - 1) % 7))) : 0; cl.mv = cl.mv || {}; const x = cl.mv[k] = damp(cl.mv[k] || 0, tg, 12, dt); if (Math.abs(x) > .002) { this.dirty = 2; if (this.cast) this.r.shadowMap.needsUpdate = true; } for (const pk of ['M:' + k, 'M:' + k + ':V']) { const me = cl.parts[pk]; if (!me) continue; const ax = P1.set(...v.axis); if (v.angle) { const R = new THREE.Matrix4().makeRotationAxis(ax.normalize(), v.angle * x * (Math.abs(v.angle) > 3.2 ? D : 1)), P = new V3(...(v.pivot || [0, 0, 0])); me.matrixAutoUpdate = false; me.matrix.makeTranslation(P.x, P.y, P.z).multiply(R).multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z)); } else me.position.copy(ax).multiplyScalar(v.dist * x); } }
       if (cl.air) { cl.air.material.uniforms.uT.value = this.still ? 9 : this.t - cl.air.userData.t0; this.dirty = 2; }
     }
-    if (this.flat) this.drawFlat(); else this.r.render(this.scene, this.cam); this.dispatchEvent(new Event('drawn'));
+    if (this.flat) this.drawFlat(); else this.r.render(this.scene, this.cam); this.drew = true; this.dispatchEvent(new Event('drawn'));
     if (act && dt > .034) { if (++this.slow > 50 && this.scale > .62) { this.scale -= .13; this.slow = 0; this.resize(); } } else if (this.slow > 0) this.slow -= .5;
   }
 }
