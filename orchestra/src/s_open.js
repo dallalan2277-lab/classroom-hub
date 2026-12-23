@@ -1,8 +1,7 @@
 // 1장 문 열기: 소리를 켜고 들어가기 → 무슨 색일까 → 처음 귀 / 2장 멜로디와 음색: 이어받기 → 견줘 듣기
 import { IDS, INST } from './data.js';
-import { SAME } from './sound.js';
 import { $, $$, ko, fam, josa, pick, still, store, Contour, waveSVG } from './ui.js';
-import { F, FS, has, who, wait, ear, free, above, dive, famName } from './kit.js';
+import { F, FS, TUNE, has, who, wait, ear, free, above, dive, famName } from './kit.js';
 
 export const COLORS = ['금색', '갈색', '흰색', '무지개색', '아직 모르겠어요'];
 export const FIVE = ['cello', 'flute', 'timpani', 'clarinet', 'horn']; // 처음 귀·지금 귀에서 견주는 다섯 소리
@@ -55,31 +54,33 @@ export function firstEar(A) {
 }
 
 // ================================================================= 2 멜로디와 음색
-// 열 사람이 저마다 자기 악기로 연주한 같은 멜로디(바흐 〈푸가의 기법〉 주제). 한 사람이 끝까지 연주하면 다음 악기가 이어받아요
+// 열다섯 악기가 똑같은 퍼셀 주제를 같은 박자 시계 위에서 이어 가요. 넘기면 멈추지 않고 그 자리부터 다른 음색으로 흘러요
 export function relay(A) {
-  A.house(0); const H = A.D.heard, GOAL = 5, TEN = IDS.filter((i) => SAME[i]), n = () => TEN.filter((i) => H[i]).length; let cur = null, C, tm, tw; const far = () => { clearTimeout(tw); A.L.set([]); A.wide(); };
-  A.sheet(`<h1>멜로디 하나를<br>넘겨줘요</h1><p>약 280년 전에 바흐가 쓴 〈푸가의 기법〉의 멜로디예요. 열 사람이 저마다 자기 악기로 연주했어요. <strong>아무 악기나 눌러</strong> 멜로디를 넘겨줘 보세요.</p><canvas class="contour" aria-hidden="true"></canvas><div class="crowd">${TEN.map((i) => who(i, 0, H[i])).join('')}</div>`);
+  A.house(0); const H = A.D.heard, GOAL = 5, L15 = TUNE.filter(has), n = () => L15.filter((i) => H[i]).length; let cur = null, C, tm, tw; const far = () => { clearTimeout(tw); A.L.set([]); A.wide(); };
+  A.sheet(`<h1>멜로디 하나를<br>넘겨줘요</h1><p>300년도 더 된 퍼셀의 춤곡 멜로디예요. 멈추지 않고 흐르는 동안 <strong>아무 악기나 눌러</strong> 멜로디를 넘겨줘 보세요.</p><canvas class="contour" aria-hidden="true"></canvas><div class="crowd">${L15.map((i) => who(i, 0, H[i])).join('')}</div>`);
   A.fit = () => A.wide(); A.fit(); C = new Contour($('.contour', A.el), A.S); A.off.push(() => { C.on = false; clearTimeout(tm); clearTimeout(tw); });
   const mark = () => { $$('.who', A.el).forEach((b) => { const on = b.dataset.id === cur; b.classList.toggle('on', on); b.classList.toggle('heard', !!H[b.dataset.id]); b.setAttribute('aria-pressed', on); }); const k = n(); A.where(cur ? `${josa(ko(cur), '이/가')} 이어받았어요 · 들어 본 악기 ${Math.min(k, GOAL)} / ${GOAL}` : k ? `들어 본 악기 ${Math.min(k, GOAL)} / ${GOAL}` : ''); if (k >= GOAL) A.main('무엇이 달라졌을까?', () => A.next()); else A.main(cur ? '다른 악기에게 넘기기' : '바이올린부터 듣기', cur ? auto : () => play('violin')); };
-  const auto = () => { const L = TEN.filter((i) => i !== cur), o = (l) => pick(l.filter((i) => !cur || fam(i) !== fam(cur))) || pick(l); play(o(L.filter((i) => !H[i])) || o(L)); }; // 되도록 다른 악기군으로 넘겨서 달라진 소리가 잘 들리게
+  const auto = () => { const L = L15.filter((i) => i !== cur), o = (l) => pick(l.filter((i) => !cur || fam(i) !== fam(cur))) || pick(l); play(o(L.filter((i) => !H[i])) || o(L)); }; // 되도록 다른 악기군으로 넘겨서 달라진 소리가 잘 들리게
   const play = async (id) => {
-    if (!SAME[id]) return; clearTimeout(tm); if (id === cur && A.S.has('p', id + '0')) { cur = null; A.S.stopAll(); C.who = null; A.fam(''); mark(); far(); return; } cur = id; mark(); A.fam(fam(id)); const g = A.gen; let v; try { v = await A.S.clip(id, 0); } catch (e) { if (g !== A.gen || cur !== id) return; cur = null; C.who = null; A.S.stopAll(); A.fam(''); mark(); far(); A.where('소리를 불러오지 못했어요. 다시 눌러 주세요.'); return; }
-    if (g !== A.gen || !v || cur !== id) return; C.who = id; tm = setTimeout(() => { if (cur === id && g === A.gen) { H[id] = 1; store.save(); mark(); } }, 3000); mark(); A.L.set([above(A, id)]); dive(A, id); clearTimeout(tw); tw = setTimeout(() => { if (g === A.gen && cur === id) A.wide(); }, 7000);
-    // 끝까지 연주했으면 아직 못 들은 악기에게 저절로 넘겨요. 열 악기를 다 들었으면 멈춰요
-    if (!(await v.done) || g !== A.gen || cur !== id || document.hidden) return; if (n() < TEN.length) auto(); else { cur = null; C.who = null; A.fam(''); mark(); far(); } };
-  $$('.who', A.el).forEach((b) => { b.onclick = () => play(b.dataset.id); }); A.tap = (id) => { if (id && !SAME[id]) A.where(`${josa(ko(id), '은/는')} 여기서 이 멜로디를 연주하지 않아요. 나중에 만나요.`); else play(id); }; mark(); A.oncut = () => { cur = null; C.who = null; A.fam(''); mark(); far(); };
+    if (!L15.includes(id)) return; clearTimeout(tm); if (id === cur && A.S.has('t', id)) { cur = null; A.S.stopAll(); C.who = null; A.fam(''); mark(); far(); return; } cur = id; mark(); A.fam(fam(id)); const g = A.gen; let v; try { v = await A.S.loop('t', id, { only: true, g: 1 }); } catch (e) { if (g !== A.gen || cur !== id) return; cur = null; C.who = null; A.S.stopAll(); A.fam(''); mark(); far(); A.where('소리를 불러오지 못했어요. 다시 눌러 주세요.'); return; }
+    if (g !== A.gen || !v || cur !== id) return; C.who = id; tm = setTimeout(() => { if (cur === id && g === A.gen) { H[id] = 1; store.save(); mark(); } }, 3000); mark(); A.L.set([above(A, id)]); dive(A, id); clearTimeout(tw); tw = setTimeout(() => { if (g === A.gen && cur === id) A.wide(); }, 7000); };
+  $$('.who', A.el).forEach((b) => { b.onclick = () => play(b.dataset.id); }); A.tap = (id) => { if (id && !L15.includes(id)) A.where(`${josa(ko(id), '은/는')} 여기서 이 멜로디를 연주하지 않아요. 나중에 만나요.`); else play(id); }; mark(); A.oncut = () => { cur = null; C.who = null; A.fam(''); mark(); far(); };
   A.skip(free(A) ? '넘어가기' : '', () => A.next());
 }
 
 const SORT = [['멜로디', 0, '음이 오르내리는 모양을 따라가 보세요. 플루트는 더 높은 자리에서 불지만, 네 악기가 모두 같은 노래를 연주해요.'], ['박자', 0, '손으로 짚으며 들어 보세요. 빠르기와 박자는 그대로예요.'], ['소리의 느낌', 1, '플루트와 오보에를 이어서 들려줄게요. 정말 같은 느낌인가요?']];
-// 네 연주자가 같은 지휘 영상을 보고 연주한 찬송 선율(크뤼거, 1번 소리). 플루트만 한 옥타브 위예요
+// 네 악기가 같은 퍼셀 주제를 연주해요. 플루트만 한 옥타브 위예요
 export function timbre(A) {
-  const D = A.D, set = ['flute', 'clarinet', 'oboe', 'trumpet'], ans = {}, hd = new Set(); let cur = null, last = -1, ok = !!D.ans.timbre;
+  const D = A.D, set = ['flute', 'clarinet', 'oboe', 'trumpet'], ans = {}, hd = new Set(); let cur = null, last = -1, turn = 0, ok = !!D.ans.timbre;
   A.house(1); A.sheet(`<h1>무엇이 그대로이고<br>무엇이 달라졌나요</h1><p class="lead">네 악기를 번갈아 들어 보세요. 이름 아래 선은 그 소리의 <strong>파형</strong>이에요. 소리는 공기의 떨림인데, 떨리는 모양을 그린 선이 파형이에요.</p><p class="fb" aria-live="polite"></p><div class="sort">${SORT.map(([k], i) => `<div class="so" data-i="${i}" role="group" aria-label="${k}"><b>${k}</b><button type="button" class="opt" data-v="0" aria-pressed="false">그대로예요</button><button type="button" class="opt" data-v="1" aria-pressed="false">달라졌어요</button></div>`).join('')}</div>${A.T ? '<p><button type="button" class="tx key">정답 보기</button></p>' : ''}`); const Y = A.el, fb = $('.fb', Y);
   const lab = () => A.L.set(set.map((id) => ({ key: id, f: fam(id), cls: `big${cur === id ? ' on' : ''}${hd.has(id) || ok ? ' heard' : ''}`, at: () => { const p = A.W.items[id] && A.W.items[id].line; return p ? A.W.project(new A.W.V3(p.x, -.02, p.z + .1)) : null; }, html: `<span>${ko(id)}</span>${waveSVG(id, A.port ? 66 : 112, A.port ? 26 : 44)}`, hw: A.port ? 36 : 60, click: () => hear(id) })));
   A.fit = () => { const r = A.W.lineup(set, { real: false, lift: .06, minW: .42 }); A.W.frameBox(r.W * 1.1, r.H * 1.3 + .5, [0, r.H * .32, .4], { fx: A.fx, fy: A.fy, el: 6 }); lab(); };
   const paint = () => $$('.lb').forEach((b) => { b.classList.toggle('on', b.dataset.k === cur); b.classList.toggle('heard', ok || hd.has(b.dataset.k)); });
-  const hear = async (id) => { cur = id; last = set.indexOf(id); paint(); if (!ok) st(); const g = A.gen; try { const v = await A.S.clip(id, 1); if (g !== A.gen || !v) return false; A.fam(fam(id)); A.later(1800, () => { if (cur === id) { hd.add(id); D.heard[id] = 1; store.save(); paint(); st(); } }); const end = await v.done; if (end && g === A.gen && cur === id) { cur = null; paint(); } return end; } catch (e) { if (g === A.gen && cur === id) { cur = null; A.S.stopAll(); paint(); A.where('소리를 불러오지 못했어요. 다시 눌러 주세요.'); } return false; } };
+  // 앞 네 마디(10.32초)를 들려주고 멈춰요. 듣는 도중에 다른 악기를 누르면 그 자리부터 이어 가요
+  const hear = async (id) => {
+    cur = id; last = set.indexOf(id); const me = ++turn; paint(); if (!ok) st(); const g = A.gen; let v; try { v = await A.S.loop('t', id, { only: true }); } catch (e) { if (g === A.gen && cur === id && me === turn) { cur = null; A.S.stopAll(); paint(); A.where('소리를 불러오지 못했어요. 다시 눌러 주세요.'); } return false; }
+    if (g !== A.gen || !v || me !== turn) return false; A.fam(fam(id)); A.later(1800, () => { if (cur === id && me === turn) { hd.add(id); D.heard[id] = 1; store.save(); paint(); st(); } });
+    await new Promise((r) => A.later(10320, r)); if (g !== A.gen || cur !== id || me !== turn) return false; A.S.stopAll(); cur = null; paint(); return true; };
   const tell = () => { $('.lead', Y).hidden = true; Y.scrollTop = 0; }; // 결과 글이 좁은 화면에서도 바로 보이게 위에 둬요
   const st = () => { const lock = !ok && !free(A) && hd.size < 2; $$('.so', Y).forEach((r) => { const i = +r.dataset.i; $$('.opt', r).forEach((b) => { const v = +b.dataset.v, on = ok ? v === SORT[i][1] : ans[i] === v; b.disabled = lock || ok; b.classList.toggle('yes', on); b.setAttribute('aria-pressed', on); }); });
     if (ok) { fb.innerHTML = '<strong>멜로디는 하나, 색은 여럿이에요.</strong> 멜로디와 박자가 같아도 다르게 들리는 소리의 느낌을 <strong>음색</strong>이라고 해요. 음색이 다르면 파형도 달라요. (플루트는 한 옥타브 위에서 불었어요.)'; tell(); A.where(''); A.main('브리튼은 어떻게 썼을까', () => A.next()); A.skip(''); return; }
