@@ -64,7 +64,7 @@ if (hub?.ready) hub.ready.then(() => { ready = true; refreshAccess(); });
 else status.textContent = '학습지 모음에서 이 화면을 다시 열어 주세요.';
 new MutationObserver(refreshAccess).observe(document.body, { childList:true });
 
-// 빛 무대(깎기 단계)가 열려 있으면 보드가 보이지 않으니 그리지 않는다.
+// 빛 무대가 열려 있으면 보드가 보이지 않으니 그리지 않는다.
 function redraw() {
   if (graphFrame || document.body.dataset.stage) return;
   graphFrame = requestAnimationFrame(() => {

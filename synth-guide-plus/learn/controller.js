@@ -9,7 +9,7 @@ import * as S from './session.js';
 import { EVAL, renderPatchAsync, extractFeatures, judge, abGain } from './audio-eval.js';
 import { createLearnUI } from './ui.js';
 
-const STAGE_STEP = 'a03';           // 도크 대신 빛 무대(stage/)에서 하는 단계
+const STAGE_STEPS = ['a02', 'a03', 'a04', 'a05'];   // 도크 대신 빛 무대(stage/)에서 하는 단계
 const RENDER_CHECKS = { a03: 'C02', a04: 'C03', a05: 'C04' };
 const CELL_STEP = { 1: 'a02', 2: 'a03', 3: 'a04', 4: 'a05' };
 const ORDER = S.CORE_ORDER.concat(S.RECIPE_IDS);
@@ -69,7 +69,7 @@ export function createLearn(bridge) {
       if (!render) return null;
       const entry = { render, features: extractFeatures(render), gain: null };
       cache.set(key, entry);
-      while (cache.size > 8) cache.delete(cache.keys().next().value);
+      while (cache.size > 14) cache.delete(cache.keys().next().value);
       return entry;
     }, () => { inflight.delete(key); return null; });
     inflight.set(key, job);
@@ -130,7 +130,8 @@ export function createLearn(bridge) {
     st.active = true;
     if (!first && st.step?.id === id) { update(); return; }
     if (!first) { storeValues(); bridge.stopAll(); }
-    const s = C.getStep(id);
+    const s = C.getStep(id), lit = STAGE_STEPS.includes(id);
+    closeStage(lit);                       // 앞 단계의 무대는 그 단계의 내용이 남아 있을 때 닫는다
     st.step = s;
     st.rules = rulesFor(s);
     st.listened = false;
@@ -138,8 +139,7 @@ export function createLearn(bridge) {
     S.update(x => S.setAt(x, id));
     save = S.current();
     document.body.dataset.learnShow = (s.show ?? []).join(' ');
-    closeStage();
-    if (id === STAGE_STEP) dim(true);
+    if (lit) dim(true);
     if (id === 'r1') bridge.selectPattern(s.sequence);
     ui.enterStep(s);
     if (isMission()) loadValues(missionValues.get(st.missionId) ?? copy(mission().start), mission().start);
@@ -147,9 +147,9 @@ export function createLearn(bridge) {
     update();
     if (st.notice) { ui.notice(st.notice); st.notice = ''; }
     emit('step', { id, teacher });
-    if (id === STAGE_STEP) openStage(s, !first);
+    if (lit) openStage(s, !first);
     else idle(() => prerender(s));
-    if (id === 'a02') idle(() => fetchStage().catch(() => {}));
+    if (id === 'a01') idle(() => fetchStage().catch(() => {}));
   }
 
   function leave() {
@@ -165,7 +165,7 @@ export function createLearn(bridge) {
     S.flush();
   }
 
-  // ---------------------------------------------------------------- 빛 무대(깎기 단계)
+  // ---------------------------------------------------------------- 빛 무대(재료·깎기·모양·움직임)
   // 무대는 화면과 흐름만 맡는다. 값·판정·기록·단계 이동은 아래 port로 이 컨트롤러의 것을 쓴다.
   // 무대를 불러오지 못하면(오래된 기기, 끊긴 인터넷) 원래 도크 화면이 그대로 나온다.
   let stage = null, stageFiles = null, stageTurn = 0;
@@ -193,11 +193,14 @@ export function createLearn(bridge) {
     place: root => document.getElementById('learn').after(root),
     write(values) { Object.assign(sess.values, values); bridge.apply(values); storeValues(); },
     load(patch) { port.write(copy(patch)); },
-    view: () => ({ save: S.current(), memoryOnly: S.isMemoryOnly(), canEnter: id => S.canEnter(id, S.current(), teacher), cellDone: cell => stepDone(CELL_STEP[cell]) }),
-    judge: () => assess(RENDER_CHECKS[STAGE_STEP], copy(sess.values), C.getStep(STAGE_STEP).eval?.hold ?? 2),
-    record: verdict => { keep(verdict, STAGE_STEP); update(); },
+    // abx·hidden = 재료 단계의 가린 소리 순서와 지금까지의 답
+    view: () => ({
+      ...st.step?.id === 'a02' && { abx: abxState(), hidden: hiddenOrder() }, extra: st.tempUnlock, save: S.current(), memoryOnly: S.isMemoryOnly(), canEnter: id => S.canEnter(id, S.current(), teacher), cellDone: cell => stepDone(CELL_STEP[cell])
+    }),
+    judge: () => assess(RENDER_CHECKS[st.step.id], copy(sess.values), st.step.eval?.hold ?? 2),
+    record: verdict => { keep(verdict, st.step.id); update(); },
     answer, go, skip,
-    hint(level) { S.update(x => S.addHint(x, STAGE_STEP, level)); }
+    hint(level) { S.update(x => S.addHint(x, st.step.id, level)); }
   };
   // 바깥 화면(위 막대·도크·보드)을 무대에 맞춘다. 학생 이름표는 위 막대로 옮겨 계속 보이게 한다.
   function dim(on) {
@@ -219,16 +222,17 @@ export function createLearn(bridge) {
       if (turn !== stageTurn) return;   // 그 사이 다른 단계로 갔거나 다시 들어왔다
       try { stage ??= files?.createStage(port) ?? null; } catch { stage = null; }
       if (!stage) {
-        dim(false); bridge.apply(copy(sess.values)); update(); idle(() => prerender(s));
+        dim(false); bridge.apply(copy(sess.values)); update(); scheduleOutline(); idle(() => prerender(s));
         if (moved && document.activeElement === document.body) document.querySelector('#learn .ld-title')?.focus({ preventScroll: true });
         return;
       }
     }
-    document.body.dataset.stage = 'cut';
-    stage.open(moved);
+    document.body.dataset.stage = 'on';
+    stage.open(s.id, moved);
     update();
   }
-  function closeStage() { stageTurn++; stage?.close(); dim(false); }
+  // stay = 무대에서 무대로 옮기는 중이라 바깥 화면을 그대로 둔다.
+  function closeStage(stay = false) { stageTurn++; stage?.close(); if (!stay) dim(false); }
 
   function prerender(s) {
     if (!st.active || st.step !== s) return;
@@ -252,7 +256,7 @@ export function createLearn(bridge) {
   // 손잡이 그림(엔벨로프 막대)을 마지막 조작 300 ms 뒤에 미리 그린다.
   function scheduleOutline() {
     clearTimeout(timers.outline);
-    if (!st.active || !ui.wantsOutline()) return;
+    if (!st.active || document.body.dataset.stage || !ui.wantsOutline()) return;
     const s = st.step, values = copy(sess.values), hold = s.eval?.hold ?? 2;
     timers.outline = setTimeout(() => {
       rendered(values, hold).then(entry => {
@@ -786,6 +790,7 @@ export function createLearn(bridge) {
       if (!teacher) return;
       st.tempUnlock = Array.isArray(ids) ? ids.filter(id => id in C.PARAM_LABELS) : [];
       if (st.step) { st.rules = rulesFor(st.step); ui.board(); update(); }
+      if (onStage()) stage.unlock();
     },
     getMissionTarget(id) { return C.MISSIONS[id] ? copy(C.MISSIONS[id].target) : null; },
     setMissionOptional(on) {
@@ -833,7 +838,7 @@ export function createLearn(bridge) {
     },
     status() {
       if (!st.active || !st.step) return '';
-      if (st.step.id === STAGE_STEP && document.body.dataset.stage) return '소리 실험실 · ' + st.step.no + '단계예요.';
+      if (document.body.dataset.stage) return '소리 실험실 · ' + st.step.no + '단계예요.';
       const running = engine.context?.state === 'running';
       if (!running) return '▶ 한 번 듣기를 눌러 첫 소리를 내 보세요. 소리가 안 나면 기기 음량을 확인해요.';
       return '소리 실험실 · ' + st.step.shortTitle + ' 단계예요. 강조된 손잡이를 바꾸며 들어 보세요.';

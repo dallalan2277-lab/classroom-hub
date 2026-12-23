@@ -27,6 +27,7 @@ export class StageSound {
     this.token = 0; this.timer = 0; this.nudging = 0; this.stroke = 0;
     this.held = this.tail = this.wanted = this.sent = false;
     this.hands = new Set(); this.onAt = this.offAt = -1e9; this.until = 0; this.span = 0;
+    this.seen = null; this.seenAt = 0;           // 빛에 마지막으로 보여 준 소리와 그때
     this.over = null;                            // 통과 연출이 잠시 덮어쓴 필터 자리(저장하지 않음)
     this.listeners = new Set();
   }
@@ -55,6 +56,7 @@ export class StageSound {
   // 누르고 있는 손(빛·눈금·계속 울리기…)이 하나라도 남아 있으면 소리가 이어진다.
   // 이미 울리는 소리를 새로 잡으면 '한 번 듣기'의 끝을 기다리지 않고 손을 뗄 때까지 이어진다.
   hold(hand, seconds = PLAY.holdMax) {
+    if (this.hands.has('riff')) this.stop();
     const on = this.held;
     this.hands.delete('once'); this.hands.add(hand);
     if (!on) { this.press(seconds); return; }
@@ -97,18 +99,52 @@ export class StageSound {
     }
   }
   release() {
+    const riff = this.hands.has('riff');
+    if (riff) this.token++;                      // 이어질 음은 없던 일로 한다
     this.wanted = false; this.hands.clear(); clearTimeout(this.timer);
-    if (!this.held) return;
+    if (!this.held) { if (riff) this.fade(); return; }
+    this.lift();
+    if (this.sent) this.fade();
+  }
+  // 건반에서 손을 뗀다. 여운은 이어진다.
+  lift() {
     this.held = false; this.tail = this.sent;
     if (this.sent) { this.engine.send({ type: 'off', id: NOTE }); this.offAt = performance.now(); }
     this.emit();
-    if (!this.sent) return;
+  }
+  // 여운이 끝나면 조용해진 것으로 친다.
+  fade() {
     const token = this.token, fade = this.patch.amplitude_envelope_release, long = fade > PLAY.tailFade * 1000;
     this.timer = setTimeout(() => {
       if (token !== this.token) return;
       this.tail = false; if (long) this.engine.cutLive(.2);
       this.emit();
     }, Math.min(PLAY.tailFade * 1000, fade + 160));
+  }
+  // 통과 가락: 학생이 만든 소리 그대로 음만 바꿔 이어 울린다. notes = [[음, 누르는 초, 뗀 뒤 초], …]
+  // 한 번의 소리(stroke)로 세어, 시간을 그리는 빛에는 언덕 여러 개가 한 줄로 이어진다.
+  async riff(notes) {
+    const token = ++this.token, gone = () => token !== this.token, wait = s => new Promise(f => setTimeout(f, s * 1000));
+    clearTimeout(this.timer); clearTimeout(this.nudging);
+    this.hands.clear(); this.hands.add('riff');
+    this.held = this.wanted = true; this.tail = this.sent = false; this.pending = ''; this.ref = null;
+    this.onAt = performance.now(); this.offAt = 1e15; this.span = notes[0][1]; this.until = this.onAt + this.span * 1000;
+    this.emit();
+    this.engine.stopReference(.012);
+    const ready = await this.ready(token);
+    if (gone()) return;
+    if (!ready || !this.wanted) { this.stop(); return; }
+    this.engine.send({ type: 'params', values: { ...this.patch } });
+    this.stroke++; this.onAt = performance.now();
+    for (const [note, hold, gap] of notes) {
+      this.engine.send({ type: 'on', id: NOTE, note });
+      this.held = this.sent = true; this.tail = false; this.offAt = 1e15; this.span = hold; this.until = performance.now() + hold * 1000;
+      this.emit();
+      await wait(hold); if (gone()) return;
+      this.lift();
+      await wait(gap); if (gone()) return;
+    }
+    this.wanted = false; this.hands.clear(); this.fade();
   }
   // 뚝 소리가 나지 않게 짧게 줄이며 멈춘다. 준비하던 소리도 없던 일로 한다.
   stop() {
@@ -150,7 +186,14 @@ export class StageSound {
   }
 
   // 지금 나는 소리를 빛과 눈금이 쓸 값으로.
+  // 다음 소리를 준비하는 짧은 틈에는 앞 소리의 빛을 그대로 둔다(연달아 누를 때 빛이 껐다 켜지며 번쩍이지 않게).
   state() {
+    const s = this.look(), now = performance.now();
+    if (s.src !== 'idle') { this.seen = s; this.seenAt = now; }
+    else if (this.seen && (this.pending || this.held && !this.sent) && now - this.seenAt < 250) return this.seen;
+    return s;
+  }
+  look() {
     const now = performance.now();
     if (this.ref) {
       const { entry, patch, at, loud, veil, label, hold } = this.ref, o = entry.features.outline, trace = entry.render.trace;
@@ -164,7 +207,7 @@ export class StageSound {
     const p = this.patch, q = this.tele, on = this.held && this.sent || this.tail, fresh = on && q && this.teleAt >= this.onAt;
     const stale = Math.exp(-Math.max(0, now - this.teleAt - 200) / 400);   // 기기가 바빠 소식이 늦어도 빛이 갑자기 꺼지지 않게 천천히 가라앉힌다
     return {
-      id: this.stroke, src: on ? 'live' : 'idle', stamp: this.teleAt, label: '', veil: false, hold: 0,
+      id: this.stroke, src: on ? 'live' : 'idle', stamp: this.teleAt, label: '', veil: false, hold: 0, riff: this.hands.has('riff'),
       t: on ? (now - this.onAt) / 1000 : 0, gate: this.held && this.sent,
       level: fresh ? q.amp.level * loudOf(p) * stale : 0, loud: loudOf(p),
       pitch: fresh ? q.pitch_offset * 96 - 48 : 0,
