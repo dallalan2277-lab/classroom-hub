@@ -1,7 +1,9 @@
 /* 국악기 · 수업과 학습지 — 화면 그리기·학습지 저장·채점·제출
  * 악기 내용은 data.js, 문항은 questions.js, 영상 구간은 video-data.js, 사진 출처는 assets.js.
  * classroom.js 가 이 파일보다 먼저 실행되어야 해요.
- * 화면 틀(왼쪽 목차 · 아래 페이지 넘김 · 수업 모드 · 글자 크기 · 탭)은 pansori-plus 와 같아요.
+ * 화면은 '책가도 전시관': 시작 화면의 책가도(shelf.js)에서 칸을 고르면 그 악기의 방으로 들어가요.
+ * 악기 모형을 돌리고 가까이 보고 떨림을 보여 주는 무대는 stage.js, 모형 정보는 obj.js 예요.
+ * 저장·채점·제출·길찾기·수업 모드 규칙은 화면을 바꾸기 전과 같아요.
  */
 (function () {
   'use strict';
@@ -21,6 +23,17 @@
   var VLS = {}; PV.scenes.forEach(function (s) {
     var l = s.listen; if (l && l.length === 2 && +l[1] > +l[0]) VLS[s.id] = [+l[0], +l[1]];
   });
+  var ST = window.Stage || { html: function () { return ''; }, controls: function () { return ''; }, mount: function () {}, clear: function () {}, has: function () { return false; }, thumb: function () { return ''; }, reduce: function () { return true; } };
+  var WORD = { wind: '숨', strings: '줄', perc: '두드림' };
+  // 무엇이 떨리나: 무대의 '무엇이 떨리나' 단추를 누르면 나오는 한 줄 설명
+  var VIB = {
+    '01': '입김이 취구 모서리에 부딪혀 관 속의 공기가 떨려요.', '02': '관 속의 공기가 떨리고, 청공에 붙인 청도 함께 떨려요.', '03': '입에 문 겹서가 떨리면서 관 속의 공기를 울려요.',
+    '04': '입김이 취구 모서리에 부딪혀 관 속의 공기가 떨려요.', '05': '관 아래에 붙은 쇠청이 떨리면서 관 속의 공기를 울려요.', '06': '입김을 불면 흙 몸체 안에 든 공기가 떨려요.',
+    '07': '입에 문 겹서가 떨리면서 관 속의 공기를 울려요.', '21': '입술이 떨리면서 긴 금속 관 속의 공기를 울려요.', '22': '입술이 떨리면서 소라 껍데기 속의 공기를 울려요.',
+    '08': '활로 문지른 줄이 떨리고, 그 떨림을 울림통이 키워요.', '09': '술대로 뜯거나 친 줄이 떨리고, 그 떨림을 울림통이 키워요.', '10': '손가락으로 뜯은 줄이 떨리고, 그 떨림을 울림통이 키워요.', '11': '활로 문지른 두 줄이 떨리고, 그 떨림을 울림통이 키워요.', '12': '채로 친 금속 줄이 떨려요. 그래서 양금은 현악기예요.',
+    '13': '망치로 친 종의 몸체가 떨려요.', '14': '망치로 친 돌의 몸체가 떨려요.', '15': '채로 친 작은 징의 몸체가 떨려요.', '16': '서로 부딪친 나무판이 떨려요.', '17': '방망이로 친 나무 상자가 떨려요.', '18': '채로 치고 긁은 나무 몸체가 떨려요.', '19': '채로 두드린 흙 몸체가 떨려요.', '20': '두드린 양쪽 가죽이 떨려요.'
+  };
+  var CMP = { '01': '02', '02': '01', '03': '04', '04': '01', '05': '02', '06': '19', '07': '03', '08': '10', '09': '10', '10': '09', '11': '08', '12': '13', '13': '14', '14': '13', '15': '13', '16': '17', '17': '18', '18': '17', '19': '06', '20': '16', '21': '07', '22': '21' };
   var FAMCH = { '관악기': 'wind', '현악기': 'strings', '타악기': 'perc' };
   function fam(f) { return INST.filter(function (x) { return x.family === f; }); }
 
@@ -204,7 +217,7 @@
     var v = state[kind][key] || '', show = !classOn || showAns, name = 'q-' + kind + '-' + key;
     var cls = show && v ? (v === q.answer ? ' is-ok' : ' is-no') : '';
     var fb = '';
-    if (show && v) fb = v === q.answer ? '<b class="ok">✓ 맞았어요.</b> ' + esc(q.explain)
+    if (show && v) fb = v === q.answer ? '<b class="ok">맞았어요.</b> ' + esc(q.explain)
       : '<b class="no">다시 생각해 봐요.</b> ' + esc((q.why && q.why[v]) || '위의 설명과 관찰 체크를 다시 읽고 다른 답을 골라 보세요.');
     else if (showAns) fb = '<b class="ok">정답: ' + esc(q.answer) + '</b> ' + esc(q.explain);
     return '<div class="q q-radio' + (wide ? ' q-wide' : '') + cls + '" id="' + name + '" data-n="' + n + '"><p class="q-p"><i>' + n + '</i><span id="' + name + '-t">' + esc(q.q) + '</span></p>' +
@@ -227,11 +240,11 @@
     if (isSessionEnd(idx)) {
       var sess = part(idx);
       var ready = done || !c.items.length;
-      var submitBtn = '<a class="end-go' + (ready ? ' is-ready' : '') + '" href="#submit?s=' + sess + '">' + sess + '차시 제출하기 →</a>';
+      var submitBtn = '<a class="end-go' + (ready ? ' is-ready' : '') + '" href="#submit?s=' + sess + '">' + sess + '차시 제출하기</a>';
       if (nextP.id === 'submit') return submitBtn;
-      return submitBtn + '<a class="end-go" href="#' + nextP.id + '">다음 차시 · ' + (idx + 2) + '장 ' + esc(nextP.nav) + ' →</a>';
+      return submitBtn + '<a class="end-go" href="#' + nextP.id + '">다음 차시 · ' + (idx + 2) + '장 ' + esc(nextP.nav) + '</a>';
     }
-    return '<a class="end-go' + (done ? ' is-ready' : '') + '" href="#' + nextP.id + '">다음 장 · ' + (idx + 2) + '장 ' + esc(nextP.nav) + ' →</a>';
+    return '<a class="end-go' + (done ? ' is-ready' : '') + '" href="#' + nextP.id + '">다음 장 · ' + (idx + 2) + '장 ' + esc(nextP.nav) + '</a>';
   }
   function sheetHTML(c, idx) {
     var total = c.items.length, count = sheetCount(c), done = count === total;
@@ -248,8 +261,8 @@
       return u.it.t === 'q' ? qBlock(u.it.kind, u.it.key, u.it.q, u.i + 1, u.wide) : textBlock(u.it, u.i + 1);
     }).join('');
     return '<section class="sheet" id="sheet" aria-labelledby="sheetTitle">' +
-      '<header class="sheet-head"><div><p class="eyebrow">' + (idx + 1) + '장 · ' + esc(c.title) + '</p>' +
-      '<h2 id="sheetTitle">이 장 학습지 · ' + total + '문항</h2></div><span class="cnt" id="cnt">' + count + ' / ' + total + '</span></header>' +
+      '<header class="sheet-head"><div><h2 id="sheetTitle">이 장 학습지 · ' + total + '문항</h2>' +
+      '<p class="sheet-of">' + (idx + 1) + '장 · ' + esc(c.title) + '</p></div><span class="cnt" id="cnt">' + count + ' / ' + total + '</span></header>' +
       '<div class="sheet-body">' +
       '<p class="warn" id="saveWarn"' + (saveOk ? ' hidden' : '') + '>이 기기에 답을 저장하지 못했어요. 제출할 때까지 이 화면을 닫거나 새로고침하지 마세요.</p>' +
       (note ? '<p class="t-note">' + note + ' <button type="button" class="mini ansBtn" aria-pressed="' + showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
@@ -280,26 +293,38 @@
   }
   // 수업 모드에서 정답을 가렸으면 ✓도 감춰요(맞혔는지가 칠판에 드러나지 않게)
   function showDone(id) { return isDone(id) && (!classOn || showAns); }
-  function tabLabel(x, k) { return '<i>' + (k + 1) + '</i>' + esc(x.name) + (showDone(x.id) ? '<i class="ck" aria-label="확인함">✓</i>' : ''); }
-  function panelHTML(c, list, x, k, sel) {
-    var a = ABY[x.id] || {}, checks = state.checks[x.id] || [], note = String(state.notes[x.id] || '');
-    var nx = list[k + 1];
-    var next = nx ? '<button type="button" class="next-md" data-next="t-' + esc(nx.id) + '">다음 악기: ' + esc(nx.name) + ' →</button>'
-      : '<a class="next-md" href="#' + c.id + '?sheet">이 장 악기를 다 봤어요 · 학습지로 →</a>';
-    var photo = a.img ? '<figure class="ph"><div class="ph-frame"><img class="art-img" src="' + esc(a.img) + '" width="' + (a.w || 800) + '" height="' + (a.h || 600) + '" alt="' + esc(x.name) + ' 사진" loading="lazy" decoding="async"></div>' +
+  function tabLabel(x) { return ST.thumb(x.id) + '<span class="tn">' + esc(x.name) + '</span>' + (showDone(x.id) ? '<span class="ck">확인함</span>' : ''); }
+  function shape(id) { var m = ST.has(id) && ST.info(id); if (!m) return 'photo'; var a = m.w / m.h; return a > 1.55 ? 'wide' : a < .75 ? 'tall' : 'square'; }
+  function photoHTML(x) {
+    var a = ABY[x.id] || {};
+    return a.img ? '<figure class="ph"><div class="ph-frame"><img class="art-img" src="' + esc(a.img) + '" width="' + (a.w || 800) + '" height="' + (a.h || 600) + '" alt="' + esc(x.name) + ' 사진" loading="lazy" decoding="async"></div>' +
       '<figcaption>사진: ' + esc(a.credit || '') + ' · ' + licHTML(a.license) + '<br>' +
-      (a.source ? '<a href="' + esc(a.source) + '" target="_blank" rel="noopener">사진 원본 및 이용 조건 ↗</a>' : '') +
-      (x.source ? '<a href="' + esc(x.source) + '" target="_blank" rel="noopener">국악사전 설명 ↗</a>' : '') + '</figcaption></figure>' : '';
-    return '<div class="tp" role="tabpanel" id="p-' + esc(x.id) + '" aria-labelledby="t-' + esc(x.id) + '"' + (sel ? '' : ' hidden') + ' tabindex="0">' +
-      '<div class="tp-head">' + photo + miniVid(x) + '</div>' +
-      '<div class="tp-body"><p class="eyebrow">' + esc(x.family) + ' · ' + (k + 1) + ' / ' + list.length + '</p><h3>' + esc(x.name) + '</h3>' +
-      '<div class="pills"><span>가족<b>' + esc(x.family) + '</b></span><span>소리 내는 법<b>' + esc(x.method) + '</b></span><span>재료<b>' + esc(x.material) + '</b></span></div>' +
-      '<p class="desc">' + esc(x.description) + '</p>' +
-      '<h4>관찰하고 체크해요 <span class="n" id="n-' + esc(x.id) + '">' + checks.length + ' / ' + x.clues.length + '</span></h4>' +
-      '<ul class="clues">' + x.clues.map(function (t, i) { return '<li><label><input type="checkbox" data-clue="' + esc(x.id) + '" value="' + i + '"' + (checks.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>'; }).join('') + '</ul>' +
-      (x.compare ? '<div class="cmpbox"><h4>비교해서 기억해요</h4><p>' + esc(x.compare) + '</p></div>' : '') +
-      (x.extra ? '<details class="ext"><summary>더 알아보기</summary><p>' + esc(x.extra) + '</p></details>' : '') +
-      '<div class="card-q">' + qBlock('answers', x.id, instQ(x), '?') +
+      (a.source ? '<a href="' + esc(a.source) + '" target="_blank" rel="noopener">사진 원본 및 이용 조건</a>' : '') +
+      (x.source ? '<a href="' + esc(x.source) + '" target="_blank" rel="noopener">국악사전 설명</a>' : '') + '</figcaption></figure>' : '';
+  }
+  function panelHTML(c, list, x, k, sel) {
+    var checks = state.checks[x.id] || [], note = String(state.notes[x.id] || ''), sh = shape(x.id);
+    var nx = list[k + 1], cm = IBY[CMP[x.id]];
+    var next = nx ? '<button type="button" class="next-md" data-next="t-' + esc(nx.id) + '">' + ST.thumb(nx.id) + '<span><small>다음 악기</small><b>' + esc(nx.name) + '</b></span></button>'
+      : '<a class="next-md is-sheet" href="#' + c.id + '?sheet"><span><small>이 장 악기를 다 봤어요</small><b>학습지로 가기</b></span></a>';
+    var stage = sh === 'photo' ? photoHTML(x) : ST.html(x.id, esc(x.name), { lazy: true }) + ST.controls(x.id, esc(x.name), esc(VIB[x.id] || ''));
+    return '<div class="tp room" role="tabpanel" data-shape="' + sh + '" id="p-' + esc(x.id) + '" aria-labelledby="t-' + esc(x.id) + '"' + (sel ? '' : ' hidden') + ' tabindex="0">' +
+      '<div class="look">' +
+        '<div class="show">' + stage + '</div>' +
+        '<h3 class="name" data-len="' + x.name.length + '">' + esc(x.name) + '</h3>' +
+        '<div class="tell"><p class="desc">' + esc(x.description) + '</p>' +
+          '<dl class="facts"><div><dt>가족</dt><dd>' + esc(x.family) + '</dd></div><div><dt>소리 내는 법</dt><dd>' + esc(x.method) + '</dd></div><div><dt>재료</dt><dd>' + esc(x.material) + '</dd></div></dl></div>' +
+        '<div class="see"><h4>관찰하고 체크해요 <span class="n" id="n-' + esc(x.id) + '">' + checks.length + ' / ' + x.clues.length + '</span></h4>' +
+          '<ul class="clues">' + x.clues.map(function (t, i) { return '<li><label><input type="checkbox" data-clue="' + esc(x.id) + '" value="' + i + '"' + (checks.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>'; }).join('') + '</ul>' +
+          (sh === 'photo' ? '' : '<p class="see-how">단서를 체크하면 그 부분을 가까이 보여 줘요.</p>') + '</div>' +
+      '</div>' +
+      '<div class="beside">' +
+        (miniVid(x) ? '<section class="hear"><h4>소리 듣기</h4>' + miniVid(x) + '</section>' : '') +
+        (sh === 'photo' ? '' : '<section class="real"><h4>실물 사진</h4>' + photoHTML(x) + '</section>') +
+        (x.compare ? '<section class="cmpbox"><h4>비교해서 기억해요</h4>' + (cm && ST.has(x.id) && ST.has(cm.id) ? '<div class="pair"><span>' + ST.thumb(x.id) + '<b>' + esc(x.name) + '</b></span><a href="#' + FAMCH[cm.family] + '?i-' + esc(cm.id) + '">' + ST.thumb(cm.id) + '<b>' + esc(cm.name) + '</b></a></div>' : '') + '<p>' + esc(x.compare) + '</p>' +
+          (x.extra ? '<details class="ext"><summary>더 알아보기</summary><p>' + esc(x.extra) + '</p></details>' : '') + '</section>' : '') +
+      '</div>' +
+      '<div class="card-q"><div class="card-in">' + qBlock('answers', x.id, instQ(x), '?') +
       '<div class="q pad"><textarea data-note="' + esc(x.id) + '" rows="2" maxlength="300" aria-label="' + esc(x.name) + ' 메모" placeholder="이 악기를 친구에게 설명한다면? 기억할 단서를 내 말로 적어 보세요.">' + esc(note) + '</textarea><span class="cc">' + note.length + ' / 300</span></div>' +
       (TEACHER || classOn ? '<p class="t-note"><button type="button" class="mini ansBtn" aria-pressed="' + showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
       '</div>' + next + '</div></div>';
@@ -307,14 +332,12 @@
   function tabsHTML(c) {
     var list = fam(c.family), sel = curTab[c.id] && IBY[curTab[c.id]] && IBY[curTab[c.id]].family === c.family ? curTab[c.id] : list[0].id;
     curTab[c.id] = sel;
-    return '<div class="tabs"><div class="tl" role="tablist" aria-label="' + esc(c.family) + '">' + list.map(function (x, k) {
-      var on = x.id === sel;
-      return '<button type="button" role="tab" id="t-' + esc(x.id) + '" data-id="' + esc(x.id) + '" aria-controls="p-' + esc(x.id) + '" aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">' + tabLabel(x, k) + '</button>';
+    return '<div class="tabs"><div class="tl" role="tablist" aria-label="' + esc(c.family) + '">' + list.map(function (x) {
+      var on = x.id === sel, m = ST.has(x.id) && ST.info(x.id), a = m ? m.t[0] / m.t[1] : 1;
+      return '<button type="button" role="tab" id="t-' + esc(x.id) + '" data-id="' + esc(x.id) + '" style="--a:' + a.toFixed(3) + ';--g:' + Math.max(.62, Math.min(2.1, a)).toFixed(2) + '" aria-controls="p-' + esc(x.id) + '" aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">' + tabLabel(x) + '</button>';
     }).join('') + '</div>' + list.map(function (x, k) { return panelHTML(c, list, x, k, x.id === sel); }).join('') + '</div>';
   }
-  function sceneHTML(s, second) {
-    return '<div class="scene">' + art(s.img, s.alt, 'scene-art', 1200, 900) + '<div class="scene-text"><p class="one">' + esc(s.one) + '</p><p>' + esc(second) + '</p></div></div>';
-  }
+  function askHTML(q, small) { return '<div class="bigq"><p>' + q + '</p><small>' + small + '</small></div>'; }
 
   /* ---------- 장 본문 ---------- */
   var WARMUP = ['02', '10', '20'];
@@ -324,46 +347,50 @@
     var st = VST[id] || 0;
     return [st, st + 10];
   }
+  function setName(el, h) { if (!el) return; var t = document.createElement('div'); t.innerHTML = h; el.innerHTML = t.firstChild.innerHTML; }
   function warmNameHTML(id) {
     var x = IBY[id] || {}, pick = warmPick[id];
+    if (!pick) return '<p class="lname" aria-live="polite"></p>';
     var hint = { '관악기': '숨', '현악기': '줄', '타악기': '두드림' };
-    return '<p class="lname"' + (pick ? '' : ' hidden') + '>' + esc(x.name || id) +
+    return '<p class="lname" aria-live="polite">' + esc(x.name || id) +
       '<small>' + esc(x.family || '') + (hint[x.family] ? ' (' + hint[x.family] + ')' : '') + '</small>' +
       (pick ? (pick === x.family ? '<span class="ok">맞았어요!</span>' : '<span class="no">정답은 ' + esc(x.family) + '(' + esc(hint[x.family] || '') + ')예요</span>') : '') + '</p>';
   }
   function lvPlayerHTML() {
-    return '<div class="lv' + (coverOn ? ' covered' : '') + '" id="lv"><div class="lv-screen" id="lvScreen"><div class="lv-idle">카드의 듣기를 누르면 여기에서 소리가 나요.</div>' +
-      '<div class="lv-cover" aria-hidden="true"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b>소리 먼저 들어요</b><span>화면은 가려 두었어요.</span></div></div>' +
+    return '<div class="lv' + (coverOn ? ' covered' : '') + '" id="lv"><div class="lv-screen" id="lvScreen"><div class="lv-idle">듣기를 누르면 여기에서 소리가 나요.</div>' +
+      '<div class="lv-cover" aria-hidden="true"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>소리 먼저 들어요</b><span>화면은 가려 두었어요.</span></div></div>' +
       '<div class="lv-bar"><button type="button" class="mini" id="lvCover" aria-pressed="' + coverOn + '">' + (coverOn ? '화면 가리기: 켬' : '화면 가리기: 끔') + '</button>' +
       '<button type="button" class="mini" id="lvStop">멈추기</button>' +
       '<span class="play-mode is-solo">태블릿 · 각자 짧게</span>' +
-      '<span>영상: <a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">' + esc(PV.title || '') + '</a> · ' + esc(PV.credit || '') + '</span></div></div>';
+      '<span class="lv-src">영상: <a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">' + esc(PV.title || '') + '</a> · ' + esc(PV.credit || '') + '</span></div></div>';
   }
   function kindHTML() {
     var how = { '관악기': '숨을 불어 소리를 내요.', '현악기': '줄의 떨림으로 소리를 내요.', '타악기': '몸체나 가죽 등을 두드려 소리를 내요.' };
-    var warm = '<div class="bigq"><b>오늘의 질문</b><p>“눈을 감고 들어도 무슨 악기인지 알 수 있을까?”</p><small>먼저 화면을 가린 채 소리만 짧게 듣고, 무엇으로 낸 소리인지 느낌으로 골라 봐요.</small></div>' +
-      '<section class="warmup" aria-label="짐작하고 듣기"><h3>짐작하고 듣기</h3>' +
+    var word = { '관악기': '숨', '현악기': '줄', '타악기': '두드림' }, star = { '관악기': '04', '현악기': '11', '타악기': '20' };
+    var tn = function (id) { return '<li>' + ST.thumb(id) + '<b>' + esc(IBY[id].name) + '</b></li>'; };
+    var warm = askHTML('눈을 감고 들어도<br>무슨 악기인지 알 수 있을까?', '먼저 화면을 가린 채 소리만 짧게 듣고, 무엇으로 낸 소리인지 느낌으로 골라 봐요.') +
+      '<section class="warmup" aria-label="짐작하고 듣기"><div class="warm-l"><h2>짐작하고 듣기</h2>' +
       '<p class="hint">소리마다 10초쯤 나와요. <b>숨 · 줄 · 두드림</b> 가운데 하나를 고르면 악기 이름과 가족이 열려요. (점수에 들어가지 않아요)</p>' +
-      lvPlayerHTML() +
-      '<ol class="lcards wcards">' + WARMUP.map(function (id, k) {
+      '<ol class="wcards">' + WARMUP.map(function (id, k) {
         var rg = warmRange(id), pick = warmPick[id];
         return '<li class="lcard wcard" data-g="w:' + esc(id) + '" data-start="' + rg[0] + '" data-end="' + rg[1] + '"><div class="lh"><b>소리 ' + (k + 1) + '</b><button type="button" class="lplay" aria-label="짐작 소리 ' + (k + 1) + ' 듣기">듣기</button></div>' +
           '<div class="lg" role="group" aria-label="짐작 소리 ' + (k + 1) + ' 고르기">' + [['관악기', '숨?'], ['현악기', '줄?'], ['타악기', '두드림?']].map(function (f) {
             return '<button type="button" data-wg="' + f[0] + '" aria-pressed="' + (pick === f[0]) + '" aria-label="' + f[0] + ' (' + f[1] + ')">' + f[1] + '</button>';
           }).join('') + '</div>' + warmNameHTML(id) + '</li>';
-      }).join('') + '</ol></section>';
-    return warm + '<h3>소리 내는 방법으로 나눈 세 가족</h3><div class="fam3">' + ['관악기', '현악기', '타악기'].map(function (f) {
+      }).join('') + '</ol></div>' + lvPlayerHTML() + '</section>';
+    return warm + '<section class="three"><h2>소리 내는 방법으로 나눈 세 가족</h2><div class="fam3">' + ['관악기', '현악기', '타악기'].map(function (f) {
       var l = fam(f);
-      return '<div><h3>' + f + '<small>' + l.length + '가지</small></h3><p class="how2">' + how[f] + '</p><ul>' +
-        l.map(function (x) { return '<li><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + esc(x.name) + '</a></li>'; }).join('') + '</ul></div>';
-    }).join('') + '</div>' +
-      '<div class="callout"><p><b>헷갈리기 쉬운 악기</b> 양금은 채로 치지만 떨리는 것은 줄이에요. 그래서 현악기예요.</p>' +
-      '<p><b>헷갈리기 쉬운 악기</b> 생황은 여러 관이 모여 있지만 숨을 불어 소리를 내요. 그래서 관악기예요.</p></div>' +
-      '<h3>현악기는 줄을 울리는 방법이 세 가지예요</h3>' +
-      '<div class="subs"><div><b>발현 (뜯기)</b><span>가야금·거문고 — 손가락이나 술대로 줄을 뜯어요.</span></div>' +
-      '<div><b>찰현 (문지르기)</b><span>해금·아쟁 — 활로 줄을 문질러요.</span></div>' +
-      '<div><b>타현 (치기)</b><span>양금 — 가는 채로 줄을 쳐요.</span></div></div>' +
-      '<details class="ext"><summary>더 알아보기 · 팔음</summary><p>옛날에는 악기를 만든 재료에 따라 쇠·돌·실·대나무·박·흙·가죽·나무의 여덟 가지(팔음)로 나누기도 했어요. 오늘은 소리 내는 방법으로 나눠요. <a href="https://www.gugak.go.kr/ency/topic/view/1825" target="_blank" rel="noopener">국악사전 ↗</a></p></details>';
+      return '<div class="fold" data-room="' + FAMCH[f] + '"><div class="fold-head"><p class="fold-word" aria-hidden="true">' + word[f] + '</p><h3>' + f + '<small>' + l.length + '가지</small></h3><p class="how2">' + how[f] + '</p></div>' +
+        '<div class="fold-stage" data-autovib>' + ST.html(star[f], esc(IBY[star[f]].name), { lazy: true }) + '</div><ul>' +
+        l.map(function (x) { return '<li><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id) + '<span>' + esc(x.name) + '</span></a></li>'; }).join('') + '</ul></div>';
+    }).join('') + '</div></section>' +
+      '<section class="mixup"><h2>헷갈리기 쉬운 악기</h2><div class="mix">' + ST.thumb('12') + '<p><b>양금</b>은 채로 치지만 떨리는 것은 줄이에요. 그래서 현악기예요.</p></div>' +
+      '<div class="mix">' + ST.thumb('05') + '<p><b>생황</b>은 여러 관이 모여 있지만 숨을 불어 소리를 내요. 그래서 관악기예요.</p></div></section>' +
+      '<section class="bow3"><h2>현악기는 줄을 울리는 방법이 세 가지예요</h2>' +
+      '<div class="subs"><div><h3>발현 <small>뜯기</small></h3><ul>' + tn('10') + tn('09') + '</ul><p>가야금·거문고 — 손가락이나 술대로 줄을 뜯어요.</p></div>' +
+      '<div><h3>찰현 <small>문지르기</small></h3><ul>' + tn('11') + tn('08') + '</ul><p>해금·아쟁 — 활로 줄을 문질러요.</p></div>' +
+      '<div><h3>타현 <small>치기</small></h3><ul>' + tn('12') + '</ul><p>양금 — 가는 채로 줄을 쳐요.</p></div></div>' +
+      '<details class="ext"><summary>더 알아보기 · 팔음</summary><p>옛날에는 악기를 만든 재료에 따라 쇠·돌·실·대나무·박·흙·가죽·나무의 여덟 가지(팔음)로 나누기도 했어요. 오늘은 소리 내는 방법으로 나눠요. <a href="https://www.gugak.go.kr/ency/topic/view/1825" target="_blank" rel="noopener">국악사전에서 더 읽기</a></p></details></section>';
   }
   var LGROUPS = ['11', '01', '16', '09', '05', '13', '03', '20', '08', '21+22', '14', '04', '12', '07', '17', '10', '02', '18+19', '06', '15'];
   function gInfo(g) {
@@ -376,18 +403,22 @@
   }
   function lnameHTML(g) {
     var gi = gInfo(g), pick = state.lg[g];
-    return '<p class="lname"' + (revealed[g] ? '' : ' hidden') + '>' + gi.ids.map(function (id) { return esc((IBY[id] || {}).name || id); }).join('·') +
+    if (!revealed[g]) return '<p class="lname" aria-live="polite"></p>';
+    return '<p class="lname" aria-live="polite">' + gi.ids.map(function (id) { return esc((IBY[id] || {}).name || id); }).join('·') +
       '<small>' + esc(gi.family) + '</small>' +
-      (pick ? (pick === gi.family ? '<span class="ok">✓ 가족을 맞혔어요</span>' : '<span class="no">고른 답: ' + esc(pick) + '</span>') : '') + '</p>';
+      (pick ? (pick === gi.family ? '<span class="ok">가족을 맞혔어요</span>' : '<span class="no">고른 답: ' + esc(pick) + '</span>') : '') + '</p>';
+  }
+  // 닫힌 책장 문. 악기 열기를 누르기 전에는 그림·색 어디에도 정답이 드러나지 않아요
+  function doorHTML(g) {
+    return '<div class="door" aria-hidden="true"><div class="door-in">' + (revealed[g] ? gInfo(g).ids.map(function (id) { return ST.thumb(id); }).join('') : '') + '</div><i class="door-l"></i><i class="door-r"></i></div>';
   }
   function listenHTML() {
-    return '<div class="bigq"><b>오늘의 질문 다시 꺼내기</b><p>“눈을 감고 들어도 무슨 악기인지 알 수 있을까?”</p><small>이제 답해 볼까요? 아래 소리를 듣고 학습지에 내가 찾은 단서를 적어 봐요.</small></div>' +
-      sceneHTML({ img: 'madang-listen.webp', alt: '중학생 몇 명이 눈을 감고 멀리 무대에서 퍼져 오는 소리에 귀 기울여요', one: '화면을 가리고 소리만 들어요. 숨소리, 줄 떨림, 두드림 가운데 무엇이 들리나요?' },
-      '카드의 듣기를 누르면 해설 없이 그 악기 소리만 짧게 나와요. 관·현·타 가운데 하나를 고른 뒤 악기 열기로 확인해요.') +
-      lvPlayerHTML() +
+    return askHTML('눈을 감고 들어도<br>무슨 악기인지 알 수 있을까?', '이제 답해 볼까요? 아래 소리를 듣고 학습지에 내가 찾은 단서를 적어 봐요.') +
+      '<div class="listen-top"><div class="scene-text"><p class="one">화면을 가리고 소리만 들어요. 숨소리, 줄 떨림, 두드림 가운데 무엇이 들리나요?</p><p>책장 문의 듣기를 누르면 해설 없이 그 악기 소리만 짧게 나와요. 관·현·타 가운데 하나를 고른 뒤 악기 열기로 확인해요.</p></div>' +
+      lvPlayerHTML() + '</div>' +
       '<ol class="lcards">' + LGROUPS.map(function (g, k) {
         var gi = gInfo(g), pick = state.lg[g];
-        return '<li class="lcard" data-g="' + g + '" data-start="' + gi.start + '" data-end="' + gi.end + '"><div class="lh"><b>소리 ' + (k + 1) + '</b><button type="button" class="lplay" aria-label="소리 ' + (k + 1) + ' 듣기">듣기</button></div>' +
+        return '<li class="lcard' + (revealed[g] ? ' is-open' : '') + '" data-g="' + g + '"' + (revealed[g] ? ' data-room="' + FAMCH[gi.family] + '"' : '') + ' data-start="' + gi.start + '" data-end="' + gi.end + '">' + doorHTML(g) + '<div class="lh"><b>소리 ' + (k + 1) + '</b><button type="button" class="lplay" aria-label="소리 ' + (k + 1) + ' 듣기">듣기</button></div>' +
           '<div class="lg" role="group" aria-label="소리 ' + (k + 1) + ' 악기 가족 고르기">' + [['관악기', '관'], ['현악기', '현'], ['타악기', '타']].map(function (f) {
             return '<button type="button" data-lg="' + f[0] + '" aria-pressed="' + (pick === f[0]) + '" aria-label="' + f[0] + '">' + f[1] + '</button>';
           }).join('') + '</div>' +
@@ -395,16 +426,17 @@
       }).join('') + '</ol>';
   }
   function checkHTML() {
-    return '<p>✓ 표시가 없는 악기는 눌러서 확인 문제를 풀어요.</p><div class="all3">' + ['관악기', '현악기', '타악기'].map(function (f) {
-      var l = fam(f);
-      return '<div><h3>' + f + ' ' + l.length + '</h3><ol>' + l.map(function (x) {
-        return '<li><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + esc(x.name) + (showDone(x.id) ? '<em class="ok">✓ 확인</em>' : '<em>아직</em>') + '</a></li>';
+    return '<p class="check-how">확인 문제를 맞힌 악기는 제 빛깔로 서 있고, 아직인 악기는 그림자로 있어요. 그림자를 눌러 확인 문제를 풀어요.</p><div class="all3">' + ['관악기', '현악기', '타악기'].map(function (f) {
+      var l = fam(f), n = l.filter(function (x) { return showDone(x.id); }).length;
+      return '<div class="row3" data-room="' + FAMCH[f] + '"><h3>' + f + ' ' + l.length + (classOn && !showAns ? '' : '<small>확인 ' + n + '</small>') + '</h3><ol>' + l.map(function (x) {
+        var d = showDone(x.id), m = ST.has(x.id) && ST.info(x.id), a = m ? m.t[0] / m.t[1] : 1;
+        return '<li class="' + (d ? 'is-done' : 'is-yet') + '" style="--g:' + Math.max(.62, Math.min(2.1, a)).toFixed(2) + '"><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id) + '<span>' + esc(x.name) + '</span>' + (d ? '<em class="ok">확인</em>' : '<em>아직</em>') + '</a></li>';
       }).join('') + '</ol></div>';
     }).join('') + '</div><p class="home-note">남은 악기와 메모는 집에서 마저 해도 돼요. 제출은 몇 번이든 다시 할 수 있어요.</p>';
   }
   function lessonHTML(c) {
     if (c.id === 'kind') return kindHTML();
-    if (c.family) return sceneHTML(c.scene, '탭을 눌러 악기를 하나씩 봐요. 사진의 단서를 체크하고, 영상으로 소리를 들은 뒤 확인 문제를 풀어요.') + tabsHTML(c);
+    if (c.family) return tabsHTML(c);
     if (c.id === 'listen') return listenHTML();
     if (c.id === 'check') return checkHTML();
     return '';
@@ -412,17 +444,18 @@
   function chapterHTML(c, idx) {
     var total = c.items.length, count = sheetCount(c);
     var chip = total ? '<a class="sheet-chip' + (count === total ? ' is-done' : '') + '" id="headChip" href="#' + c.id +
-      '?sheet">이 장 학습지 <b id="headChipCnt">' + count + '/' + total + '</b> ↓</a>' : '';
-    return '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + esc(c.id) + '.webp)"><p class="eyebrow">' + part(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
-      '<h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span><span>' + esc(c.title) + '</span></h1>' +
+      '?sheet">이 장 학습지 <b id="headChipCnt">' + count + '/' + total + '</b></a>' : '';
+    return '<section class="lesson" data-ch="' + c.id + '"><header class="ch-head">' + (WORD[c.id] ? '<p class="ch-word" data-len="' + WORD[c.id].length + '" aria-hidden="true">' + WORD[c.id] + '</p>' : '') +
+      '<div class="ch-copy"><h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span> <span>' + esc(c.title) + '</span></h1>' +
       '<p class="lead">' + esc(c.lead) + '</p>' +
-      '<p class="ch-guide">이 장: 위에서 보고 듣기 → 아래 학습지 ' + total + '문항</p>' + chip + '</header>' +
+      (c.scene ? '<p class="one">' + esc(c.scene.one) + '</p><p class="scene-how">악기를 눌러 하나씩 봐요. 모형을 돌려 보며 단서를 체크하고, 영상으로 소리를 들은 뒤 확인 문제를 풀어요.</p>' : '') +
+      '<p class="ch-guide">' + part(idx) + '차시 · ' + esc(c.time) + ' · 위에서 보고 듣기, 아래에서 학습지 ' + total + '문항</p>' + chip + '</div></header>' +
       lessonHTML(c) + '</section>' +
       '<div class="bridge"><div class="bridge-copy">' +
         '<p class="bridge-norm"><b>여기까지 봤으면</b> 아래 학습지에서 ' + total + '문항을 풀어요.</p>' +
         '<p class="bridge-cls">태블릿 아래 ‘이 장 학습지’ ' + total + '문항을 풀어요</p>' +
       '</div><div class="bridge-acts">' +
-        '<a class="bridge-go" href="#' + c.id + '?sheet">학습지로 ↓</a>' +
+        '<a class="bridge-go" href="#' + c.id + '?sheet">학습지로 내려가기</a>' +
         '<button type="button" class="mini cls" id="btnSheet" aria-pressed="' + sheetOn + '">' +
           (sheetOn ? '칠판에서 학습지 접기' : '칠판에 학습지 펼치기') + '</button>' +
       '</div></div>' + sheetHTML(c, idx);
@@ -432,22 +465,22 @@
   function startHTML() {
     var row = function (c, k) { return '<li><a href="#' + c.id + '"><i>' + (k + 1) + '</i><b>' + esc(c.title) + '</b><small>' + esc(c.time) + ' · 학습지 ' + c.items.length + '문항</small></a></li>'; };
     var photoCredits = {}; (window.ASSETS || []).forEach(function (a) { photoCredits[a.credit] = 1; });
-    return '<section class="hero"><p class="eyebrow">중학교 음악 · 우리 악기</p><h1>국악기</h1>' +
-      '<p class="lead">숨을 불고, 줄을 울리고, 두드려요. 22가지 우리 악기를 소리 내는 방법으로 나누고, 귀로도 구별해 봐요.</p>' +
-      '<a class="go" href="#' + CH[0].id + '">수업 시작하기</a></section>' +
-      '<div class="hero-art">' + art('stage-orchestra.webp', '국악관현악 무대 전경: 한복 입은 연주자들이 따뜻한 조명 아래에서 연주해요', 'wide-art', 1600, 900) + '</div>' +
+    var title = '<h1>국악기</h1><p class="lead">숨을 불고, 줄을 울리고, 두드려요. 22가지 우리 악기를 소리 내는 방법으로 나누고, 귀로도 구별해 봐요.</p>' +
+      '<a class="go" href="#' + CH[0].id + '">수업 시작하기</a>';
+    var shelf = window.Shelf ? window.Shelf.html(title, function (id) { return { name: IBY[id].name, href: '#' + FAMCH[IBY[id].family] + '?i-' + id }; }) : '<section class="hero">' + title + '</section>';
+    return shelf +
       '<section class="wrap two intro"><div><h2>오늘 배울 것</h2><ul class="goals"><li>국악기를 소리 내는 방법에 따라 관악기·현악기·타악기로 나눌 수 있어요.</li><li>사진과 영상으로 국악기 22종의 생김새와 소리를 알아볼 수 있어요.</li><li>소리만 듣고 악기 가족을 짐작할 수 있어요.</li></ul>' +
       '<p class="how">장마다 위쪽은 수업 화면, 아래쪽 밝은 종이는 학습지예요. 쓴 답은 이 기기에 저절로 저장되고, 차시가 끝날 때마다 그 차시까지 제출해요.</p></div>' +
       '<div><h2>오늘의 순서</h2><p class="part">1차시</p><ol class="flow">' + CH.slice(0, SPLIT + 1).map(function (c, k) { return row(c, k); }).join('') + '</ol>' +
       '<p class="part">2차시</p><ol class="flow">' + CH.slice(SPLIT + 1).map(function (c, k) { return row(c, k + SPLIT + 1); }).join('') +
-      '<li><a href="#submit"><i></i><b>제출하기</b><small>채점하고 선생님께 보내기</small></a></li></ol></div></section>' +
+      '<li><a href="#submit"><i>끝</i><b>제출하기</b><small>채점하고 선생님께 보내기</small></a></li></ol></div></section>' +
       (TEACHER ? '<p class="t-plan"><b>선생님 안내</b> <b>2차시(45분×2)</b> 기준이에요. 1차시는 1~3장(분류·관악기·현악기), 2차시는 4~6장(타악기·귀로 구별하기·확인)이에요. 학생 답은 각자 기기에 남으므로 둘째 시간에도 같은 기기·같은 브라우저로 들어오게 해 주세요. 수업 모드를 켜면 목차가 숨고 글자가 커지며, 학습지와 정답 풀이가 가려져요. 정답 보기 버튼으로 함께 확인해요.</p>' : '') +
       '<details class="more qr" id="qrBox"' + (TEACHER ? ' open' : '') + '><summary>학생용 QR 코드</summary><div class="qr-body"><div id="qrImg" aria-label="학생용 주소 QR 코드"></div><div><p>휴대폰·태블릿 카메라로 비추면 이 수업이 열려요. 학년·반·번호와 이름을 넣고 시작해요.</p><code>' + esc(SHARE_URL) + '</code></div></div></details>' +
       '<details class="more src"><summary>영상과 자료 출처</summary><ul>' +
       '<li>영상: ' + esc(PV.title || '') + ' — ' + esc(PV.credit || '') + ' (<a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">YouTube</a>)</li>' +
       '<li>악기 사진: ' + Object.keys(photoCredits).map(esc).join(', ') + '. 사진마다 아래에 출처와 이용 조건(공공누리·CC BY-SA)을 적었어요.</li>' +
       '<li>내용: 중학교 음악 교과서 국악기 단원과 <a href="https://www.gugak.go.kr/ency/topic/view/1675" target="_blank" rel="noopener">국립국악원 국악사전</a>을 참고해 정리했어요.</li>' +
-      '<li>그림: 이 수업을 위해 새로 마련했어요(출처·라이선스: <a href="img/CREDITS.md" target="_blank" rel="noopener">img/CREDITS.md</a>).</li>' +
+      '<li>악기 모형과 책가도: 이 수업을 위해 3D로 새로 만들었어요. 실물의 구조를 보고 만들었지만 실물과 조금 다를 수 있어서, 악기마다 실물 사진도 함께 실었어요(재질·그림 출처: <a href="img/CREDITS.md" target="_blank" rel="noopener">img/CREDITS.md</a>).</li>' +
       '<li>더 연습하기: <a href="https://gugak-instrument-quiz.kjw2277.chatgpt.site/" target="_blank" rel="noopener">국악기 퀴즈</a> (20종이에요. 교과서는 나발·나각을 더해 22종이에요.)</li></ul></details>';
   }
   function leftCount() {
@@ -483,7 +516,7 @@
         if (part(idx) !== s) return '';
         return '<li><a href="#' + c.id + '?sheet"><i>' + (idx + 1) + '장</i><b>' + esc(c.title) + '</b><span>' + sheetCount(c) + ' / ' + c.items.length + ' 답함</span></a></li>';
       }).join('') +
-        '<li><a href="' + instTarget + '"><i>✓</i><b>' + (s === 1 ? '관악기·현악기 확인 문제' : '타악기 확인 문제') + '</b><span>' + instDone + ' / ' + instList.length + ' 풂</span></a></li>';
+        '<li><a href="' + instTarget + '"><i>확인</i><b>' + (s === 1 ? '관악기·현악기 확인 문제' : '타악기 확인 문제') + '</b><span>' + instDone + ' / ' + instList.length + ' 풂</span></a></li>';
       return '<section class="sum-group' + (isFuture ? ' is-future' : '') + '">' +
         '<div class="sum-head"><b>' + s + '차시 · ' + esc(SESSIONS[s - 1]) + '</b>' + (isFuture ? '<span class="sum-tag">다음 차시</span>' : '') + '</div>' +
         '<ul class="sum">' + rows + '</ul></section>';
@@ -491,7 +524,7 @@
     var scopeText = targetSession === 1 ? '1차시' : '1~2차시';
     var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? '다시 제출하기' : targetSession + '차시까지 제출하기');
     var showConfirm = submitConfirm === targetSession && left > 0 && !sending;
-    return '<section class="lesson submit-page"><header class="ch-head"><p class="eyebrow">마무리</p><h1>제출하기</h1>' +
+    return '<section class="lesson submit-page"><header class="ch-head"><h1>제출하기</h1>' +
       '<p class="lead">' + scopeText + ' 복습 문항 ' + rvIndices.length + '개를 <b>처음 고른 답</b>으로 채점해요. 악기 확인 문제와 메모, 생각 쓰기도 함께 보내요.</p>' +
       scopeTabs + '</header>' +
       (d ? '<div class="submission-status"><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점</span><small class="score-scope">(' + doneScope + '차시까지)</small><p>' + esc(d.msg || '') + '</p></div>' +
@@ -564,8 +597,8 @@
     if (!prompt) return;
     prompt.innerHTML = '<span class="prompt-msg" id="pagerPromptMsg">이 장 학습지 <b>' + left + '문항</b>이 남았어요</span>' +
       '<span class="prompt-acts">' +
-        '<button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로 ↓</button>' +
-        '<button type="button" class="mini prompt-skip" aria-describedby="pagerPromptMsg">그냥 넘어가기 →</button>' +
+        '<button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로</button>' +
+        '<button type="button" class="mini prompt-skip" aria-describedby="pagerPromptMsg">그냥 넘어가기</button>' +
       '</span>';
     prompt.hidden = false;
     var btn = prompt.querySelector('.prompt-sheet');
@@ -608,7 +641,7 @@
       pgDo.className = 'pg-do is-ready';
       pgDo.dataset.action = 'submit';
       pgDo.dataset.session = String(sess);
-      pgDo.innerHTML = '<span class="pg-long">' + sess + '차시 제출하기 →</span><span class="pg-short">' + sess + '차시 제출 →</span>';
+      pgDo.innerHTML = '<span class="pg-long">' + sess + '차시 제출하기</span><span class="pg-short">' + sess + '차시 제출</span>';
       pgDo.setAttribute('aria-label', sess + '차시 제출하기');
       nx.classList.remove('is-ready');
     } else if (total === 0) {
@@ -637,7 +670,7 @@
       where.hidden = true;
       pgDo.className = 'pg-do is-ready';
       pgDo.dataset.action = 'to-sheet';
-      pgDo.innerHTML = '<span class="pg-long">↓ 이 장 학습지 ' + count + '/' + total + '</span><span class="pg-short">학습지 ' + count + '/' + total + ' ↓</span>';
+      pgDo.innerHTML = '<span class="pg-long">이 장 학습지 ' + count + '/' + total + '</span><span class="pg-short">학습지 ' + count + '/' + total + '</span>';
       pgDo.setAttribute('aria-label', '이 장 학습지 ' + count + '/' + total + ' 풀러 내려가기');
       nx.classList.remove('is-ready');
     }
@@ -663,6 +696,9 @@
     if (!keep) submitConfirm = 0;
     if (!keep && p.ch && p.ch.family && /^i-/.test(sub) && IBY[sub.slice(2)]) curTab[p.ch.id] = sub.slice(2);
     var y = window.scrollY;
+    ST.clear(); if (window.Shelf) window.Shelf.clear();
+    body.setAttribute('data-room', WORD[p.id] ? p.id : p.id === 'start' ? 'shelf' : 'ink');
+    var aligning = !!unsettle; if (aligning) unsettle();
     view.innerHTML = p.id === 'start' ? startHTML() : p.id === 'submit' ? submitHTML() : chapterHTML(p.ch, i - 1);
     navHTML(i);
     var pv = document.getElementById('prev'), nx = document.getElementById('next');
@@ -674,11 +710,11 @@
     nx.querySelector('b').textContent = nextLabel;
     nx.setAttribute('aria-label', nextLabel ? '다음 · ' + nextLabel : '다음');
     document.title = (p.ch ? p.ch.title + ' · ' : '') + '국악기';
-    if (p.id === 'start') drawQR();
-    lastPage = i;
+    if (p.id === 'start') { drawQR(); if (window.Shelf) window.Shelf.mount(view); }
+    lastPage = i; wake();
     observeSheet(i);
     syncPager(i);
-    if (!keep) jump(); else window.scrollTo({ top: y, behavior: 'instant' });
+    if (!keep || aligning) jump(); else snap(function () { window.scrollTo(0, y); });
   }
   function setSheet(on) {
     sheetOn = on; body.classList.toggle('class-sheet', on);
@@ -688,12 +724,13 @@
     if (PAGES[lastPage] && PAGES[lastPage].ch) syncPager(lastPage);
   }
   function jump() {
+    if (unsettle) unsettle();
     var sub = hashParts().sub;
     if (sub === 'sheet') {
       if (classOn && !sheetOn) setSheet(true);
       var s = document.getElementById('sheet');
       if (s) {
-        s.scrollIntoView({ block: 'start', behavior: 'instant' });
+        settle(function () { snap(function () { s.scrollIntoView({ block: 'start' }); }); });
         sheetVisible = true;
         if (lastPage >= 0) syncPager(lastPage);
         return;
@@ -701,16 +738,51 @@
     }
     if (/^i-/.test(sub)) {
       var t = document.getElementById('t-' + sub.slice(2));
-      if (t) { selectTab(t); var tb = t.closest('.tabs'); if (tb) tb.scrollIntoView({ block: 'start' }); return; }
+      if (t) { selectTab(t); settle(function () { toRoom(t); }); return; }
     }
     window.scrollTo(0, 0);
   }
+  // 주소로 바로 들어오면 글꼴·그림이 늦게 와서 윗부분 높이가 바뀌어요. 학생이 손대기 전까지(최대 8초) 자리를 다시 맞춰요
+  var unsettle = null;
+  function settle(go) {
+    if (unsettle) unsettle(); go(); if (typeof ResizeObserver !== 'function') return;
+    var evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'], ro = new ResizeObserver(function () { go(); }), tm;
+    unsettle = function () { ro.disconnect(); clearTimeout(tm); evs.forEach(function (e) { window.removeEventListener(e, unsettle, true); }); unsettle = null; };
+    evs.forEach(function (e) { window.addEventListener(e, unsettle, { capture: true, passive: true }); });
+    Array.prototype.forEach.call(view.querySelectorAll('.ch-head, .tabs'), function (e) { ro.observe(e); }); tm = setTimeout(unsettle, 8000);
+  }
+  function toRoom(t) { var pn = document.getElementById(t.getAttribute('aria-controls')); if (pn) snap(function () { pn.scrollIntoView({ block: 'start' }); }); }
+  // 옆으로 넘치는 진열대에서 고른 악기가 보이게 해요
+  function tabInView(t) { var l = t.parentNode, x = t.offsetLeft - l.offsetLeft; if (x < l.scrollLeft || x + t.offsetWidth > l.scrollLeft + l.clientWidth) l.scrollLeft = x - (l.clientWidth - t.offsetWidth) / 2; }
+  // 지금 보이는 방의 무대만 살려요
+  function wake() {
+    Array.prototype.forEach.call(view.querySelectorAll('[role=tab][aria-selected=true]'), tabInView);
+    var r = view.querySelector('.tp.room:not([hidden])'); if (r) ST.mount(r);
+    Array.prototype.forEach.call(view.querySelectorAll('.fold-stage'), function (f) { var st = ST.mount(f); if (st) st.setVib(true); });
+  }
+  // 부드러운 스크롤 없이 바로 옮겨요(오래된 브라우저도 되는 방식)
+  function snap(f) { var h = document.documentElement; h.style.scrollBehavior = 'auto'; try { f(); } finally { h.style.scrollBehavior = ''; } }
+  // 화면이 이어지듯 넘어가게 해요(지원하지 않는 브라우저나 움직임 줄이기에서는 바로 바꿔요)
+  function morph(from, to, change) {
+    if (!document.startViewTransition || ST.reduce() || document.querySelector('.cr-veil')) { change(); return; }
+    if (morph.el) { morph.el.style.viewTransitionName = ''; morph.el = null; }
+    if (morph.from) morph.from.style.viewTransitionName = '';
+    morph.from = from; if (from) from.style.viewTransitionName = 'cell';
+    var mine = null;
+    var t = document.startViewTransition(function () { if (from) from.style.viewTransitionName = ''; change(); var e = to && to(); if (e && from) { if (morph.el) morph.el.style.viewTransitionName = ''; morph.el = mine = e; e.style.viewTransitionName = 'cell'; } });
+    var end = function () { if (mine) mine.style.viewTransitionName = ''; if (morph.el === mine) morph.el = null; };
+    t.ready.catch(function () {}); t.finished.then(end, end);
+  }
+  function openLook() { return view.querySelector('.tp.room:not([hidden]) .look'); }
+  var fromCell = null;
+  view.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a[href*="?i-"]') : null; fromCell = a ? (a.querySelector('.lit, .thumb') || a) : null; setTimeout(function () { fromCell = null; }, 400); }, true);
   function go(d) { var i = cur() + d; if (i >= 0 && i < PAGES.length) location.hash = PAGES[i].id; }
   window.addEventListener('hashchange', function () {
     closeSide();
     closePagerPrompt();
     if (cur() === lastPage && PAGES[cur()] && PAGES[cur()].ch) { jump(); return; } // 같은 장 안에서 이동할 때는 다시 그리지 않아요(영상·입력 유지)
-    stopVideos(); route(); view.focus({ preventScroll: true });
+    stopVideos();
+    morph(fromCell, openLook, function () { route(); view.focus({ preventScroll: true }); });
   });
 
   function drawQR() {
@@ -760,6 +832,7 @@
       state.checks[id] = Array.prototype.map.call(view.querySelectorAll('input[data-clue="' + id + '"]:checked'), function (x) { return +x.value; });
       save();
       var n = document.getElementById('n-' + id), x = IBY[id]; if (n && x) n.textContent = state.checks[id].length + ' / ' + x.clues.length;
+      var rm = el.closest('.room'), sg = rm && rm._stage; if (sg) { if (el.checked) sg.look('단서' + (+el.value + 1), x.clues[+el.value]); else sg.whole(); }
       return;
     }
     var kind = el.getAttribute && el.getAttribute('data-kind'), key = el.getAttribute && el.getAttribute('data-key'), q = kind && findQ(kind, key);
@@ -797,7 +870,7 @@
     refreshCount();
     if (kind === 'answers') {
       var tab = document.getElementById('t-' + key), x2 = IBY[key];
-      if (tab && x2) { var list = fam(x2.family); tab.innerHTML = tabLabel(x2, list.indexOf(x2)); }
+      if (tab && x2) tab.innerHTML = tabLabel(x2);
     }
   }
   function stopVideos() {
@@ -827,8 +900,8 @@
       var pn = document.getElementById(b.getAttribute('aria-controls')); if (pn) pn.hidden = !on;
     });
     var c = PAGES[cur()].ch; if (c && t.getAttribute('data-id')) curTab[c.id] = t.getAttribute('data-id');
-    stopVideos();
-    if (focus) t.focus();
+    stopVideos(); ST.clear(); wake(); tabInView(t);
+    if (focus) t.focus({ preventScroll: true });
   }
   // 본문 안 링크가 지금 주소와 같으면 hashchange가 없으니 직접 이동해요
   view.addEventListener('click', function (e) {
@@ -837,13 +910,13 @@
   });
   view.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
-    if (t.getAttribute('role') === 'tab') { selectTab(t); return; }
-    if (t.classList.contains('next-md') && t.hasAttribute('data-next')) { var nt = document.getElementById(t.getAttribute('data-next')); if (nt) { selectTab(nt, true); var tb = nt.closest('.tabs'); if (tb) tb.scrollIntoView({ block: 'start' }); } return; }
+    if (t.getAttribute('role') === 'tab') { morph(t.querySelector('.thumb'), openLook, function () { selectTab(t); toRoom(t); }); return; }
+    if (t.classList.contains('next-md') && t.hasAttribute('data-next')) { var nt = document.getElementById(t.getAttribute('data-next')); if (nt) morph(t.querySelector('.thumb'), openLook, function () { selectTab(nt, true); toRoom(nt); }); return; }
     if (t.id === 'btnSheet') { setSheet(!sheetOn); if (sheetOn) { var sh = document.getElementById('sheet'); if (sh) sh.scrollIntoView({ block: 'start' }); } return; }
     if (t.classList.contains('ansBtn')) {
       var top = t.getBoundingClientRect().top; showAns = !showAns; route(true);
       var b2 = view.querySelector(t.closest('#sheet') ? '#sheet .ansBtn' : '.tp:not([hidden]) .ansBtn');
-      if (b2) window.scrollBy({ top: b2.getBoundingClientRect().top - top, behavior: 'instant' });
+      if (b2) { snap(function () { window.scrollBy(0, b2.getBoundingClientRect().top - top); }); b2.focus({ preventScroll: true }); }
       return;
     }
     if (t.classList.contains('vid-play')) {
@@ -859,14 +932,14 @@
         var scr = document.getElementById('lvScreen'), lv = document.getElementById('lv'); if (!scr) return;
         scr.insertBefore(ytFrame(+card.getAttribute('data-start'), +card.getAttribute('data-end'), t.getAttribute('aria-label')), scr.firstChild);
         lv.classList.add('on'); card.classList.add('now'); nowG = g; syncCover();
-        if (lv.getBoundingClientRect().top < 0) lv.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (lv.getBoundingClientRect().top < 0) snap(function () { lv.scrollIntoView({ block: 'start' }); });
         return;
       }
       if (t.hasAttribute('data-wg')) {
         var wid = g.replace(/^w:/, '');
         warmPick[wid] = t.getAttribute('data-wg');
         Array.prototype.forEach.call(card.querySelectorAll('[data-wg]'), function (b) { b.setAttribute('aria-pressed', String(warmPick[wid] === b.getAttribute('data-wg'))); });
-        var wln = card.querySelector('.lname'); if (wln) wln.outerHTML = warmNameHTML(wid);
+        var wln = card.querySelector('.lname'); setName(wln, warmNameHTML(wid));
         if (g === nowG) syncCover();
         return;
       }
@@ -875,7 +948,7 @@
         if (state.lg[g] === v) delete state.lg[g]; else state.lg[g] = v;
         save();
         Array.prototype.forEach.call(card.querySelectorAll('[data-lg]'), function (b) { b.setAttribute('aria-pressed', String(state.lg[g] === b.getAttribute('data-lg'))); });
-        var ln = card.querySelector('.lname'); if (ln) ln.outerHTML = lnameHTML(g);
+        var ln = card.querySelector('.lname'); setName(ln, lnameHTML(g));
         var lo = card.querySelector('.lopen'); if (lo) lo.classList.toggle('is-ready', !!(state.lg[g] && !revealed[g]));
         return;
       }
@@ -883,7 +956,9 @@
         revealed[g] = !revealed[g];
         t.setAttribute('aria-expanded', String(!!revealed[g])); t.textContent = revealed[g] ? '악기 닫기' : '악기 열기';
         t.classList.toggle('is-ready', !!(state.lg[g] && !revealed[g]));
-        var ln2 = card.querySelector('.lname'); if (ln2) ln2.outerHTML = lnameHTML(g);
+        card.classList.toggle('is-open', !!revealed[g]); if (revealed[g]) card.setAttribute('data-room', FAMCH[gInfo(g).family]); else card.removeAttribute('data-room');
+        if (revealed[g]) { var din = card.querySelector('.door-in'); if (din) din.innerHTML = gInfo(g).ids.map(function (id) { return ST.thumb(id); }).join(''); }
+        var ln2 = card.querySelector('.lname'); setName(ln2, lnameHTML(g));
         if (g === nowG) syncCover();
         return;
       }
@@ -909,20 +984,23 @@
   });
   document.addEventListener('classroom:away', stopVideos);
   // 그림 파일이 없거나 못 불러오면 그 칸만 숨겨요(error는 거품이 없어 캡처 단계로 받아요)
-  view.addEventListener('error', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('art-img') && t.parentNode) t.parentNode.hidden = true; }, true);
+  // 그림을 못 받으면 깨진 표시 대신 실물 사진을 보여 주거나 자리를 비워요
+  view.addEventListener('error', function (e) {
+    var t = e.target, c = t && t.classList; if (!c) return;
+    if (c.contains('art-img') && t.parentNode) t.parentNode.hidden = true;
+    else if (c.contains('thumb')) t.style.visibility = 'hidden';
+    else if (c.contains('st-hero')) { var rm = t.closest('.tp'), ph = rm && rm.querySelector('.real img'); if (ph && t.getAttribute('src') !== ph.getAttribute('src')) t.src = ph.getAttribute('src'); else t.style.visibility = 'hidden'; }
+  }, true);
 
   /* ---------- 틀: 목차·수업 모드·글자 크기 ---------- */
   var side = document.getElementById('side'), burger = document.getElementById('burger'), scrim = document.getElementById('scrim');
-  var mq = window.matchMedia('(max-width: 820px)');
   function syncSide() {
-    var hidden = (mq.matches || classOn) ? !body.classList.contains('side-open') : body.classList.contains('side-closed');
+    var hidden = !body.classList.contains('side-open');
     side.inert = hidden; if (hidden) side.setAttribute('aria-hidden', 'true'); else side.removeAttribute('aria-hidden');
     burger.setAttribute('aria-expanded', String(!hidden));
   }
   function closeSide() { body.classList.remove('side-open'); scrim.hidden = true; syncSide(); }
-  if (mq.addEventListener) mq.addEventListener('change', syncSide); else if (mq.addListener) mq.addListener(syncSide);
   burger.addEventListener('click', function () {
-    if (!mq.matches && !classOn && body.classList.contains('side-closed')) { body.classList.remove('side-closed'); syncSide(); return; }
     var on = !body.classList.contains('side-open');
     body.classList.toggle('side-open', on); scrim.hidden = !on; syncSide();
     if (on) { var a = side.querySelector('a.on') || side.querySelector('a'); if (a) a.focus(); }
@@ -947,7 +1025,7 @@
     classOn = on;
     closeSide();
     closePagerPrompt();
-    body.classList.toggle('class-mode', on); body.classList.toggle('side-closed', on);
+    body.classList.toggle('class-mode', on);
     if (!on && sheetOn) setSheet(false);
     showAns = false; // 수업 모드를 켜고 끌 때마다 정답 표시를 처음 상태로 돌려요
     btnClass.textContent = on ? '수업 모드 끄기' : '수업 모드 켜기'; btnClass.setAttribute('aria-pressed', String(on));
