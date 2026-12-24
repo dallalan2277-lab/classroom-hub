@@ -3,27 +3,34 @@ const VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 q; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 ca; layout(location=4) in vec4 cb; layout(location=5) in vec4 m;
 uniform mat4 VP; uniform vec2 R; uniform float T,PX,CAP,QD; uniform vec3 eye; uniform vec4 SH; uniform vec3 LD;
-out vec4 c; out vec4 k; out float dist; out float ln; out vec3 wp;
+uniform vec2 fog; out vec4 c; out vec4 k; out float fg; out vec3 wp; float haze(vec3 p){ return 1.-exp(-max(0.,length(p-eye)-fog.x)*fog.y); }
 vec3 at(float t){ vec3 p=mix(a.xyz,b.xyz,t); float s=4.*t*(1.-t); p.y-=m.x*s; if(m.y!=0.){ vec3 d=normalize(b.xyz-a.xyz+vec3(1e-5)); vec3 n=normalize(cross(d,vec3(.31,.2,.93))); p+=n*m.y*exp(-max(0.,T-m.w)*2.6)*sin(3.14159*t)*sin((T-m.w)*m.z); } if(SH.x>.5){ p+=LD*((SH.y-p.z)/LD.z); } return p; }
-void main(){ float t=q.x; if(QD>.5){ vec3 p=mix(a.xyz,b.xyz,t); if(q.y>0.) p+=mix(vec3(a.w,m.x,m.z),vec3(b.w,m.y,m.w),t); if(SH.x>.5) p+=LD*((SH.y-p.z)/LD.z); gl_Position=VP*vec4(p,1.); k=vec4(0.,9.,0.,0.); ln=t; wp=p; c=mix(ca,cb,t); dist=length(p-eye); if(gl_Position.w<.03) gl_Position=vec4(2.,2.,2.,1.); return; }
-  vec3 p=at(t); vec4 A=VP*vec4(p,1.),B=VP*vec4(at(t+.02),1.),C=VP*vec4(at(t-.02),1.);
+void main(){ float t=q.x; if(QD>.5){ vec3 p=mix(a.xyz,b.xyz,t); if(q.y>0.) p+=mix(vec3(a.w,m.x,m.z),vec3(b.w,m.y,m.w),t); if(SH.x>.5) p+=LD*((SH.y-p.z)/LD.z); gl_Position=VP*vec4(p,1.); k=vec4(0.,9.,0.,0.); wp=p; c=mix(ca,cb,t); fg=haze(p); if(gl_Position.w<.03) gl_Position=vec4(2.,2.,2.,1.); return; }
+  // 곧은 실은 두 끝만 셈해요. 처지거나 떨리는 실만 앞뒤 자리로 방향을 잡아요
+  bool st=m.x==0.&&m.y==0.; vec4 E0,E1,A,B,C; vec3 p; if(st||CAP>.5){ E0=VP*vec4(at(0.),1.); E1=VP*vec4(at(1.),1.); }
+  if(st){ p=mix(a.xyz,b.xyz,t); if(SH.x>.5) p+=LD*((SH.y-p.z)/LD.z); A=mix(E0,E1,t); B=E1; C=E0; } else { p=at(t); A=VP*vec4(p,1.); B=VP*vec4(at(t+.02),1.); C=VP*vec4(at(t-.02),1.); }
   vec2 d=(B.xy/max(B.w,.01)-C.xy/max(C.w,.01))*R; float dl=length(d); d=dl>1e-5?d/dl:vec2(1.,0.); vec2 n=vec2(-d.y,d.x);
   float W=mix(a.w,b.w,t)*(SH.x>.5?SH.z:1.),px=W*PX/max(A.w,.02),vis=max(px,1.05),w=vis*.5+.75,al=clamp(px/vis,0.,1.);
   float ext=CAP*w*(q.x>.5?1.:-1.); gl_Position=A; gl_Position.xy+=(n*q.y*w+d*ext)*2./R*A.w;
-  float L=0.; if(CAP>.5){ vec4 E0=VP*vec4(at(0.),1.),E1=VP*vec4(at(1.),1.); L=length((E1.xy/max(E1.w,.01)-E0.xy/max(E0.w,.01))*R)*.5; }
-  k=vec4(q.y*w,vis*.5,q.x>.5?L+ext:ext,L); ln=t; wp=p; c=mix(ca,cb,t); c.a*=al; dist=length(p-eye); if(A.w<.03) gl_Position=vec4(2.,2.,2.,1.); }`;
+  float L=0.; if(CAP>.5){ L=length((E1.xy/max(E1.w,.01)-E0.xy/max(E0.w,.01))*R)*.5; }
+  k=vec4(q.y*w,vis*.5,q.x>.5?L+ext:ext,L); wp=p; c=mix(ca,cb,t); c.a*=al; fg=haze(p); if(A.w<.03) gl_Position=vec4(2.,2.,2.,1.); }`;
 // 이음매가 둥글게: 끝점 바깥은 원으로 깎아요
 const FS = `#version 300 es
-precision highp float; in vec4 c; in vec4 k; in float dist,ln; in vec3 wp; uniform vec3 bg; uniform vec2 fog; uniform float sheen,TW; uniform vec4 SC; out vec4 o;
+precision highp float; in vec4 c; in vec4 k; in float fg; in vec3 wp; uniform vec3 bg; uniform float sheen,TW; uniform vec4 SC; out vec4 o;
 void main(){ float r=k.y,v=k.x,h=max(0.,max(-k.z,k.z-k.w))*step(1e-4,k.w),D=length(vec2(v,h)),aa=1.-smoothstep(r-.75,r+.75,D); if(SC.a>0.){ float e=1.-smoothstep(0.,r+.75,D); float A=SC.a*c.a*e*e; o=vec4(SC.rgb*A,A); return; }
-  float x=clamp(v/max(r,.5),-1.,1.),nz=sqrt(1.-x*x),big=smoothstep(1.2,3.,r)*sheen; float l=mix(1.,.5+.55*nz+.28*pow(max(0.,1.-abs(x+.38)),5.),big);
+  // 천의 바탕은 면적이 가장 넓으니 셈을 여기서 끝내요
+  float l=1.; if(sheen>.5&&r>1.2){ float x=clamp(v/max(r,.5),-1.,1.),nz=sqrt(1.-x*x),big=smoothstep(1.2,3.,r),g=max(0.,1.-abs(x+.38)),g2=g*g; l=mix(1.,.5+.55*nz+.28*g2*g2*g,big);
   // 굵은 실은 두 가닥을 꼰 무명실로: 꼬임이 실을 따라 함께 흘러요(TW)
-  float tw=.5+.5*sin((wp.x+TW+wp.y*.8+wp.z*.5)*56.+x*1.9); l*=mix(1.,(smoothstep(0.,.55,tw)*.36+.68)*1.06,smoothstep(2.,4.5,r)*sheen);
-  float f=1.-exp(-max(0.,dist-fog.x)*fog.y); vec3 q=mix(c.rgb*l,bg,f); float A=c.a*aa*(1.-f*.55); o=vec4(q*A,A); }`;
+  if(r>2.){ float tw=.5+.5*sin((wp.x+TW+wp.y*.8+wp.z*.5)*56.+x*1.9); l*=mix(1.,(smoothstep(0.,.55,tw)*.36+.68)*1.06,smoothstep(2.,4.5,r)); } }
+  vec3 q=mix(c.rgb*l,bg,fg); float A=c.a*aa*(1.-fg*.55); o=vec4(q*A,A); }`;
 
 export const hex = (h, a = 1) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a];
 export const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 export const al = (c, a) => [c[0], c[1], c[2], a];
+
+// 가벼운 화면: 느린 기기에서 그림자와 선명도를 줄이고 천을 조금 성기게 짜요(활동은 그대로)
+// bare: 그래도 느린 기기에서 그림자를 아주 끄기
+export const FX = { lite: false, bare: false };
 
 export class Batch {
   constructor(max, seg = 1, cap = 0) { this.max = max; this.seg = seg; this.cap = cap; this.f = new Float32Array(max * 20); this.n = 0; this.dirty = true; }
@@ -39,10 +46,13 @@ export class Cloth extends Batch {
 }
 
 export class Loom {
-  constructor(cv, { lite = false } = {}) {
-    this.cv = cv; this.lite = lite; this.q = lite ? 1.25 : 2; this.VA = new Map(); this.st = null; let gl = null; if (!/[?&]2d\b/.test(location.search)) try { gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { /* 2D로 */ }
+  constructor(cv) {
+    this.cv = cv; this.q = this.lite ? 1.25 : 2; this.VA = new Map(); this.st = null; let gl = null; if (!/[?&]2d\b/.test(location.search)) try { gl = cv.getContext('webgl2', { antialias: !this.lite && !/[?&]aa0/.test(location.search), alpha: false, powerPreference: 'high-performance' }); } catch (e) { /* 2D로 */ }
     this.gl = gl; if (!gl) { this.g2 = cv.getContext('2d'); return; } this.init(); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); cv.addEventListener('webglcontextrestored', () => { this.VA = new Map(); this.init(); this.lost = false; this.onrestore && this.onrestore(); });
   }
+  get lite() { return FX.lite; }
+  // 그림 장치 이름으로 아주 느린 기기를 미리 알아봐요
+  get chip() { const gl = this.gl; if (!gl) return ''; try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { return ''; } }
   init() {
     const gl = this.gl, sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; };
     const P = this.P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(P)); this.u = {}; for (const n of ['VP', 'R', 'T', 'PX', 'CAP', 'eye', 'bg', 'fog', 'sheen', 'SH', 'LD', 'SC', 'TW', 'QD']) this.u[n] = gl.getUniformLocation(P, n);

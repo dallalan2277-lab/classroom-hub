@@ -1,23 +1,18 @@
 // 2장 내려앉는 바닥 (퍼셀 디도의 탄식): 버티면 베이스가 집에 와요. 숫자만 보고 채우고, 돌아오는 자리를 느껴요
-import { Weave, Hang, line } from '../scenes.js';
+import { Weave, line } from '../scenes.js';
 import { DIDO } from '../data/score.js';
-import { hold, load, quiet, play, events, near, dist, Hum } from '../act.js';
-import { cl, nm, $$ } from '../ui.js';
+import { hold, load, quiet, play, Hum } from '../act.js';
+import { cl, $$ } from '../ui.js';
 import { term } from '../words.js';
 import { PAL } from '../pal.js';
 import { perform } from '../perform.js';
 import { unveil } from './air.js';
 import { SIGH } from '../submit.js';
-// 녹음마다 다른 크기를 귀로 고르게(48 도, 52 미는 키우고 53 파는 줄임)
-const even = (m) => ({ 48: 1.35, 52: 1.25, 53: .75 }[m] || 1);
+import fill, { even } from './fill.js';
 
 const pal = PAL.dido, HI = 74, DOWN = [55, 54, 53, 52, 51, 50], G = DIDO.v[4];
 const weave = (o) => new Weave({ col: pal.col, sx: 1.02, span: 12, y0: 62, ky: .118, wave: .55, ...o });
 const VIEW = { h: 4.1, y: .05, right: 1.6, yaw: .08, pitch: .04 };
-// 저음 위에 채우는 화음: [박, 베이스, 숫자, 채울 수 있는 음들]. 현악 성부의 화음에서 뽑았어요
-export const FILL = [[0, 55, '', [58, 62, 67, 70, 74]], [2, 54, '6', [57, 62, 66, 69, 74]], [6, 53, '6', [57, 62, 65, 69, 74]], [8, 52, '6', [55, 60, 64, 67, 72]], [12, 51, '6', [55, 60, 63, 67, 72]], [14, 50, '♯', [57, 62, 66, 69, 74]], [18, 46, '6', [55, 58, 62, 67, 70]], [20, 48, '6 5', [57, 60, 63, 67, 69]], [22, 50, '♯', [57, 62, 66, 69, 74]], [26, 43, '', [55, 58, 62, 67, 70]]];
-// 둘째 바퀴부터 섞는 실: 사단조 음계의 음 가운데 숫자에 없는 것, 이웃한 실과 너무 붙지 않는 것
-const SCALE = [55, 57, 58, 60, 62, 63, 65, 67, 69, 70, 72, 74], odd = (c) => { const ok = new Set(c[3].map((m) => dist(c[1], m))), L = SCALE.filter((m) => !ok.has(dist(c[1], m)) && c[3].every((p) => Math.abs(p - m) >= 2)); return L.length > 2 ? [L[0], L[L.length - 1]] : L; };
 
 export default { id: 'dido', no: 2, lesson: 1, name: '내려앉는 바닥', work: '퍼셀 디도의 탄식', pal, steps: [
   { name: '버티기', memo: ['5분, 태블릿에서 각자, 점수 있음', '언제 가장 팽팽했나요? 누가 와서 풀어 주었나요?', '마지막 바로 앞에서 가장 팽팽하고, 베이스가 레에 닿는 순간 풀려요.', '칠판에서 다 같이 듣고 “풀렸다” 싶을 때 손을 내려요.', '1장과 거꾸로예요. 1장은 못 견딜 때 놓고, 여기는 편안해질 때까지 버텨요. 풀린 뒤 세 박 안에 놓아야 맞은 것으로 남아요. 반음은 “건반에서 바로 옆 음”이라고만 말해도 돼요.'], run(A, S) {
@@ -33,19 +28,7 @@ export default { id: 'dido', no: 2, lesson: 1, name: '내려앉는 바닥', work
     const reveal = () => { A.play(); A.where(''); A.tick = () => {}; W.run = false; unveil(A, S, W, DOWN, HI, { sec: 5, view: VIEW, peak: 4 });
       A.say(`<h2>나는 움직이지 않았는데 <br>베이스가 와서 풀어 주었어요.</h2><p>솔에서 레까지 <b>반음씩</b> 내려앉는 베이스예요. 바로크 시대에는 이런 베이스로 <b>탄식</b>, 곧 깊은 슬픔의 한숨을 나타내곤 했어요.</p>${term(['불협화음과 해결', '바로 앞 미♭에서 부딪히고 레에서 풀렸어요.'])}`); A.main('다음', () => A.next()); A.skip('다시 버티기', () => A.go(A.ch, A.st)); };
   } },
-  { name: '사이 채우기', keys: '키보드에서는 스페이스로 모두 쓸고, 숫자 1에서 8까지로 하나씩 울려요.', memo: ['5분, 태블릿에서 각자', '숫자가 6일 때는 어느 실을 골랐나요? 숫자가 없으면요?', '6이면 3과 6, 숫자가 없으면 3과 5예요. 같은 숫자인데 친구와 다르게 들려도 둘 다 맞아요.', '첫 바퀴만 쓸어 보고 넘어가요.', '노래와 현악기는 자기 악보가 따로 있었어요. 둘째 바퀴부터는 맞지 않는 실이 두 줄 섞여요.'], run(A, S) {
-    const seg = (b) => { const u = ((b % 30) + 30) % 30; let c = FILL[0]; for (const f of FILL) if (f[0] <= u + 1e-6) c = f; return c; }, g = G.slice(0, 11).map((x) => x.slice()), bl = line([0, 30, 60].flatMap((k) => g.map(([a, d, m]) => [a + k, d, m])), .3, .3);
-    const W = A.scene = new Hang({ col: pal.col, sx: .98, bassAt: (t) => bl(t < 30 ? t : 30 + (t % 30)) }); let last = null, cur = null, n = 0, got = 0, fresh = false, two = false, going = false; A.wide(W, { h: 4.6, y: 0, right: 3.1, yaw: .06, pitch: .04 }); W.pegs = FILL[0][3];
-    A.say(`<h2>쳄발로 연주자의 악보에는 <br>베이스와 숫자뿐이에요.</h2><p>쳄발로(하프시코드)는 줄을 뜯어 소리 내는 건반 악기예요. 노래가 나오기 전, 그 연주자는 베이스 위를 그 자리에서 채웠어요. 숫자는 베이스에서 몇 번째 음을 함께 칠지 알려 줘요. 여기 숫자는 퍼셀의 화음을 보고 우리가 적었어요.</p><p>벽에 걸린 실들을 <b>쓸어 보세요</b>. 천천히 쓸면 하나씩, 빠르게 쓸면 한꺼번에 울려요.</p>`);
-    const pluck = (m, v) => { if (!S.ready('hf')) return; const bad = two && !seg(W.T)[3].includes(m); S.play('hf', m, { v, bus: 'up', dur: 2.4 }); W.pluck(m, bad); n++; if (!two) return; if (bad) { fresh = false; { const d = dist(cur[1], m); A.where(`${d}${[2, 4, 5].includes(d) ? '는' : '은'} 숫자에 없어요. 부딪혀요.`); }; } else if (fresh) { const d = dist(cur[1], m); if (d === 8 || d === 1) { if (got < 4) A.where('8은 언제나 어울려요. 이번에는 숫자가 알려 주는 음을 찾아보세요.'); return; } fresh = false; got++; A.where(got < 4 ? `맞게 채웠어요. ${got} / 4` : '숫자만 보고 채웠어요.'); if (got === 4) A.main('다음', () => A.next()); } };
-    const pegs = () => { const X = two ? [...cur[3], ...odd(cur)].sort((a, b) => a - b) : cur[3]; W.pegs = X; A.unmark(/^p/); if (two) X.forEach((m) => A.mark('p' + m, dist(cur[1], m), { cls: 'nt pg', at: () => [W.peg[1] + .3, W.Y(m), .3] })); };
-    const second = () => { two = true; A.say(`<h2>이제 숫자를 보고 <br>맞는 실만 골라요.</h2><p>숫자가 없으면 <b>3과 5</b>, 6이면 <b>3과 6</b>, 6 5면 <b>3과 5와 6</b>을 함께 쳐요. 8은 언제나 괜찮아서 세지 않아요. ♯은 3을 반음 올리라는 표시예요.</p><p>숫자에 없는 실이 두 줄 섞였어요. 숫자가 바뀔 때마다 맞는 실을 먼저 울려 보세요.</p>`); A.main('네 번 맞게 채워 보세요', () => {}, false); };
-    const go = () => { if (going) return; going = true; quiet(load(A, 'hf', 'o8').then(() => { W.hung.length = 0; W.going = true; W.T = two ? 30 : 0; cur = null; play(A, { bpm: 62, loop: [0, 30], events: events([{ n: g, id: ['hf', 'o8'], v: [.62, .3], bus: 'low', dyn: (b, m) => even(m) }]) }).start(two ? 30 : 0, .5); if (got < 4) A.main(two ? '네 번 맞게 채워 보세요' : '실을 쓸어 보세요', () => {}, false); }, (e) => { going = false; throw e; })); }; A.main('베이스 시작', go); const on = () => A.seq && A.seq.run;
-    A.ptr = { down: (p) => { if (!on()) { go(); return; } last = W.pitch(A.cam.hit(p.u, p.v, .3)[1]); const m = near(W.pegs, last); if (Math.abs(m - last) < 1.8) pluck(m, .6); }, move: (p) => { const y = W.pitch(A.cam.hit(p.u, p.v, .3)[1]); if (last == null) { last = y; return; } const L = W.pegs.filter((m) => m > Math.min(last, y) && m <= Math.max(last, y)); (y > last ? L : L.reverse()).forEach((m, i) => A.later(i * 14, () => pluck(m, .5 + .1 * Math.min(3, Math.abs(y - last)) / 3))); last = y; }, up: () => { last = null; }, cancel: () => { last = null; } };
-    // 키보드: 첫 바퀴는 1~5와 스페이스로 쓸기, 둘째 바퀴부터는 숫자가 곧 '몇 번째 음'
-    A.keyFn = (k) => { if (k.length === 1 && k >= '1' && k <= '8') { const m = two ? W.pegs.find((x) => dist(cur[1], x) === +k) : W.pegs[+k - 1]; if (m != null && on()) pluck(m, .6); return false; } if (k === ' ') { if (!on()) go(); else if (!two) W.pegs.forEach((m, j) => A.later(j * 55, () => pluck(m, .58))); return false; } }; A.oncut = () => { going = false; if (got < 4) A.main('베이스 시작', go); };
-    A.tick = () => { if (!on()) return; W.T = Math.max(two ? 30 : 0, A.seq.raw); if (W.T >= 30 && !two && n > 2) { second(); cur = null; } const c = seg(W.T); if (c !== cur) { cur = c; fresh = true; pegs(); A.mark('fig', c[2] || '없음', { cls: 'n2' + (c[2] ? '' : ' dim'), at: () => [1.1, W.Y(c[1]) - .02, .3] }); } }; if (A.T) A.skip('건너뛰기', () => A.next());
-  } },
+  ...fill,
   { name: '돌아오는 자리', memo: ['5분, 태블릿에서 각자, 점수 있음', '노래 문장은 베이스가 끝날 때 같이 끝났나요?', '노래는 이음매를 넘어 이어질 때가 많아요. 그래서 같은 베이스가 되풀이되는 줄 모르고 듣게 돼요.', '첫 번째 돌아오는 자리(노래 시작 20초쯤)까지만 듣고 그림을 봐요.', '첫 번째는 화면이 알려 줘요. 채점은 두 번째와 세 번째 자리만 해요. 두 번 다 앞뒤 몇 박 안에 누르고 헛누름이 세 번 이하면 맞은 것으로 남아요. 두 번째(no trouble)는 노래와 베이스가 함께 시작해서 알아채기 쉬워요.'], run(A) {
     const v = DIDO.v.map((x, i) => line(x, i === 4 ? .5 : .3, .3)), f = (t) => [v[4](t), v[0](t)], taps = [], from = 0, end = 116, seams = [60, 90]; let done = false, told = false; const show = () => { A.scene = new Hum(A, pal.col, { y: -.2 }); A.view({ w: 8, h: 4.4 }); }; show();
     A.say(`<h2>베이스는 처음으로 돌아가요. <br>언제일까요?</h2><p>같은 베이스가 다섯 마디마다 되풀이돼요. 첫 번째 돌아오는 자리는 화면이 알려 줘요. <b>그다음 두 번</b>은 스스로 찾아 누르세요. 아무 때나 누르면 헛누름이 돼요. 한 번 끝까지 들은 결과가 점수로 남아요.</p><p>퍼셀의 오페라에서, 사랑하는 사람이 떠난 뒤 여왕 디도가 벨린다에게 부르는 마지막 노래예요. <br>“내가 땅에 묻힐 때, 나의 잘못이 그대를 괴롭히지 않기를.”</p>`);

@@ -14,7 +14,7 @@ export const ITEMS = [
   [['ans', '두 번째 목소리의 높이', (a) => ['더 낮게', '같은 높이', '더 높게'][a], '더 낮게'], ['catch', '푸가 주제 붙잡기', (a, x) => `네 번 중 ${a}번${x ? `, 헛누름 ${x}번` : ''}`, '세 번 이상, 헛누름 두 번 이하'], ['tutti', '혼자와 모두 가려듣기', (a) => `${a}%`, '80% 이상'], ['un1', '처음 듣는 곡 1 (파사칼리아)', (a) => FORM[a], FORM[0]], ['un2', '처음 듣는 곡 2 (푸가의 기법)', (a) => FORM[a], FORM[2]], ['un3', '처음 듣는 곡 3 (조화의 영감)', (a) => FORM[a], FORM[3]]]
 ];
 // 채점하는 것이 있는 자리: [장, 단계]
-const AT = { home: ['dido', 0], seam: ['dido', 2], who1: ['c1', 0], who2: ['c1', 0], who3: ['c1', 0], ring: ['canon', 0], bell: ['canon', 1], nofit: ['canon', 2], why: ['mine', 1], ans: ['fugue', 0], catch: ['fugue', 1], tutti: ['spring', 1], un1: ['unknown', 1], un2: ['unknown', 1], un3: ['unknown', 1] };
+const AT = { home: ['dido', 0], seam: ['dido', 3], who1: ['c1', 0], who2: ['c1', 0], who3: ['c1', 0], ring: ['canon', 0], bell: ['canon', 1], nofit: ['canon', 2], why: ['mine', 1], ans: ['fugue', 0], catch: ['fugue', 1], tutti: ['spring', 1], un1: ['unknown', 1], un2: ['unknown', 1], un3: ['unknown', 1] };
 const uniq = (L) => L.filter((x, i) => L.findIndex((y) => y.join() === x.join()) === i);
 export const todo = (A, n) => uniq(ITEMS.slice(0, n).flat().filter(([id]) => !E(A, id)).map(([id]) => AT[id]));
 // 차례에 적을 말: 채점하는 단계를 다 했는지

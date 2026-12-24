@@ -21,9 +21,9 @@ export const nope = (b) => { if (b.classList.contains('no')) return; b.classList
 // 듣기 전에는 고를 수 없게 잠갔다가 푸는 보기
 export const lock = (p, on) => $$('.opt[data-i]', p).forEach((b) => { b.disabled = on; });
 // 고르기: 처음 고른 답이 기록에 남고, 맞을 때까지 다시 고를 수 있어요
-export function ask(A, id, q, opts, ans, done, { why = {}, mixed } = {}) {
+export function ask(A, id, q, opts, ans, done, { why = {}, mixed, out } = {}) {
   const o = opts.map((x, i) => i), p = A.play(`${q ? `<p>${q}</p>` : ''}<div class="row" role="group" aria-label="${esc((q || '고르기').replace(/<[^>]*>/g, ''))}">${(mixed ? shuffle(o) : o).map((i) => `<button type="button" class="opt" data-i="${i}">${opts[i]}</button>`).join('')}</div>`);
-  $$('.opt', p).forEach((b) => { b.onclick = () => { if (b.classList.contains('no')) return; const i = +b.dataset.i, ok = i === ans; if (id) A.ear(id, ok, i); if (!ok) { nope(b); A.tell(`아니에요. ${why[i] || '다시 들어 보세요.'}`); A.where(why[i] || '한 번 더 들어 보고 골라 보세요.', false); return; } $$('.opt', p).forEach((x) => { x.disabled = true; }); b.classList.add('ok'); A.where(''); done && done(i); }; }); return p;
+  $$('.opt', p).forEach((b) => { b.onclick = () => { if (b.classList.contains('no')) return; const i = +b.dataset.i, ok = i === ans; if (id) A.ear(id, ok, i); if (!ok) { nope(b); if (out) { out(`아니에요. ${why[i]}`); return; } A.tell(`아니에요. ${why[i] || '다시 들어 보세요.'}`); A.where(why[i] || '한 번 더 들어 보고 골라 보세요.', false); return; } $$('.opt', p).forEach((x) => { x.disabled = true; }); b.classList.add('ok'); A.where(''); done && done(i); }; }); return p;
 }
 export const D7 = [38, 40, 42, 43, 45, 47, 49, 50, 52, 54, 55, 57, 59, 61, 62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79, 81];
 export const near = (L, p) => L.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a));

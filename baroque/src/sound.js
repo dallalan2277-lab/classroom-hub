@@ -18,13 +18,15 @@ export class Sound extends EventTarget {
       const lim = C.createDynamicsCompressor(); lim.threshold.value = -4; lim.ratio.value = 12; lim.attack.value = .004; lim.release.value = .16; lim.knee.value = 5;
       this.out = C.createGain(); this.out.gain.value = this.muted ? 0 : this.vol; this.out.connect(lim); lim.connect(C.destination);
       this.dry = C.createGain(); this.dry.connect(this.out); this.wet = C.createGain(); this.wet.gain.value = .5;
-      const cv = C.createConvolver(); cv.normalize = false; cv.buffer = hall(C, this.lite ? 1.2 : 2.4); this.wet.connect(cv); cv.connect(this.out);
+      const cv = this.cv = C.createConvolver(); cv.normalize = false; cv.buffer = hall(C, this.wide = this.lite ? 1.2 : 2.4); this.wet.connect(cv); cv.connect(this.out);
       this.an = C.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0; this.out.connect(this.an); this.ad = new Float32Array(1024);
       if (!navigator.audioSession && /iP(ad|hone|od)|Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1) { const a = this.keep = new Audio(silent()); a.loop = true; a.play().catch(() => {}); }
     }
     if (this.ctx.state !== 'running') { try { if (this.keep) this.keep.play().catch(() => {}); await Promise.race([this.ctx.resume(), new Promise((r) => setTimeout(r, 900))]); } catch (e) { /* 다시 누르면 켜져요 */ } }
     return this.on;
   }
+  // 가벼운 화면: 울림을 짧게 하고, 이 장에서 안 쓰는 소리는 기억에서 비워요(다시 필요하면 load가 받아 와요). 장을 옮겨 조용할 때 불러요
+  trim() { const w = this.lite ? 1.2 : 2.4; if (this.cv && this.wide !== w) this.cv.buffer = hall(this.ctx, this.wide = w); if (!this.lite) return; const L = Object.keys(this.banks).filter((k) => this.banks[k].v).sort((a, b) => (this.banks[b].at || 0) - (this.banks[a].at || 0)); for (const k of L.slice(3)) delete this.banks[k]; }
   mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : this.vol, this.now, .03); }
   // 전체 크기 0~1(진짜 연주가 화면을 숨쉬게 할 때)
   level() { if (!this.on) return 0; this.an.getFloatTimeDomainData(this.ad); let s = 0; for (let i = 0; i < 1024; i += 2) s += this.ad[i] * this.ad[i]; return Math.min(1, Math.sqrt(s / 512) * 4.5); }
@@ -53,12 +55,12 @@ export class Sound extends EventTarget {
   }
   // 음 하나. dur가 없으면 stop()할 때까지. 돌려주는 것: { stop(t), glide(midi,t,sec), gain(v,sec) }
   play(id, midi, { t = 0, dur = 0, v = .8, bus = 'main', cents = 0, soft = 0 } = {}) {
-    const K = this.banks[id] && this.banks[id].v; if (!K || !this.on) return null; const C = this.ctx, at = Math.max(t, C.currentTime + .003), L = K.j.n; let e = L[0]; for (const q of L) if (Math.abs(q.m - midi) < Math.abs(e.m - midi)) e = q; v *= (e.g || 1) * (bus === 'low' && Math.round(midi) === 51 ? 1.6 : 1) * (bus === 'low' ? (K.j.k === 'pipe' ? 1.12 : .62) : 1); // 낮은 자리에서는 뜯는 소리가 멜로디보다 먼저 들리지 않게
+    const K = this.banks[id] && this.banks[id].v; if (!K || !this.on) return null; const C = this.ctx; this.banks[id].at = C.currentTime; const at = Math.max(t, C.currentTime + .003), L = K.j.n; let e = L[0]; for (const q of L) if (Math.abs(q.m - midi) < Math.abs(e.m - midi)) e = q; v *= (e.g || 1) * (bus === 'low' && Math.round(midi) === 51 ? 1.6 : 1) * (bus === 'low' ? (K.j.k === 'pipe' ? 1.12 : .62) : 1); // 낮은 자리에서는 뜯는 소리가 멜로디보다 먼저 들리지 않게
     if (this.live.size > (this.lite ? 28 : 56)) { let o = null; for (const n of this.live) if (!o || (n.z || 1e9) < (o.z || 1e9)) o = n; o && o.stop(0, true); } // 가장 먼저 끝날 음부터 비워요
     const s = C.createBufferSource(), g = C.createGain(), pipe = K.j.k === 'pipe', B = this.bus(bus), rate = (m) => Math.pow(2, (m - e.m + (cents + this.cents) / 100) / 12), st = e.s + K.off; s.buffer = K.b; s.playbackRate.value = rate(midi);
     g.gain.value = 0; g.gain.setValueAtTime(soft ? 0 : v, at); if (soft) g.gain.linearRampToValueAtTime(v, at + soft); s.connect(g); g.connect(B.i);
     if (pipe) { s.loop = true; s.loopStart = st + e.a; s.loopEnd = st + e.b; s.start(at, st); } else s.start(at, st, e.d);
-    const n = { at, midi, id, dead: false,
+    const n = { at, midi, id, v, dead: false,
       // now: 이미 끝날 때가 정해진 음도 지금 끊어요(자리 비움·장 넘김). 아직 안 난 음은 아예 안 나게 해요
       stop: (x, now) => { if (n.dead && !now) return; const had = n.dead; n.dead = true; if (now && had && n.z <= C.currentTime) return; n.o && n.o(); if (now && at > C.currentTime) { g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, C.currentTime); try { s.stop(); } catch (_) { /* */ } this.live.delete(n); return; } const z = n.z = Math.max(x || 0, C.currentTime + .002, at + .02), tau = pipe ? .018 : .035; g.gain.cancelScheduledValues(z); g.gain.setTargetAtTime(0, z, tau); try { s.stop(z + tau * 8); } catch (_) { /* 이미 끝남 */ } n.o = this.off(K, e, n.midi, z, v, B, rate); },
       glide: (m, x = 0, sec = .06) => { n.midi = m; s.playbackRate.setTargetAtTime(rate(m), Math.max(x, C.currentTime), sec / 3); },
