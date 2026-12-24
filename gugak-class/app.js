@@ -34,6 +34,8 @@
     '13': '망치로 친 종의 몸체가 떨려요.', '14': '망치로 친 돌의 몸체가 떨려요.', '15': '채로 친 작은 징의 몸체가 떨려요.', '16': '서로 부딪친 나무판이 떨려요.', '17': '방망이로 친 나무 상자가 떨려요.', '18': '채로 치고 긁은 나무 몸체가 떨려요.', '19': '채로 두드린 흙 몸체가 떨려요.', '20': '두드린 양쪽 가죽이 떨려요.'
   };
   var CMP = { '01': '02', '02': '01', '03': '04', '04': '01', '05': '02', '06': '19', '07': '03', '08': '10', '09': '10', '10': '09', '11': '08', '12': '13', '13': '14', '14': '13', '15': '13', '16': '17', '17': '18', '18': '17', '19': '06', '20': '16', '21': '07', '22': '21' };
+  // 전체 모양·개수·양쪽·자세를 보라는 단서(0부터)는 확대하지 않고 정면 전체를 보여 줘요. 확대하면 그 말을 확인할 수 없어요
+  var WHOLE = { '01': [0, 2], '02': [0], '03': [0], '04': [0], '05': [0], '06': [0, 1], '08': [0], '11': [1], '12': [0], '13': [1], '14': [2], '15': [1], '16': [1], '17': [0], '18': [0], '19': [0], '20': [1], '21': [0, 2], '22': [0, 2] };
   var FAMCH = { '관악기': 'wind', '현악기': 'strings', '타악기': 'perc' };
   function fam(f) { return INST.filter(function (x) { return x.family === f; }); }
 
@@ -87,7 +89,7 @@
   var view = document.getElementById('view'), nav = document.getElementById('nav');
   var root = document.documentElement, body = document.body;
   var state, showAns = false, sending = false, lastPage = -1, sheetOn = false, classOn = false;
-  var curTab = {}, coverOn = true, revealed = {}, nowG = '', warmPick = {};
+  var curTab = {}, coverOn = true, adOff = false, revealed = {}, nowG = '', warmPick = {};
   var sheetObserver = null, sheetVisible = false, submitConfirm = 0;
 
   /* ---------- 저장 ---------- */
@@ -112,6 +114,9 @@
       }
     } catch (e) {}
     s.reviewVersion = REVIEW_VERSION;
+    // 방향키로 고르고 확정하기 전에 새로고침한 답도 첫 답으로 세요(화면에는 답한 것으로 보이는데 0점이 되지 않게)
+    ['answers', 'classification', 'review'].forEach(function (k) { Object.keys(s[k]).forEach(function (i) { if (s[k][i] && !s.first[k + ':' + i]) s.first[k + ':' + i] = s[k][i]; }); });
+    INST.forEach(function (x) { if (s.answers[x.id] === x.answer) s.learned[x.id] = true; });
     return s;
   }
   function save() {
@@ -134,16 +139,18 @@
     return JSON.stringify([a, state.classification, r, n, s >= 2 ? state.reflection : '', s >= 2 ? state.listen : '']);
   }
   state = load();
-  document.addEventListener('classroom:switch', function () {
+  // 이 기기에 남은 답과 체크를 지우고 처음부터: 학생이 바뀔 때, 선생님이 '새 반으로 시작'을 누를 때
+  function wipe() {
     stopVideos();
     try { localStorage.removeItem(KEY); } catch (e) {}
-    state = fresh(); warmPick = {}; revealed = {}; showAns = false; sending = false; submitConfirm = 0; lastPage = -1;
+    state = fresh(); warmPick = {}; revealed = {}; curTab = {}; coverOn = true; if (sheetOn) setSheet(false); showAns = false; sending = false; submitConfirm = 0; lastPage = -1;
     route();
-  });
+  }
+  document.addEventListener('classroom:switch', wipe);
   if (CR && CR.ready && CR.ready.then) CR.ready.then(function (st) {
     if (!st) return;
-    if (state.owner && st.num && state.owner !== st.num) state = fresh();
-    state.owner = st.num || state.owner; save(); route(true);
+    var changed = !!(state.owner && st.num && state.owner !== st.num); if (changed) state = fresh();
+    state.owner = st.num || state.owner; save(); if (changed) route(true);   // 같은 학생이면 방금 그린 화면을 또 그리지 않아요
   });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -213,18 +220,21 @@
 
   /* ---------- 문항 조각 ---------- */
   // kind: classification | review | answers(악기 확인 문제), key: 문항 번호나 악기 id
+  // 정답 보기는 자리마다 따로 켜요: 'room' 악기 방 · 'sheet' 장 학습지 · 'check' 6장 22종. 다음 문제의 정답이 묻기 전에 보이지 않게요
+  function ansBtn(w) { return '<button type="button" class="mini ansBtn" data-ans="' + w + '" aria-pressed="' + (showAns === w) + '">' + (showAns === w ? '정답 숨기기' : '정답 보기') + '</button>'; }
   function qBlock(kind, key, q, n, wide) {
-    var v = state[kind][key] || '', show = !classOn || showAns, name = 'q-' + kind + '-' + key;
+    var open = showAns === (kind === 'answers' ? 'room' : 'sheet'), v = state[kind][key] || '', show = !classOn || open, name = 'q-' + kind + '-' + key;
     var cls = show && v ? (v === q.answer ? ' is-ok' : ' is-no') : '';
     var fb = '';
     if (show && v) fb = v === q.answer ? '<b class="ok">맞았어요.</b> ' + esc(q.explain)
       : '<b class="no">다시 생각해 봐요.</b> ' + esc((q.why && q.why[v]) || '위의 설명과 관찰 체크를 다시 읽고 다른 답을 골라 보세요.');
-    else if (showAns) fb = '<b class="ok">정답: ' + esc(q.answer) + '</b> ' + esc(q.explain);
+    else if (open) fb = '<b class="ok">정답: ' + esc(q.answer) + '</b> ' + esc(q.explain);
+    var tip = fb && v ? ' aria-describedby="' + name + '-f"' : '';
     return '<div class="q q-radio' + (wide ? ' q-wide' : '') + cls + '" id="' + name + '" data-n="' + n + '"><p class="q-p"><i>' + n + '</i><span id="' + name + '-t">' + esc(q.q) + '</span></p>' +
       '<div class="opts" role="radiogroup" aria-labelledby="' + name + '-t">' + q.options.map(function (o) {
-        var isAns = showAns && o === q.answer;
-        return '<label' + (isAns ? ' class="ans"' : '') + '><input type="radio" name="' + name + '" data-kind="' + kind + '" data-key="' + esc(key) + '" value="' + esc(o) + '"' + (o === v ? ' checked' : '') + '><span>' + esc(o) + (isAns ? '<span class="sr"> (정답)</span>' : '') + '</span></label>';
-      }).join('') + '</div>' + (fb ? '<p class="fb">' + fb + '</p>' : '') + '</div>';
+        var isAns = open && o === q.answer;
+        return '<label' + (isAns ? ' class="ans"' : '') + '><input type="radio" name="' + name + '" data-kind="' + kind + '" data-key="' + esc(key) + '" value="' + esc(o) + '"' + (o === v ? ' checked' + tip : '') + '><span>' + esc(o) + (isAns ? '<span class="sr"> (정답)</span>' : '') + '</span></label>';
+      }).join('') + '</div>' + (fb ? '<p class="fb" id="' + name + '-f">' + fb + '</p>' : '') + '</div>';
   }
   function textBlock(it, n) {
     var v = String(state[it.field] || '');
@@ -248,7 +258,7 @@
   }
   function sheetHTML(c, idx) {
     var total = c.items.length, count = sheetCount(c), done = count === total;
-    var note = TEACHER ? '교사 모드예요. 기록이 남지 않아요.' : classOn ? '수업 모드예요. 정답 풀이는 가려져 있어요.' : '';
+    var note = TEACHER ? '교사 모드예요. 답을 보내지 않고 이 기기에만 남겨요. 반이 바뀌면 시작 화면에서 ‘새 반으로 시작’을 눌러 주세요.' : '';   // 정답 보기 단추는 교사 주소(?교사)에서만 만들어요
     var units = c.items.map(function (it, i) { return { it: it, i: i, wide: it.t !== 'q' }; });
     for (var start = 0; start < units.length; ) {
       if (units[start].wide) { start++; continue; }
@@ -265,7 +275,7 @@
       '<p class="sheet-of">' + (idx + 1) + '장 · ' + esc(c.title) + '</p></div><span class="cnt" id="cnt">' + count + ' / ' + total + '</span></header>' +
       '<div class="sheet-body">' +
       '<p class="warn" id="saveWarn"' + (saveOk ? ' hidden' : '') + '>이 기기에 답을 저장하지 못했어요. 제출할 때까지 이 화면을 닫거나 새로고침하지 마세요.</p>' +
-      (note ? '<p class="t-note">' + note + ' <button type="button" class="mini ansBtn" aria-pressed="' + showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
+      (note ? '<p class="t-note"><span>' + note + '</span> ' + ansBtn('sheet') + '</p>' : '') +
       '<div class="sheet-qs">' + qsHTML + '</div>' +
       '<div class="sheet-end' + (done ? ' is-done' : '') + '" id="sheetEnd">' +
         '<p class="end-msg" id="endMsg">' + progressMessage(count, total) + '</p>' +
@@ -283,17 +293,22 @@
     var m = /CC BY-SA (\d)\.0/.exec(l || '');
     return m ? '<a href="https://creativecommons.org/licenses/by-sa/' + m[1] + '.0/" target="_blank" rel="noopener">' + esc(l) + '</a>' : esc(l || '');
   }
-  function miniVid(x) {
+  // near: 모형 바로 옆에서 여는 재생 자리(무대의 '소리 듣기' 단추로 열고 닫아요)
+  function miniVid(x, near) {
     if (!(x.id in VST) || !PV.videoId) return '';
     var ls = VLS[x.id], st = ls ? ls[0] : VST[x.id], en = ls ? ls[1] : (nextStart(st) || st + 30);
     var solo = !!(ls || (en - st) <= 20);
-    return '<figure class="vid mini" data-yt="' + esc(PV.videoId) + '" data-start="' + st + '" data-end="' + en + '">' +
-      '<button class="vid-play" type="button" aria-label="' + esc(x.name) + ' 소리 듣기 영상 재생"><span class="play" aria-hidden="true"></span>소리 듣기 · ' + mmss(st) + '부터</button>' +
+    return '<figure class="vid mini"' + (near ? ' hidden' : '') + ' data-yt="' + esc(PV.videoId) + '" data-start="' + st + '" data-end="' + en + '">' +
+      (near ? '<p class="vid-tip" role="status"></p>' : '<button class="vid-play" type="button" aria-label="' + esc(x.name) + ' 소리 듣기 영상 재생"><span class="play" aria-hidden="true"></span>소리 듣기 · ' + mmss(st) + '부터</button>') +
       '<figcaption><span class="play-mode' + (solo ? ' is-solo' : '') + '">' + (solo ? '태블릿 · 각자 짧게' : '칠판 · 다 같이') + '</span> <small>' + esc(PV.credit || '') + '</small></figcaption></figure>';
   }
   // 수업 모드에서 정답을 가렸으면 ✓도 감춰요(맞혔는지가 칠판에 드러나지 않게)
-  function showDone(id) { return isDone(id) && (!classOn || showAns); }
-  function tabLabel(x) { return ST.thumb(x.id) + '<span class="tn">' + esc(x.name) + '</span>' + (showDone(x.id) ? '<span class="ck">확인함</span>' : ''); }
+  function showDone(id, w) { return isDone(id) && (!classOn || showAns === w); }
+  function triedWrong(id) { return !!state.answers[id] && !isDone(id) && !classOn; }
+  // 진열대에서 이 악기가 차지하는 너비 비율과 칸(px)
+  function grow(x) { var m = ST.has(x.id) && ST.info(x.id); return Math.max(.62, Math.min(2.1, m ? m.t[0] / m.t[1] : 1)); }
+  function slot(x) { var sum = 0; fam(x.family).forEach(function (y) { sum += grow(y); }); return Math.max(grow(x) * 76, window.innerWidth * .95 * grow(x) / sum); }
+  function tabLabel(x) { var ok = showDone(x.id, 'room'); return ST.thumb(x.id, slot(x), Math.min(248, window.innerHeight * .34 - 68)) + '<span class="tn' + (ok ? ' has-ck' : '') + '">' + esc(x.name) + (ok ? '<small class="ck">확인함</small>' : '') + '</span>'; }
   function shape(id) { var m = ST.has(id) && ST.info(id); if (!m) return 'photo'; var a = m.w / m.h; return a > 1.55 ? 'wide' : a < .75 ? 'tall' : 'square'; }
   function photoHTML(x) {
     var a = ABY[x.id] || {};
@@ -302,39 +317,43 @@
       (a.source ? '<a href="' + esc(a.source) + '" target="_blank" rel="noopener">사진 원본 및 이용 조건</a>' : '') +
       (x.source ? '<a href="' + esc(x.source) + '" target="_blank" rel="noopener">국악사전 설명</a>' : '') + '</figcaption></figure>' : '';
   }
+  // 방은 지금 고른 악기 하나만 만들어 둬요(9개를 한꺼번에 만들면 느린 태블릿에서 오래 멈추고 그림이 메모리에 쌓여요). 쓴 답은 state에 있어서 다시 만들어도 그대로예요
   function panelHTML(c, list, x, k, sel) {
+    return '<div class="tp room" role="tabpanel" data-shape="' + shape(x.id) + '" id="p-' + esc(x.id) + '" aria-labelledby="t-' + esc(x.id) + '"' + (sel ? '' : ' hidden') + ' tabindex="0">' + (sel ? roomHTML(c, list, x, k) : '') + '</div>';
+  }
+  function roomHTML(c, list, x, k) {
     var checks = state.checks[x.id] || [], note = String(state.notes[x.id] || ''), sh = shape(x.id);
     var nx = list[k + 1], cm = IBY[CMP[x.id]];
-    var next = nx ? '<button type="button" class="next-md" data-next="t-' + esc(nx.id) + '">' + ST.thumb(nx.id) + '<span><small>다음 악기</small><b>' + esc(nx.name) + '</b></span></button>'
-      : '<a class="next-md is-sheet" href="#' + c.id + '?sheet"><span><small>이 장 악기를 다 봤어요</small><b>학습지로 가기</b></span></a>';
-    var stage = sh === 'photo' ? photoHTML(x) : ST.html(x.id, esc(x.name), { lazy: true }) + ST.controls(x.id, esc(x.name), esc(VIB[x.id] || ''));
-    return '<div class="tp room" role="tabpanel" data-shape="' + sh + '" id="p-' + esc(x.id) + '" aria-labelledby="t-' + esc(x.id) + '"' + (sel ? '' : ' hidden') + ' tabindex="0">' +
-      '<div class="look">' +
+    var next = fromCheck ? '<a class="next-md" href="#check?i-' + esc(x.id) + '"><span><small>다 했으면</small><b>6장으로 돌아가기</b></span></a>'
+      : nx ? '<button type="button" class="next-md" data-next="t-' + esc(nx.id) + '">' + ST.thumb(nx.id, 280, 190) + '<span><small>다음 악기</small><b>' + esc(nx.name) + '</b></span></button>'
+      : '<a class="next-md is-sheet" href="#' + c.id + '?sheet"><span><small>이 장의 마지막 악기예요</small><b>학습지로 가기</b></span></a>';
+    var stage = sh === 'photo' ? photoHTML(x) : ST.html(x.id, esc(x.name)) + ST.controls(x.id, esc(x.name), esc(VIB[x.id] || ''), !!miniVid(x));
+    return '<div class="look">' +
         '<div class="show">' + stage + '</div>' +
         '<h3 class="name" data-len="' + x.name.length + '">' + esc(x.name) + '</h3>' +
-        '<div class="tell"><p class="desc">' + esc(x.description) + '</p>' +
+        '<div class="tell">' + (sh === 'photo' ? '' : miniVid(x, true)) + '<p class="desc">' + esc(x.description) + '</p>' +
           '<dl class="facts"><div><dt>가족</dt><dd>' + esc(x.family) + '</dd></div><div><dt>소리 내는 법</dt><dd>' + esc(x.method) + '</dd></div><div><dt>재료</dt><dd>' + esc(x.material) + '</dd></div></dl></div>' +
         '<div class="see"><h4>관찰하고 체크해요 <span class="n" id="n-' + esc(x.id) + '">' + checks.length + ' / ' + x.clues.length + '</span></h4>' +
           '<ul class="clues">' + x.clues.map(function (t, i) { return '<li><label><input type="checkbox" data-clue="' + esc(x.id) + '" value="' + i + '"' + (checks.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>'; }).join('') + '</ul>' +
-          (sh === 'photo' ? '' : '<p class="see-how">단서를 체크하면 그 부분을 가까이 보여 줘요.</p>') + '</div>' +
+          (sh === 'photo' ? '' : '<p class="see-how">단서를 체크하면 그 부분을 가까이, 또는 전체 모양을 보여 줘요.</p>') + '</div>' +
       '</div>' +
       '<div class="beside">' +
         (miniVid(x) ? '<section class="hear"><h4>소리 듣기</h4>' + miniVid(x) + '</section>' : '') +
         (sh === 'photo' ? '' : '<section class="real"><h4>실물 사진</h4>' + photoHTML(x) + '</section>') +
-        (x.compare ? '<section class="cmpbox"><h4>비교해서 기억해요</h4>' + (cm && ST.has(x.id) && ST.has(cm.id) ? '<div class="pair"><span>' + ST.thumb(x.id) + '<b>' + esc(x.name) + '</b></span><a href="#' + FAMCH[cm.family] + '?i-' + esc(cm.id) + '">' + ST.thumb(cm.id) + '<b>' + esc(cm.name) + '</b></a></div>' : '') + '<p>' + esc(x.compare) + '</p>' +
+        (x.compare ? '<section class="cmpbox"><h4>비교해서 기억해요</h4>' + (cm && ST.has(x.id) && ST.has(cm.id) ? '<div class="pair' + (/^(0102|0201)$/.test(x.id + cm.id) ? ' is-len' : '') + '"><span>' + ST.thumb(x.id) + '<b>' + esc(x.name) + '</b></span><a href="#' + FAMCH[cm.family] + '?i-' + esc(cm.id) + '">' + ST.thumb(cm.id) + '<b>' + esc(cm.name) + '</b></a></div>' : '') + '<p>' + esc(x.compare) + '</p>' +
           (x.extra ? '<details class="ext"><summary>더 알아보기</summary><p>' + esc(x.extra) + '</p></details>' : '') + '</section>' : '') +
       '</div>' +
       '<div class="card-q"><div class="card-in">' + qBlock('answers', x.id, instQ(x), '?') +
       '<div class="q pad"><textarea data-note="' + esc(x.id) + '" rows="2" maxlength="300" aria-label="' + esc(x.name) + ' 메모" placeholder="이 악기를 친구에게 설명한다면? 기억할 단서를 내 말로 적어 보세요.">' + esc(note) + '</textarea><span class="cc">' + note.length + ' / 300</span></div>' +
-      (TEACHER || classOn ? '<p class="t-note"><button type="button" class="mini ansBtn" aria-pressed="' + showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
-      '</div>' + next + '</div></div>';
+      (TEACHER ? '<p class="t-note">' + ansBtn('room') + '</p>' : '') +
+      '</div>' + next + '</div>';
   }
   function tabsHTML(c) {
     var list = fam(c.family), sel = curTab[c.id] && IBY[curTab[c.id]] && IBY[curTab[c.id]].family === c.family ? curTab[c.id] : list[0].id;
     curTab[c.id] = sel;
     return '<div class="tabs"><div class="tl" role="tablist" aria-label="' + esc(c.family) + '">' + list.map(function (x) {
-      var on = x.id === sel, m = ST.has(x.id) && ST.info(x.id), a = m ? m.t[0] / m.t[1] : 1;
-      return '<button type="button" role="tab" id="t-' + esc(x.id) + '" data-id="' + esc(x.id) + '" style="--a:' + a.toFixed(3) + ';--g:' + Math.max(.62, Math.min(2.1, a)).toFixed(2) + '" aria-controls="p-' + esc(x.id) + '" aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">' + tabLabel(x) + '</button>';
+      var on = x.id === sel;
+      return '<button type="button" role="tab" id="t-' + esc(x.id) + '" data-id="' + esc(x.id) + '" style="--g:' + grow(x).toFixed(2) + '" aria-controls="p-' + esc(x.id) + '" aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">' + tabLabel(x) + '</button>';
     }).join('') + '</div>' + list.map(function (x, k) { return panelHTML(c, list, x, k, x.id === sel); }).join('') + '</div>';
   }
   function askHTML(q, small) { return '<div class="bigq"><p>' + q + '</p><small>' + small + '</small></div>'; }
@@ -356,33 +375,49 @@
       '<small>' + esc(x.family || '') + (hint[x.family] ? ' (' + hint[x.family] + ')' : '') + '</small>' +
       (pick ? (pick === x.family ? '<span class="ok">맞았어요!</span>' : '<span class="no">정답은 ' + esc(x.family) + '(' + esc(hint[x.family] || '') + ')예요</span>') : '') + '</p>';
   }
+  // 가림막은 유튜브가 알려 주는 실제 상태를 따라가요(불러오는 중 · 나오는 중 · 안 나올 때 · 다 들음). 조금이라도 걷으면 영상 자막으로 답이 보여서 늘 다 가리고, 재생이 막혔을 때는 가운데를 누르면 영상에 닿게만 해요
+  var LV = { wait: ['소리를 불러오고 있어요', ''], play: ['소리 먼저 들어요', '화면은 가려 두었어요.'], stuck: ['아직 소리가 안 나요', '여기 가운데를 한 번 눌러요.'], ad: ['광고가 나오고 있어요', '끝나면 소리가 나요. 건너뛰려면 화면 가리기를 꺼요. 소리가 나면 저절로 다시 가려요.'], slow: ['인터넷이 느려요', '조금만 더 기다려 봐요.'], pause: ['잠깐 멈췄어요', '여기를 누르면 이어서 나와요.'], end: ['다 들었어요', '무엇으로 낸 소리인지 골라 봐요.'] };
   function lvPlayerHTML() {
-    return '<div class="lv' + (coverOn ? ' covered' : '') + '" id="lv"><div class="lv-screen" id="lvScreen"><div class="lv-idle">듣기를 누르면 여기에서 소리가 나요.</div>' +
-      '<div class="lv-cover" aria-hidden="true"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>소리 먼저 들어요</b><span>화면은 가려 두었어요.</span></div></div>' +
-      '<div class="lv-bar"><button type="button" class="mini" id="lvCover" aria-pressed="' + coverOn + '">' + (coverOn ? '화면 가리기: 켬' : '화면 가리기: 끔') + '</button>' +
-      '<button type="button" class="mini" id="lvStop">멈추기</button>' +
-      '<span class="play-mode is-solo">태블릿 · 각자 짧게</span>' +
-      '<span class="lv-src">영상: <a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">' + esc(PV.title || '') + '</a> · ' + esc(PV.credit || '') + '</span></div></div>';
+    return '<div class="lv' + (coverOn ? ' covered' : '') + '" id="lv" data-st=""><div class="lv-screen" id="lvScreen"><div class="lv-idle">듣기를 누르면 여기에서 소리가 나요.</div>' +
+      '<div class="lv-cover"><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="lvMsg"></b><span id="lvSub"></span></div></div>' +
+      '<div class="lv-bar"><b class="lv-now" id="lvNow" role="status"></b><button type="button" class="mini" id="lvCover" aria-pressed="' + coverOn + '">' + (coverOn ? '화면 가리기: 켬' : '화면 가리기: 끔') + '</button>' +
+      '<button type="button" class="mini" id="lvStop">멈추기</button></div></div>';
+  }
+  function lvSrcHTML() {
+    return '<p class="lv-src"><span class="play-mode is-solo">태블릿 · 각자 짧게</span> 영상: <a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">' + esc(PV.title || '') + '</a> · ' + esc(PV.credit || '') + '</p>';
+  }
+  function lvState(st) {
+    var lv = document.getElementById('lv'); if (!lv) return; lv.setAttribute('data-st', st);
+    if (st !== 'ad' && adOff) { adOff = false; coverOn = true; syncCover(); }   // 광고를 건너뛰려고 끈 가리기는 악기 소리가 시작되면 되돌려요
+    var m = LV[st] || ['', '']; document.getElementById('lvMsg').textContent = m[0]; document.getElementById('lvSub').textContent = m[1];
+    var card = view.querySelector('.lcard.now'), name = card ? card.querySelector('.lh b').textContent : '';
+    var say = document.getElementById('lvNow'); say.textContent = !name ? '' : st === 'play' ? name + ' 나오는 중' : st === 'end' ? name + ' 다 들었어요' : st === 'ad' ? name + ' 광고 중' : name;
+    if (name && /^(stuck|slow|pause|ad)$/.test(st)) { var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = '. ' + m[0] + '. ' + m[1]; say.appendChild(sr); }   // 가림막의 안내를 화면 낭독기도 읽게
+    Array.prototype.forEach.call(view.querySelectorAll('.lplay'), function (b) {
+      var c = b.closest('.lcard'), mine = c === card, on = mine && st !== 'end' && st !== '';
+      if (mine && st === 'end') c.classList.add('is-heard');
+      b.textContent = on ? '멈추기' : c.classList.contains('is-heard') ? '다시 듣기' : '듣기'; b.setAttribute('aria-label', c.querySelector('.lh b').textContent + ' ' + b.textContent);
+    });
   }
   function kindHTML() {
     var how = { '관악기': '숨을 불어 소리를 내요.', '현악기': '줄의 떨림으로 소리를 내요.', '타악기': '몸체나 가죽 등을 두드려 소리를 내요.' };
     var word = { '관악기': '숨', '현악기': '줄', '타악기': '두드림' }, star = { '관악기': '04', '현악기': '11', '타악기': '20' };
     var tn = function (id) { return '<li>' + ST.thumb(id) + '<b>' + esc(IBY[id].name) + '</b></li>'; };
     var warm = askHTML('눈을 감고 들어도<br>무슨 악기인지 알 수 있을까?', '먼저 화면을 가린 채 소리만 짧게 듣고, 무엇으로 낸 소리인지 느낌으로 골라 봐요.') +
-      '<section class="warmup" aria-label="짐작하고 듣기"><div class="warm-l"><h2>짐작하고 듣기</h2>' +
-      '<p class="hint">소리마다 10초쯤 나와요. <b>숨 · 줄 · 두드림</b> 가운데 하나를 고르면 악기 이름과 가족이 열려요. (점수에 들어가지 않아요)</p>' +
+      '<section class="ear ear-warm" aria-label="짐작하고 듣기"><div class="ear-head"><h2>짐작하고 듣기</h2>' +
+      '<p class="hint">소리마다 10초쯤 나와요. <b>숨 · 줄 · 두드림</b> 가운데 하나를 고르면 악기 이름과 가족이 열려요. (점수에 들어가지 않아요)</p></div>' + lvPlayerHTML() +
       '<ol class="wcards">' + WARMUP.map(function (id, k) {
         var rg = warmRange(id), pick = warmPick[id];
         return '<li class="lcard wcard" data-g="w:' + esc(id) + '" data-start="' + rg[0] + '" data-end="' + rg[1] + '"><div class="lh"><b>소리 ' + (k + 1) + '</b><button type="button" class="lplay" aria-label="짐작 소리 ' + (k + 1) + ' 듣기">듣기</button></div>' +
           '<div class="lg" role="group" aria-label="짐작 소리 ' + (k + 1) + ' 고르기">' + [['관악기', '숨?'], ['현악기', '줄?'], ['타악기', '두드림?']].map(function (f) {
             return '<button type="button" data-wg="' + f[0] + '" aria-pressed="' + (pick === f[0]) + '" aria-label="' + f[0] + ' (' + f[1] + ')">' + f[1] + '</button>';
           }).join('') + '</div>' + warmNameHTML(id) + '</li>';
-      }).join('') + '</ol></div>' + lvPlayerHTML() + '</section>';
-    return warm + '<section class="three"><h2>소리 내는 방법으로 나눈 세 가족</h2><div class="fam3">' + ['관악기', '현악기', '타악기'].map(function (f) {
+      }).join('') + '</ol>' + lvSrcHTML() + '</section>';
+    return warm + '<section class="three"><h2>소리 내는 방법으로 나눈 세 가족</h2><p class="three-note">떨림은 눈에 보이게 천천히, 크게 그렸어요.</p><div class="fam3">' + ['관악기', '현악기', '타악기'].map(function (f) {
       var l = fam(f);
       return '<div class="fold" data-room="' + FAMCH[f] + '"><div class="fold-head"><p class="fold-word" aria-hidden="true">' + word[f] + '</p><h3>' + f + '<small>' + l.length + '가지</small></h3><p class="how2">' + how[f] + '</p></div>' +
         '<div class="fold-stage" data-autovib>' + ST.html(star[f], esc(IBY[star[f]].name), { lazy: true }) + '</div><ul>' +
-        l.map(function (x) { return '<li><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id) + '<span>' + esc(x.name) + '</span></a></li>'; }).join('') + '</ul></div>';
+        l.map(function (x) { return '<li><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id, 74, 66) + '<span>' + esc(x.name) + '</span></a></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></section>' +
       '<section class="mixup"><h2>헷갈리기 쉬운 악기</h2><div class="mix">' + ST.thumb('12') + '<p><b>양금</b>은 채로 치지만 떨리는 것은 줄이에요. 그래서 현악기예요.</p></div>' +
       '<div class="mix">' + ST.thumb('05') + '<p><b>생황</b>은 여러 관이 모여 있지만 숨을 불어 소리를 내요. 그래서 관악기예요.</p></div></section>' +
@@ -409,13 +444,14 @@
       (pick ? (pick === gi.family ? '<span class="ok">가족을 맞혔어요</span>' : '<span class="no">고른 답: ' + esc(pick) + '</span>') : '') + '</p>';
   }
   // 닫힌 책장 문. 악기 열기를 누르기 전에는 그림·색 어디에도 정답이 드러나지 않아요
+  function doorThumbs(g) { return gInfo(g).ids.map(function (id) { return ST.thumb(id, 210, 160); }).join(''); }
   function doorHTML(g) {
-    return '<div class="door" aria-hidden="true"><div class="door-in">' + (revealed[g] ? gInfo(g).ids.map(function (id) { return ST.thumb(id); }).join('') : '') + '</div><i class="door-l"></i><i class="door-r"></i></div>';
+    return '<div class="door" aria-hidden="true"><div class="door-in">' + (revealed[g] ? doorThumbs(g) : '') + '</div><i class="door-l"></i><i class="door-r"></i></div>';
   }
   function listenHTML() {
     return askHTML('눈을 감고 들어도<br>무슨 악기인지 알 수 있을까?', '이제 답해 볼까요? 아래 소리를 듣고 학습지에 내가 찾은 단서를 적어 봐요.') +
-      '<div class="listen-top"><div class="scene-text"><p class="one">화면을 가리고 소리만 들어요. 숨소리, 줄 떨림, 두드림 가운데 무엇이 들리나요?</p><p>책장 문의 듣기를 누르면 해설 없이 그 악기 소리만 짧게 나와요. 관·현·타 가운데 하나를 고른 뒤 악기 열기로 확인해요.</p></div>' +
-      lvPlayerHTML() + '</div>' +
+      '<div class="ear"><div class="ear-head scene-text"><p class="one">화면을 가리고 소리만 들어요. 숨소리, 줄 떨림, 두드림 가운데 무엇이 들리나요?</p><p>책장 문의 듣기를 누르면 해설 없이 그 악기 소리만 짧게 나와요. 관·현·타 가운데 하나를 고른 뒤 악기 열기로 확인해요.</p></div>' +
+      lvPlayerHTML() +
       '<ol class="lcards">' + LGROUPS.map(function (g, k) {
         var gi = gInfo(g), pick = state.lg[g];
         return '<li class="lcard' + (revealed[g] ? ' is-open' : '') + '" data-g="' + g + '"' + (revealed[g] ? ' data-room="' + FAMCH[gi.family] + '"' : '') + ' data-start="' + gi.start + '" data-end="' + gi.end + '">' + doorHTML(g) + '<div class="lh"><b>소리 ' + (k + 1) + '</b><button type="button" class="lplay" aria-label="소리 ' + (k + 1) + ' 듣기">듣기</button></div>' +
@@ -423,14 +459,15 @@
             return '<button type="button" data-lg="' + f[0] + '" aria-pressed="' + (pick === f[0]) + '" aria-label="' + f[0] + '">' + f[1] + '</button>';
           }).join('') + '</div>' +
           '<button type="button" class="lopen' + (pick && !revealed[g] ? ' is-ready' : '') + '" aria-expanded="' + !!revealed[g] + '">' + (revealed[g] ? '악기 닫기' : '악기 열기') + '</button>' + lnameHTML(g) + '</li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol>' + lvSrcHTML() + '</div>';
   }
   function checkHTML() {
-    return '<p class="check-how">확인 문제를 맞힌 악기는 제 빛깔로 서 있고, 아직인 악기는 그림자로 있어요. 그림자를 눌러 확인 문제를 풀어요.</p><div class="all3">' + ['관악기', '현악기', '타악기'].map(function (f) {
-      var l = fam(f), n = l.filter(function (x) { return showDone(x.id); }).length;
-      return '<div class="row3" data-room="' + FAMCH[f] + '"><h3>' + f + ' ' + l.length + (classOn && !showAns ? '' : '<small>확인 ' + n + '</small>') + '</h3><ol>' + l.map(function (x) {
-        var d = showDone(x.id), m = ST.has(x.id) && ST.info(x.id), a = m ? m.t[0] / m.t[1] : 1;
-        return '<li class="' + (d ? 'is-done' : 'is-yet') + '" style="--g:' + Math.max(.62, Math.min(2.1, a)).toFixed(2) + '"><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id) + '<span>' + esc(x.name) + '</span>' + (d ? '<em class="ok">확인</em>' : '<em>아직</em>') + '</a></li>';
+    var tch = TEACHER, open = tch && showAns === 'check';   // 칠판에서는 문제를 풀지 않아도 정답 보기로 22종을 제 빛깔로 볼 수 있어요
+    return '<p class="check-how">확인 문제를 맞힌 악기는 제 빛깔로 서 있고, 아직인 악기는 그림자로 있어요. 그림자를 눌러 확인 문제를 풀어요.</p>' + (tch ? '<p class="check-ans">' + ansBtn('check') + '</p>' : '') + '<div class="all3">' + ['관악기', '현악기', '타악기'].map(function (f) {
+      var l = fam(f), n = l.filter(function (x) { return showDone(x.id, 'check'); }).length;
+      return '<div class="row3" data-room="' + FAMCH[f] + '"><h3>' + f + ' ' + l.length + (classOn && showAns !== 'check' ? '' : '<small>확인 ' + n + '</small>') + '</h3><ol>' + l.map(function (x) {
+        var d = showDone(x.id, 'check');
+        return '<li class="' + (d || open ? 'is-done' : 'is-yet') + '" style="--g:' + grow(x).toFixed(2) + '"><a href="#' + FAMCH[f] + '?i-' + esc(x.id) + '">' + ST.thumb(x.id, slot(x), 200) + '<span>' + esc(x.name) + '</span>' + (d ? '<em class="ok">확인</em>' : '<em>' + (open ? '' : triedWrong(x.id) ? '다시 풀기' : '아직') + '</em>') + '</a></li>';
       }).join('') + '</ol></div>';
     }).join('') + '</div><p class="home-note">남은 악기와 메모는 집에서 마저 해도 돼요. 제출은 몇 번이든 다시 할 수 있어요.</p>';
   }
@@ -462,11 +499,14 @@
   }
 
   /* ---------- 시작·제출 ---------- */
+  // 1차시를 보낸 기기에서 다시 열면 2차시 첫 장부터 이어 가요
+  function sentTop(d) { return d ? Math.max(d.top || 0, d.sig ? d.s || 2 : 0, sentTop(d.last)) : 0; }
+  function resume() { return !TEACHER && sentTop(state.done) === 1; }
   function startHTML() {
     var row = function (c, k) { return '<li><a href="#' + c.id + '"><i>' + (k + 1) + '</i><b>' + esc(c.title) + '</b><small>' + esc(c.time) + ' · 학습지 ' + c.items.length + '문항</small></a></li>'; };
     var photoCredits = {}; (window.ASSETS || []).forEach(function (a) { photoCredits[a.credit] = 1; });
     var title = '<h1>국악기</h1><p class="lead">숨을 불고, 줄을 울리고, 두드려요. 22가지 우리 악기를 소리 내는 방법으로 나누고, 귀로도 구별해 봐요.</p>' +
-      '<a class="go" href="#' + CH[0].id + '">수업 시작하기</a>';
+      '<a class="go" href="#' + CH[resume() ? SPLIT + 1 : 0].id + '">' + (resume() ? '2차시 이어서 하기' : '수업 시작하기') + '</a>';
     var shelf = window.Shelf ? window.Shelf.html(title, function (id) { return { name: IBY[id].name, href: '#' + FAMCH[IBY[id].family] + '?i-' + id }; }) : '<section class="hero">' + title + '</section>';
     return shelf +
       '<section class="wrap two intro"><div><h2>오늘 배울 것</h2><ul class="goals"><li>국악기를 소리 내는 방법에 따라 관악기·현악기·타악기로 나눌 수 있어요.</li><li>사진과 영상으로 국악기 22종의 생김새와 소리를 알아볼 수 있어요.</li><li>소리만 듣고 악기 가족을 짐작할 수 있어요.</li></ul>' +
@@ -474,7 +514,7 @@
       '<div><h2>오늘의 순서</h2><p class="part">1차시</p><ol class="flow">' + CH.slice(0, SPLIT + 1).map(function (c, k) { return row(c, k); }).join('') + '</ol>' +
       '<p class="part">2차시</p><ol class="flow">' + CH.slice(SPLIT + 1).map(function (c, k) { return row(c, k + SPLIT + 1); }).join('') +
       '<li><a href="#submit"><i>끝</i><b>제출하기</b><small>채점하고 선생님께 보내기</small></a></li></ol></div></section>' +
-      (TEACHER ? '<p class="t-plan"><b>선생님 안내</b> <b>2차시(45분×2)</b> 기준이에요. 1차시는 1~3장(분류·관악기·현악기), 2차시는 4~6장(타악기·귀로 구별하기·확인)이에요. 학생 답은 각자 기기에 남으므로 둘째 시간에도 같은 기기·같은 브라우저로 들어오게 해 주세요. 수업 모드를 켜면 목차가 숨고 글자가 커지며, 학습지와 정답 풀이가 가려져요. 정답 보기 버튼으로 함께 확인해요.</p>' : '') +
+      (TEACHER ? '<p class="t-plan"><b>선생님 안내</b> <b>2차시(45분×2)</b> 기준이에요. 1차시는 1~3장(분류·관악기·현악기), 2차시는 4~6장(타악기·귀로 구별하기·확인)이에요. 학생 답은 각자 기기에 남으므로 둘째 시간에도 같은 기기·같은 브라우저로 들어오게 해 주세요. 오래 열지 않으면 지워질 수 있으니, 1차시가 끝나면 1차시 제출을 먼저 하게 해 주세요. 수업 모드를 켜면 목차가 숨고 글자가 커지며, 학습지와 정답 풀이가 가려져요. 정답 보기 버튼으로 함께 확인해요. 칠판에서 고른 답과 체크는 이 기기에 남으니, 반이 바뀌면 지우고 시작해요.<br><button type="button" class="mini" id="btnFresh">새 반으로 시작</button></p>' : '') +
       '<details class="more qr" id="qrBox"' + (TEACHER ? ' open' : '') + '><summary>학생용 QR 코드</summary><div class="qr-body"><div id="qrImg" aria-label="학생용 주소 QR 코드"></div><div><p>휴대폰·태블릿 카메라로 비추면 이 수업이 열려요. 학년·반·번호와 이름을 넣고 시작해요.</p><code>' + esc(SHARE_URL) + '</code></div></div></details>' +
       '<details class="more src"><summary>영상과 자료 출처</summary><ul>' +
       '<li>영상: ' + esc(PV.title || '') + ' — ' + esc(PV.credit || '') + ' (<a href="' + esc(PV.url || '#') + '" target="_blank" rel="noopener">YouTube</a>)</li>' +
@@ -499,9 +539,9 @@
     var targetSession = submitScope();
     var rvIndices = sessionReviewIndices(targetSession);
     var left = rvIndices.filter(function (k) { return !state.review[k]; }).length;
-    var d = state.done;
+    var d = state.done, miss = d && /^보내지 못했어요/.test(d.msg || '') && (d.s || 2) !== targetSession ? d.s || 2 : 0; if (miss) d = d.last || null;   // 못 보낸 기록은 그 차시에서 보여 주고, 다른 차시에서는 한 줄로 알려요
     var doneScope = d ? (d.s || 2) : 0;
-    var changed = d && d.sig && d.sig !== answerSignature(d.s);
+    var changed = d && d.sig && d.sig !== answerSignature(d.s), failed = d && /^보내지 못했어요/.test(d.msg || '');
     var scopeTabs = '<div class="submit-scope" role="navigation" aria-label="제출 차시 고르기">' +
       [1, 2].map(function (s) {
         var active = s === targetSession;
@@ -511,7 +551,7 @@
       var isFuture = s > targetSession;
       var instList = sessionInst(s, true);
       var instDone = instList.filter(function (x) { return !!state.answers[x.id]; }).length;
-      var instTarget = s === 1 ? '#wind' : '#perc';
+      var todo = instList.filter(function (x) { return !state.answers[x.id]; })[0], instTarget = todo && instDone ? '#' + FAMCH[todo.family] + '?i-' + todo.id : s === 1 ? '#wind' : '#perc';
       var rows = CH.map(function (c, idx) {
         if (part(idx) !== s) return '';
         return '<li><a href="#' + c.id + '?sheet"><i>' + (idx + 1) + '장</i><b>' + esc(c.title) + '</b><span>' + sheetCount(c) + ' / ' + c.items.length + ' 답함</span></a></li>';
@@ -522,13 +562,14 @@
         '<ul class="sum">' + rows + '</ul></section>';
     }).join('');
     var scopeText = targetSession === 1 ? '1차시' : '1~2차시';
-    var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? '다시 제출하기' : targetSession + '차시까지 제출하기');
+    var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? (failed ? '다시 보내기' : '다시 제출하기') : targetSession + '차시까지 제출하기');
     var showConfirm = submitConfirm === targetSession && left > 0 && !sending;
     return '<section class="lesson submit-page"><header class="ch-head"><h1>제출하기</h1>' +
       '<p class="lead">' + scopeText + ' 복습 문항 ' + rvIndices.length + '개를 <b>처음 고른 답</b>으로 채점해요. 악기 확인 문제와 메모, 생각 쓰기도 함께 보내요.</p>' +
       scopeTabs + '</header>' +
-      (d ? '<div class="submission-status"><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점</span><small class="score-scope">(' + doneScope + '차시까지)</small><p>' + esc(d.msg || '') + '</p></div>' +
-           (changed ? '<p class="warn"><b>제출한 뒤에 답을 고쳤어요.</b> 고친 답은 <b>다시 제출해야</b> 선생님께 전해져요.</p>' : '') + '</div>' : '') +
+      (miss ? '<p class="warn miss" id="missMsg" tabindex="-1"><b>' + miss + '차시까지 ' + (sentTop(state.done.last) >= miss ? '다시 보낸 답은' : '제출은') + ' 아직 선생님께 가지 않았어요.</b> <a href="#submit?s=' + miss + '">' + miss + '차시 다시 보내러 가기</a></p>' : '') +
+      (d ? '<div class="submission-status" id="subStatus" tabindex="-1"><p class="' + (failed ? 'warn' : 'sent') + '">' + (failed ? '<b>아직 선생님께 가지 않았어요.</b> ' : '') + esc(d.msg || '') + '</p><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점</span><small class="score-scope">(' + doneScope + '차시까지)</small></div>' +
+           (changed ? '<p class="warn"><b>제출한 뒤에 답을 고쳤어요.</b> 점수는 <b>처음 고른 답</b>으로 매겨서 고쳐도 그대로예요. 새로 푼 문항과 확인 문제, 메모, 생각 쓰기는 <b>다시 제출해야</b> 전해져요.</p>' : '') + '</div>' : '') +
       '<div class="sum-groups">' + sumGroups + '</div>' +
       (left ? '<p class="warn">' + scopeText + '에서 아직 답하지 않은 채점(복습) 문항이 <b>' + left + '개</b> 있어요. 장 이름을 눌러 돌아갈 수 있어요.</p>'
             : '<p class="fine">' + scopeText + ' 채점 문항에 모두 답했어요.</p>') +
@@ -549,22 +590,27 @@
       submitConfirm = targetSession;
       route(true);
       var cancel = document.getElementById('btnSubmitCancel');
-      if (cancel) cancel.focus({ preventScroll: true });
+      if (cancel) { snap(function () { cancel.closest('.submit-confirm').scrollIntoView({ block: 'center' }); }); cancel.focus({ preventScroll: true }); }
       return;
     }
     submitConfirm = 0;
     var r = result(targetSession), sig = answerSignature(targetSession), sendingState = state;
     sending = true; route(true);
+    var busy = document.getElementById('btnSubmit'); if (busy) snap(function () { busy.scrollIntoView({ block: 'center' }); });
     var finish = function (res) {
       if (state !== sendingState) return;
       sending = false;
-      var msg = !res ? '이 기기에서만 채점했어요.' : res.teacher ? '교사 모드라 보내지 않고 채점만 했어요.' : res.ok && !res.offline ? '선생님께 보냈어요.' : res.ok ? '채점만 했어요. (허브에 연결되지 않았어요)' : '보내지 못했어요. 인터넷을 확인하고 다시 제출해 주세요.' + (res.error ? ' (' + res.error + ')' : '');
-      state.done = { score: r.score, total: r.total, s: targetSession, msg: msg, at: Date.now(), sig: res && res.ok ? sig : '' };
+      var msg = !res ? '이 기기에서만 채점했어요.' : res.teacher ? '교사 모드라 보내지 않고 채점만 했어요.' : res.ok && !res.offline ? '선생님께 보냈어요.' : res.ok ? '채점만 했어요. (허브에 연결되지 않았어요)' : '보내지 못했어요. ' + (res.error || '인터넷을 확인하고 다시 제출해 주세요.');
+      var was = state.done; state.done = { score: r.score, total: r.total, s: targetSession, msg: msg, at: Date.now(), sig: res && res.ok ? sig : '' };
+      if (was && /^보내지 못했어요/.test(msg)) state.done.last = /^보내지 못했어요/.test(was.msg || '') ? was.last : was;
+      state.done.top = Math.max(sentTop(was), sentTop(state.done));
       save();
       if (PAGES[cur()].id === 'submit') {
         route(true);
-        var btn = document.getElementById('btnSubmit');
-        if (btn) btn.focus({ preventScroll: true });
+        // 휴대폰에서도 점수와 '보냈어요'가 바로 보이게 결과 칸으로 옮겨요
+        var box = document.getElementById('missMsg') || document.getElementById('subStatus');
+        if (box && box.offsetParent) { snap(function () { box.scrollIntoView({ block: 'start' }); }); box.focus({ preventScroll: true }); }
+        else if ((box = document.getElementById('btnSubmit'))) { box.focus({ preventScroll: true }); toast(msg); }   // 수업 모드에서는 결과 칸이 숨어서 글로 알려요
       } else { toast(msg); navHTML(cur()); }
     };
     if (!CR || !CR.submit) return finish(null);
@@ -590,7 +636,7 @@
     var prompt = document.getElementById('pagerPrompt');
     if (!prompt || prompt.hidden) return;
     prompt.hidden = true;
-    prompt.replaceChildren();
+    prompt.textContent = '';
   }
   function showPagerPrompt(left) {
     var prompt = document.getElementById('pagerPrompt');
@@ -628,7 +674,7 @@
       pgDo.hidden = true;
       where.hidden = false;
       where.textContent = p && p.id === 'submit' ? '제출' : '시작';
-      nx.classList.toggle('is-ready', !!(p && p.id === 'start'));
+      nx.classList.toggle('is-ready', !!(p && p.id === 'start' && !resume()));
       document.getElementById('pgBar').style.width = (i / (PAGES.length - 1) * 100) + '%';
       return;
     }
@@ -692,8 +738,9 @@
   }
   function route(keep) {
     var i = cur(), p = PAGES[i], sub = hashParts().sub;
-    closePagerPrompt();
-    if (!keep) submitConfirm = 0;
+    closePagerPrompt(); stopVideos();
+    // 다른 장으로 가면 정답을 다시 가려요. 6장에서 악기 방에 다녀오는 동안만 6장의 정답 보기를 기억해요
+    if (!keep) { submitConfirm = 0; if (showAns !== 'check' || !(arriving || p.id === 'check')) showAns = false; if (!arriving) fromCheck = ''; arriving = false; }
     if (!keep && p.ch && p.ch.family && /^i-/.test(sub) && IBY[sub.slice(2)]) curTab[p.ch.id] = sub.slice(2);
     var y = window.scrollY;
     ST.clear(); if (window.Shelf) window.Shelf.clear();
@@ -738,9 +785,16 @@
     }
     if (/^i-/.test(sub)) {
       var t = document.getElementById('t-' + sub.slice(2));
-      if (t) { selectTab(t); settle(function () { toRoom(t); }); return; }
+      if (t) {
+        // 6장에서 아직인 악기를 눌러 왔으면 방 맨 위가 아니라 확인 문제로 바로 가요
+        var toQ = fromCheck === 'q'; if (toQ) fromCheck = 'look';
+        if (t.getAttribute('aria-selected') !== 'true') selectTab(t);
+        settle(function () { var q = toQ && document.getElementById('q-answers-' + sub.slice(2)); if (q) snap(function () { q.scrollIntoView({ block: 'center' }); }); else toRoom(t); }); return;
+      }
+      var back = IBY[sub.slice(2)] && view.querySelector('.row3 a[href$="?' + sub + '"]');   // 6장으로 돌아오면 보던 악기 자리로
+      if (back) { settle(function () { snap(function () { back.scrollIntoView({ block: 'center' }); }); }); return; }
     }
-    window.scrollTo(0, 0);
+    snap(function () { (document.scrollingElement || root).scrollTop = 0; });   // scrollTo(0, 0)은 snap 안에서도 미끄러져서, 새 장이 아래쪽부터 보였다가 올라가요
   }
   // 주소로 바로 들어오면 글꼴·그림이 늦게 와서 윗부분 높이가 바뀌어요. 학생이 손대기 전까지(최대 8초) 자리를 다시 맞춰요
   var unsettle = null;
@@ -758,26 +812,39 @@
   function wake() {
     Array.prototype.forEach.call(view.querySelectorAll('[role=tab][aria-selected=true]'), tabInView);
     var r = view.querySelector('.tp.room:not([hidden])'); if (r) ST.mount(r);
+    body.classList.toggle('last-room', !!(r && r.querySelector('.next-md.is-sheet')));
     Array.prototype.forEach.call(view.querySelectorAll('.fold-stage'), function (f) { var st = ST.mount(f); if (st) st.setVib(true); });
   }
   // 부드러운 스크롤 없이 바로 옮겨요(오래된 브라우저도 되는 방식)
   function snap(f) { var h = document.documentElement; h.style.scrollBehavior = 'auto'; try { f(); } finally { h.style.scrollBehavior = ''; } }
   // 화면이 이어지듯 넘어가게 해요(지원하지 않는 브라우저나 움직임 줄이기에서는 바로 바꿔요)
+  // 화면을 찍는 준비가 느린 기기(크게 한 번, 또는 두 번 이어서)에서는 그 뒤로 효과 없이 바로 바꿔요. 악기를 바꿀 때마다 0.4초씩 더 기다리지 않게요
+  var lag = navigator.deviceMemory <= 2 ? 2 : 0;
   function morph(from, to, change) {
-    if (!document.startViewTransition || ST.reduce() || document.querySelector('.cr-veil')) { change(); return; }
+    if (!document.startViewTransition || lag > 1 || ST.reduce() || document.querySelector('.cr-veil')) { change(); return; }
     if (morph.el) { morph.el.style.viewTransitionName = ''; morph.el = null; }
     if (morph.from) morph.from.style.viewTransitionName = '';
     morph.from = from; if (from) from.style.viewTransitionName = 'cell';
-    var mine = null;
-    var t = document.startViewTransition(function () { if (from) from.style.viewTransitionName = ''; change(); var e = to && to(); if (e && from) { if (morph.el) morph.el.style.viewTransitionName = ''; morph.el = mine = e; e.style.viewTransitionName = 'cell'; } });
+    var mine = null, t0 = performance.now();
+    var t = document.startViewTransition(function () { var ms = performance.now() - t0; lag = ms > 250 ? 2 : ms > 120 ? lag + 1 : 0; if (from) from.style.viewTransitionName = ''; change(); var e = to && to(); if (e && from) { if (morph.el) morph.el.style.viewTransitionName = ''; morph.el = mine = e; e.style.viewTransitionName = 'cell'; } });
     var end = function () { if (mine) mine.style.viewTransitionName = ''; if (morph.el === mine) morph.el = null; };
     t.ready.catch(function () {}); t.finished.then(end, end);
   }
   function openLook() { return view.querySelector('.tp.room:not([hidden]) .look'); }
   var fromCell = null;
-  view.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a[href*="?i-"]') : null; fromCell = a ? (a.querySelector('.lit, .thumb') || a) : null; setTimeout(function () { fromCell = null; }, 400); }, true);
+  // 6장에서 눌러 들어온 방: 'q' 확인 문제로 바로 · 'look' 방 보기. 방 끝에 6장으로 돌아가는 길을 둬요
+  var fromCheck = '', arriving = false;
+  // 악기를 누르는 순간 큰 사진부터 불러요. 방을 그리느라 멈춘 동안에도 그림은 내려와요
+  function fetchHero(id) { if (id && ST.has(id)) { var im = new Image(); im.fetchPriority = 'high'; im.src = 'obj/' + id + '/h.webp'; } }
+  view.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[role=tab], [data-next]') : null; if (b) fetchHero(b.getAttribute('data-id') || b.getAttribute('data-next').slice(2));
+    var a = e.target.closest ? e.target.closest('a[href*="?i-"]') : null; if (a) fetchHero(a.getAttribute('href').split('?i-')[1]);
+    if (a && !a.closest('.row3')) fromCheck = '';
+    else if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { arriving = true; fromCheck = !classOn && a.closest('li').classList.contains('is-yet') ? 'q' : 'look'; }
+    fromCell = a ? (a.querySelector('.lit, .thumb') || a) : null; setTimeout(function () { fromCell = null; }, 400); }, true);
   function go(d) { var i = cur() + d; if (i >= 0 && i < PAGES.length) location.hash = PAGES[i].id; }
   window.addEventListener('hashchange', function () {
+    endPress();   // 화면을 바꾸기 전에 미뤄 둔 답부터 확정해요
     closeSide();
     closePagerPrompt();
     if (cur() === lastPage && PAGES[cur()] && PAGES[cur()].ch) { jump(); return; } // 같은 장 안에서 이동할 때는 다시 그리지 않아요(영상·입력 유지)
@@ -829,19 +896,25 @@
     var el = e.target;
     if (el.hasAttribute && el.hasAttribute('data-clue')) {
       var id = el.getAttribute('data-clue');
+      if (classOn && !el.checked) el.checked = true;   // 수업 모드에서는 앞 반이 체크해 둔 단서도 누를 때마다 다시 보여 줘요
       state.checks[id] = Array.prototype.map.call(view.querySelectorAll('input[data-clue="' + id + '"]:checked'), function (x) { return +x.value; });
       save();
       var n = document.getElementById('n-' + id), x = IBY[id]; if (n && x) n.textContent = state.checks[id].length + ' / ' + x.clues.length;
-      var rm = el.closest('.room'), sg = rm && rm._stage; if (sg) { if (el.checked) sg.look('단서' + (+el.value + 1), x.clues[+el.value]); else sg.whole(); }
+      var rm = el.closest('.room'), sg = rm && rm._stage; if (sg) { if (!el.checked) sg.whole(); else if ((WHOLE[id] || []).indexOf(+el.value) >= 0) wholeClue(sg); else sg.look('단서' + (+el.value + 1), x.clues[+el.value]); }
       return;
     }
     var kind = el.getAttribute && el.getAttribute('data-kind'), key = el.getAttribute && el.getAttribute('data-key'), q = kind && findQ(kind, key);
     if (!q) return;
     // 방향키로 선택지를 지나가는 중이면 아직 답을 정한 게 아니에요. Enter·Space를 누르거나 문항을 벗어날 때 확정해요
-    if (kbPick) { kbPick = false; state[kind][key] = el.value; save(); return; }
+    if (kbPick) { kbPick = false; kbPend = el.name; state[kind][key] = el.value; save(); return; }
     pickAnswer(el, true);
   });
-  var kbPick = false;
+  // 전체를 보라는 단서: 정면 전체로 돌아가고, 이미 전체라면 살짝 커졌다 돌아와서 눌린 것을 알려요
+  function wholeClue(sg) {
+    sg.setVib(false); sg.whole();
+    if (!ST.reduce() && sg.el.animate) sg.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+  }
+  var kbPick = false, kbPend = '';
   view.addEventListener('keydown', function (e) {
     var el = e.target; if (!el || el.type !== 'radio' || !el.hasAttribute('data-kind')) return;
     if (/^Arrow/.test(e.key)) kbPick = true;
@@ -850,13 +923,22 @@
   view.addEventListener('focusout', function (e) {
     var el = e.target, to = e.relatedTarget; if (!el || el.type !== 'radio' || !el.checked || !el.hasAttribute('data-kind')) return;
     if (to && to.name === el.name) return;
-    var k = el.getAttribute('data-kind') + ':' + el.getAttribute('data-key');
-    if (!state.first[k]) pickAnswer(el, false);
+    if (pressed && pressed.contains(el)) { late = el; return; }   // 같은 문항의 다른 보기를 누르는 중이면 문항을 바꿔 그리지 않아요(누름이 사라져요)
+    settlePick(el);
   });
+  function settlePick(el) {
+    var k = el.getAttribute('data-kind') + ':' + el.getAttribute('data-key');
+    if (el.checked && document.contains(el) && (!state.first[k] || kbPend === el.name)) pickAnswer(el, false);
+  }
+  var pressed = null, late = null;
+  function endPress() { var l = late; pressed = late = null; if (l) settlePick(l); }
+  document.addEventListener('pointerdown', function (e) { endPress(); pressed = !e.button && e.target.closest ? e.target.closest('.q') : null; }, true);
+  document.addEventListener('click', function () { setTimeout(endPress, 0); }, true);
+  document.addEventListener('keydown', endPress, true); document.addEventListener('pointercancel', endPress, true); document.addEventListener('contextmenu', endPress, true);
   function pickAnswer(el, refocus) {
     var kind = el.getAttribute('data-kind'), key = el.getAttribute('data-key'), q = findQ(kind, key);
     if (!q) return;
-    state[kind][key] = el.value;
+    kbPend = ''; state[kind][key] = el.value;
     if (!state.first[kind + ':' + key]) state.first[kind + ':' + key] = el.value;
     if (kind === 'answers' && el.value === q.answer) state.learned[key] = true;
     save();
@@ -875,32 +957,96 @@
   }
   function stopVideos() {
     Array.prototype.forEach.call(document.querySelectorAll('.vid.playing'), function (f) {
-      var fr = f.querySelector('iframe'); if (fr) fr.remove(); f.classList.remove('playing'); f.querySelector('.vid-play').hidden = false;
+      var fr = f.querySelector('iframe'), pb = f.querySelector('.vid-play'), lk = f.closest('.look'), se = !pb && window.innerWidth < 900 && lk.querySelector('.see');
+      // 무대 뒤나 화면 위로 지나간 재생기를 접으면 보던 단서가 그만큼 튀어요. 접힌 만큼 되돌려요
+      var y = se && f.getBoundingClientRect().bottom < Math.max(lk.querySelector('.show').getBoundingClientRect().bottom, 110) ? se.getBoundingClientRect().top : null;
+      if (fr) fr.remove(); f.classList.remove('playing'); if (pb) pb.hidden = false; else { f.hidden = true; hearSay(f, ''); hearBtn(lk, ''); }
+      if (y !== null) snap(function () { window.scrollBy(0, se.getBoundingClientRect().top - y); });
     });
     var lv = document.getElementById('lv');
-    if (lv) { var lf = lv.querySelector('iframe'); if (lf) lf.remove(); lv.classList.remove('on'); }
     Array.prototype.forEach.call(document.querySelectorAll('.lcard.now'), function (c) { c.classList.remove('now'); });
-    nowG = '';
+    if (lv) { var lf = lv.querySelector('iframe'); if (lf) { lf.remove(); coverOn = true; } lv.classList.remove('on'); lvState(''); }   // 가리기를 끈 것은 그 소리에만. 다음 소리는 다시 가려요
+    nowG = ''; syncCover();
+  }
+  // 무대의 '소리 듣기' 단추 글: '' 듣기 전 · on 나오는 중 · end 다 들음
+  function hearBtn(look, st) {
+    var b = look && look.querySelector('[data-hear]'); if (!b) return; look.classList.toggle('is-on', !!st);
+    b.textContent = st === 'on' ? '멈추기' : st === 'end' ? '다시 듣기' : '소리 듣기'; b.classList.toggle('is-now', st === 'on');
+  }
+  // 재생이 막혔을 때 재생기 위에 짧게 알려요. done: 다 들은 뒤(화면을 돌려도 설명이 숨지 않게)
+  function hearSay(f, st) { var p = f.querySelector('.vid-tip'); if (p) p.textContent = st === 'stuck' ? '소리가 안 나면 영상 가운데를 눌러요.' : ''; f.classList.toggle('done', st === 'end'); }
+  // 듣기를 누르면 재생기와 누른 단추가 함께 보이게 해요. 좁은 화면에서는 위에 붙는 재생기가 누른 단추를 덮을 수 있어요. 이미 다 보이면 그대로 둬요
+  function showBoth(lv, scr, lh) {
+    var y = window.scrollY, to = y, T = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 56, B = document.querySelector('.pager').getBoundingClientRect().top;
+    snap(function () {
+      var r = scr.getBoundingClientRect(); if (r.top < T) window.scrollBy(0, r.top - T - 8); else if (r.bottom > B) window.scrollBy(0, Math.min(r.bottom - B + 8, r.top - T));
+      var a = lv.getBoundingClientRect(), c = lh.getBoundingClientRect();
+      if (c.left < a.right && c.right > a.left && c.top < a.bottom + 4 && c.bottom > a.top) window.scrollBy(0, c.top - a.bottom - 10);
+      to = window.scrollY; window.scrollTo(0, y);
+    });
+    if (Math.abs(to - y) > 1) window.scrollTo(0, to);
+  }
+  function hear(b) {
+    var look = b.closest('.look'), f = look.querySelector('.tell .vid'), was = b.classList.contains('is-now'); stopVideos(); if (was || !f) return;
+    // 넓은 화면은 다 들으면 접고 설명을 다시 보여 줘요. 좁은 화면은 접으면 글이 튀어서 그대로 둬요
+    var fr = ytFrame(+f.getAttribute('data-start'), +f.getAttribute('data-end'), look.querySelector('.name').textContent + ' 소리', function (st) { hearSay(f, st); if (st === 'end') { if (window.innerWidth < 900) hearBtn(look, 'end'); else stopVideos(); } else if (st === 'play') hearBtn(look, 'on'); });
+    f.insertBefore(fr, f.firstChild); f.hidden = false; f.classList.add('playing'); hearBtn(look, 'on');
+    snap(function () { if (window.innerWidth < 900) fr.scrollIntoView({ block: 'end' }); else f.scrollIntoView({ block: 'nearest' }); });
   }
   function syncCover() {
     var lv = document.getElementById('lv'); if (!lv) return;
+    var b = document.getElementById('lvCover'); b.setAttribute('aria-pressed', String(coverOn)); b.textContent = coverOn ? '화면 가리기: 켬' : '화면 가리기: 끔';
     var isRev = nowG.indexOf('w:') === 0 ? !!warmPick[nowG.slice(2)] : !!revealed[nowG];
     lv.classList.toggle('covered', coverOn && !isRev);
   }
-  function ytFrame(st, en, title) {
-    var fr = document.createElement('iframe');
-    fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(PV.videoId) + '?autoplay=1&rel=0&playsinline=1' + (st ? '&start=' + st : '') + (en ? '&end=' + en : '');
-    fr.title = title || '영상'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; fr.allowFullscreen = true;
+  // end 값만으로는 끝에서 안 멈출 때가 있어(2026-11-29 선생님 실측) 재생 시간을 받아 끝 초에서 직접 멈춰요. 다음 악기 해설이 이어 나오지 않게요
+  var watch = [];
+  // hide: 가림막 뒤에서 트는 소리. 전체 화면으로 커지면 답이 보여서 못 하게 해요
+  function ytFrame(st, en, title, onState, hide) {
+    var fr = document.createElement('iframe'), w = { fr: fr, st: st, en: +en || Infinity, t: null, s: null, on: onState || function () {}, last: '', n: 0, wait: 0 };
+    fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(PV.videoId) + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (st ? '&start=' + st : '') + (en ? '&end=' + en : '');
+    fr.title = title || '영상'; fr.allow = 'autoplay; encrypted-media' + (hide ? '' : '; picture-in-picture; fullscreen'); fr.allowFullscreen = !hide;
+    watch = watch.filter(function (x) { return document.contains(x.fr); }); watch.push(w);
+    // 첫 소식이 올 때까지 1초마다 다시 인사해요(느린 기기에서는 재생기가 늦게 깨어나요)
+    var hello = function () { clearTimeout(w.hi); if (!fr.contentWindow || w.s !== null || w.t !== null || w.n++ > 9) return; fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt', channel: 'widget' }), '*'); w.hi = setTimeout(hello, 1000); };
+    fr.addEventListener('load', function () { w.n = 0; hello(); });
+    tell(w, 'wait'); arm(w);
     return fr;
   }
+  // 아이패드·아이폰은 재생기가 스스로 소리를 못 낼 때가 많아, 재생기가 왔는데(-1) 그대로면 바로 '눌러요'로 안내해요
+  var TAP = /Apple/.test(navigator.vendor || '');
+  // 4초마다 살펴봐요. 재생기가 아직 안 왔거나(12초까지) 불러오는 중이면 '느려요', 재생기는 왔는데 멈춰 있으면 '눌러요'
+  function arm(w) { clearTimeout(w.tm); w.tm = setTimeout(function () { if (!document.contains(w.fr) || (w.last !== 'wait' && w.last !== 'slow')) return; tell(w, w.s === 3 || (w.s === null && ++w.wait < 3) ? 'slow' : 'stuck'); arm(w); }, 4000); }
+  function pause(w) { w.fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [], id: 'yt', channel: 'widget' }), '*'); }
+  function tell(w, st) { if (w.last !== st) { w.last = st; w.on(st); } }
+  window.addEventListener('message', function (e) {
+    var w = watch.filter(function (x) { return x.fr.contentWindow && x.fr.contentWindow === e.source; })[0], d; if (!w || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    var i = d && d.info; if (!i || typeof i !== 'object') return;
+    // 앞 광고가 나오는 동안은 상태가 '시작 전(-1)'인 채로 광고의 시각만 흘러요(2026-12-24 공개 주소에서 확인). 그 시각과 끝남은 악기 소리의 것이 아니라서 버려요
+    if (typeof i.playerState === 'number') { w.s = i.playerState; w.go = w.s === 1 || (w.go && w.s !== -1); }
+    if (typeof i.currentTime === 'number') { if (w.s === -1 && w.t !== null && i.currentTime > w.t && i.currentTime < w.t + 2) tell(w, 'ad'); w.t = i.currentTime; }
+    var over = w.go && w.t !== null && w.t >= w.en - .25; if (over && w.s === 1 && w.last === 'end') pause(w);   // 끝난 뒤 다시 틀어 끝을 또 지나가도 멈춰요
+    if (w.last !== 'end' && ((w.go && w.s === 0) || over)) { pause(w); tell(w, 'end'); }
+    else if (w.s === 3 && (w.last === 'stuck' || w.last === 'ad')) { tell(w, 'wait'); arm(w); }
+    else if (w.s === -1 && TAP && !w.near) { w.near = 1; setTimeout(function () { if (document.contains(w.fr) && w.s === -1 && (w.last === 'wait' || w.last === 'slow')) tell(w, 'stuck'); }, 800); }
+    else if (w.s === 2 && w.last === 'play') tell(w, 'pause');
+    else if (w.s === 1 && (w.last !== 'end' || (w.t !== null && w.t < w.en - 1))) tell(w, 'play');
+  });
   function selectTab(t, focus) {
-    var list = t.parentNode;
+    var list = t.parentNode, c = PAGES[cur()].ch, same = t.getAttribute('aria-selected') === 'true'; stopVideos();
+    if (!same) ST.clear();   // 보던 악기를 또 누르면 돌려 둔 무대를 그대로 둬요
+    if (!same && (showAns === 'room' || (showAns === 'check' && !fromCheck))) { showAns = false; Array.prototype.forEach.call(list.children, function (b) { b.innerHTML = tabLabel(IBY[b.getAttribute('data-id')]); }); }
     Array.prototype.forEach.call(list.querySelectorAll('[role=tab]'), function (b) {
       var on = b === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
-      var pn = document.getElementById(b.getAttribute('aria-controls')); if (pn) pn.hidden = !on;
+      var pn = document.getElementById(b.getAttribute('aria-controls')); if (!pn) return;
+      if (on && !pn.firstChild && c && c.family) { var l = fam(c.family), x = IBY[b.getAttribute('data-id')]; pn.innerHTML = roomHTML(c, l, x, l.indexOf(x)); } else if (!on && pn.firstChild) pn.innerHTML = '';
+      pn.hidden = !on;
     });
-    var c = PAGES[cur()].ch; if (c && t.getAttribute('data-id')) curTab[c.id] = t.getAttribute('data-id');
-    stopVideos(); ST.clear(); wake(); tabInView(t);
+    if (c && t.getAttribute('data-id')) curTab[c.id] = t.getAttribute('data-id');
+    // 보던 악기를 주소에 남겨요. 새로고침하거나 뒤로 와도 그 악기부터 봐요(replaceState는 hashchange를 일으키지 않아요)
+    var h = c && '#' + c.id + '?i-' + t.getAttribute('data-id'); if (h && location.hash !== h) try { history.replaceState(null, '', h); } catch (e) {}
+    wake(); tabInView(t);
     if (focus) t.focus({ preventScroll: true });
   }
   // 본문 안 링크가 지금 주소와 같으면 hashchange가 없으니 직접 이동해요
@@ -910,15 +1056,16 @@
   });
   view.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
-    if (t.getAttribute('role') === 'tab') { morph(t.querySelector('.thumb'), openLook, function () { selectTab(t); toRoom(t); }); return; }
+    if (t.getAttribute('role') === 'tab') { fromCheck = ''; morph(t.querySelector('.thumb'), openLook, function () { selectTab(t); toRoom(t); }); return; }
     if (t.classList.contains('next-md') && t.hasAttribute('data-next')) { var nt = document.getElementById(t.getAttribute('data-next')); if (nt) morph(t.querySelector('.thumb'), openLook, function () { selectTab(nt, true); toRoom(nt); }); return; }
     if (t.id === 'btnSheet') { setSheet(!sheetOn); if (sheetOn) { var sh = document.getElementById('sheet'); if (sh) sh.scrollIntoView({ block: 'start' }); } return; }
     if (t.classList.contains('ansBtn')) {
-      var top = t.getBoundingClientRect().top; showAns = !showAns; route(true);
-      var b2 = view.querySelector(t.closest('#sheet') ? '#sheet .ansBtn' : '.tp:not([hidden]) .ansBtn');
+      var top = t.getBoundingClientRect().top, w = t.getAttribute('data-ans'); showAns = showAns === w ? false : w; route(true);
+      var b2 = view.querySelector('.ansBtn[data-ans="' + w + '"]');
       if (b2) { snap(function () { window.scrollBy(0, b2.getBoundingClientRect().top - top); }); b2.focus({ preventScroll: true }); }
       return;
     }
+    if (t.hasAttribute('data-hear')) { hear(t); return; }
     if (t.classList.contains('vid-play')) {
       stopVideos();
       var f = t.parentNode, st = +f.getAttribute('data-start') || 0, en = +f.getAttribute('data-end') || 0;
@@ -928,12 +1075,12 @@
     if (card) {
       var g = card.getAttribute('data-g');
       if (t.classList.contains('lplay')) {
-        stopVideos();
+        var again = card.classList.contains('now') && document.getElementById('lv').getAttribute('data-st') !== 'end';
+        stopVideos(); if (again) return;                         // 나오는 중에 다시 누르면 멈춰요
         var scr = document.getElementById('lvScreen'), lv = document.getElementById('lv'); if (!scr) return;
-        scr.insertBefore(ytFrame(+card.getAttribute('data-start'), +card.getAttribute('data-end'), t.getAttribute('aria-label')), scr.firstChild);
         lv.classList.add('on'); card.classList.add('now'); nowG = g; syncCover();
-        if (lv.getBoundingClientRect().top < 0) snap(function () { lv.scrollIntoView({ block: 'start' }); });
-        return;
+        scr.insertBefore(ytFrame(+card.getAttribute('data-start'), +card.getAttribute('data-end'), card.querySelector('.lh b').textContent, lvState, lv.classList.contains('covered')), scr.firstChild);
+        showBoth(lv, scr, card.querySelector('.lh')); return;
       }
       if (t.hasAttribute('data-wg')) {
         var wid = g.replace(/^w:/, '');
@@ -957,21 +1104,25 @@
         t.setAttribute('aria-expanded', String(!!revealed[g])); t.textContent = revealed[g] ? '악기 닫기' : '악기 열기';
         t.classList.toggle('is-ready', !!(state.lg[g] && !revealed[g]));
         card.classList.toggle('is-open', !!revealed[g]); if (revealed[g]) card.setAttribute('data-room', FAMCH[gInfo(g).family]); else card.removeAttribute('data-room');
-        if (revealed[g]) { var din = card.querySelector('.door-in'); if (din) din.innerHTML = gInfo(g).ids.map(function (id) { return ST.thumb(id); }).join(''); }
+        if (revealed[g]) { var din = card.querySelector('.door-in'); if (din) din.innerHTML = doorThumbs(g); }
         var ln2 = card.querySelector('.lname'); setName(ln2, lnameHTML(g));
         if (g === nowG) syncCover();
         return;
       }
     }
-    if (t.id === 'lvCover') { coverOn = !coverOn; t.setAttribute('aria-pressed', String(coverOn)); t.textContent = coverOn ? '화면 가리기: 켬' : '화면 가리기: 끔'; syncCover(); return; }
+    if (t.id === 'lvCover') { coverOn = !coverOn; adOff = !coverOn && document.getElementById('lv').getAttribute('data-st') === 'ad'; syncCover(); return; }
     if (t.id === 'lvStop') { stopVideos(); return; }
+    if (t.id === 'btnFresh') {
+      if (t.hasAttribute('data-sure')) { if (e.detail > 1) return; wipe(); view.focus({ preventScroll: true }); toast('남은 답과 체크를 지웠어요. 새 반으로 시작해요.'); return; }
+      t.setAttribute('data-sure', ''); t.textContent = '한 번 더 누르면 지워져요'; setTimeout(function () { t.removeAttribute('data-sure'); t.textContent = '새 반으로 시작'; }, 4000); return;
+    }
     if (t.id === 'btnSubmit') doSubmit();
     else if (t.id === 'btnSubmitForce') doSubmit(true);
     else if (t.id === 'btnSubmitCancel') {
       submitConfirm = 0;
-      route(true);
-      var btn = document.getElementById('btnSubmit');
-      if (btn) btn.focus({ preventScroll: true });
+      var todo = sessionReviewIndices(submitScope()).filter(function (k) { return !state.review[k]; })[0];
+      var back = CH.filter(function (c) { return c.items.some(function (it) { return it.kind === 'review' && +it.key === todo; }); })[0];
+      if (back) location.hash = back.id + '?sheet'; else route(true);
     }
   });
   view.addEventListener('keydown', function (e) {
@@ -980,7 +1131,7 @@
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (k + 1) % tabs.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (k - 1 + tabs.length) % tabs.length;
     else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = tabs.length - 1;
-    if (n !== null) { e.preventDefault(); e.stopPropagation(); selectTab(tabs[n], true); }
+    if (n !== null) { e.preventDefault(); e.stopPropagation(); fromCheck = ''; selectTab(tabs[n], true); }
   });
   document.addEventListener('classroom:away', stopVideos);
   // 그림 파일이 없거나 못 불러오면 그 칸만 숨겨요(error는 거품이 없어 캡처 단계로 받아요)
@@ -1003,10 +1154,10 @@
   burger.addEventListener('click', function () {
     var on = !body.classList.contains('side-open');
     body.classList.toggle('side-open', on); scrim.hidden = !on; syncSide();
-    if (on) { var a = side.querySelector('a.on') || side.querySelector('a'); if (a) a.focus(); }
+    if (on) { var a = side.querySelector('a.on') || side.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
   });
   scrim.addEventListener('click', closeSide);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('side-open')) { closeSide(); burger.focus(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('side-open')) { closeSide(); burger.focus({ preventScroll: true }); } });
 
   var FS_MIN = 15, FS_MAX = 30, fs = 0, fsBeforeClass = 0;
   try { fs = +localStorage.getItem(FS_KEY) || 0; } catch (e) {}
@@ -1020,8 +1171,16 @@
   document.getElementById('btnSmall').addEventListener('click', function () { setFs(baseFs() - 1); });
   document.getElementById('btnBig').addEventListener('click', function () { setFs(baseFs() + 1); });
 
+  // iPadOS 16.3까지는 webkit 이름으로만 전체 화면이 돼요
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function full(on) {
+    var o = on ? root : document, f = on ? root.requestFullscreen || root.webkitRequestFullscreen : document.exitFullscreen || document.webkitExitFullscreen;
+    try { return f ? Promise.resolve(f.call(o)) : Promise.reject(); } catch (e) { return Promise.reject(e); }
+  }
   var btnClass = document.getElementById('btnClass');
   function setClass(on) {
+    // 악기 방을 보던 중이면 글자가 커지고 다시 그려도 그 방을 그대로 보여 줘요
+    var rm = view.querySelector('.tp.room:not([hidden])'), rb = rm && rm.getBoundingClientRect(), stay = !!rb && rb.top < window.innerHeight * .5 && rb.bottom > window.innerHeight * .4;
     classOn = on;
     closeSide();
     closePagerPrompt();
@@ -1029,21 +1188,23 @@
     if (!on && sheetOn) setSheet(false);
     showAns = false; // 수업 모드를 켜고 끌 때마다 정답 표시를 처음 상태로 돌려요
     btnClass.textContent = on ? '수업 모드 끄기' : '수업 모드 켜기'; btnClass.setAttribute('aria-pressed', String(on));
-    syncSide(); if (on) burger.focus();
+    syncSide(); burger.focus({ preventScroll: true });
     if (on) {
       fsBeforeClass = fs; setFs(Math.max(baseFs(), 24), true);
-      try { if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(function () {}); } catch (e) {}
+      if (!isFull()) full(true).catch(function () {});
     } else {
       if (fsBeforeClass) setFs(fsBeforeClass, true); else { fs = 0; root.style.removeProperty('--fs'); }
-      try { if (document.fullscreenElement) Promise.resolve(document.exitFullscreen()).catch(function () {}); } catch (e) {}
+      if (isFull()) full(false).catch(function () {});
     }
     route(true);
+    var tb = stay && view.querySelector('.tl [aria-selected=true]'); if (tb) settle(function () { toRoom(tb); });
   }
+  btnClass.hidden = !TEACHER;   // 수업 모드는 선생님 주소(?교사)에서만 켤 수 있어요
   btnClass.setAttribute('aria-pressed', 'false');
   btnClass.addEventListener('click', function () { setClass(!classOn); });
   document.getElementById('btnFull').addEventListener('click', function () {
     var fail = function () { toast('이 기기에서는 전체 화면을 쓸 수 없어요.'); };
-    try { Promise.resolve(document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(fail); } catch (e) { fail(); }
+    full(!isFull()).catch(fail);
   });
 
   document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); view.focus(); });
@@ -1095,9 +1256,9 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (body.classList.contains('side-open')) { closeSide(); burger.focus(); return; }
+      if (body.classList.contains('side-open')) { closeSide(); burger.focus({ preventScroll: true }); return; }
       var prompt = document.getElementById('pagerPrompt');
-      if (prompt && !prompt.hidden) { closePagerPrompt(); document.getElementById('next').focus(); return; }
+      if (prompt && !prompt.hidden) { closePagerPrompt(); document.getElementById('next').focus({ preventScroll: true }); return; }
     }
     var t = e.target;
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || (t && t.closest && t.closest('a, button, input, textarea, select'))) return;
