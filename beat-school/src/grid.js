@@ -4,7 +4,9 @@ import { INST, ORDER, blank, copy } from './inst.js';
 
 export function createGrid({ audio, steps = 16, perBeat = 4, beatsPerBar = 4, lanes = ORDER, pattern, edit = true, mute = false, preview = true, accents = false, lockOn = null, names = 'both', onChange, onPick }) {
   let pat = copy(pattern || blank(steps), steps), marks = {}, now = -1, sel = null; const cells = {}, rows = {}, muted = new Set(), hidden = new Map();
-  const el = h('div.grid', { role: 'group', 'aria-label': '비트 칸. 방향키로 옮기고 스페이스로 켜고 꺼요', 'data-steps': steps }), S = {};
+  const el = h('div.grid', { role: 'group', 'aria-label': '비트 칸. 방향키로 옮기고 스페이스로 켜고 꺼요', 'data-steps': steps });
+  // pattern·muted는 여기 둔다. 아래 Object.assign에 넣으면 그 순간의 값만 베껴져, set·clear 뒤에 소리와 북이 옛 무늬를 읽는다
+  const S = { get pattern() { return pat; }, get muted() { return Object.fromEntries([...muted].map((k) => [k, true])); } };
   const label = (k, i) => `${INST[k].name} ${steps > perBeat * beatsPerBar ? Math.floor(i / (perBeat * beatsPerBar)) + 1 + '마디 ' : ''}${['첫째', '둘째', '셋째', '넷째'][Math.floor(i / perBeat) % beatsPerBar] || Math.floor(i / perBeat) % beatsPerBar + 1 + '번째'} 박의 ${i % perBeat + 1}번째 칸`;
   const locked = (k, i) => !edit || (typeof lockOn === 'function' ? lockOn(k, i) : false) || hidden.has(k);
   function build() {
@@ -31,7 +33,7 @@ export function createGrid({ audio, steps = 16, perBeat = 4, beatsPerBar = 4, la
   el.addEventListener('keydown', (e) => { const b = e.target.closest('.cell'); if (!b) return; const r = lanes.indexOf(b.dataset.k), i = +b.dataset.i, d = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowUp: [-1, 0], ArrowDown: [1, 0], Home: [0, -i], End: [0, steps - 1 - i] }[e.key]; if (!d) return; e.preventDefault(); const t = cells[lanes[Math.min(lanes.length - 1, Math.max(0, r + d[0]))]][Math.min(steps - 1, Math.max(0, i + d[1]))]; reach(t); t.focus(); });
   function nudge(b) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }
   Object.assign(S, {
-    el, get pattern() { return pat; }, get muted() { return Object.fromEntries([...muted].map((k) => [k, true])); },
+    el,
     set(p, n) { if (n && n !== steps) { steps = n; pat = copy(p, n); marks = {}; build(); } else { pat = copy(p, steps); S.paint(); } },
     toggle: (k, i, v) => put(k, i, v ?? next(pat[k][i] || 0)),
     mark(m) { marks = m || {}; S.paint(); }, clear() { pat = blank(steps); marks = {}; S.paint(); onChange && onChange(null); },
