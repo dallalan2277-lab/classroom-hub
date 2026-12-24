@@ -6,7 +6,7 @@ window.Shelf = (function () {
   'use strict';
   var D = window.SHELF && Array.isArray(window.SHELF.bays) && window.SHELF.bays.length ? window.SHELF : null, live = null;
   // 화면이 작거나 기기가 약하면 작은 그림을 받아요
-  function pick(u) { return D.small && ((window.innerHeight - 172) * (window.devicePixelRatio || 1) <= D.small * 1.06 || navigator.deviceMemory <= 2) ? u.replace('.webp', 's.webp') : u; }
+  function pick(u) { var h = Math.min(window.innerHeight - 172, window.innerWidth * 1.39) * Math.min(2, window.devicePixelRatio || 1); return D.small && (h <= D.small * 1.25 || navigator.deviceMemory <= 2) ? u.replace('.webp', 's.webp') : u; }
   function pc(v) { return (v * 100).toFixed(3) + '%'; }
   function at(r) { return 'left:' + pc(r[0]) + ';top:' + pc(r[1]) + ';width:' + pc(r[2]) + ';height:' + pc(r[3]); }
   function html(title, link) {
@@ -22,7 +22,7 @@ window.Shelf = (function () {
   }
   function mount(root) {
     clear(); var run = root.querySelector('.shelf-run'); if (!run) return;
-    var cells = Array.prototype.slice.call(run.querySelectorAll('.cell')), lits = cells.map(function (c) { return c.querySelector('.lit'); }), box = [], off = [], raf = 0, raf2 = 0, P = { x: -1, y: 0 }, drag = null;
+    var cells = Array.prototype.slice.call(run.querySelectorAll('.cell')), lits = cells.map(function (c) { return c.querySelector('.lit'); }), box = [], was = [], off = [], raf = 0, calm = 0, raf2 = 0, P = { x: -1, y: 0 }, drag = null;
     var grow = 1, red = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function on(t, e, f, o) { t.addEventListener(e, f, o); off.push(function () { t.removeEventListener(e, f, o); }); }
     function measure() { var r = run.getBoundingClientRect(); box = cells.map(function (c) { var b = c.getBoundingClientRect(); return [b.left - r.left + run.scrollLeft + b.width / 2, b.top - r.top + b.height / 2]; }); ask(); }
@@ -30,11 +30,14 @@ window.Shelf = (function () {
       raf = 0; var W = run.clientWidth, H = run.clientHeight, x = (P.x < 0 ? W * .5 : P.x) + run.scrollLeft, y = P.x < 0 ? H * .5 : P.y, R = Math.max(H * .62, 260) * Math.max(.02, grow);
       box.forEach(function (b, i) {
         var near = b[0] > run.scrollLeft - W * .4 && b[0] < run.scrollLeft + W * 1.4; if (near && !lits[i].style.backgroundImage) lits[i].style.backgroundImage = 'url(' + lits[i].getAttribute('data-lit') + ')';
-        var d = Math.hypot(b[0] - x, (b[1] - y) * .8) / R; lits[i].style.opacity = near ? Math.max(0, Math.min(1, 1.25 - d * d)).toFixed(2) : 0;
+        var d = Math.hypot(b[0] - x, (b[1] - y) * .8) / R, v = near ? Math.round(Math.max(0, Math.min(1, 1.25 - d * d)) * 50) / 50 : 0;
+        if (v !== was[i]) { was[i] = v; lits[i].style.opacity = v; }          // 달라진 칸만 고쳐요
       });
     }
+    // 책가도가 움직이는 동안은 칸마다 따로 번지는 효과를 꺼요. 프레임마다 22칸이 다시 시작하면 느린 태블릿에서 끊겨요
+    function moving() { if (!calm) run.classList.add('is-moving'); clearTimeout(calm); calm = setTimeout(function () { calm = 0; run.classList.remove('is-moving'); }, 180); }
     function ask() { if (!raf) raf = requestAnimationFrame(light); }
-    on(run, 'scroll', ask, { passive: true });
+    on(run, 'scroll', function () { moving(); ask(); }, { passive: true });
     on(run, 'pointermove', function (e) {
       if (e.pointerType !== 'touch') { var r = run.getBoundingClientRect(); P.x = e.clientX - r.left; P.y = e.clientY - r.top; ask(); }
       if (drag) { var dx = e.clientX - drag.x; if (!drag.go && Math.abs(dx) > 6) { drag.go = true; run.classList.add('is-drag'); } if (drag.go) run.scrollLeft = drag.s - dx; }
@@ -52,9 +55,9 @@ window.Shelf = (function () {
     run.scrollLeft = mount.x || 0; on(run, 'scroll', function () { mount.x = run.scrollLeft; here(); }, { passive: true }); here();
     on(window, 'resize', measure);
     // 처음 들어오면 가운데부터 칸마다 불이 번져 켜져요
-    if (!red && !mount.seen) { grow = 0; var g0 = 0, up = function (t) { g0 = g0 || t; var q = Math.min(1, Math.max(0, (t - g0 - 500) / 1600)); grow = 2.4 * (1 - Math.pow(1 - q, 3)) - 1.4 * q * q; light(); if (q < 1 && live) raf2 = requestAnimationFrame(up); else grow = 1; }; raf2 = requestAnimationFrame(up); }
+    if (!red && !mount.seen) { grow = 0; var g0 = 0, up = function (t) { g0 = g0 || t; moving(); var q = Math.min(1, Math.max(0, (t - g0 - 500) / 1600)); grow = 2.4 * (1 - Math.pow(1 - q, 3)) - 1.4 * q * q; light(); if (q < 1 && live) raf2 = requestAnimationFrame(up); else grow = 1; }; raf2 = requestAnimationFrame(up); }
     mount.seen = true; measure();
-    live = function () { cancelAnimationFrame(raf); cancelAnimationFrame(raf2); off.forEach(function (f) { f(); }); };
+    live = function () { cancelAnimationFrame(raf); cancelAnimationFrame(raf2); clearTimeout(calm); off.forEach(function (f) { f(); }); };
   }
   function clear() { if (live) live(); live = null; }
   return { html: html, mount: mount, clear: clear };

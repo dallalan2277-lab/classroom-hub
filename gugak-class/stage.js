@@ -9,6 +9,9 @@ window.Stage = (function () {
   function reduce() { return mqReduce.matches; }
   var conn = navigator.connection || {};
   var LITE = !!conn.saveData || /(^|-)2g/.test(conn.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory < 2);
+  // 최근에 돌려 본 악기의 회전 사진은 들고 있다가 다시 써요. 방에 들어올 때마다 새로 만들면 같은 사진이 그래픽 메모리에 겹쳐 쌓여요
+  var kept = [], LOW = LITE || navigator.deviceMemory <= 4;
+  function frames(id) { var k = kept.filter(function (x) { return x.id === id; })[0] || { id: id, im: [] }; kept = kept.filter(function (x) { return x !== k; }).concat(k).slice(LOW || !navigator.deviceMemory ? -2 : -3); return k.im; }   // 메모리를 알려 주지 않는 사파리도 적게
   function src(id, f) { return 'obj/' + id + '/' + f + '.webp'; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -16,16 +19,20 @@ window.Stage = (function () {
     var m = OBJ[id]; if (!m) return '';
     o = o || {};
     return '<div class="stage" data-obj="' + id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
-      '<div class="st-cam"><img class="st-hero" src="' + src(id, 'h') + '" width="' + m.w + '" height="' + m.h + '" alt="' + name + ' 모형" decoding="async"' + (o.lazy ? ' loading="lazy"' : '') + ' draggable="false">' +
+      '<div class="st-cam"><img class="st-hero" src="' + src(id, 'h') + '" width="' + m.w + '" height="' + m.h + '" alt="' + name + ' 모형" decoding="async"' + (o.lazy ? ' loading="lazy"' : ' fetchpriority="high"') + ' draggable="false">' +
       '<canvas class="st-spin" aria-hidden="true"></canvas><canvas class="st-fx" aria-hidden="true"></canvas><span class="st-mark" aria-hidden="true" hidden></span></div></div>';
   }
-  function controls(id, name, vib) {
+  // 악기 작은 그림. 들어갈 칸(W × H, CSS px)을 알려 주면 그 크기에 맞는 것을 받아요: s = 긴 변 320px, t = 620px
+  function thumb(id, W, H) {
+    var m = OBJ[id]; if (!m) return ''; var a = m.t[0] / m.t[1], w = W ? Math.min(W, H * a) : 0, big = !w || Math.max(w, w / a) * (window.devicePixelRatio || 1) > 340;
+    return '<img class="thumb" src="' + src(id, big ? 't' : 's') + '" width="' + m.t[0] + '" height="' + m.t[1] + '" alt="" loading="lazy" decoding="async" draggable="false">';
+  }
+  function controls(id, name, vib, hear) {
     var m = OBJ[id]; if (!m) return ''; if (!m.dyn || !m.dyn.kind) vib = '';
     return '<div class="st-ui" data-for="' + id + '">' +
       (m.n ? '<label class="st-turn"><span>돌려 보기</span><input type="range" min="0" max="' + m.n + '" value="0" step="1" aria-label="' + name + ' 돌려 보기" data-turn></label>' : '') +
-      (vib ? '<button type="button" class="st-btn" data-vib aria-pressed="false">무엇이 떨리나</button>' : '') +
-      '<button type="button" class="st-btn" data-whole hidden>전체 보기</button></div>' +
-      (vib ? '<p class="st-cap" role="status" data-cap hidden>' + vib + '</p>' : '');
+      (hear ? '<button type="button" class="st-btn" data-hear>소리 듣기</button>' : '') +
+      (vib ? '<button type="button" class="st-btn" data-vib aria-pressed="false">무엇이 떨리나</button><p class="st-cap" role="status" data-cap hidden>' + vib + '</p>' : '') + '<button type="button" class="st-btn st-whole" data-whole hidden>전체 보기</button></div>';
   }
 
   function Stage(room) {
@@ -71,8 +78,8 @@ window.Stage = (function () {
   // 회전 사진: 4장 간격으로 먼저, 나머지를 채워요. 돌리려고 할 때만 받아요
   P.load = function () {
     if (this.loading || !this.m.n) return; this.loading = true;
-    var s = this, n = this.m.n, order = [], k, step = LITE ? 3 : 1;
-    [4, 2, 1].forEach(function (g) { for (k = 0; k < n; k += g) if (order.indexOf(k) < 0 && (step === 1 || k % step === 0)) order.push(k); });
+    var s = this, n = this.m.n, order = [], k, step = LITE ? 3 : 1; this.im = frames(this.id);
+    [4, 2, 1].forEach(function (g) { for (k = 0; k < n; k += g) if (!s.im[k] && order.indexOf(k) < 0 && (step === 1 || k % step === 0)) order.push(k); });
     var next = function () {
       if (s.dead || !order.length) return; var i = order.shift(), im = new Image(); im.decoding = 'async'; im.src = src(s.id, pad(i));
       var done = function () { if (s.dead) return; if (im.naturalWidth) { s.im[i] = im; if (s.f !== 0) s.draw(); } next(); };
@@ -91,7 +98,7 @@ window.Stage = (function () {
     if (this.f === 0) { this.el.classList.remove('is-turned'); return; }
     var im = this.near(this.f); if (!im) return;
     if (this.cv.width !== im.naturalWidth) { this.cv.width = im.naturalWidth; this.cv.height = im.naturalHeight; }
-    var c = this.cv.getContext('2d'); c.clearRect(0, 0, this.cv.width, this.cv.height); c.drawImage(im, 0, 0); this.el.classList.add('is-turned');
+    var c = this.cv.getContext('2d', LOW ? { willReadFrequently: true } : undefined); c.clearRect(0, 0, this.cv.width, this.cv.height); c.drawImage(im, 0, 0); this.el.classList.add('is-turned');
   };
   P.spinTo = function (f, done) {
     var s = this, n = this.m.n || 1, a = this.f, d = ((f - a) % n + n) % n; if (d > n / 2) d -= n;
@@ -191,5 +198,5 @@ window.Stage = (function () {
   // 방(room) = .stage와 조작 단추를 함께 담은 칸. 보이는 방만 살려 둬요
   function mount(room) { if (!room || !room.querySelector('.stage')) return null; if (room._stage) return room._stage; if (!OBJ[room.querySelector('.stage').getAttribute('data-obj')]) return null; var s = new Stage(room); room._stage = s; stages.push(s); return s; }
   function clear() { stages.forEach(function (s) { s.destroy(); s.room._stage = null; }); stages = []; }
-  return { html: html, controls: controls, mount: mount, clear: clear, has: function (id) { return !!OBJ[id]; }, info: function (id) { return OBJ[id]; }, thumb: function (id, alt, cls) { var m = OBJ[id]; return m ? '<img class="' + (cls || 'thumb') + '" src="' + src(id, 't') + '" width="' + m.t[0] + '" height="' + m.t[1] + '" alt="' + (alt || '') + '" loading="lazy" decoding="async" draggable="false">' : ''; }, reduce: reduce };
+  return { html: html, controls: controls, mount: mount, clear: clear, has: function (id) { return !!OBJ[id]; }, info: function (id) { return OBJ[id]; }, thumb: thumb, reduce: reduce };
 })();
