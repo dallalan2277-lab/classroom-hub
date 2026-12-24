@@ -1,194 +1,133 @@
-import { defaults, denormalize } from '../audio/parameters.js';
+﻿import { clamp, denormalize, normalize } from '../audio/parameters.js';
+import { K, PATTERNS, tone } from '../learn/curriculum.js';
 
-const keys = {
-  pulse: 'oscillator_pulse_amplitude', width: 'oscillator_pulse_width', pwm: 'oscillator_pulse_width_lfo_amount',
-  widthEnv: 'oscillator_pulse_width_envelope_amount', saw: 'oscillator_saw_amplitude',
-  fine: 'oscillator_saw_detune_fine', coarse: 'oscillator_saw_detune_coarse', noise: 'oscillator_noise_amplitude',
-  pitch: 'oscillator_pitch_offset', vibrato: 'oscillator_pitch_offset_lfo_amount',
-  pitchEnv: 'oscillator_pitch_offset_envelope_amount', glide: 'glide_time',
-  attack: 'amplitude_envelope_attack', decay: 'amplitude_envelope_decay',
-  sustain: 'amplitude_envelope_sustain', release: 'amplitude_envelope_release',
-  cutoff: 'filter_frequency', res: 'filter_resonance', wobble: 'filter_lfo_amount', sweep: 'filter_envelope_amount',
-  level: 'amplitude', tremolo: 'amplitude_lfo_amount',
-  wave: 'lfo_shape', speed: 'lfo_frequency', speedEnv: 'lfo_frequency_envelope_amount',
-  modA: 'modulation_envelope_attack', modD: 'modulation_envelope_decay',
-  modS: 'modulation_envelope_sustain', modR: 'modulation_envelope_release',
-  slew: 'global_slew_time'
+export const padMapping = {
+  x: [[K.cut, 0, normalize(K.cut, 20000)]],
+  y: [[K.res, 0, .8]]
 };
 
-function patch(id, name, values, x, y) {
-  return {
-    id, name,
-    params: { ...defaults, ...Object.fromEntries(Object.entries(values).map(([name, value]) => [keys[name], value])) },
-    mapping: { x: x.map(([key, ...range]) => [keys[key], ...range]), y: y.map(([key, ...range]) => [keys[key], ...range]) }
-  };
-}
-
-// XY destinations are interpolated in control space, including descending ranges.
-// The pad and the sliders share one law per parameter (see parameters.js).
 export function xyValue(id, from, to, position) {
   return denormalize(id, from + (to - from) * position);
 }
 
+export function padPosition(values) {
+  return [padMapping.x[0], padMapping.y[0]].map(([id, from, to]) =>
+    clamp((normalize(id, values[id]) - from) / (to - from)));
+}
+
+function sound(id, name, part, how, tryText, tryParam, values) {
+  return { id, name, part, how, tryText, tryParam, params: tone(values), mapping: padMapping };
+}
+
 export const presets = [
-  // The default patch has no pad mapping: pressing the pad only plays it.
-  patch('basic', '기본', {}, [], []),
-  patch('wowbass', '와우 베이스', {
-    pulse: 0, saw: 1, modS: 0, sweep: 0.0980000000000001, cutoff: 300.647279748484, res: 0.698
-  },
-    [['cutoff', 0.293425324675325, 0.696022727272727]], [['res', 0.254464285714286, 0.644074675324675]]),
-  patch('west-coast-lead', '웨스트 코스트 리드', {
-    pulse: 0, saw: 1, glide: 80.0150400000005
-  },
-    [['cutoff', 0.609442640692641, 0.834550865800866]], [['res', 0.0639880952380952, 0.392992424242424]]),
-  patch('two-sounds-in-one', '두 개의 소리를 하나로', {
-    saw: 1, coarse: 6.99999999999993, wave: 2, wobble: 1, vibrato: 5.00000000000001, level: 0.75
-  },
-    [['speed', 0.345441017316017, 0.522930194805195], ['width', 0, 1]], [['res', 0.120265151515152,
-    0.436282467532468], ['wobble', 0, 1]]),
-  patch('synthkick', '신스 킥', {
-    attack: 0, decay: 2503.330353816, sustain: 0, release: 2486.62354075457, modA: 0, modD: 134.627764101,
-    modS: 0, modR: 75.7733853519296, sweep: 0.5, cutoff: 101.260527517622, pitchEnv: 22
-  },
-    [['decay', 0.224093614718615, 0.648336038961039]], [['res', 0.163555194805195, 0.713338744588745]]),
-  patch('subbass', '서브베이스', {
-    pulse: 0.699751727323698, saw: 0.699751727323698, coarse: -12, fine: 5, attack: 0.97556, sustain: 1,
-    modA: 1.503815, modD: 120.415472128, modS: 0, sweep: 0.25, cutoff: 200, res: 0.4, pitchEnv: 24, pitch:
-    -12
-  },
-    [['cutoff', 0.276109307359307, 0.483901515151515]], [['res', 0.306412337662338, 0.609442640692641]]),
-  patch('strings', '스트링', {
-    pulse: 0.495763631629604, saw: 1, attack: 752.84384, sustain: 1, release: 754.086859346202, modA:
-    1497.091545, modD: 3304.220778689, modS: 0, sweep: 0.246, cutoff: 1994.66132393088, res: 0, speed:
-    4.51374852937461, vibrato: 0.048, level: 0.4
-  },
-    [['speed', 0.492627164502164, 0.553233225108225]], [['res', 0, 0.431953463203463]]),
-  patch('release-pluck', '릴리즈 플럭', {
-    pulse: 0, saw: 1, modA: 0, modD: 1, modS: 1, modR: 20, sweep: -0.298
-  },
-    [['cutoff', 0.652732683982684, 0.912472943722944]], [['res', 0, 0.453598484848485]]),
-  patch('pluckedbass', '튕기는 베이스', {
-    width: 0.002, attack: 1.50381500000002, decay: 1203.968598152, sustain: 0, release: 5.00458954667307,
-    modA: 1.50381500000002, modD: 801.354931993, modS: 0, modR: 130.1387281093, sweep: 0.5, cutoff:
-    244.49528, res: 0, level: 0.7
-  },
-    [['width', 0.28030303030303, 0.782467532467532], ['decay', 0.315002705627706, 0.743574134199134],
-    ['cutoff', 0.224161255411255, 0.574810606060606]], [['res', 0, 0.635416666666667]]),
-  patch('old-fashioned-computer', '올드 스쿨 컴퓨터', {
-    noise: 0.498621749727803, speed: 12.104593211506, wave: 3, tremolo: 0.504, wobble: 0.502, vibrato: 12
-  },
-    [['speed', 0.453666125541126, 0.58786525974026]], [['res', 0, 1], ['noise', 0.0335497835497836,
-    0.998917748917749]]),
-  patch('noisy-lead', '노이즈 리드', {
-    noise: 0.195503565314295, saw: 1, coarse: 12, fine: -10, modA: 15.243125, modD: 299.822578529, modS: 0,
-    cutoff: 20000, res: 0, speed: 4.02404779319885, pwm: 0.12, vibrato: 0.100000000000009, pitchEnv: 12,
-    pitch: -12, level: 0.25
-  },
-    [['speed', 0.423363095238095, 0.605181277056277], ['fine', 0.28030303030303, 0.453463203463203],
-    ['cutoff', 0.882169913419913, 1]], [['pwm', 0.496268656716418, 0.640547263681592], ['res', 0,
-    0.133252164502165]]),
-  patch('laser', '레이저 / 드럼', {
-    attack: 0, decay: 652.488891157, sustain: 0, release: 651.370692659839, modA: 0, modD: 652.488891157,
-    modS: 0, modR: 651.370692659839, sweep: 1, cutoff: 199.732887824258, pitchEnv: 48
-  },
-    [['modD', 0.116003787878788, 0.501285173160173]], [['res', 0, 1], ['pitch', 0, 1]]),
-  patch('hihat', '하이햇', {
-    noise: 1, pulse: 0, attack: 0, decay: 5000, sustain: 0, modA: 0, modD: 51.38, modS: 0, sweep: 1, cutoff:
-    20, speed: 0.1, wave: 3, wobble: 0.0200000000000033, pitch: 48, slew: 0
-  },
-    [['modD', 0.107345779220779, 0.540246212121212]], [['res', 0, 0.267451298701299]]),
-  patch('german-siren', '독일 사이렌', {
-    width: 0.004, saw: 0.00958731515514183, attack: 5, decay: 5000, sustain: 1, modA: 5000, modD: 5000,
-    modS: 0, sweep: 0.396, cutoff: 375.307183754201, speed: 0.703214967263428, wave: 2, widthEnv: 0.2,
-    vibrato: 2.496, pitchEnv: 1.056, level: 0.65
-  },
-    [], [['res', 0, 0.267451298701299]]),
-  patch('distortion', '디스토션', {
-    pulse: 0, saw: 1, speed: 523.25, wave: 2, tremolo: 1
-  },
-    [['speed', 0.808644480519481, 1], ['cutoff', 0.475243506493506, 0.903814935064935]], [['res', 0,
-    0.626758658008658]]),
-  patch('bouncingball', '통통 튀는 공', {
-    attack: 0, decay: 5000, sustain: 0, modA: 5000, modD: 1, modS: 1, modR: 374.156481787993, sweep: 0.002,
-    cutoff: 20, res: 0, speedEnv: 0.15, wave: 1, widthEnv: 0.798, wobble: 1, pitchEnv: 2.01600000000001,
-    level: 0.7
-  },
-    [['noise', 0, 1]], [['res', 0, 1], ['pulse', 0, 0.522727272727273]]),
-  patch('american-siren', '아메리칸 사이렌', {
-    saw: 0.00958731515514182, attack: 5.00000000000002, decay: 5000, sustain: 1, modA: 5000, modD: 5000,
-    modS: 0, sweep: 0.396, cutoff: 375.307183754201, res: 0, speed: 3.03401294941616, widthEnv: 0.002,
-    vibrato: 12.048, pitchEnv: 1.056, level: 0.5
-  },
-    [['noise', 0, 1]], [['res', 0, 0.263122294372294]]),
+  sound('class-organ', '오르간', '발진기',
+    '발진기의 사각파만 울려요. 음량 엔벨로프가 누르는 동안 크기를 유지해요.',
+    '톱니파 크기를 올려 두 파형이 섞이는 소리를 들어 보세요.', K.saw,
+    { pulse: 1, saw: 0, a: 5, s: 1, r: 32, cut: 4100, level: .257 }),
+  sound('string-pluck', '플럭', '엔벨로프',
+    '음량 엔벨로프가 소리를 바로 키웠다가 빠르게 줄여요. 변조 엔벨로프는 필터를 함께 닫아서 줄을 튕기는 소리처럼 들려요.',
+    '디케이를 늘려 소리가 줄어드는 시간을 길게 해 보세요.', K.d,
+    { a: 0, d: 380, s: 0, r: 180, cut: 520, open: .44, ma: 0, md: 215, ms: 0, mr: 140, level: .94 }),
+  sound('soft-pad', '부드러운 패드', '엔벨로프',
+    '음량 엔벨로프의 어택과 릴리스가 길어요. 소리가 서서히 피었다가 손을 떼도 이어져요.',
+    '건반을 3초쯤 누르다가 떼어 보세요. 그다음 릴리스를 줄여 손을 뗀 뒤의 소리를 견주어 보세요.', K.r,
+    { a: 680, s: .92, r: 1520, cut: 2420, level: .51 }),
+  sound('singing-vibrato', '비브라토 노래', 'LFO',
+    'LFO가 음높이를 조금씩 흔들어요. 길게 누르면 목소리가 떨리는 것처럼 들려요.',
+    '음높이 LFO 폭을 키워 떨리는 폭을 바꿔 보세요.', K.vib,
+    { cut: 3400, vib: .45, rate: 5.4, a: 65, r: 210, level: .455 }),
+  sound('falling-laser', '레이저', '엔벨로프',
+    '음높이를 움직이는 변조 엔벨로프가 처음 음을 높였다가 빠르게 내려요. 그래서 레이저 같은 소리가 나요.',
+    '변조 엔벨로프의 디케이를 늘려 음높이가 내려오는 시간을 비교해 보세요.', K.md,
+    { pulse: 1, saw: 0, a: 0, d: 500, s: 0, r: 185, drop: 35, ma: 0, md: 330, ms: 0, level: .5 }),
+  sound('electronic-kick', '전자 킥', '엔벨로프',
+    '변조 엔벨로프가 음높이를 아주 빨리 떨어뜨려요. 필터가 높은 떨림을 줄여 북처럼 둥글게 들려요.',
+    '음높이 엔벨로프 폭을 조금 줄여 첫 소리가 어떻게 달라지는지 들어 보세요.', K.drop,
+    { pulse: 1, saw: 0, pitch: -17, a: 0, d: 330, s: 0, r: 80, cut: 760, drop: 25, ma: 0, md: 95, ms: 0, level: .91 }),
+  sound('wah-bass', '와우 베이스', '필터',
+    '건반을 누를 때마다 변조 엔벨로프가 필터를 잠깐 열었다 닫아요. 공명이 커서 ‘와우’ 하고 들려요.',
+    '공명을 내려 ‘와우’ 소리가 어떻게 달라지는지 들어 보세요.', K.res,
+    { pitch: -12, a: 5, d: 415, s: .78, r: 84, cut: 350, res: .62, open: .36, ma: 95, md: 405, ms: 0, level: .99 }),
+  sound('noise-hat', '하이햇', '발진기',
+    '발진기의 잡음이 아주 짧게 울려요. 음량 엔벨로프가 소리를 바로 줄여서 심벌즈를 닮은 ‘칫’ 소리가 나요.',
+    '디케이를 길게 해서 잡음이 남는 시간을 바꿔 보세요.', K.d,
+    { noise: 1, saw: 0, a: 0, d: 92, s: 0, r: 50, cut: 11250, level: .641 }),
+  sound('rising-wind', '바람', '필터',
+    '필터의 공명이 잡음 속 한 부분을 키워요. LFO가 차단 주파수를 천천히 흔들어 바람 소리가 움직여요.',
+    '필터 LFO 폭을 0%로 내려 멈춘 바람과 비교해 보세요.', K.wah,
+    { noise: 1, saw: 0, a: 790, r: 2150, cut: 1040, res: .66, wah: .16, rate: .32, level: .98 }),
+  sound('rotor', '헬리콥터', 'LFO',
+    '발진기의 잡음이 이어져요. LFO가 음량을 빠르게 흔들어 날개가 도는 것처럼 들려요.',
+    'LFO 빠르기를 낮춰 날개가 느리게 도는 소리를 들어 보세요.', K.rate,
+    { noise: 1, saw: 0, cut: 2620, a: 15, r: 90, level: .95, trem: .46, rate: 10.8 }),
+  sound('water-drop', '물방울', '엔벨로프',
+    '변조 엔벨로프가 낮게 시작한 음을 빠르게 끌어올려요. 음량도 금방 줄어들어 물방울처럼 들려요.',
+    '음높이 엔벨로프 폭을 0반음 가까이 올려 소리를 비교해 보세요.', K.drop,
+    { pulse: 1, saw: 0, a: 0, d: 164, s: 0, r: 83, cut: 1570, drop: -14, ma: 0, md: 92, ms: 0, level: .8 }),
+  sound('wobble-bass', '워블 베이스', 'LFO',
+    'LFO가 필터를 열었다 닫아요. 저음이 밝아졌다 어두워지기를 되풀이해요.',
+    'LFO 모양을 사각파로 바꿔 저음이 어떻게 흔들리는지 들어 보세요.', K.shape,
+    { pulse: .69, saw: .82, pitch: -12, fine: 7, cut: 530, res: .43, wah: .21, rate: 4.65, level: .77 }),
+  sound('wide-siren', '사이렌', 'LFO',
+    'LFO가 음높이를 천천히, 큰 폭으로 오르내리게 해요. 길게 누르면 사이렌처럼 들려요.',
+    '음높이 LFO 폭을 줄이고 건반을 길게 눌러 보세요.', K.vib,
+    { cut: 3050, vib: 7.4, rate: .62, level: .465 }),
+  sound('handheld-game', '게임기', '발진기',
+    '발진기의 사각파만 울려요. 한 번 떨릴 때 위에 있는 시간을 74%로 늘려서 옛 게임기처럼 또렷한 소리가 나요.',
+    '사각파 위쪽 비율을 가운데(50%)로 옮겨 음색을 비교해 보세요.', K.width,
+    { pulse: 1, saw: 0, width: .48, cut: 7800, a: 0, r: 46, level: .28 })
 ];
 
-// Each synth note is [start beat, MIDI pitch, sounding beats].
-// Durations already include the reference gate gap. Drum voices are kick, snare, hi-hat.
-const patternsWithNotes = [
-  ['no-downbeat', '다운 비트 없음', 102, 4, [
-    [0.5, 36, 0.625], [1.25, 36, 0.625], [2, 36, 0.625], [2.75, 36, 0.375], [3.25, 58, 0.125], [3.5, 60,
-    0.125]
-  ], [
-    [0, 1, 2, 3], [1, 3], [0.5, 1.5, 2.5, 3.5]
-  ]],
-  ['legato-lead', '레가토 리드', 88, 8, [
-    [0, 72, 0.875], [1, 82, 0.875], [2, 79, 0.875], [3, 77, 0.875], [5.5, 77, 0.125], [5.75, 79, 0.125], [6,
-    80, 0.375], [6.5, 79, 0.125], [7, 77, 0.125], [7.25, 68, 0.625], [0.5, 84, 0.875], [1.5, 80, 0.875],
-    [2.5, 80, 0.875], [3.5, 79, 1.875], [7.5, 67, 0.375]
-  ], [
-    [0, 2, 4, 6, 53 / 7], [1, 3, 5, 7], [0, 4 / 7, 1.0, 11 / 7, 2.0, 18 / 7, 3.0, 25 / 7, 4.0, 32 / 7, 5.0,
-    39 / 7, 6.0, 46 / 7, 7.00000000000001, 53 / 7]
-  ]],
-  ['midtempo', '미드 템포', 92, 4, [
-    [0, 38, 0.625], [0.75, 41, 0.125], [1, 45, 0.125], [1.25, 45, 0.125], [1.75, 38, 0.375], [2.25, 41,
-    0.125], [2.5, 45, 0.125], [2.75, 57, 0.125], [3, 45, 0.125], [3.25, 53, 0.125], [3.5, 48, 0.375]
-  ], [
-    [0, 1, 2, 3, 3.75], [1, 3], [0.5, 1.5, 2.5, 3.5]
-  ]],
-  ['simple-bassline', '간단한 베이스', 115, 16, [
-    [0.5, 54, 0.375], [1.5, 54, 0.375], [2.5, 54, 0.375], [3.5, 54, 0.375], [4.5, 49, 0.375], [5.5, 49,
-    0.375], [6.5, 49, 0.375], [7.5, 49, 0.375], [8.5, 53, 0.375], [9.5, 53, 0.375], [10.5, 53, 0.375],
-    [11.5, 53, 0.375], [12.5, 58, 0.375], [13.5, 58, 0.375], [14.5, 58, 0.375], [15.5, 58, 0.375]
-  ], [
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [1, 3, 5, 7, 9, 11, 13, 15], []
-  ]],
-  ['slow-and-insistent', '슬로우 템포', 64, 4, [
-    [0, 57, 0.625], [0.75, 57, 0.375], [1.25, 57, 0.125], [1.5, 57, 0.125], [2.75, 57, 0.375], [3.25, 64,
-    0.125], [3.5, 62, 0.375], [1, 69, 0.375], [3, 69, 0.375]
-  ], [
-    [], [], []
-  ]],
-  ['eleven-fast-notes', '빠른 11개의 노트', 108, 2.75, [
-    [0, 50, 0.125], [0.25, 55, 0.125], [0.5, 57, 0.125], [0.75, 48, 0.125], [1, 62, 0.125], [1.25, 65,
-    0.125], [1.5, 53, 0.125], [1.75, 58, 0.125], [2, 60, 0.125], [2.25, 74, 0.125], [2.5, 72, 0.125]
-  ], [
-    [], [], []
-  ]],
-  ['not-quite-triplets', '불완전한 트리플렛', 90, 8, [
-    [0, 52, 0.125], [0.25, 48, 0.125], [0.5, 59, 0.375], [1, 48, 0.125], [1.25, 52, 0.125], [1.5, 47,
-    0.0625], [1.6875, 50, 0.0625], [1.875, 54, 0.0625], [2.0625, 45, 0.0625], [2.25, 61, 0.375], [2.75, 47,
-    0.125], [3, 43, 0.125], [3.25, 55, 0.125], [3.5, 54, 0.125], [3.75, 47, 0.125], [4, 57, 0.125], [4.25,
-    48, 0.125], [4.5, 62, 0.375], [5, 48, 0.125], [5.25, 52, 0.125], [5.5, 47, 0.0625], [5.6875, 50,
-    0.0625], [5.875, 54, 0.0625], [6.0625, 45, 0.0625], [6.25, 61, 0.375], [6.75, 47, 0.125], [7, 43,
-    0.125], [7.25, 55, 0.125], [7.5, 54, 0.125], [7.75, 47, 0.125]
-  ], [
-    [], [], []
-  ]],
-  ['four-on-the-floor', '네 박자', 133, 4, [
-    [0, 29, 0.875], [1, 29, 0.875], [2, 29, 0.875], [3, 29, 0.875]
-  ], [
-    [], [], []
-  ]],
-  ['arpeggiated', '아르페지오 적용됨', 110, 7.5, [
-    [0, 57, 0.375], [0.5, 60, 0.125], [0.75, 64, 0.125], [1, 72, 0.125], [1.25, 57, 0.375], [1.75, 60,
-    0.125], [2, 64, 0.125], [2.25, 72, 0.125], [2.5, 55, 0.375], [3, 59, 0.125], [3.25, 62, 0.125], [3.5,
-    71, 0.125], [3.75, 55, 0.375], [4.25, 59, 0.125], [4.5, 62, 0.125], [4.75, 71, 0.125], [5, 60, 0.375],
-    [5.5, 64, 0.125], [5.75, 67, 0.125], [6, 76, 0.125], [6.25, 60, 0.375], [6.75, 64, 0.125], [7, 67,
-    0.125], [7.25, 76, 0.125]
-  ], [
-    [], [], []
-  ]],
+const keptIdeas = {
+  'my-F2': ['필터', '필터의 차단 주파수를 내려 높은 떨림을 줄인 소리예요. 음높이는 처음과 같아요.',
+    '차단 주파수를 올려 문이 열리는 것처럼 소리를 바꿔 보세요.', K.cut],
+  'my-E1': ['엔벨로프', '엔벨로프의 어택과 릴리스를 늘리고 서스테인을 올린 소리예요. 건반을 3초쯤 누르고 있다가 떼어 보세요.',
+    '릴리스를 바꿔 손을 뗀 뒤 소리가 남는 시간을 들어 보세요.', K.r],
+  'my-L1': ['LFO', 'LFO가 음높이를 천천히, 넓게 흔드는 소리예요. 건반을 3초쯤 길게 눌러 보세요.',
+    '음높이 LFO 폭을 줄여 사이렌이 흔들리는 폭을 바꿔 보세요.', K.vib],
+  'my-M1': ['발진기 + 엔벨로프', '발진기의 파형을 잡음으로 바꾸고, 엔벨로프로 아주 짧게 끊은 소리예요.',
+    '디케이를 바꿔 전자 드럼 소리를 길게 해 보세요.', K.d],
+  'my-M2': ['필터 + LFO', 'LFO를 필터에 이은 소리예요. 필터가 되풀이해 열렸다 닫혀서 ‘와브와브’ 하고 울려요.',
+    'LFO 빠르기를 바꿔 저음이 흔들리는 빠르기를 들어 보세요.', K.rate],
+  'my-M3': ['발진기 + LFO', '발진기의 잡음을 쓰고, LFO가 음량을 빠르게 흔드는 소리예요.',
+    '음량 LFO 폭을 바꿔 날개 소리를 비교해 보세요.', K.trem]
+};
+
+export function keptSound({ id, name, values }) {
+  const [part, how, tryText, tryParam] = keptIdeas[id] ?? [
+    '필터', '소리 실험실에서 손잡이를 바꿔 만든 소리예요.', '차단 주파수를 옮겨 소리를 비교해 보세요.', K.cut
+  ];
+  const prefix = id === 'my-M2' || id === 'my-M3' ? '내 ' : '';
+  return { id, name: prefix + name.replace(/\s*\(도전\)/g, ''), part, how, tryText, tryParam, params: values, mapping: padMapping };
+}
+
+const suggestedPatterns = {
+  'wide-siren': 'slow-steps', 'my-L1': 'slow-steps', 'rising-wind': 'slow-steps',
+  'wobble-bass': 'wobbling-bass', 'my-M2': 'wobbling-bass',
+  'noise-hat': 'class-melody', 'my-M1': 'class-melody'
+};
+export const suggestedPattern = id => suggestedPatterns[id] ?? patterns[0].id;
+
+const noDrums = [[], [], []];
+const even = (notes, spacing, hold) => notes.map((note, index) => [index * spacing, note, hold]);
+const star = [
+  [60,60,67,67,69,69,67], [65,65,64,64,62,62,60],
+  [67,67,65,65,64,64,62], [67,67,65,65,64,64,62],
+  [60,60,67,67,69,69,67], [65,65,64,64,62,62,60]
 ];
-export const patterns = patternsWithNotes.map(([id, name, bpm, beats, notes, drums]) => ({
-  id, name, bpm, beats, notes, drums
-}));
+
+export const patterns = [
+  { id: 'sparkle', name: '반짝이는 가락', bpm: 120, beats: 2,
+    notes: even([60,63,67,70,72,70,67,63], .25, .2), drums: noDrums },
+  { id: 'little-star', name: '작은 별', bpm: 100, beats: star.length * 8,
+    notes: star.flatMap((line, phrase) => line.map((note, beat) => [phrase * 8 + beat, note, beat === 6 ? 1.8 : .88])),
+    drums: noDrums },
+  { id: 'running-bass', name: '달리는 저음', bpm: 124, beats: 4,
+    notes: even([48,48,60,48,55,48,58,60], .5, .4), drums: noDrums },
+  { id: 'slow-steps', name: '느린 걸음', bpm: 80, beats: 8,
+    notes: even([60,63,67,65], 2, 2), drums: noDrums },
+  { ...PATTERNS.wob, id: 'wobbling-bass', name: '흔들리는 저음' },
+  { ...PATTERNS.today, id: 'class-melody', name: '오늘의 가락' },
+  { id: 'drum-break', name: '드럼만', bpm: 108, beats: 8, notes: [],
+    drums: [[0, 2.5, 4, 7], [1, 3, 5, 7.5], [.5, 1.5, 2, 3.5, 4.5, 5.5, 6.5, 7.25]], accent: .45 }
+];

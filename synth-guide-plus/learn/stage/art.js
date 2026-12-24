@@ -160,6 +160,44 @@ export class Art {
   sky0(tone, x, y, power, sx = 1) { return { x, y, power, sx, colors: PAL[tone], cold: COLD[tone] }; }
   // 장막 위의 자리를 잇는 선. pts = 화면 자리들, alpha(0..1) = 자리마다의 진하기
   line(pts, width, power, color, extra) { this.lines.push({ pts, width, power, color, ...extra }); }
+  // 떨림 선(오실로스코프). 지금 나는 소리의 파형을 seconds초만큼 잘라, 늘 '0을 지나 올라가는 곳'에서 시작해 그린다.
+  // 소리가 쉬는 동안에는 마지막 모습(또는 미리 만든 still)을 흐리게 남긴다. 화면을 흔들지 않으려고 자리는 움직이지 않는다.
+  // box = { x, y, w, h }(화면 -1..1, h는 절반 높이), 돌려주는 값은 지금 보이는 파형이 살아 있는지
+  trace(box, { seconds = .02, color = PAL.moon[1], width = 2, power = 1, still = null, key = 'main', gain = 3.2, axis = true, hear = true } = {}) {
+    const slot = (this.traces ??= {})[key] ??= { y: null }, raw = this.probe?.(), live = hear && !!raw && this.snd.src !== 'idle' && !this.snd.veil;
+    const N = clamp(Math.round(box.w * this.g.W / 4), 360, 520) | 0;
+    if (slot.y?.length !== N || slot.still !== still) { slot.y = null; slot.still = still; }
+    const cut = (x, rate, from) => {
+      const step = seconds * rate / (N - 1), y = new Float32Array(N);
+      for (let i = 0; i < N; i++) { const p = from + i * step, k = p | 0; y[i] = (x[k] ?? 0) + ((x[k + 1] ?? 0) - (x[k] ?? 0)) * (p - k); }
+      return y;
+    };
+    // 시작 자리 찾기: 앞쪽에서 0을 지나 올라가고, 그 뒤 가장 높이 오르는 곳(배음이 많아도 같은 자리를 잡는다)
+    const start = (x, rate) => {
+      const end = Math.max(2, x.length - Math.ceil(seconds * rate) - 3), reach = Math.round(rate / 700); let best = 1, top = -1;
+      for (let i = 1; i < end; i++) if (x[i - 1] <= 0 && x[i] > 0) {
+        let m = 0; for (let k = 0; k < reach; k++) m = Math.max(m, x[i + k] || 0);
+        if (m > top * 1.04) { top = m; best = i - 1 + x[i - 1] / (x[i - 1] - x[i] || 1); }
+      }
+      return best;
+    };
+    slot.age = (slot.age ?? 9) + this.dt;
+    // 누르고 있는 동안만 새로 그린다. 손을 떼면 마지막 모습이 남는다(사라지는 소리까지 그리면 선이 납작해진다).
+    if (live && this.snd.gate) {
+      // 모양이 크게 달라지는 일은 1초에 두 번쯤까지만: 잡음은 순간마다 모양이 달라 그대로 그리면 번쩍인다. 이어지는 음은 늘 바로 그린다.
+      // 막 누른 순간에는 아직 소리가 나오지 않아 납작하다. 떨림이 나타날 때까지 앞의 모습을 둔다.
+      const y = cut(raw.x, raw.rate, start(raw.x, raw.rate)), old = slot.y; let gap = 0, sum = 1e-4, top = 0;
+      for (let i = 0; i < N; i++) { top = Math.max(top, Math.abs(y[i])); if (old) { gap += Math.abs(y[i] - old[i]); sum += Math.abs(y[i]) + Math.abs(old[i]); } }
+      if (top < .004) { /* 조용함 */ } else if (gap / sum < .35) slot.y = y; else if (slot.age > .55) { slot.y = y; slot.age = 0; }
+    }
+    else if (!slot.y && still) { const x = still.x.subarray(still.at, still.at + Math.ceil((seconds + .02) * still.rate)); slot.y = cut(x, still.rate, start(x, still.rate)); }
+    slot.on = ease(slot.on ?? 0, live ? 1 : 0, this.dt, live ? .15 : .5);
+    if (axis) this.line([[box.x - box.w / 2, box.y], [box.x + box.w / 2, box.y]], 1, .3, [.7, .74, .85], { glow: 0 });
+    if (!slot.y) return false;
+    const pts = Array.from(slot.y, (v, i) => [box.x + (i / (N - 1) - .5) * box.w, box.y + clamp(v * gain, -1, 1) * box.h]);
+    this.line(pts, width, power * (.5 + .5 * slot.on), color);
+    return live;
+  }
   // 장막 왼쪽 끝의 '높은 성분·낮은 성분' 자리
   ends(s) { if (s.shown) { this.at.hi = this.px(...this.onSheet(s.v, .03, .95)); this.at.lo = this.px(...this.onSheet(s.v, .03, -.95)); } }
   // 통과한 순간: k(0..1) 자리에서 양끝으로 빛이 퍼진다.

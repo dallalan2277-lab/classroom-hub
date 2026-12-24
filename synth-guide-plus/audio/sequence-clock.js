@@ -10,11 +10,11 @@ export function sequenceEvents(pattern, start, rate) {
   }
   for (const [drum, hits] of pattern.drums.entries()) {
     for (const at of hits) {
-      events.push({ time: at * beat, kind: 'drum', drum, accent: 1 });
+      events.push({ time: at * beat, kind: 'drum', drum, accent: pattern.accent ?? 1 });
     }
   }
   events.sort((a, b) => a.time - b.time);
-  const cycleLength = pattern.beats * beat;
+  const cycleLength = pattern.beats * beat, loops = pattern.loops ?? Infinity;   // loops: how many times the pattern is played
   let position = 0, cycle = 0;
   return {
     cycleLength,
@@ -25,7 +25,7 @@ export function sequenceEvents(pattern, start, rate) {
         cycle = Math.max(cycle, Math.floor((now - start) / cycleLength) - 1);
         position = 0;
       }
-      while (true) {
+      while (cycle < loops) {
         const event = events[position];
         const time = start + cycle * cycleLength + event.time;
         if (time > now + lookAheadSeconds) break;

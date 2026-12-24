@@ -1,193 +1,126 @@
-// '재료'(a02): 1 가린 세 소리에 낱말 고르기 → 2 재료를 바꾸고 섞어 듣기 → 3 가린 소리 X 맞히기(세 문항) → 4 정리
-import { PARAM_LABELS } from '../../curriculum.js';
+// 2단계 '떨림과 파형'(발진기): 1 떨림 횟수와 폭 → 2 떨림의 모양 → 3 한 음 속에 숨은 소리 → 4 가린 소리 맞히기(세 문항)
+import { FILMS, K, LEVEL, ORDERS, PATTERNS, QUESTIONS, SOUNDS, only, tone, waveText } from '../../curriculum.js';
 import { PAL } from '../art.js';
-import { TAGS, listen, missing, words } from '../parts.js';
+import { lights } from '../lights.js';
+import { question, series } from '../quiz.js';
+import { hertz, words } from '../parts.js';
 
-const HIDDEN = ['X', 'Y', 'Z'];
+const KINDS = ['saw', 'pulse', 'noise'], NAME = { saw: '톱니파', pulse: '사각파', noise: '잡음' };
+const F0 = 196, times = st => F0 * 2 ** (st / 12);
+const LENS = { saw: tone({ cut: 150, res: .97, level: .42 }), pulse: only('pulse', { cut: 150, res: .97, level: .3 }) };
 
-export default (kit, STEP) => {
-  const { port, sound, note, hear, refOn, inTurn, sync, KEY } = kit;
-  const KINDS = STEP.materials.map(m => m.key), MAT = Object.fromEntries(STEP.materials.map(m => [m.key, m]));
-  const { abx } = STEP;
-  const item = () => port.view().abx.items[kit.A.quiz.i];           // 지금 보이는 문항. 답을 해도 '다음 문항'을 누를 때까지 그대로다
-  const open = () => item().finished;
-  const allDone = () => port.view().abx.done;
+export default kit => {
+  const { sound, KEY } = kit, L = lights(kit), did = () => kit.A.did;
+  const q3 = question(kit, { id: 'Q3', ...QUESTIONS.Q3, need: () => did().low && did().high ? did().small ? '' : '떨림 폭 바꿔 듣기' : did().low ? '떨림 횟수 끝까지 올리기' : '떨림 횟수 끝까지 내리기', ask: '음높이를 바꾼 것 고르기' });
 
-  // 재료 하나를 통째로 불러와 들려준다. 눈금도 그 재료의 값으로 옮겨 간다.
-  const hit = k => { kit.A.solo = false; kit.load(MAT[k].patch); return hear(k, MAT[k].patch); };
-  const solo = () => { kit.A.solo = true; };                        // 눈금을 잡으면 내가 섞은 소리 하나만 크게 보인다
-  const mixName = () => {
-    const on = KINDS.filter(k => sound.patch[`oscillator_${k}_amplitude`] > .005);
-    return on.length > 1 ? '섞은 소리' : on.length ? MAT[on[0]].label : '소리 없음';
-  };
-  const mixSpot = () => ({ at: 'mix', kind: 'side', big: mixName, say: () => mixName() + ' 듣기', gone: () => !kit.A.solo, on: () => KEY.once.on(), tap: () => KEY.once.tap() });
-  const materialKeys = list => list.map(k => ({ label: MAT[k].label, icon: 'play', on: () => refOn(k), seen: () => kit.A.tried.has(k), tap: () => hit(k) }));
-  // 낱말을 고를 차례인 소리: 방금 들은 소리가 비어 있으면 그것부터
-  const want = () => { const { words: w, pick } = kit.A; return pick && !w[pick].length ? pick : HIDDEN.find(k => !w[k].length); };
-  const spotOf = k => kit.spots.find(s => s.letter === k) ?? null;
-  const side = (k, at) => ({ at, kind: 'side', big: `기준 ${MAT[k].label}`, say: `기준 소리 ${MAT[k].label} 듣기`, on: () => refOn('ref-' + k), tap: () => hear('ref-' + k, MAT[k].patch) });
+  // 가락이 흐르는 동안 떨림의 모양만 바꾼다.
+  const now = () => KINDS.find(k => sound.patch[K[k]] > .5) ?? 'saw';
+  // 누르자마자가 아니라 그 모양으로 가락이 1.2초 울린 뒤에 들은 것으로 친다.
+  let trying = '', timer = 0;
+  const trial = () => !!trying && sound.grooving && now() === trying && !did()[trying];
+  const shape = k => ({
+    label: NAME[k], icon: 'play', press: true, on: () => sound.grooving && now() === k, seen: () => !!did()[k], need: () => !did()[k],
+    tap: () => {
+      if (trial() && trying === k) return;
+      if (sound.grooving) sound.set(SOUNDS[k + 'Tune']); else kit.own(() => { sound.set(SOUNDS[k + 'Tune']); sound.groove(PATTERNS.today); });
+      const here = kit.A; trying = k; clearTimeout(timer);
+      timer = setTimeout(() => { if (kit.A === here && trial()) did()[k] = true; trying = ''; kit.sync(); }, 1200);
+      kit.sync();
+    }
+  });
 
-  function tell(k) {
-    const before = item(), last = before.tries + 1 >= abx.maxTries, q = kit.A.quiz, right = before.answer;
-    port.answer('C01', k);
-    if (k === right) note('ok', abx.right[right], '맞음: ');
-    else if (last) note('no', abx.reveal.replace('{answer}예요', MAT[right].label + (right === 'noise' ? '이에요' : '예요')).replace('{clue}', abx.clues[right]));
-    else note('no', right === 'noise' ? abx.wrong.noise : abx.wrong.tonal, '아직: ');
-    q.wrong = k === right ? null : k; q.again = !open();
-    sync();
-    // 답이 드러나는 순간, 검은 원이 제 소리와 함께 걷힌다.
-    if (open()) inTurn([() => hear('X', MAT[right].patch)]); else sound.stop();
+  // 돋보기: 차단 주파수를 배음 위에 놓으면 그 배음만 또렷해진다.
+  const found = k => did()['found-' + k] ??= new Set();
+  const near = hz => { const n = Math.round(hz / F0); return n > 0 && n < 13 && Math.abs(hz / F0 / n - 1) < .05 ? n : 0; };
+  const lens = () => sound.patch[K.pulse] > .5 ? 'pulse' : 'saw';
+  // 그 파형에 들어 있는 배음인지(사각파에는 짝수 배음이 없다). 끝까지 휙 밀지 않고 잠깐(0.4초) 머물러야 찾은 것으로 친다.
+  const has = n => n > 0 && (lens() === 'saw' || n % 2 === 1);
+  let spot = 0, dwell = 0;
+  function seek(v) {
+    const n = near(v), k = lens();
+    if (n === spot) return;
+    spot = n; clearTimeout(dwell);
+    if (n > 1 && has(n)) dwell = setTimeout(() => { if (sound.held && lens() === k && near(sound.patch[K.cut]) === n) { found(k).add(n); kit.note(); kit.sync(); } }, 400);
   }
-  function nextItem() {
-    kit.halt(); Object.assign(kit.A.quiz, { i: kit.A.quiz.i + 1, heard: false, again: false, wrong: null });
-    note(); sync();
-  }
+  // 숨은 소리를 찾았는데 너무 빨리 손을 뗐다.
+  function missed() { const n = near(sound.patch[K.cut]); if (n > 1 && has(n) && !enough(lens()) && !found(lens()).has(n)) kit.note('info', '여기예요! 손을 떼지 말고 그 자리에서 잠깐 더 들어 보세요.'); }
+  const enough = k => found(k).size >= 3;
+  const swap = k => ({
+    label: NAME[k] + '에서 찾기', choice: true, said: ', 지금', on: () => lens() === k, off: () => k === 'pulse' && !enough('saw') ? '톱니파에서 먼저 세 개를 찾아보세요.' : '', need: () => enough('saw') && lens() !== k && k === 'pulse',
+    tap: () => { const cut = sound.patch[K.cut]; kit.load({ ...LENS[k], [K.cut]: cut }); spot = 0; for (const r of kit.rulers) r.put(r.at); kit.sync(); }
+  });
+
+  const texts = i => { const a = ORDERS.wave[0].length ? kit.port.order('wave')[i] : 'saw'; return { answer: a, right: waveText.right[a], reveal: waveText.reveal[a] }; };
+  const hidden = ['W1', 'W2', 'W3'].map((id, i) => {
+    const q = question(kit, {
+      id, ...QUESTIONS[id], get answer() { return texts(i).answer; }, get right() { return texts(i).right; }, get reveal() { return texts(i).reveal; },
+      need: () => kit.left(id).length ? '가운데 소리 먼저 듣기' : '', ask: '파형 고르기',
+      after: () => { if (q.over()) kit.inTurn([() => kit.hear(id, SOUNDS[texts(i).answer])]); else { kit.A.heard[id] = false; kit.sync(); } }
+    });
+    return q;
+  });
+  const guess = series(kit, 'guess', hidden), id = () => guess.now().q.id, truth = () => texts(guess.at()).answer;
+  const side = (k, at) => ({ at, kind: 'side', big: NAME[k], say: `${NAME[k]} 듣기`, on: () => kit.refOn('ref-' + k), tap: () => kit.hear('ref-' + k, SOUNDS[k]) });
 
   const scenes = [{
-    wide: true, layout: 'words', title: '세 소리에 어울리는 낱말을 골라 보세요', guide: '세 소리는 높이도 크기도 같아요. 그런데 색깔이 달라요. 검은 원을 누르면 들려요.', deaf: true,
-    deck: () => [words('')], lcd: () => kit.A.pick ? `소리 ${kit.A.pick}에 어울리는 낱말은?` : '소리를 하나 눌러 들어 보세요',
-    keys: () => STEP.hidden.words.map(w => ({
-      label: w, choice: true, said: '', on: () => !!kit.A.pick && kit.A.words[kit.A.pick].includes(w),
-      off: () => !kit.A.pick ? '먼저 소리를 하나 들어 보세요' : kit.A.words[kit.A.pick].length > 2 && !kit.A.words[kit.A.pick].includes(w) ? '낱말은 세 개까지 골라요. 켜진 낱말을 다시 누르면 꺼져요.' : '',
-      tap: () => { const list = kit.A.words[kit.A.pick], i = list.indexOf(w); if (i >= 0) list.splice(i, 1); else list.push(w); sync(); }
-    })),
-    spots: () => HIDDEN.map((k, i) => ({
-      at: 'v' + i, letter: k, big: k, small: () => kit.A.words[k].join(', '), say: () => `가린 소리 ${k} 듣기` + (kit.A.words[k].length ? `, 고른 낱말 ${kit.A.words[k].join(', ')}` : ''),
-      covered: () => true, seen: () => kit.A.heard.has(k), pick: () => kit.A.pick === k, on: () => refOn(k),
-      tap: () => { kit.A.pick = k; hear(k, MAT[kit.A.order[i]].patch, { veil: true }); sync(); }
-    })),
-    heard: k => kit.A.heard.add(k),
-    todo: () => { const k = want(); return listen(missing(HIDDEN, kit.A.heard)) || (k ? k + (kit.A.pick === k ? '의 낱말 고르기' : ' 듣고 낱말 고르기') : ''); },
-    job: () => { const k = HIDDEN.find(h => !kit.A.heard.has(h)) ?? (kit.A.pick === want() ? null : want()); return k ? spotOf(k) : null; },
-    next: { label: '빛으로 보기' }
+    wide: true, layout: 'dialask', deaf: true, asks: ['Q3'], title: '떨림이 빨라지면 소리가 어떻게 달라질까요?',
+    guide: '흰 선은 0.08초 동안의 떨림이에요. 위아래로 클수록 떨림 폭이 크고, 같은 모양이 많이 되풀이될수록 떨림 횟수가 많아요.',
+    whyAsk: '몇 번 떨려야 음으로 들릴까요?', why: '스피커가 떨리면 공기도 떨리고, 그 떨림이 귀에 닿아 소리로 들려요. 1초에 떨리는 횟수를 Hz(헤르츠)로 적어요. 20 Hz쯤보다 느리면 떨림이 하나씩 따로 들리고, 그보다 빠르면 이어져서 음으로 들려요.',
+    start: tone({}), dials: ['count', 'width'], aim: () => did().low && did().high ? did().small ? '' : 'width' : 'count', group: '음높이를 바꾼 것은?', keys: q3.keys, todo: q3.todo,
+    turned(param, v) { if (param === K.level) { if (Math.abs(v - LEVEL.saw) > .12) did().small = true; } else if (v < -40) did().low = true; else if (did().low && v > 17) did().high = true; },
+    light(view, snd) { art.after = () => L.scope('blue', { seconds: .08, key: 'count', still: still.saw, gain: 2.1 }); return { back: L.back('blue', snd) }; }
   }, {
-    wide: true, layout: 'three', title: '재료를 바꾸며 다시 들어 보세요', guide: STEP.cards[1].text, dials: () => kit.A.order, tags: TAGS, group: '재료 바꾸기',
-    keys: () => materialKeys(kit.A.order), grab: solo,
-    // 처음 들어오면 세 재료가 차례로 울리며 검은 원이 하나씩 걷힌다.
-    intro: () => { kit.A.solo = false; if (!kit.A.tried.size) inTurn(kit.A.order.map(k => () => hit(k))); },
-    spots: () => [...kit.A.order.map((k, i) => {
-      const L = HIDDEN[i], seen = () => kit.A.tried.has(k);
-      return {
-        at: () => (seen() ? 's' : 'v') + i, kind: 'sheet', letter: L, big: MAT[k].label, covered: () => !seen(), say: () => seen() ? `${MAT[k].label} 듣기` : `가린 소리 ${L} 듣기`,
-        small: () => kit.A.words[L].length ? (kit.art.g.box?.h < 200 ? '' : '내 말: ') + kit.A.words[L].join(', ') : '', gone: () => kit.A.solo, on: () => refOn(k), tap: () => hit(k)
-      };
-    }), mixSpot()],
-    heard: k => { if (MAT[k]) kit.A.tried.add(k); },
-    todo: () => listen(missing(kit.A.order, kit.A.tried).map(k => MAT[k].label)),
-    job: () => { const k = missing(kit.A.order, kit.A.tried)[0]; return k ? kit.keys[kit.A.order.indexOf(k)] : null; },
-    next: { label: '맞히기' }
+    wide: true, layout: 'one', title: '떨림의 모양을 바꿔 보세요', guide: '가락이 흐르는 동안 모양을 바꿔 보세요. 음과 빠르기는 그대로예요. 따라 부를 수 없는 소리도 하나 있어요.',
+    why: '이 모양을 파형이라고 해요. 톱니파와 사각파는 같은 모양이 되풀이돼서 음높이가 들려요. 잡음은 되풀이되는 모양이 없어서 따라 부를 높이가 없어요.',
+    start: SOUNDS.sawTune, deck: () => [words('')], lcd: () => !sound.grooving ? '모양을 하나 골라 보세요' : { saw: '톱니파: 꽉 차고 날카로운 느낌이 나요', pulse: '사각파: 텅 빈 느낌이 나요', noise: '잡음: 바람 소리 같아요' }[now()],
+    keys: () => KINDS.map(shape), still: trial, job: () => trial() ? null : kit.keys.find(k => k.need()) ?? null,
+    todo: () => { const k = KINDS.find(k => !did()[k]); return trial() ? '듣고 있어요' : k ? NAME[k] + ' 듣기' : ''; }, song: FILMS.game,
+    light(view, snd) { art.after = () => L.scope('blue', { seconds: .02, key: 'shape', still: still[now()], gain: 2.1 }); return { back: L.back('blue', snd) }; }
   }, {
-    wide: true, layout: 'ask', title: '가린 소리 X는 어떤 재료일까요?', guide: abx.prompt, replay: true,
-    deck: () => [words('')],
-    lcd: () => {
-      const n = `${kit.A.quiz.i + 1}/3 `;
-      return n + (open() ? `이 소리는 ${MAT[item().answer].label}!` : !kit.A.quiz.heard || kit.A.quiz.again ? item().tries ? '가린 X를 다시 들어 보세요' : '새로 가린 X를 들어 보세요' : item().tries ? '두 번째 기회예요' : '어떤 재료로 들리나요?');
-    },
-    hints: [STEP.hints[0], STEP.hints[2]], aidOff: open,
-    way: { icon: 'undo', label: '재료 바꾸기로 비교', on: () => !open() && (!!kit.A.quiz.wrong || kit.A.tips > 1), run: () => kit.show(1) },
-    keys: () => abx.choices.map(k => ({
-      label: MAT[k].label, choice: true, on: () => open() && item().answer === k, miss: () => kit.A.quiz.wrong === k,
-      off: () => open() || kit.A.quiz.wrong === k ? 'done' : !kit.A.quiz.heard ? '가린 소리 X를 먼저 들어 보세요' : kit.A.quiz.again ? 'X를 다시 듣고 골라 보세요' : '',
-      tap: () => tell(k)
-    })),
+    layout: 'two', wide: true, title: '한 음 속에 숨은 소리를 찾아보세요', guide: '돋보기를 아주 천천히 옮겨 보세요. 숨어 있던 높은 소리가 또렷해지는 자리마다 손을 떼지 말고 잠깐 멈추세요.',
+    whyAsk: '숨은 소리는 무엇일까요?', why: '음높이를 정하는 바탕 떨림과 함께, 그 2배, 3배, 4배로 떨리는 소리도 울리고 있었어요. 이것을 배음이라고 해요. 사각파에는 홀수 배음만 있어서 톱니파와 음색이 달라요.',
+    start: LENS.saw, dials: ['lens'], grips: [], tags: [['lens', '돋보기']], keys: () => [swap('saw'), swap('pulse'), KEY.loop],
+    turned: (param, v) => seek(v), played: () => { spot = 0; seek(sound.patch[K.cut]); }, letgo: missed, aim: () => lens() === 'saw' && enough('saw') ? '' : 'lens',
+    todo: () => !enough('saw') ? `숨은 소리 찾기 ${found('saw').size}/3` : enough('pulse') ? '' : lens() === 'saw' ? '사각파에서도 찾기' : `숨은 소리 찾기 ${found('pulse').size}/3`,
+    light(view, snd) {
+      const out = L.mine(snd, 'blue', { yaw: -.1, tilt: .14, foldZ: .14, foldY: .1, carve: true, cold: .4 }), n = near(snd.cutoff);
+      art.after = () => { const s = art.sheets[3]; if (!s.shown) return; art.ends(s); const y = Math.log2(Math.max(.8, snd.cutoff / F0)) / 5.3219 * 2 - 1; art.at.lens = art.px(...art.onSheet(s.v, .86, y)); art.line([art.onSheet(s.v, 0, y), art.onSheet(s.v, .5, y), art.onSheet(s.v, 1, y)], 1.4, has(n) ? 1 : .5, PAL.moon[2]); };
+      return out;
+    }
+  }, {
+    wide: true, layout: 'ask', asks: ['W1', 'W2', 'W3'], title: '가운데 소리는 어떤 파형일까요?', guide: '양옆 소리와 번갈아 들어 보세요. 같은 파형이 두 번 나올 수도 있어요.', replay: true, song: FILMS.layers, start: tone({}),
+    deck: () => [words('')], lcd: () => `${guess.at() + 1}/3 ` + (guess.over() ? `이 소리는 ${NAME[truth()]}` : kit.left(id()).length ? '가운데 소리를 들어 보세요' : '어떤 파형으로 들리나요?'),
+    hints: ['사각파는 텅 빈 느낌, 톱니파는 꽉 차고 날카로운 느낌이 나요.', '가운데 소리를 따라 불러 보세요. 따라 부를 높이가 없으면 잡음이에요.'], aidOff: guess.over,
+    keys: guess.keys, todo: guess.todo, done: guess.done, next: () => guess.last() ? null : { label: '다음 소리', run: guess.step },
     spots: () => [side('pulse', 's0'), {
-      at: () => open() && kit.art.at.s2 ? 's2' : 'v0', over: 'v0', kind: 'veil plain', letter: 'X', big: () => open() ? MAT[item().answer].label : 'X',
-      say: () => open() ? `X, ${MAT[item().answer].label} 다시 듣기` : '가린 소리 X 듣기',
-      covered: () => !open(), seen: () => kit.A.quiz.heard, on: () => refOn('X'), tap: () => hear('X', MAT[item().answer].patch, { veil: !open() })
+      at: () => guess.over() && art.at.s2 ? 's2' : 'v0', over: 'v0', kind: 'veil plain', letter: '?', big: () => guess.over() ? NAME[truth()] : '', say: () => guess.over() ? `${NAME[truth()]} 다시 듣기` : `가린 소리 ${guess.at() + 1} 듣기`,
+      covered: () => !guess.over(), seen: () => !kit.left(id()).length, on: () => kit.refOn(id()), tap: () => kit.hear(id(), SOUNDS[truth()], { veil: !guess.over() })
     }, side('saw', 's1')],
-    heard: k => { if (k === 'X') { kit.A.quiz.heard = true; kit.A.quiz.again = false; } },
-    job: () => kit.A.quiz.heard && !kit.A.quiz.again ? null : spotOf('X'), done: allDone,
-    todo: () => open() ? '' : !kit.A.quiz.heard ? 'X 듣기' : kit.A.quiz.again ? 'X 다시 듣기' : '재료 고르기',
-    next: () => kit.A.quiz.i < 2 ? { label: '다음 문항', run: nextItem } : { label: '정리하기' }
-  }, {
-    // 정리 제목은 뜻이 이어지는 말끼리만 줄을 바꾼다.
-    title: ['재료마다 함께 울리는', '높은 성분(배음)이 달라서', '색깔이 달라요.'], small: true, layout: 'three', dials: () => KINDS, tags: TAGS, group: '재료 바꾸기',
-    guide: () => (allDone() ? `세 문항을 모두 마쳤어요. 맞힌 문항 ${port.view().abx.items.filter(i => i.ok).length} / 3. ` : '') + STEP.principle.split('\n')[0].replace(/^.*?요\.\s*/, ''),
-    clean: true, intro: () => { kit.A.solo = false; note('music', STEP.principle.split('\n')[1]); },
-    keys: () => materialKeys(KINDS).map(k => ({ ...k, seen: undefined })), grab: solo,
-    spots: () => [...KINDS.map((k, i) => ({ at: 's' + i, kind: 'sheet', big: MAT[k].label, gone: () => kit.A.solo, on: () => refOn(k), tap: () => hit(k) })), mixSpot()],
-    todo: () => '', next: { label: '다음 단계', run: kit.finish }
+    light(view, snd) {
+      const g = art.g, now = L.heard(snd), open = guess.over(), k = truth(), wave = 5.15 / (g.A * g.hh), base = { tilt: .16, foldZ: .16, foldY: .22, weave: 2, cutoff: 9000, colors: PAL.blue };
+      const pure = k => ({ saw: +(k === 'saw'), pulse: +(k === 'pulse'), noise: +(k === 'noise') });
+      const ref = (k, i) => art.sing({ ...base, ...pure(k), ...art.P(i ? .74 : -.74, .1), scale: .6 * g.hh, yaw: i ? .22 : -.22, width: .74 * g.A, tall: .56, fadeL: .06, fadeR: .06, wave, share: .4, bright: .8 }, now === 'ref-' + k);
+      const dust = k === 'noise' ? .2 : .06;
+      art.after = () => art.sheets.forEach((s, i) => { if (s.shown && i < 3) art.at['s' + i] = [art.px(...art.onSheet(s.v, .5, 0))[0], g.box.y + g.box.h - .5 * art.rem]; });
+      return {
+        back: L.back('blue', snd),
+        sheets: [ref('pulse', 0), ref('saw', 1), open ? art.sing({ ...base, ...pure(k), ...art.P(0, .1), scale: g.hh, yaw: -.1, width: .9 * g.A, tall: .6, foldY: .24, fadeL: dust, fadeR: dust, wave, climb: true }, now === id()) : null],
+        veils: [art.circle(1, 0, { on: now === id(), wait: view.wait === id(), open, colors: PAL.blue, r: .78 })]
+      };
+    }
   }];
 
-  // ------------------------------------------------------------ 빛: 어떤 줄이 있는가
-  function light(art) {
-    const shape = { tilt: .16, foldZ: .16, foldY: .22, weave: 2, cutoff: 9000, colors: PAL.blue };
-    const mats = k => ({ saw: +(k === 'saw'), pulse: +(k === 'pulse'), noise: +(k === 'noise') });
-    // 물결 하나의 길이는 어느 재료든, 넓어져도 좁아져도 같다. 세 소리의 음높이가 같기 때문이다.
-    const wave = () => 5.15 / (art.g.A * art.g.hh);
-    const gutter = () => art.g.W < 700 ? 0 : .06;                   // 왼쪽에 '높은 성분·낮은 성분'을 적을 자리
-    // 셋을 나란히 놓을 자리. 울리는 재료(hot)가 넓어지며 무대를 차지하고, 나머지는 비켜선다.
-    function slot(i, hot) {
-      const w = [0, 1, 2].map(n => hot < 0 ? 1 : n === hot ? 1.5 : .75);
-      return { u: (w.slice(0, i).reduce((a, b) => a + b, 0) + w[i] / 2) / 1.5 - 1, w: w[i] };
-    }
-    function trio(i, k, mine, hot) {
-      const g = art.g, q = Math.min(1, g.A / 1.2), s = slot(i, hot), big = hot < 0 ? 1 : mine ? 1.16 : .82, dust = k === 'noise', fade = dust ? .22 : .05, room = 1 - gutter();
-      return art.sing({
-        ...shape, ...mats(k), ...art.P(s.u * room + gutter(), .08), scale: .96 * q * g.hh * big, yaw: -.10, tall: .56, wave: wave(), climb: true,
-        width: .66 * g.A / q * s.w / big * room * (dust ? .88 : 1), fadeL: fade, fadeR: fade, share: dust ? 1 : .6, bright: .95
-      }, mine, mine ? {} : { fill: .45 });
-    }
-    // 장막 셋. seen이 있으면 이미 들은 것만 빛으로 보이고, 모두 걷힌 뒤부터 울리는 것이 넓어진다.
-    function line(list, heard, seen) {
-      const g = art.g, all = !seen || list.every(k => seen.has(k)) && art.veils.every(v => v.cover < .02 || v.show < .02), hot = all ? list.indexOf(heard) : -1;
-      art.after = () => {
-        art.sheets.forEach((s, i) => { if (s.shown && i < 3) art.at['s' + i] = [art.px(...art.onSheet(s.v, .5, 0))[0], foot()]; });
-        art.at.wide = [0, 1, 2].map(i => slot(i, hot).w * g.box.w / 3);
-        if (gutter()) art.ends(art.sheets[0]);
-      };
-      return list.map((k, i) => !seen || seen.has(k) ? trio(i, k, heard === k, hot) : null);
-    }
-    const foot = () => art.g.box.y + art.g.box.h - .5 * art.rem;
-    // 내가 섞은 소리: 큰 장막 하나
-    function mixed(snd) {
-      const g = art.g, sum = Math.max(1, snd.saw + snd.pulse + snd.noise);
-      art.after = () => { const s = art.sheets[3]; art.ends(s); if (s.shown) art.at.mix = [g.box.x + g.box.w / 2, foot()]; };
-      return [null, null, null, art.sing({
-        ...shape, ...art.P(0, .06), scale: .98 * g.hh, yaw: -.16, tilt: .18, width: 1.98 * g.A, tall: .58, foldZ: .20, fadeL: .06, fadeR: .06, weave: 0, bright: .95,
-        cutoff: Math.min(9000, snd.cutoff), saw: snd.saw, pulse: snd.pulse, noise: snd.noise ** .6 / sum
-      }, snd.src !== 'idle')];
-    }
-    const wait = (view, k) => view.wait === k;
-    function quiz(view, heard) {
-      const g = art.g, ans = item().answer, seen = open(), dust = ans === 'noise' ? .2 : .06;
-      const ref = (k, i) => art.sing({ ...shape, ...mats(k), ...art.P(i ? .74 : -.74, .10), scale: .60 * g.hh, yaw: i ? .22 : -.22, width: .74 * g.A, tall: .56, fadeL: .06, fadeR: .06, wave: wave(), share: .4, bright: .8 }, heard === 'ref-' + k);
-      art.after = () => art.sheets.forEach((s, i) => { if (s.shown && i < 3) art.at['s' + i] = [art.px(...art.onSheet(s.v, .5, 0))[0], foot()]; });
-      return {
-        sheets: [ref('pulse', 0), ref('saw', 1), seen ? art.sing({
-          ...shape, ...mats(ans), ...art.P(0, .10), scale: g.hh, yaw: -.10, width: .90 * g.A, tall: .60, foldY: .24, fadeL: dust, fadeR: dust, wave: wave(), climb: true
-        }, heard === 'X') : null],
-        veils: [art.circle(1, 0, { on: heard === 'X', wait: wait(view, 'X'), open: seen, colors: PAL.blue, r: .78 })]
-      };
-    }
-    return (view, snd) => {
-      const heard = snd.src === 'ref' ? snd.label : '', { A } = kit, back = art.sky0('blue', .35, -.7, .75 + .5 * art.slow * (snd.veil ? .8 : 1));
-      if (view.step === 0) return { back, veils: HIDDEN.map((k, i) => art.circle(3, i, { on: heard === k, wait: wait(view, k), colors: PAL.blue, r: .74 })) };
-      if (view.step === 2) return { back, ...quiz(view, heard) };
-      if (A.solo) return { back, sheets: mixed(snd) };
-      if (view.step === 3) return { back, sheets: line(KINDS, heard) };
-      return { back, sheets: line(A.order, heard, A.tried), veils: A.order.map((k, i) => art.circle(3, i, { on: heard === k, wait: wait(view, k), open: A.tried.has(k), colors: PAL.blue, r: .74 })) };
-    };
-  }
+  // 소리가 쉬는 동안에도 떨림 선이 보이도록, 미리 만든 소리에서 한 조각을 가져온다.
+  const still = {}, { art } = kit;
+  for (const k of KINDS) kit.port.rendered(SOUNDS[k]).then(entry => { if (entry) still[k] = { x: entry.render.x, rate: entry.render.rate, at: Math.round(entry.render.rate * .6) }; });
 
   return {
-    color: 'blue', scenes, light, demo: 1, wait: 1500, grips: {},
-    dials: Object.fromEntries(KINDS.map(k => {
-      const param = `oscillator_${k}_amplitude`;
-      return [k, { param, label: PARAM_LABELS[param].replace('(재료 양)', '(재료\u00a0양)'), graph: 'amount', shape: k, min: 0, max: 1, ends: ['없음', '많이'], text: v => Math.round(v * 100) + '%' }];
-    })),
-    // 낱말과 바꿔 들은 재료는 저장하지 않는다(채점하지 않는 활동). 맞히기를 시작한 기록이 있으면 그 문항부터 잇는다.
-    recall(save) {
-      const { abx: q, hidden } = port.view(), begun = q.items.some(i => i.tries), now = q.current ?? q.items[2], once = now.tries && !now.finished;
-      const step = q.done ? 3 : begun ? 2 : 0;
-      return {
-        step, top: step, order: hidden, heard: new Set(begun ? HIDDEN : []), pick: null, words: { X: [], Y: [], Z: [] }, tried: new Set(begun ? KINDS : []), solo: false,
-        quiz: { i: now.index, heard: now.finished, again: false, wrong: once ? save.checks?.C01?.final?.[now.index] ?? null : null }
-      };
+    color: 'blue', scenes, grips: {},
+    dials: {
+      count: { param: K.pitch, label: '떨림 횟수', graph: 'rate', min: -48, max: 24, ends: ['느리게', '빠르게'], text: v => `1초에 ${Math.round(times(v))}번` },
+      width: { param: K.level, label: '떨림 폭', graph: 'amount', shape: 'saw', min: .04, max: .6, ends: ['좁게', '넓게'], text: v => Math.round(v / .6 * 100) + '%' },
+      lens: { param: K.cut, label: '돋보기', graph: 'rate', min: 150, max: 1800, log: true, ends: ['낮은 소리', '높은 소리'], text: v => { const n = near(v); return !n ? hertz(v) : n === 1 ? '바탕 떨림' : has(n) ? `바탕 떨림의 ${n}배` : `${n}배 떨림은 없어요`; } }
     },
-    whole: allDone,
-    unfinished: () => Math.min(kit.A.top, 2),
-    stock: () => STEP.materials.map(m => m.patch),
-    won() {}
+    stock: () => KINDS.map(k => SOUNDS[k])
   };
 };

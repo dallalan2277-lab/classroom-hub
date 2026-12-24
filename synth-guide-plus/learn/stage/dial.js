@@ -123,6 +123,16 @@ export const GRAPH = {
       lcd.dot(x, mid - h, on ? 4 : 2); lcd.dot(x, mid + h, on ? 4 : 2);
     }
   },
+  // 음높이: 왼쪽 아래에서 오른쪽 위로 올라가는 길. 가운데가 원래 음이다
+  slope(lcd, pos) {
+    const X = pos * (lcd.cols - 1), top = 5, bot = lcd.rows - 3, mid = (top + bot) / 2, C = (lcd.cols - 1) / 2;
+    for (let x = 0; x < lcd.cols; x++) {
+      const y = bot - x / (lcd.cols - 1) * (bot - top), on = x >= Math.min(X, C) && x <= Math.max(X, C);
+      if (x % 4 === 0) lcd.dot(x, mid, 2);
+      lcd.span(x, y, y + 1, on ? 4 : 2);
+      if (on) for (let k = Math.min(y, mid); k <= Math.max(y, mid); k++) if ((Math.round(k) + x) % 2 === 0) lcd.dot(x, k, 3);
+    }
+  },
   // 재료의 양: 그 재료의 물결(shape)이 오른쪽으로 갈수록 커진다
   amount(lcd, pos, { shape }) {
     const X = pos * (lcd.cols - 1), mid = (lcd.rows - 1) / 2, wave = Math.max(8, Math.round(lcd.cols / 5));

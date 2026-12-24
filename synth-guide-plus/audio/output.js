@@ -85,11 +85,17 @@ export class AudioEngine {
     voice.connect(room, wetOutput).connect(wet).connect(master);
     voice.connect(master, drumOutput);
     master.connect(output).connect(meter).connect(context.destination);
-    this.graph = { ...graph, meter, output, dry, room };
+    // The learning stage draws the wave itself (before the room), so the shape
+    // on the screen is the shape the voice makes.
+    const scope = context.createAnalyser();
+    scope.fftSize = 8192;      // long enough to find one whole turn of a 12 Hz wave
+    voice.connect(scope, wetOutput);
+    this.graph = { ...graph, meter, scope, output, dry, room };
   }
   // The analyser sits after the limiter, so it shows the live voice and a
   // reference buffer alike.
   get analyser() { return this.graph?.meter ?? null; }
+  get scope() { return this.graph?.scope ?? null; }
   send(message) { this.graph?.toVoice(message); }
   capture(message) { this.graph?.toMaster(message); }
   keepRecordingClock(running) {
@@ -156,6 +162,7 @@ export class AudioEngine {
     source.connect(level);
     level.connect(this.graph.dry);
     level.connect(this.graph.room);
+    level.connect(this.graph.scope);
     const reference = this.reference = { source, level, onended };
     source.onended = () => {
       level.disconnect();

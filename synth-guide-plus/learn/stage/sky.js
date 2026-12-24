@@ -292,7 +292,7 @@ export class Sky {
     gl.disable(gl.BLEND);
   }
   plain(dt, { sheets = [], veils = [], lines = [] }) {
-    const g = this.flat; if (!g) return; const w = this.canvas.width = this.canvas.clientWidth, h = this.canvas.height = this.canvas.clientHeight; this.time += dt;
+    const g = this.flat; if (!g) return; const c = this.canvas, w = c.clientWidth, h = c.clientHeight; if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; this.time += dt;
     const X = p => (p[0] * .5 + .5) * w, Y = p => (.5 - p[1] * .5) * h, css = (c, a) => `rgba(${c.map(v => v * 255 | 0)},${Math.min(1, a)})`; g.fillStyle = '#0a0d1c'; g.fillRect(0, 0, w, h);
     // 잡음 = 줄 없이 고르게 흩어진 빛 알갱이
     for (const b of sheets) if (!b.far && !b.kind && b.noise * b.bright > .02) {

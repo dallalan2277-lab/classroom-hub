@@ -10,12 +10,15 @@ const physicalCode = char => {
 const isoRows = ['1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
 const piano = [...pianoCharacters].map((char,index) => ({ char, note:60+index }));
 const iso = isoRows.map((row,i) => [...row].map((char,j) => ({ char, note:57 - i*3 + j*2 })));
-export const noteLabel = midi => lowerNotes[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 2);
+const solfa = ['도','도♯','레','레♯','미','파','파♯','솔','솔♯','라','라♯','시'];
+// Middle C is C4 (MIDI 60), as in most music textbooks.
+export const noteLabel = midi => solfa[((midi % 12) + 12) % 12] + ' ' + lowerNotes[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
 
 const $ = id => document.getElementById(id);
 export function useKeyboard(on, off, allow, blockedFocus) {
   const select = $('keyboard-layout'), keys = $('screen-keys'), toggle = $('keyboard-toggle');
   const held = new Map();
+  const touch = matchMedia('(pointer: coarse)').matches;      // no computer keys to play with: the keys on the screen are open from the start
   let octave = 0, byCode;
 
   function updateLayout() {
@@ -37,13 +40,18 @@ export function useKeyboard(on, off, allow, blockedFocus) {
         key.type = 'button';
         key.dataset.code = physicalCode(char);
         key.dataset.note = pitch;
-        key.setAttribute('aria-label', noteLabel(pitch) + ' ' + char);
+        key.setAttribute('aria-label', noteLabel(pitch) + ', 글쇠 ' + char.toUpperCase());
+        key.title = key.getAttribute('aria-label');
         key.setAttribute('aria-pressed','false');
-        key.textContent = char.toUpperCase();
+        const name = document.createElement('b'), letter = document.createElement('small');
+        name.textContent = solfa[pitch % 12];
+        letter.textContent = char.toUpperCase();
+        key.append(name, letter);
         if (isPiano) {
           const index = note - 60;
           const position = [0,1,1,2,2,3,4,4,5,5,6,6,7,8,8,9,9,10][index];
           key.className = lowerNotes[note % 12].includes('♯') ? 'black-key' : 'white-key';
+          if (index > 12) key.classList.add('high-key');      // a phone shows one octave, wide enough for fingers
           key.style.setProperty('--key', position);
         }
         key.addEventListener('keydown', event => {
@@ -99,13 +107,18 @@ export function useKeyboard(on, off, allow, blockedFocus) {
     octave = clamp(octave + amount, -4, 3);
     updateLayout();
   }
-  $('octave-down').addEventListener('click', () => shift(-1));
-  $('octave-up').addEventListener('click', () => shift(1));
-  select.addEventListener('change', updateLayout);
+  function showKeys(show) {
+    keys.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    toggle.textContent = show ? '화면 건반 닫기' : '화면 건반 열기';
+  }
+  $('octave-down').addEventListener('click', () => { if (allow()) shift(-1); });
+  $('octave-up').addEventListener('click', () => { if (allow()) shift(1); });
+  select.addEventListener('change', () => { if (allow()) updateLayout(); });
   toggle.addEventListener('click', event => {
+    if (!allow()) return;
     if (!keys.hidden) for (const id of [...held.keys()]) if (!id.startsWith('key:')) release(id);
-    keys.hidden = !keys.hidden;
-    toggle.setAttribute('aria-expanded', String(!keys.hidden));
+    showKeys(keys.hidden);
     if (!keys.hidden) {
       keys.scrollIntoView({ block:'nearest' });
       if (event.detail === 0) keys.querySelector('button')?.focus({ preventScroll:true });
@@ -132,13 +145,13 @@ export function useKeyboard(on, off, allow, blockedFocus) {
     }
   });
   updateLayout();
+  showKeys(touch);
   return {
     releaseAll() { for (const id of [...held.keys()]) release(id); },
     reset() {
       select.value = 'piano';
       octave = 0;
-      keys.hidden = true;
-      toggle.setAttribute('aria-expanded','false');
+      showKeys(touch);
       updateLayout();
     }
   };

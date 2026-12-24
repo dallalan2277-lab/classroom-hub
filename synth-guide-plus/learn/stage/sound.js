@@ -1,16 +1,21 @@
 // 빛 무대의 소리. 소리 엔진·크기 맞춤·렌더 캐시는 학습 컨트롤러가 쓰는 것을 port로 받아 함께 쓴다.
 // 무대가 열려 있는 동안 '지금 나는 소리'의 주인은 여기 하나뿐이다. 단추·눈금·빛은 state()만 읽고, 새 소리가 날 때마다 번호(token)가 오른다.
 import { denormalize } from '../../audio/parameters.js';
-import { PLAY, A02_LEVELS } from '../curriculum.js';
+import { PLAY, LEVEL } from '../curriculum.js';
 
 const NOTE = 'learn:stage';
 const EVEN = {
-  oscillator_pulse_amplitude: A02_LEVELS.pulse, oscillator_saw_amplitude: A02_LEVELS.saw, oscillator_noise_amplitude: A02_LEVELS.noise
+  oscillator_pulse_amplitude: LEVEL.pulse, oscillator_saw_amplitude: LEVEL.saw, oscillator_noise_amplitude: LEVEL.noise
 };
 // 수업의 기준 크기를 1로 본 크기(빛의 크기에 쓴다).
 const loudOf = p => {
   const on = Object.keys(EVEN).filter(k => p[k] > 0);
   return on.length ? p.amplitude * Math.hypot(...on.map(k => p[k] / EVEN[k])) : 0;
+};
+// 가락에서 가장 긴 음을 누르는 동안 엔벨로프가 닿는 높이(0..1). 어택이 길면 커지기도 전에 음이 끝난다.
+const reachOf = (p, { notes, bpm }) => {
+  const x = Math.max(...notes.map(n => n[2])) * 60000 / bpm / Math.max(1, p.amplitude_envelope_attack);
+  return x >= 1 ? 1 : Math.expm1(-2.4 * x) / Math.expm1(-2.4);
 };
 const mixOf = p => ({
   saw: p.oscillator_saw_amplitude, pulse: p.oscillator_pulse_amplitude, noise: p.oscillator_noise_amplitude,
@@ -29,18 +34,20 @@ export class StageSound {
     this.hands = new Set(); this.onAt = this.offAt = -1e9; this.until = 0; this.span = 0;
     this.seen = null; this.seenAt = 0;           // 빛에 마지막으로 보여 준 소리와 그때
     this.over = null;                            // 통과 연출이 잠시 덮어쓴 필터 자리(저장하지 않음)
+    this.guest = null;                           // 정해진 소리로 연주하는 가락 { patch, label, veil, hold }
+    this.ends = null; this.ears = this.moving = 0;             // 가락이 끝났을 때 알릴 곳, '들었다'고 치는 때를 재는 시계
+    this.onheard = null;                         // 정해진 소리를 알아들을 만큼 들었을 때 부른다(이름)
     this.listeners = new Set();
   }
   emit() { for (const f of this.listeners) f(this); }
   get patch() { return this.port.values; }
   get cutoff() { return this.over ?? this.patch.filter_frequency; }
-  get playing() { return this.held || !!this.ref || this.tail; }
+  get playing() { return this.held || !!this.ref || this.tail || !!this.guest; }
   get asleep() { return !!this.engine.context && this.engine.context.state !== 'running'; }
   get left() { return this.held ? Math.max(0, this.until - performance.now()) / 1000 : 0; }
 
   // 엔진을 깨운다. 소리를 내면 안 되는 때(로그인·이탈 경고 등)에는 false.
   async wake() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* iPad 무음 스위치와 관계없이 들리게. 지원하지 않는 기기는 그대로 */ }
     if (!this.port.allow()) return false;
     if (this.engine._live && !this.asleep) return true;
     return this.port.wake();
@@ -56,22 +63,23 @@ export class StageSound {
   // 누르고 있는 손(빛·눈금·계속 울리기…)이 하나라도 남아 있으면 소리가 이어진다.
   // 이미 울리는 소리를 새로 잡으면 '한 번 듣기'의 끝을 기다리지 않고 손을 뗄 때까지 이어진다.
   hold(hand, seconds = PLAY.holdMax) {
-    if (this.hands.has('riff')) this.stop();
+    if (this.hands.has('riff') || this.guest) this.stop();
+    if (this.grooving) return;                   // 반주가 울리는 동안 손잡이를 잡으면 그 반주로 듣는다
     const on = this.held;
     this.hands.delete('once'); this.hands.add(hand);
     if (!on) { this.press(seconds); return; }
     this.span = seconds; clearTimeout(this.timer); this.until = performance.now() + seconds * 1000;
     if (this.sent) this.timer = setTimeout(() => this.release(), seconds * 1000);
   }
-  drop(hand) { if (this.hands.delete(hand) && !this.hands.size) this.release(); }
-  once(seconds = PLAY.once) { this.hands.clear(); this.hands.add('once'); return this.press(seconds); }
+  drop(hand) { if (!this.grooving && this.hands.delete(hand) && !this.hands.size) this.release(); }
+  once(seconds = PLAY.once) { this.quit(); this.hands.clear(); this.hands.add('once'); return this.press(seconds); }
   // 글쇠로 눈금을 옮길 때: 마지막 입력 뒤 0.7초까지 울린다.
   nudge() {
-    if (this.held && !this.hands.has('nudge')) return;
+    if (this.held && !this.hands.has('nudge') || this.grooving) return;
     this.hold('nudge'); clearTimeout(this.nudging); this.nudging = setTimeout(() => this.drop('nudge'), 700);
   }
   async press(seconds) {
-    const token = ++this.token;
+    this.quit(); const token = ++this.token;
     clearTimeout(this.timer); this.span = seconds;
     this.held = this.wanted = true; this.tail = this.sent = false; this.pending = ''; this.ref = null;
     this.onAt = performance.now(); this.offAt = 1e15; this.until = this.onAt + seconds * 1000;
@@ -99,6 +107,7 @@ export class StageSound {
     }
   }
   release() {
+    if (this.grooving) return;
     const riff = this.hands.has('riff');
     if (riff) this.token++;                      // 이어질 음은 없던 일로 한다
     this.wanted = false; this.hands.clear(); clearTimeout(this.timer);
@@ -124,7 +133,7 @@ export class StageSound {
   // 통과 가락: 학생이 만든 소리 그대로 음만 바꿔 이어 울린다. notes = [[음, 누르는 초, 뗀 뒤 초], …]
   // 한 번의 소리(stroke)로 세어, 시간을 그리는 빛에는 언덕 여러 개가 한 줄로 이어진다.
   async riff(notes) {
-    const token = ++this.token, gone = () => token !== this.token, wait = s => new Promise(f => setTimeout(f, s * 1000));
+    this.quit(); const token = ++this.token, gone = () => token !== this.token, wait = s => new Promise(f => setTimeout(f, s * 1000));
     clearTimeout(this.timer); clearTimeout(this.nudging);
     this.hands.clear(); this.hands.add('riff');
     this.held = this.wanted = true; this.tail = this.sent = false; this.pending = ''; this.ref = null;
@@ -146,10 +155,59 @@ export class StageSound {
     }
     this.wanted = false; this.hands.clear(); this.fade();
   }
+  // 가락으로 듣기. patch가 없으면 학생이 만든 소리로 연주하고, 울리는 동안 손잡이를 돌리면 바로 달라진다.
+  // patch가 있으면 그 소리로 한 번 연주한다(학생 값은 그대로). label·veil은 play()와 같다.
+  // pattern = { bpm, beats, notes:[[박, 음, 길이], …], drums:[큰북, 작은북, 하이햇], accent }   loops = 몇 바퀴
+  // move(지난 정도 0..1) = 연주하는 동안 저절로 움직일 값(필터가 천천히 열리는 가락 같은 것).
+  // full = 거의 끝까지(90%) 울려야 들은 것으로 친다.
+  // 빛에는 한 번의 긴 소리로 보인다(음마다 번쩍이지 않게). 끝까지 울렸으면 true.
+  async groove(pattern, { loops = 8, patch = null, label = '', veil = false, move = null, full = false } = {}) {
+    this.quit(); const token = ++this.token, gone = () => token !== this.token, mine = !patch, sound = { ...patch ?? this.patch };
+    const seconds = loops * pattern.beats * 60 / pattern.bpm + .08, ring = Math.min(1.6, sound.amplitude_envelope_release / 1000 + .1);
+    clearTimeout(this.timer); clearTimeout(this.nudging);
+    this.hands.clear(); if (mine) this.hands.add('groove');
+    this.held = this.wanted = mine; this.tail = this.sent = false; this.pending = mine ? '' : label; this.ref = null;
+    this.onAt = performance.now(); this.offAt = 1e15; this.span = seconds; this.until = this.onAt + seconds * 1000;
+    this.emit();
+    this.engine.stopReference(.012);
+    const ready = await this.ready(token);
+    if (gone()) return false;
+    if (!ready || mine && !this.wanted) { this.stop(); return false; }
+    this.engine.send({ type: 'params', values: mine ? { ...this.patch } : sound });
+    this.engine.send({ type: 'sequence', pattern: { ...pattern, loops }, token: 'stage' });
+    this.stroke++; this.onAt = performance.now(); this.until = this.onAt + seconds * 1000; this.pending = '';
+    if (mine) this.sent = true; else { this.guest = { token, patch: sound, label, veil, hold: seconds, level: Math.min(1, loudOf(sound)) * reachOf(sound, pattern) }; this.offAt = this.until; this.ear(label, full ? seconds * 900 : Math.min(1800, seconds * 600), token); }
+    if (move) this.moving = setInterval(() => { if (gone()) return clearInterval(this.moving); this.engine.send({ type: 'params', values: move(Math.min(1, (performance.now() - this.onAt) / 1000 / seconds)) }); }, 40);
+    this.emit();
+    return new Promise(done => {
+      this.ends = done;
+      this.timer = setTimeout(() => { if (!gone()) { this.ends = null; this.stop(); done(true); } }, (seconds + ring) * 1000);
+    });
+  }
+  // 가락이 끝나거나 끊겼다. 정해진 소리로 연주한 뒤에는 엔진을 학생의 값으로 되돌린다.
+  quit() {
+    clearTimeout(this.ears); clearInterval(this.moving);
+    const done = this.ends; this.ends = null;
+    if (this.guest) { this.guest = null; this.engine.send({ type: 'params', values: { ...this.patch, filter_frequency: this.cutoff } }); }
+    done?.(false);
+  }
+  // '들었다'는 소리가 시작된 때가 아니라 알아들을 만큼 울린 뒤에 친다.
+  ear(label, ms, token) { clearTimeout(this.ears); this.ears = setTimeout(() => { if (token === this.token && label) this.onheard?.(label); }, ms); }
+  // 정해진 소리(이름)가 울리고 있거나 곧 울리는가
+  isOn(label) { return this.ref?.label === label || this.guest?.label === label || this.pending === label; }
+  get grooving() { return this.hands.has('groove'); }
+  // 지금 나는 소리의 떨림 그대로(오실로스코프가 그린다). 소리가 없으면 null.
+  scope() {
+    const node = this.engine.scope;
+    if (!node || !this.playing || this.asleep) return null;
+    this.wave ??= new Float32Array(node.fftSize);
+    node.getFloatTimeDomainData(this.wave);
+    return { x: this.wave, rate: this.engine.context.sampleRate };
+  }
   // 뚝 소리가 나지 않게 짧게 줄이며 멈춘다. 준비하던 소리도 없던 일로 한다.
   stop() {
     if (!this.playing && !this.pending) return;
-    this.token++; clearTimeout(this.timer); clearTimeout(this.nudging);
+    this.token++; clearTimeout(this.timer); clearTimeout(this.nudging); this.quit();
     this.hands.clear(); this.wanted = this.held = this.tail = this.sent = false;
     this.pending = ''; this.ref = null; this.offAt = Math.min(this.offAt, performance.now());
     this.engine.stopReference(.014); this.engine.cutLive(.014);
@@ -157,8 +215,8 @@ export class StageSound {
   }
   // 정해진 소리(A·B, 소리 1·2)를 들려준다. 끝까지 들었으면 true.
   // match = 크기를 맞춤, veil = 가린 소리(빛에 답이 새지 않게)
-  async play(patch, { hold = PLAY.once, match = true, label = '', veil = false } = {}) {
-    const token = ++this.token;
+  async play(patch, { hold = PLAY.once, match = true, label = '', veil = false, full = false } = {}) {
+    this.quit(); const token = ++this.token;
     clearTimeout(this.timer); clearTimeout(this.nudging);
     this.hands.clear(); this.held = this.wanted = this.tail = this.sent = false;
     this.ref = null; this.pending = label; this.emit();
@@ -181,6 +239,7 @@ export class StageSound {
       this.stroke++;
       this.ref = { token, entry, patch, at, label, veil, hold, loud: match ? 1 : loudOf(patch) };
       this.onAt = performance.now(); this.offAt = this.onAt + hold * 1000;
+      this.ear(label, full ? end / rate * 900 : Math.min(900, end / rate * 600), token);
       this.emit();
     });
   }
@@ -196,12 +255,20 @@ export class StageSound {
   look() {
     const now = performance.now();
     if (this.ref) {
-      const { entry, patch, at, loud, veil, label, hold } = this.ref, o = entry.features.outline, trace = entry.render.trace;
+      const { entry, patch, at, loud, veil, label, hold } = this.ref, o = entry.features.outline, { trace, cut } = entry.render;
       const t = Math.max(0, this.engine.context.currentTime - at), f = t * 100, i = Math.min(o.length - 1, f | 0);
       const a = o[i] || 0, b = o[Math.min(o.length - 1, i + 1)] || 0;
       return {
         id: this.stroke, src: 'ref', label, veil, hold, t, gate: t < hold, level: (a + (b - a) * (f - i)) * loud, loud,
-        outline: o, pitch: trace[Math.min(trace.length - 1, t * 1000 | 0)] || 0, cutoff: patch.filter_frequency, ...mixOf(patch)
+        outline: o, pitch: trace[Math.min(trace.length - 1, t * 1000 | 0)] || 0,
+        cutoff: patch.filter_frequency * 2 ** (cut.trace[Math.min(cut.trace.length - 1, t * 1000 | 0)] || 0), ...mixOf(patch)
+      };
+    }
+    if (this.guest) {
+      const { patch, label, veil, hold, level } = this.guest, q = this.teleAt >= this.onAt ? this.tele : null, t = (now - this.onAt) / 1000;
+      return {
+        id: this.stroke, src: 'ref', label, veil, hold, t, gate: t < hold, level: t < hold ? level * .8 : 0, loud: level, groove: true,
+        pitch: q ? q.pitch_offset * 96 - 48 : 0, cutoff: q ? denormalize('filter_frequency', q.filter_frequency) : patch.filter_frequency, ...mixOf(patch)
       };
     }
     const p = this.patch, q = this.tele, on = this.held && this.sent || this.tail, fresh = on && q && this.teleAt >= this.onAt;
@@ -209,7 +276,7 @@ export class StageSound {
     return {
       id: this.stroke, src: on ? 'live' : 'idle', stamp: this.teleAt, label: '', veil: false, hold: 0, riff: this.hands.has('riff'),
       t: on ? (now - this.onAt) / 1000 : 0, gate: this.held && this.sent,
-      level: fresh ? q.amp.level * loudOf(p) * stale : 0, loud: loudOf(p),
+      level: this.grooving && on ? loudOf(p) * .8 : fresh ? q.amp.level * loudOf(p) * stale : 0, loud: loudOf(p), groove: this.grooving,
       pitch: fresh ? q.pitch_offset * 96 - 48 : 0,
       cutoff: fresh ? denormalize('filter_frequency', q.filter_frequency) : this.cutoff, ...mixOf(p)
     };

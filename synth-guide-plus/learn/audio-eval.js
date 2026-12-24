@@ -10,61 +10,73 @@ import { defaults } from '../audio/parameters.js';
 // of release. Checks that look at slow movement pass { hold: 4 }.
 export const EVAL = { rate: 48000, note: 55, hold: 2, tail: 4 };
 
-// Thresholds of the traits. Times in seconds, pitch in semitones, levels in dB.
+// Thresholds of the traits. Times in seconds, pitch in semitones, levels in dB,
+// cutoff movement in octaves, level movement as a share of the level (1 = all of it).
 export const T = {
-  dark: 450,          // spectral centroid, Hz: "dark" for C02 and the M3 star
-  darkStrict: 350,    // M1 has to come this close to its target
-  nearDarkHi: 450,    // M1: above darkStrict up to here counts as "nearly"
+  dark: 400,          // spectral centroid, Hz: at or below, the high part is gone
   tonalHi: 0.8,       // at or above: a clear pitch
   tonalLo: 0.45,      // at or below: hardly any pitch
-  attack: 0.25,       // at or above: a slow start
-  tail: 1.0,          // at or above: rings on after the key is let go
   quiet: -35,         // peak level below this cannot be judged
+  open: -30,          // a door that lets this much through can still be heard behind
   home: 0.5,          // allowed distance of the pitch centre from the played key
   f0: 1.0,            // allowed distance of the measured pitch from the played key
+  attack: [0.25, 0.8],   // a slow start that still gets there well before the key is let go
+  tail: [1.0, 3.3],      // rings on after the key is let go, but not for ever
+  noise: 0.12,           // so much of a clear wave (against the noise) still counts as noise
+  length: [0.02, 0.3],   // a short hit
   siren: { rate: [0.25, 1.6], width: 8 },
-  tremble: { rate: [3, 10], width: [0.4, 7], wideWidth: 5, wideMinRate: 5 }
+  wobble: { rate: [2.8, 7], width: 1.2, floor: 1100, dim: 230 },   // brightness between dim and floor
+  keep: -10,                                                       // dB under the peak at key-up: still a held sound
+  chop: { rate: [6, 18], width: 0.5 },
+  still: { pitch: 0.4, cut: 0.3, level: 0.12 }   // movement up to here counts as none
 };
-// Where a missed trait still counts as "nearly there" (reported in `near`).
-const NEAR = { dark: 520, attack: 0.15, tail: 0.7 };
 
 const db = value => 20 * Math.log10(Math.max(value, 1e-9));
 
 // ------------------------------------------------------------------- render
+// How much noise and how much of the waves with a pitch go into the filter.
+// (A short or darkened noise is still noise: its spectrum cannot always tell.)
+// wah: how far the LFO moves the filter dial (the filter itself may be up against its limit and not move).
+const mixOf = p => ({ noise: p.oscillator_noise_amplitude, tone: Math.max(p.oscillator_saw_amplitude, p.oscillator_pulse_amplitude), wah: Math.abs(p.filter_lfo_amount) });
 function startRender(patch, opts) {
   const rate = opts?.rate ?? EVAL.rate, note = opts?.note ?? EVAL.note;
   const hold = opts?.hold ?? EVAL.hold, tail = opts?.tail ?? EVAL.tail;
   const voice = new SynthDSP(rate, { ...defaults, ...patch });
   const total = Math.round((hold + tail) * rate), off = Math.round(hold * rate);
-  // The pitch offset the voice really used, once per millisecond, and the
-  // lowest and highest value inside each millisecond (an audio-rate LFO hides
-  // between the samples of the trace).
+  // What the voice really used, once per millisecond: the pitch offset (semitones),
+  // the filter cutoff and the level (both measured from their dials: octaves and a
+  // share of the level). Each lane also keeps the lowest and highest value inside
+  // the millisecond (an audio-rate LFO hides between the samples of the trace).
   const every = Math.round(rate / 1000), points = Math.ceil(total / every);
-  const x = new Float32Array(total);
-  const trace = new Float32Array(points);
-  const tmin = new Float32Array(points).fill(99), tmax = new Float32Array(points).fill(-99);
+  const x = new Float32Array(total), dial = Math.max(1e-6, voice.volume);
+  const lane = () => ({ trace: new Float32Array(points), tmin: new Float32Array(points).fill(99), tmax: new Float32Array(points).fill(-99) });
+  const pitch = lane(), cut = lane(), level = lane(), lanes = [pitch, cut, level];
   let i = 0, point = -1, left = 0;
   voice.on('eval', note);
   return {
     total,
-    result: { x, trace, tmin, tmax, hold, tail, rate, note },
+    result: { x, ...pitch, cut, level, mix: mixOf({ ...defaults, ...patch }), hold, tail, rate, note },
     run(until) {
       const end = Math.min(total, until);
       for (; i < end; i++) {
         if (i === off) voice.off('eval');
         x[i] = voice.step();
-        const offset = voice.offset;
-        if (left === 0) { trace[++point] = offset; left = every; }
+        const fresh = left === 0;
+        if (fresh) { point++; left = every; }
         left--;
-        if (offset < tmin[point]) tmin[point] = offset;
-        if (offset > tmax[point]) tmax[point] = offset;
+        for (let l = 0; l < 3; l++) {
+          const to = lanes[l], v = l === 0 ? voice.offset : l === 1 ? (voice.cutoff - voice.cutoffDial) * 10 : voice.volume / dial;
+          if (fresh) to.trace[point] = v;
+          if (v < to.tmin[point]) to.tmin[point] = v;
+          if (v > to.tmax[point]) to.tmax[point] = v;
+        }
       }
       return i;
     }
   };
 }
 
-// → { x, trace, tmin, tmax, hold, tail, rate, note }
+// → { x, trace, tmin, tmax, cut, level, hold, tail, rate, note }
 export function renderPatch(patch, opts = EVAL) {
   const job = startRender(patch, opts);
   job.run(job.total);
@@ -192,14 +204,13 @@ function pitchAt(x, start, rate, size = 1024) {
   return { r: best, f0 };
 }
 
-// What the pitch does between `from` and `to` seconds of the render.
-//   width   size of the movement in semitones (5th to 95th percentile)
+// What one lane (pitch, cutoff or level) does between `from` and `to` seconds.
+//   width   size of the movement in the unit of the lane (5th to 95th percentile)
 //   center  middle of the movement, relative to the played key
 //   kind    none · periodic · stepped (sample & hold) · random · oneshot (one
 //           sweep, as an envelope makes) · audio-rate (too fast to be a wobble)
 //   rate    repeats per second, null when it cannot be measured
-function movement(render, from, to) {
-  const { trace, tmin, tmax, rate: sampleRate } = render;
+function movement({ trace, tmin, tmax }, sampleRate, from, to) {
   const perSecond = sampleRate / Math.round(sampleRate / 1000);
   const a = Math.round(from * perSecond), b = Math.min(trace.length, Math.round(to * perSecond));
   const o = trace.subarray(a, b), count = o.length;
@@ -272,15 +283,17 @@ function movement(render, from, to) {
   return { width, rate, kind, center };
 }
 
-// → { peakDb, centroid, tonal, f0Dev, attack, tail, heldAtOff, move, outline }
+// → { peakDb, centroid, tonal, f0Dev, attack, length, tail, heldAtOff, offDb, move, cut, level, outline }
 //   peakDb     loudest 10 ms of the render, dBFS (RMS)
 //   centroid   brightness: median spectral centroid while the key is down, Hz
 //   tonal      0..1, how clear the pitch is (median over the held part)
 //   f0Dev      measured pitch minus the played key, semitones; null = none found
 //   attack     seconds until the level first comes within 3 dB of its peak
+//   length     seconds until the level stays 20 dB under the peak
 //   tail       seconds after key-up until the level stays 40 dB under the peak
 //   heldAtOff  the sound was still there (within 20 dB of the peak) at key-up
-//   move       pitch movement while the key is down, see movement()
+//   offDb      level at key-up, dB under the peak
+//   move, cut, level   movement of pitch, cutoff and level while the key is down, see movement()
 //   outline    level of every 10 ms, 0..1 of the peak (Float32Array)
 export function extractFeatures(render) {
   const { x, hold, rate, note } = render;
@@ -293,17 +306,18 @@ export function extractFeatures(render) {
     const level = outline[f] = Math.sqrt(energy / size);
     if (level > peak) peak = level;
   }
-  const move = movement(render, 0.1, hold);
+  const [move, cut, level] = [render, render.cut, render.level].map(lane => movement(lane, rate, 0.1, hold));
   if (!(peak > 0)) {
-    return { peakDb: db(0), centroid: 0, tonal: 0, f0Dev: null, attack: 0, tail: 0, heldAtOff: false, move, outline };
+    return { peakDb: db(0), centroid: 0, tonal: 0, f0Dev: null, attack: 0, length: 0, tail: 0, heldAtOff: false, offDb: db(0), move, cut, level, mix: render.mix, outline };
   }
   const off = Math.round(hold * 100);
   const near = peak * 10 ** (-3 / 20), audible = peak * 0.1, gone = peak * 0.01;
   let attack = 0;
   for (let f = 0; f < count; f++) if (outline[f] >= near) { attack = f * 0.01; break; }
-  const heldAtOff = Math.max(outline[off - 1] || 0, outline[off - 2] || 0) >= audible;
-  let last = off - 1;
+  const atOff = Math.max(outline[off - 1] || 0, outline[off - 2] || 0), heldAtOff = atOff >= audible, offDb = db(atOff / peak);
+  let last = off - 1, end = 0;
   for (let f = off; f < count; f++) if (outline[f] >= gone) last = f;
+  for (let f = 0; f < count; f++) if (outline[f] >= audible) end = f + 1;
   const tail = (last - off + 1) * 0.01;
 
   // Brightness every 100 ms of the held part, pitch on every other of those.
@@ -326,130 +340,80 @@ export function extractFeatures(render) {
   return {
     peakDb: db(peak), centroid: median(centroids) ?? 0, tonal: median(tones) ?? 0,
     f0Dev: f0 ? 12 * Math.log2(f0 / played) : null,
-    attack, tail, heldAtOff, move, outline
+    attack, length: end * 0.01, tail, heldAtOff, offDb, move, cut, level, mix: render.mix, outline
   };
 }
 
 // ------------------------------------------------------------------- traits
-const within = (value, [low, high]) => value !== null && value >= low && value <= high;
 // An LFO set exactly to a limit is measured a little off it: 3 Hz reads 2.9998
-// as a sine and 2.994 as sample & hold, a 1.6 Hz ramp reads 1.608. One percent
-// of slack makes a limit mean the number on the dial for every LFO shape.
+// as a sine and 2.994 as sample & hold. One percent of slack makes a limit mean
+// the number on the dial for every LFO shape.
 const slack = 0.01;
 const slower = (rate, limit) => rate < limit * (1 - slack);
 const faster = (rate, limit) => rate > limit * (1 + slack);
 const rateWithin = (rate, [low, high]) => rate !== null && !slower(rate, low) && !faster(rate, high);
+const swings = m => m.kind === 'periodic' || m.kind === 'stepped';
 
-// → { quiet, dark, darkStrict, pitched, noisy, slow, held, longTail, base, home, tremble, siren }
 export function traitsOf(features, t = T) {
   const f = features, m = f.move;
   const atKey = f.f0Dev !== null && Math.abs(f.f0Dev) <= t.f0;
-  const moving = m.kind !== 'none' && m.width >= 0.4;
-  // base: the pitch trace stays around the played key (catches the pitch dial
-  // and a pitch envelope). home: also what is heard is the played key (catches
-  // a detuned saw and a whistling filter, which the trace cannot see).
-  const base = Math.abs(m.center) <= t.home + 0.25 * m.width;
-  const wobble = m.kind === 'periodic' || m.kind === 'stepped' || m.kind === 'random';
+  const steadyPitch = m.kind !== 'audio-rate' && m.width < t.still.pitch;
+  const steadyCut = f.cut.kind !== 'audio-rate' && f.cut.width < t.still.cut;
+  const steadyLevel = f.level.kind !== 'audio-rate' && f.level.width < t.still.level;
   return {
     quiet: f.peakDb < t.quiet,
-    dark: f.centroid <= t.dark,
-    darkStrict: f.centroid <= t.darkStrict,
+    dark: f.centroid <= t.dark, open: f.peakDb >= t.open,
     pitched: f.tonal >= t.tonalHi,
-    // A mix in which the played key can still be picked out is not "no pitch".
-    noisy: f.tonal <= t.tonalLo && !atKey,
-    slow: f.attack >= t.attack,
-    held: f.heldAtOff,
-    longTail: f.heldAtOff && f.tail >= t.tail,
-    base,
-    home: base && m.kind !== 'oneshot' && (moving || atKey),
-    // Fast and small. A wide wobble has to be fast as well, or it is a slow sway.
-    tremble: wobble && rateWithin(m.rate, t.tremble.rate) && within(m.width, t.tremble.width)
-      && !(m.width > t.tremble.wideWidth && slower(m.rate, t.tremble.wideMinRate)),
-    siren: m.kind === 'periodic' && rateWithin(m.rate, t.siren.rate) && m.width >= t.siren.width
+    noisy: f.mix ? f.mix.noise > 0.05 && f.mix.tone <= t.noise * f.mix.noise : f.tonal <= t.tonalLo && !atKey,
+    home: Math.abs(m.center) <= t.home + 0.25 * m.width && m.kind !== 'oneshot',
+    slow: f.attack >= t.attack[0], arrives: f.attack <= t.attack[1],
+    held: f.heldAtOff, keeps: f.offDb >= t.keep,
+    longTail: f.heldAtOff && f.tail >= t.tail[0], ends: f.tail <= t.tail[1],
+    short: f.length <= t.length[1], enough: f.length >= t.length[0],
+    steadyPitch, steadyCut, steadyLevel,
+    siren: m.kind === 'periodic' && rateWithin(m.rate, t.siren.rate) && m.width >= t.siren.width,
+    wobble: swings(f.cut) && rateWithin(f.cut.rate, t.wobble.rate) && f.cut.width >= t.wobble.width,
+    murky: f.centroid <= t.wobble.floor, lit: f.centroid >= t.wobble.dim,
+    chop: swings(f.level) && rateWithin(f.level.rate, t.chop.rate) && f.level.width >= t.chop.width
   };
 }
 
-// traits: what the check needs, in the order feedback is given.
-// extras: traits the target does not have; they never block a pass.
+// The traits each check needs, in the order feedback is given.
 const rules = {
-  C02: { traits: ['dark', 'pitched', 'home'], extras: ['tremble', 'siren', 'slow', 'longTail'] },
-  C03: { traits: ['slow', 'longTail'], extras: [] },
-  C04: { traits: ['siren', 'pitched'], extras: [] },
-  M1: { traits: ['dark', 'pitched', 'home'], strict: true, extras: ['tremble', 'siren', 'slow', 'longTail'] },
-  M2: { traits: ['noisy', 'slow', 'longTail', 'base'], extras: ['dark'] },
-  M3: { traits: ['tremble', 'longTail', 'pitched', 'home'], star: 'dark', extras: ['slow'] }
+  F2: ['home', 'pitched', 'dark', 'open'],                                             // a sound from behind a closed door
+  E1: ['held', 'keeps', 'slow', 'arrives', 'longTail', 'ends'],                // swells in, rings on
+  L1: ['siren', 'pitched', 'steadyCut', 'steadyLevel'],                        // a siren
+  M1: ['noisy', 'short', 'enough'],                                            // the "chit" of an electronic hi-hat
+  M2: ['steadyPitch', 'steadyLevel', 'wobble', 'murky', 'lit'],                // wobble bass
+  M3: ['noisy', 'steadyPitch', 'steadyCut', 'chop']                            // helicopter
 };
 
-function sirenReason(m, t) {
-  if (m.kind === 'none') return 'siren_none';
-  if (m.kind === 'audio-rate') return 'siren_fast';
-  if (m.kind === 'oneshot') return 'siren_slow';       // less than one swing fits into the held note
-  if (m.kind !== 'periodic') return 'siren_random';
-  if (faster(m.rate, t.siren.rate[1])) return 'siren_fast';
-  if (slower(m.rate, t.siren.rate[0])) return 'siren_slow';
-  return 'siren_narrow';
-}
-function trembleReason(m, t) {
-  if (m.kind === 'none') return 'tremble_none';
-  if (m.kind === 'audio-rate') return 'tremble_fast';
-  if (m.kind === 'oneshot') return 'tremble_slow';
-  if (m.rate === null) return 'tremble_random';        // jumps too rare to give a rate
-  if (slower(m.rate, t.tremble.rate[0])) return 'tremble_slow';
-  if (faster(m.rate, t.tremble.rate[1])) return 'tremble_fast';
-  if (m.width < t.tremble.width[0]) return 'tremble_narrow';
-  return 'tremble_wide';
+// Why a movement misses: none, fast, slow, random or narrow.
+function moveReason(m, { rate, width }) {
+  if (m.kind === 'none') return 'none';
+  if (m.kind === 'audio-rate') return 'fast';
+  if (m.kind === 'oneshot') return 'slow';             // less than one swing fits into the held note
+  if (m.rate === null || m.kind === 'random') return 'random';
+  if (faster(m.rate, rate[1])) return 'fast';
+  if (slower(m.rate, rate[0])) return 'slow';
+  return m.width < width ? 'narrow' : 'random';
 }
 
-// checkId: 'C02' | 'C03' | 'C04' | 'M1' | 'M2' | 'M3'
-// → { pass, star, traits, extras, near, why }
-//   traits  each needed trait, true or false (for M1 `dark` means darkStrict)
-//   near    needed traits that are missed only just
-//   why     null on a pass, else the one thing to say first:
-//           quiet → base | home → held → the first missed trait
+// checkId: 'F2' | 'E1' | 'L1' | 'M1' | 'M2' | 'M3'
+// → { pass, traits, why }
+//   traits  each needed trait, true or false
+//   why     null on a pass, else the one thing to say first: 'quiet', the name of
+//           the first missed trait, or for a movement its name and the reason ('siren_fast')
 export function judge(checkId, features, t = T) {
   const rule = Object.hasOwn(rules, checkId) ? rules[checkId] : null;
   if (!rule) throw new RangeError('unknown check: ' + checkId);
-  const f = features, all = traitsOf(f, t);
-  const traits = {};
-  for (const name of rule.traits) traits[name] = name === 'dark' && rule.strict ? all.darkStrict : all[name];
-  const pass = !all.quiet && rule.traits.every(name => traits[name]);
-
-  const near = [];
-  for (const name of rule.traits) {
-    if (traits[name]) continue;
-    if (name === 'dark' && f.centroid <= (rule.strict ? t.nearDarkHi : NEAR.dark)) near.push(name);
-    if (name === 'pitched' && f.tonal > t.tonalLo) near.push(name);
-    if (name === 'noisy' && f.tonal < t.tonalHi) near.push(name);
-    if (name === 'slow' && f.attack >= NEAR.attack) near.push(name);
-    if (name === 'longTail' && all.held && f.tail >= NEAR.tail) near.push(name);
-  }
-
-  let why = null;
-  if (!pass) {
-    const needsHome = 'home' in traits, wobbles = 'tremble' in traits || 'siren' in traits;
-    if (all.quiet) why = 'quiet';
-    else if ((needsHome || 'base' in traits) && !all.base) why = 'base';
-    // Off the played key. Without a clear pitch the measured pitch means
-    // nothing, and a sweep in a wobble check is a wobble that is too slow:
-    // both are left to the traits below.
-    else if (needsHome && !all.home && (f.move.kind === 'oneshot' ? !wobbles : all.pitched)) why = 'home';
-    else if ('longTail' in traits && !all.held) why = 'held';
-    else {
-      for (const name of rule.traits) {
-        if (traits[name] || name === 'home' || name === 'base') continue;
-        why = name === 'dark' ? (rule.strict && near.includes('dark') ? 'near_dark' : 'dark')
-          : name === 'siren' ? sirenReason(f.move, t)
-          : name === 'tremble' ? trembleReason(f.move, t)
-          : name;
-        break;
-      }
-      why ??= 'home';
-    }
-  }
-  return {
-    pass, star: pass && !!rule.star && all[rule.star], traits,
-    extras: rule.extras.filter(name => all[name]), near, why
-  };
+  const all = traitsOf(features, t), traits = Object.fromEntries(rule.map(name => [name, all[name]]));
+  const missed = rule.find(name => !traits[name]) ?? null;
+  const lane = { siren: features.move, wobble: features.cut, chop: features.level }[missed];
+  let why = all.quiet ? 'quiet' : lane ? missed + '_' + moveReason(lane, t[missed]) : missed;
+  // The LFO is on the filter, but nothing moves: the filter is wide open, or the swing is too slow to notice.
+  if (why === 'wobble_none' && features.mix?.wah > 0.02) why = all.murky ? 'wobble_slow' : 'murky';
+  return { pass: why === null, traits, why };
 }
 
 // ----------------------------------------------------------------- loudness

@@ -173,7 +173,7 @@ export class MasterRenderer {
     this.limiter = new Limiter(rate);
   }
   message(msg) {
-    if (msg.type === 'record' && !this.record) {
+    if (msg.type === 'record') {          // a take that never got its 'finish' gives way
       this.record = { id: msg.id, frames: 0, chunk: new Float32Array(4096), cursor: 0 };
     }
     if (msg.type === 'finish' && this.record?.id === msg.id) this.finish();

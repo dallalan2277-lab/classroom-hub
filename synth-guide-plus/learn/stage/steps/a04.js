@@ -1,11 +1,11 @@
-// '모양'(a04): 1 A·B 듣고 예측 → 2 어택 늘리기 → 3 릴리스 늘리기 → 4 B처럼 만들기 → 5 정리
-import { PARAM_LABELS } from '../../curriculum.js';
+// 4단계 '크기의 변화를 그리는 엔벨로프': 1 두 소리 견주기 → 2 어택과 릴리스 → 3 디케이와 서스테인 → 4 튕기는 소리를 피어나는 소리로
+import { FILMS, K, QUESTIONS, SOUNDS, tone } from '../../curriculum.js';
 import { PAL, clamp } from '../art.js';
-import { bare, cutLabel, listen, missing, words } from '../parts.js';
+import { question } from '../quiz.js';
+import { words } from '../parts.js';
 
-const ATTACK = 'amplitude_envelope_attack', RELEASE = 'amplitude_envelope_release';
-const DECAY = 'amplitude_envelope_decay', SUSTAIN = 'amplitude_envelope_sustain';
-const SPANS = [5, 3.2, 7, 7, 7], PAIR = ['A', 'B'];
+const { a: ATTACK, d: DECAY, s: SUSTAIN, r: RELEASE } = K;
+const SPANS = [5, 7, 5, 7], PAIR = ['A', 'B'];    // 장면마다 가로로 보이는 초
 const sec = ms => (ms / 1000).toFixed(2) + ' 초';
 const seconds = (list = [0, 2, 4, 6], cls = 'sec') => list.map(s =>
   ['sec' + s, { 0: '0초, 건반 누름', 2: '2초, 손 뗌' }[s] ?? s + '초', cls]);
@@ -15,77 +15,59 @@ const curve = (x, k) => Math.expm1(-clamp(x) * k) / Math.expm1(-k);
 const tallness = v => Math.max(0, v) ** .6;
 function shapeOf(p, t, hold = 2) {
   const a = Math.max(1, p[ATTACK]) / 1000, r = Math.max(1, p[RELEASE]) / 1000;
-  const d = Math.max(1, p.amplitude_envelope_decay) / 1000, s = p.amplitude_envelope_sustain;
+  const d = Math.max(1, p[DECAY]) / 1000, s = p[SUSTAIN];
   const x = Math.min(t, hold);
   const on = x < a ? curve(x / a, 2.4) : 1 + (s - 1) * curve((x - a) / d, 4);
   return t < hold ? on : on * (1 - curve((t - hold) / r, 3.1));
 }
 
-export default (kit, STEP) => {
-  const { sound, KEY } = kit;
-  const pair = [STEP.ab.a, STEP.ab.b], [principle, music] = STEP.principle.split('\n');
-  const longAttack = () => sound.patch[ATTACK] >= 300;
-  const longRelease = () => sound.patch[RELEASE] >= 600;
+export default kit => {
+  const { sound, art, KEY } = kit, did = () => kit.A.did, both = ['attack', 'release'];
+  const pair = [{ name: '튕기는 소리', patch: SOUNDS.plucked }, { name: '피어나는 소리', patch: SOUNDS.bloom }];
+  const q4 = question(kit, { id: 'Q4', ...QUESTIONS.Q4, need: () => kit.left(PAIR).length ? 'A와 B를 먼저 듣기' : '', ask: '다른 점 고르기' });
   const practice = () => [KEY.once, KEY.home];
-  const both = ['attack', 'release'];
-  // 교사 모드의 '탁의 비밀': 풀어 둔 동안에는 디케이·서스테인 눈금까지 넷이 함께 선다.
-  const open = () => kit.port.view().extra.length > 0;
-  const dials = list => () => open() ? ['attack', 'decay', 'sustain', 'release'] : list;
-  const layout = name => () => open() ? 'three' : name;
+  const slowStart = () => sound.patch[ATTACK] >= 400, longEnd = () => sound.patch[RELEASE] >= 900, falls = () => sound.patch[SUSTAIN] <= .06;
+  // 서스테인을 내려 한 번 들은 뒤(d0 = 그때의 디케이), 디케이를 귀에 띄게(1.5배쯤) 바꿨는지
+  const moved = () => !!did().d0 && Math.abs(Math.log2(sound.patch[DECAY] / did().d0)) >= .6;
 
   const scenes = [{
-    wide: true, layout: 'ask', deaf: true, title: '언제 커지고 언제 사라지나요?', guide: '두 소리는 재료도 높이도 같아요. A·B를 들으며 아래 시간 막대도 보세요.',
-    deck: () => [words('')], lcd: () => kit.A.heard.size < 2 ? '먼저 A와 B를 들어 보세요' : STEP.predict.question,
-    tags: seconds([0, 2, 4], 'sec near'),
-    spots: () => pair.map(({ label, patch }, i) => {
-      const [big, small] = cutLabel(label);
-      return {
-        kind: 'row', at: 's' + i, end: 'e' + i, over: 'v' + i, big, small,
-        seen: () => kit.A.heard.has(big), on: () => kit.refOn(big), tap: () => kit.hear(big, patch, { match: false })
-      };
-    }),
-    heard: k => kit.A.heard.add(k),
-    // 처음 예측만 남긴다. 어느 쪽을 골라도 같은 말로 안내한다.
-    keys: () => STEP.predict.options.map(({ label, value }) => ({
-      label, choice: true, said: ', 고름', on: () => kit.A.told === value,
-      off: () => kit.A.told ? 'done' : kit.A.heard.size < 2 ? 'A와 B를 먼저 들어 보세요' : '',
-      tap: () => {
-        kit.A.told = value; kit.port.answer('MC01', value);
-        kit.note('info', STEP.predict.after); kit.sync();
-      }
+    wide: true, layout: 'ask', deaf: true, asks: ['Q4'], title: '두 소리는 무엇이 다를까요?', guide: '두 소리 모두 건반을 2초 동안 눌렀다가 뗐어요. 가로는 시간, 세로는 소리의 크기예요.',
+    why: '엔벨로프는 건반을 누를 때마다 값이 어떻게 변해 갈지 정해요. 여기서는 소리의 크기가 엔벨로프를 따라 변해요.',
+    deck: () => [words('')], lcd: () => q4.over() ? '이 모양은 엔벨로프가 정해요' : kit.left(PAIR).length ? '먼저 A와 B를 들어 보세요' : 'A와 B에서 다른 것은 무엇일까요?', tags: seconds([0, 2, 4], 'sec near'),
+    spots: () => pair.map(({ name, patch }, i) => ({
+      kind: 'row', at: 's' + i, end: 'e' + i, over: 'v' + i, big: PAIR[i], small: () => q4.over() ? name : '', seen: () => !!kit.A.heard[PAIR[i]], on: () => kit.refOn(PAIR[i]), tap: () => kit.hear(PAIR[i], patch, { match: false })
     })),
-    todo: () => kit.A.told ? '' : listen(missing(PAIR, kit.A.heard)) || '예측 고르기', next: { label: '직접 바꿔 보기' }
+    keys: q4.keys, todo: q4.todo
   }, {
-    wide: true, title: '천천히 시작하게 해 보세요',
-    guide: bare(STEP.cards[1].text).replace('한 번 떼고 다시 눌러야 시작이 들려요.', '한\u00a0번\u00a0듣기는 2초\u00a0누르고\u00a0떼는\u00a0소리예요.'),
-    layout: layout('one'), dials: dials(['attack']), grips: ['attack'], keys: practice, tags: seconds([0, 1, 2, 3]),
-    played: () => { if (longAttack()) kit.A.a = true; },
-    todo: () => kit.A.a ? '' : longAttack() ? '한 번 듣기' : kit.rulers[0]?.touched ? '더 오른쪽으로 늘려 듣기' : '시작 시간 늘려 듣기',
-    job: () => longAttack() ? kit.keys[0] : null, next: { label: '다음' }
-  }, {
-    wide: true, title: '손을 뗀 뒤 오래 남게 해 보세요',
-    guide: STEP.cards[2].text.replace('값을 키우고 손을 뗀 뒤를', '값을 키우고, 2초에 손을 뗀 뒤를'),
-    layout: layout('one'), dials: dials(['release']), grips: ['release'], keys: practice, tags: seconds(),
-    letgo: () => { if (longRelease()) kit.A.r = true; },
+    wide: true, layout: 'two', title: '시작과 끝을 늘려 보세요', guide: '어택은 소리가 가장 커질 때까지 걸리는 시간, 릴리스는 손을 뗀 뒤 사라지는 시간이에요. 손잡이를 옮겼다 놓으면 건반을 2초 동안 눌렀다가 뗀 소리가 나요.',
+    why: '어택이 길면 천천히 커지고, 릴리스가 길면 손을 뗀 뒤에도 남아요. 바이올린을 부드럽게 켜면 스르르 커지고, 기타 줄은 튕기는 순간 가장 커요.',
+    start: tone({}), dials: both, grips: both, keys: practice, tags: seconds(), aim: () => !did().a ? 'attack' : !did().r ? 'release' : '',
+    played: () => { if (slowStart()) did().a = true; }, letgo: () => { if (longEnd()) did().r = true; },
     todo() {
-      if (kit.A.r) return '';
-      if (longRelease()) return sound.held ? '끝까지 듣기' : '한 번 듣기';
-      return kit.rulers.at(-1)?.touched ? '더 오른쪽으로 늘려 듣기' : '여운 늘려 듣기';
+      if (!did().a) return slowStart() ? '한 번 듣기' : '어택 0.5초쯤으로 늘리기';
+      if (did().r) return '';
+      return longEnd() ? sound.held ? '손을 뗀 뒤까지 듣기' : '한 번 듣기' : '릴리스 1초 넘게 늘리기';
     },
-    job: () => longRelease() && !sound.held ? kit.keys[0] : null, still: () => longRelease() && sound.held, next: { label: '다음' }
+    job: () => !sound.held && (!did().a ? slowStart() : longEnd()) ? kit.keys[0] : null, still: () => sound.held
   }, {
-    wide: true, title: '서서히 피어나 오래 남는 소리를 만들어 보세요',
-    guide: '목표는 B예요. 어택(시작 시간)과 릴리스(여운)를 바꾸고, 한 번 듣기로 들은 뒤 확인하기를 누르세요.',
-    layout: layout('two'), dials: dials(both), grips: both, keys: () => [KEY.goal, KEY.once, KEY.home], spots: () => [kit.goalSpot()],
-    tags: [...seconds(), ['goal', 'B의 모양']], hints: [STEP.hints[0], STEP.hints[2]], clean: true, ...kit.checkpoint
+    wide: true, layout: 'two', title: '누르고 있어도 사라지게 해 보세요', guide: '디케이는 가장 커진 뒤 줄어드는 시간, 서스테인은 누르고 있는 동안 남는 크기예요. 서스테인이 100%이면 줄어들지 않고 계속 울려요.',
+    why: '서스테인이 0이면 누르고 있어도 피아노나 기타처럼 소리가 사라지고, 디케이가 짧을수록 더 빨리 사라져요. 넷 가운데 서스테인만 시간이 아니라 크기예요.',
+    start: tone({ d: 700 }), dials: ['decay', 'sustain'], keys: practice, tags: seconds([0, 1, 2, 3, 4]),
+    aim: () => !falls() ? 'sustain' : did().s && !moved() ? 'decay' : '',
+    letgo: () => { if (!falls()) return; if (moved()) did().d = true; else if (!did().s) { did().s = true; did().d0 = sound.patch[DECAY]; } },
+    song: FILMS.pluck, todo: () => did().d ? '' : !falls() ? '서스테인 끝까지 내리기' : did().s && !moved() ? '디케이 바꿔 듣기' : sound.held ? '사라지는지 듣기' : '한 번 듣기',
+    job: () => !did().d && falls() && !sound.held && (!did().s || moved()) ? kit.keys[0] : null, still: () => sound.held
   }, {
-    title: ['어택(시작 시간) 값이 클수록', '천천히 커지고,', '릴리스(여운) 값이 클수록', '손을 뗀 뒤 오래 남아요.'], small: true,
-    guide: principle.slice(principle.indexOf('요.') + 2).trim(), intro: () => kit.note('music', music),
-    layout: layout('two'), dials: dials(both), grips: both, keys: practice, tags: seconds(), todo: () => '', next: { label: '다음 단계', run: kit.finish }
+    wide: true, layout: 'three', title: '튕기는 소리를 피어나는 소리로 바꿔 보세요', guide: '목표 소리를 듣고 생각해 보세요. 시작, 누르는 동안, 손을 뗀 뒤 가운데 어디가 다른가요?',
+    why: '파형도 음높이도 그대로인데 전혀 다른 악기처럼 들려요. 소리가 커지고 사라지는 모양도 악기를 알아듣게 하는 중요한 실마리예요.',
+    start: SOUNDS.plucked, clean: true, dials: ['attack', 'decay', 'sustain', 'release'], grips: both, tags: [...seconds(), ['goal', '목표 소리의 모양']],
+    check: 'E1', goal: { patch: SOUNDS.bloom, match: false }, wait: 2900, song: FILMS.shape,
+    hints: ['목표 소리는 누르고 있는 동안 사라지지 않아요. 누르는 동안 남는 크기를 정하는 손잡이는 무엇이었나요?', '목표 소리는 천천히 커지고, 손을 뗀 뒤에도 남아요. 시작과 끝을 정하는 두 손잡이를 오른쪽으로 옮겨 보세요.', '서스테인을 끝까지 올리고 어택은 1초, 릴리스는 2초쯤으로 맞춰 보세요.'],
+    keys: () => [KEY.goal, KEY.once, KEY.home], spots: () => [kit.goalSpot()], ...kit.checkpoint, won() { sound.riff([[55, 1.1, .35], [59, 1.1, .35], [62, 1.5, .1]]); }
   }];
 
   // ------------------------------------------------------------ 빛: 가로는 시간, 높이는 소리의 크기
-  function light(art) {
+  function lightOf() {
     const trace = () => ({ id: -1, hist: new Float32Array(256), head: 0, t: 0, live: false });
     const rows = [trace(), trace()], mine = trace(), body = new Float32Array(256), previous = new Float32Array(256);
     let memory, span, hasPrevious = false;
@@ -178,6 +160,7 @@ export default (kit, STEP) => {
     function ticks(v, step, song = false) {
       for (const [name] of scenes[step].tags) {
         if (!name.startsWith('sec') || song && name === 'sec2') continue;
+        if (art.g.W < 560 && Number(name.slice(3)) % 2) { delete art.at[name]; continue; }      // 휴대폰에서는 짝수 초만
         art.at[name] = point(v, Number(name.slice(3)) / span, -1);
       }
     }
@@ -192,10 +175,15 @@ export default (kit, STEP) => {
       }
     }
 
+    // 밑선 아래 시간 글자('2초, 손 뗌')에 드는 높이. gap = stage.css의 .ls-tag.sec 여백
+    const timeRoom = (W, gap) => art.rem * (gap + (W < 1600 ? .9375 : 1.25) * 1.5);
     function compare(view, snd, back) {
       const { W, H, box, hh } = art.g, radius = clamp(Math.min(box.h * .135, box.w * .13), 26, 110);
       // 낮은 무대에서는 두 그림의 키를 줄여, 이름표가 위의 글이나 옆 그림의 밑선을 덮지 않게 한다. (foot = B의 밑선, crown = A의 가운데)
-      const low = box.h < 260, tall = Math.min(.34, .4375 - 32.5 / box.h), foot = low ? -.75 : W < 1600 ? -.80 : -.77, crown = low ? .47 : W < 1600 ? .50 : .53;
+      // 이름표와 시간 글자의 키만큼 자리를 먼저 떼어 놓는다(칠판 모드에서는 글자가 크다).
+      const low = box.h < 260, S = art.rem, name = 4 + S * (W < 1600 ? 1.9 : 2.3), time = timeRoom(W, .5);
+      const tall = clamp(Math.min(.34, .4375 - 32.5 / box.h, .5 - (name + time / 2) / box.h), .12, .34);
+      const foot = Math.max(low ? -.75 : W < 1600 ? -.80 : -.77, 2 * time / box.h - 1), crown = Math.min(low ? .47 : W < 1600 ? .50 : .53, 1 - tall - 2 * name / box.h);
       const sheets = [], veils = [];
       rows.forEach((tr, i) => {
         const on = snd.src === 'ref' && snd.label === PAIR[i];
@@ -218,7 +206,7 @@ export default (kit, STEP) => {
 
     return (view, snd) => {
       const { step, patch: p } = view, g = art.g;
-      const goal = step === 3 && kit.A.pass;
+      const goal = step === 3 && kit.won('E1');
       const covered = step !== 0 && !goal && (snd.src === 'ref' || view.wait === 'B');
       path = 0; prepare(step, covered);
       const back = art.sky0('mint', step ? -.2 : .1, -.7, .72 + .45 * art.slow, step ? .6 : 1);
@@ -233,7 +221,8 @@ export default (kit, STEP) => {
       const live = snd.src === 'live', song = live && mine.many;
       // 낮은 화면(가로로 든 휴대폰)에서는 위의 고리와 아래의 시간 이름표가 들어갈 자리를 남긴다.
       const low = clamp((250 - g.box.h) / 85);
-      const place = { ...art.P(0, .06 + .03 * low), scale: g.hh, tall: .74 - .22 * low };
+      const crest = .80 - .19 * low, foot = Math.max(-.68 + .25 * low, 2 * timeRoom(g.W, 1.5) / g.box.h - 1);
+      const place = { ...art.P(0, (crest + foot) / 2), scale: g.hh, tall: (crest - foot) / 2 };
       const plan = k => tallness(shapeOf(p, k * span));
       for (let i = 0; i < 256; i++) body[i] = plan(i / 255);
       const faint = dune(place, { hist: body, head: 1 }, { bright: live ? .20 : .66, fill: .8, share: .55, old: 1 });
@@ -245,7 +234,7 @@ export default (kit, STEP) => {
         if (!song) {
           if (hasPrevious) ridge(v, k => previous[Math.floor(k * 255)], 1.1, .34, PAL.mint[1]);
           if (goal) {
-            const b = STEP.ab.b.patch, target = k => tallness(shapeOf(b, k * span));
+            const b = SOUNDS.bloom, target = k => tallness(shapeOf(b, k * span));
             ridge(v, target, 1.4, .7, PAL.moon[1]);
             const k = clamp((2 + b[RELEASE] * .0004) / span);
             art.at.goal = point(v, k, -1 + 2 * target(k));
@@ -262,27 +251,18 @@ export default (kit, STEP) => {
     };
   }
 
-  const grip = (at, param, min, max) => ({
-    at, param, axis: 'x', words: [PARAM_LABELS[param]], from: v => v,
-    to: (v, dx) => clamp(v + dx / kit.art.unit * 1000, min, max)
+  const grip = (at, name, param, min, max) => ({
+    at, param, axis: 'x', words: [name], from: v => v, to: (v, dx) => clamp(v + dx / kit.art.unit * 1000, min, max)
   });
   return {
-    color: 'mint', scenes, light, strike: true, wait: 2900, demo: 3,
+    color: 'mint', scenes, light: lightOf(), strike: true,
     dials: {
-      attack: { param: ATTACK, label: PARAM_LABELS[ATTACK], graph: 'attack', min: 0, max: 3000, pow: 2, ends: ['바로', '천천히'], text: sec },
-      decay: { param: DECAY, label: PARAM_LABELS[DECAY], graph: 'decay', min: 1, max: 5000, pow: 2, ends: ['짧게', '오래'], text: sec },
-      sustain: { param: SUSTAIN, label: PARAM_LABELS[SUSTAIN], graph: 'sustain', min: 0, max: 1, ends: ['작게', '크게'], text: v => Math.round(v * 100) + '%' },
-      release: { param: RELEASE, label: PARAM_LABELS[RELEASE], graph: 'release', min: 1, max: 5000, pow: 2, ends: ['짧게', '오래'], text: sec }
+      attack: { param: ATTACK, label: '어택', graph: 'attack', min: 0, max: 3000, pow: 2, ends: ['바로', '천천히'], text: sec },
+      decay: { param: DECAY, label: '디케이', graph: 'decay', min: 1, max: 5000, pow: 2, ends: ['짧게', '오래'], text: sec },
+      sustain: { param: SUSTAIN, label: '서스테인', graph: 'sustain', min: 0, max: 1, ends: ['사라짐', '그대로'], text: v => Math.round(v * 100) + '%' },
+      release: { param: RELEASE, label: '릴리스', graph: 'release', min: 1, max: 5000, pow: 2, ends: ['짧게', '오래'], text: sec }
     },
-    grips: { attack: grip('peak', ATTACK, 0, 3000), release: grip('tail', RELEASE, 1, 5000) },
-    recall(save) {
-      const c = save.checks?.C03 ?? {}, told = save.predict?.A04 ?? null;
-      const pass = !!c.ok, tried = pass || c.tries > 0;
-      const step = pass ? 4 : tried ? 3 : told ? 1 : 0;
-      return { step, top: step, pass, told, heard: new Set(told ? PAIR : []), a: tried, r: tried };
-    },
-    whole: () => kit.A.pass, unfinished: () => Math.min(kit.A.top, 3),
-    stock: () => pair.map(x => x.patch),
-    won() { sound.riff([[55, 1.1, .35], [59, 1.1, .35], [62, 1.5, .1]]); }
+    grips: { attack: grip('peak', '어택', ATTACK, 0, 3000), release: grip('tail', '릴리스', RELEASE, 1, 5000) },
+    stock: () => pair.map(it => it.patch)
   };
 };
