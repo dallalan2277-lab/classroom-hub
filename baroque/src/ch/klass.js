@@ -1,0 +1,38 @@
+// 8장 우리 반 카논: 번호 여덟 개씩 모아 한 베이스 위에 감아요. 소리는 칠판(또는 한 기기)에서만 나요
+import { Stack, Staff, line } from '../scenes.js';
+import { load, quiet, play, events, $, $$ } from '../act.js';
+import { PAL } from '../pal.js';
+import { bassNotes, RING } from './canon.js';
+import { mel, PACH, CELL, okD } from './mine.js';
+
+const pal = PAL.class, C = pal.col, MAX = 28;
+// 바퀴마다 지나온 곡들의 벽 색으로 감겨요
+const HUE = ['open', 'air', 'dido', 'canon', 'fugue', 'spring', 'mine'].map((k) => PAL[k].col.wall);
+const EX = [PACH, [8, 3, 8, 3, 8, 3, 8, 5], [3, 5, 8, 5, 8, 3, 5, 8]];
+export default { id: 'class', no: 8, lesson: 3, name: '우리 반 카논', work: '모두가 짓는 카논', pal, steps: [
+  { name: '번호 모으기', memo: ['8분, 남는 만큼, 칠판에서 다 같이', '서로 듣지 않고 지었는데 왜 어울릴까요? 베이스를 빼면 무엇이 사라지나요?', '“모두 같은 베이스 위에서 골랐으니까요.” 베이스를 빼면 어디가 처음인지, 어디로 가는지가 흐려져요.', '세 모둠의 번호만 넣고 한 번 들어요.', '모둠마다 번호 여덟 개를 부르면 넣고, 다 함께 들어요. 소리는 칠판에서만 나게 해 주세요. 베이스 빼기를 꼭 한 번 해 보세요.'], run(A, S) {
+    const pupil = !A.T, L = pupil ? [] : (A.D.made.codes = (Array.isArray(A.D.made.codes) ? A.D.made.codes : []).filter(okD).slice(0, MAX)); A.kin = L; if (!L.length && okD(A.D.digits)) L.push(A.D.digits.slice()); let low = 1, f = null, g = line(bassNotes(40), .12), b0 = -1;
+    const W = A.scene = new Stack({ col: C, keep: MAX, y0: 70, ky: .125, by: 12, step: .0625, link: 2, bass: (b) => (low ? g(b) : null), mel: (b) => (f ? f(b) : null), tint: (k) => HUE[k % HUE.length], ...RING, turn: 1, solo: 0 }); S.warm('hf', 'o8', 'hh');
+    // 감을수록 높아지는 탑: 바퀴 수에 맞춰 층 사이를 좁혀 늘 화면에 들어와요
+    const fit = () => { const n = Math.max(6, L.length); W.dh = 3.3 / n; W.kh = Math.min(.62, 2.6 / n); W.key = ''; const q = Math.min(1, Math.max(0, L.length - 1) / 5); A.view({ at: [0, -.2 + 1.3 * q, -2], w: 8.2, h: 4 + 1.4 * q, yaw: .42, pitch: .24 }); }, run = () => A.seq && A.seq.run, rest = () => { W.upto = Math.max(8, L.length * 8); W.lift = Math.max(0, L.length - 1); W.solo = 0; W.turn = A.still ? 0 : 2; };
+    const build = () => { f = L.length ? line(mel(L), .16) : null; fit(); if (!run()) rest(); if (!pupil) A.store.save(); };
+    // 학생 기기에서는 내 번호만 크게 보여 주고 칠판을 보게 해요
+    if (pupil) { build(); A.say(`<h2>칠판을 보세요. <br>우리 반 카논을 감아요.</h2>${okD(A.D.digits) ? `<p class="big">내 번호는 ${A.D.digits.join(' ')}</p>` : ''}<p>모둠에서 번호 하나를 골라 선생님께 불러 주세요. 번호 하나가 카논의 한 바퀴가 돼요.</p>`); A.main('처음으로', () => A.go(0)); A.skip('이 기기에서 해 보기', full); return; } full();
+    function full() {
+      if (pupil && !L.length) L.push(PACH.slice()); A.skip('악보로 내려놓기', () => A.next()); A.say(`<h2>한 베이스 위에 <br>우리 반을 감아요.</h2><p>모둠마다 번호 여덟 개를 불러 주세요. 번호 하나가 카논의 한 바퀴가 돼요. 세 목소리가 여덟 박씩 늦게 따라와요.</p>`);
+      const P = A.play(`<div class="row codes" id="cs"></div><div class="row"><label class="code"><span>번호</span><input id="cd" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="3 5 8 여덟 개"></label><button type="button" class="opt" id="add">넣기</button><button type="button" class="opt" id="ex">보기 번호 넣기</button><button type="button" class="opt" id="bas" aria-pressed="false">베이스 빼기</button></div>`), I = $('#cd', P);
+      const list = () => { $('#cs', P).innerHTML = L.map((d, i) => `<button type="button" class="opt cd" data-k="${i}" aria-label="${i + 1}번째 번호 ${d.join(' ')} 빼기">${d.join('')}</button>`).join(''); $$('.cd', P).forEach((x) => { x.onclick = () => { if (x.classList.contains('sure')) { L.splice(+x.dataset.k, 1); stop(); build(); list(); A.where(''); A.el.focus({ preventScroll: true }); } else { $$('.cd', P).forEach((y) => y.classList.remove('sure')); x.classList.add('sure'); A.where('한 번 더 누르면 빠져요.'); } }; }); btn(); A.relay(); };
+      const stop = () => { A.seq && A.seq.stop(); rest(); b0 = -1; btn(); $$('.cd', P).forEach((x) => x.classList.remove('on')); }, go = () => { const N = mel(L), T = L.length * 8, tot = T + 16; W.lift = 0; W.solo = 1; W.front = 0; W.turn = 1; quiet(load(A, 'hf', 'o8', 'hh').then(() => { play(A, { bpm: 84, end: tot + 1, events: events([...[0, 1, 2].map((k) => ({ n: N.map((x) => [x[0] + k * 8, x[1], x[2]]), id: k === 1 ? 'hh' : 'o8', v: [.44, .42, .32][k], bus: ['up', 'in', 'in2'][k] })), { n: [...bassNotes(tot / 8), [tot, 2, 38]], id: ['hf', 'o8'], v: [.62, .38], bus: 'low' }]), onend: () => { stop(); fin(); } }).start(0, .4); S.bus('low').set(low); btn(); })); }, btn = () => A.main(run() ? '멈추기' : '다 함께 듣기', () => (run() ? stop() : go()), L.length > 0);
+      const put = (d) => { if (L.length >= MAX) { A.where('파헬벨처럼 스물여덟 바퀴까지만 감아요.'); return; } L.push(d); stop(); build(); list(); }, add = () => { const d = (I.value.match(/[0-9]/g) || []).map(Number); if (!okD(d)) { A.where('3, 5, 8로 된 번호 여덟 개가 필요해요.'); I.focus(); return; } I.value = ''; put(d); A.where(`${L.length}번째 바퀴가 들어왔어요.`); I.focus(); }; $('#add', P).onclick = add; I.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) add(); }; $('#ex', P).onclick = () => { put(EX[L.length % 3].slice()); A.where(`${L.length}번째 바퀴가 들어왔어요.`); };
+      $('#bas', P).onclick = (e) => { low = low ? 0 : 1; W.key = ''; e.currentTarget.setAttribute('aria-pressed', !low); if (S.on) S.bus('low').set(low, .03); A.where(low ? '베이스가 돌아왔어요.' : '베이스를 뺐어요. 무엇이 달라졌나요?'); };
+      A.oncut = () => stop(); A.tick = () => { if (!run()) return; const b = Math.max(.01, A.seq.raw); W.upto = Math.min(L.length * 8, b); const k = Math.floor(b / 8); W.front = Math.min(k, L.length - 1); if (k !== b0) { b0 = k; $$('.cd', P).forEach((x) => x.classList.toggle('on', +x.dataset.k === k)); A.where(k < L.length ? `${k + 1}번째 바퀴` : '마지막 메아리', false); } };
+      const fin = () => { A.say(`<h2>서로 듣지 않고 지었는데 <br>하나의 음악이 됐어요.</h2><p>반대쪽 끝을 모두가 함께 잡고 있었기 때문이에요. 베이스를 빼고 한 번 더 들어 보세요. 무엇이 사라지나요?</p>`, { keep: true }); }; build(); list();
+    }
+  } },
+  { name: '악보로 내려놓기', memo: ['2분, 남는 만큼', '실이 위로 올라간 자리는 악보에서 어떻게 보이나요?', '음표도 위로 올라가요. 숫자가 같아도 베이스가 움직이면 음은 달라져요.', '하지 않아도 돼요.', '교실 뒤에 붙이거나 리코더로 한 바퀴씩 불어 볼 수 있어요. 인쇄하기를 누르면 번호도 함께 나와요.'], run(A) {
+    const L = ((A.kin && A.kin.length ? A.kin : A.D.made.codes) || []).filter(okD), D = L[0] || (okD(A.D.digits) ? A.D.digits : PACH), c = pal.col; let k = 0; const G = [50, 45, 47, 42, 43, 38, 43, 45]; const lay = (d) => { const st = A.scene = new Staff({ col: { ...c, line: c.bass }, w: 11, gap: .29, staves: [{ y: 1.05, clef: 'g' }, { y: -1.2, clef: 'f' }], notes: [...d.map((x, i) => ({ staff: 0, x: .02 + i * .122, m: CELL[i][x], d: 1, c: c.top, from: [-4 + i, 2.6, .5] })), ...G.map((m, i) => ({ staff: 1, x: .02 + i * .122, m, d: 1, c: c.bass, from: [-4 + i, -2.6, .5] }))] }); A.unmark(); A.view({ at: [0, 0, 0], w: 11.4, h: 4.9, snap: true }); st.signs(A); d.forEach((x, i) => A.mark('d' + i, String(x), { cls: 'n2', at: () => (st.t > 1.9 ? [st.nx({ x: .02 + i * .122 }), -.12, 0] : null) })); }; lay(D);
+    A.say(`<h2>실을 놓으니 악보가 됐어요.</h2><p>위는 우리가 고른 음, 아래는 파헬벨의 베이스, 가운데 숫자는 베이스에서 센 번호예요.</p>`); const P = A.play(`<button type="button" class="opt snd">듣기</button>${L.length > 1 ? '<button type="button" class="opt" id="nx">다른 모둠 악보</button>' : ''}`), b = $('.snd', P), stop = () => { A.seq && A.seq.stop(); b.classList.remove('run'); b.textContent = '듣기'; };
+    b.onclick = () => { if (A.seq && A.seq.run) { stop(); return; } const d = L[k] || D; b.classList.add('run'); b.textContent = '멈추기'; quiet(load(A, 'hf', 'o8').then(() => play(A, { bpm: 80, end: 9.6, events: events([{ n: d.map((x, i) => [i, i === 7 ? 1.6 : 1, CELL[i][x]]), id: 'o8', v: .45, bus: 'up' }, { n: G.map((m, i) => [i, i === 7 ? 1.6 : 1, m]), id: ['hf', 'o8'], v: [.6, .34], bus: 'low' }]), onend: stop }).start(0, .2))); }; A.oncut = stop;
+    const n = $('#nx', P); if (n) n.onclick = () => { k = (k + 1) % L.length; stop(); lay(L[k]); A.where(`${k + 1}번째 바퀴의 악보`); }; A.main('처음으로', () => A.go(0));
+  } }
+] };

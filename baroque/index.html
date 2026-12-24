@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>반대쪽 끝 · 실로 만지는 바로크 음악</title>
+  <meta name="description" content="저음에 실을 걸어 바로크 음악이 어떻게 짜였는지 손과 귀로 알아내는 음악 수업 화면">
+  <meta name="theme-color" content="#c23119">
+  <script src="../classroom.js" data-ws="baroque" data-title="반대쪽 끝 · 실로 만지는 바로크"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/moirai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/wanted.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="app.js?v=1">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <canvas id="gl" role="img" aria-label="실로 만든 조각"></canvas>
+  <div id="marks" aria-hidden="true"></div>
+  <header id="top">
+    <button type="button" id="btIndex" aria-expanded="false" aria-controls="index"><span class="ix">차례</span><b id="chNo"></b><span id="chName">반대쪽 끝</span></button>
+    <div class="tools"><button type="button" id="btMemo" hidden>수업 메모</button><button type="button" id="btMute">소리 끄기</button><div class="ext"><button type="button" id="btBoard">수업 모드</button><button type="button" id="btPrint">인쇄하기</button><button type="button" id="btQR" data-action="class-qr">QR</button></div></div>
+  </header>
+  <div id="col">
+    <main id="say" tabindex="-1"><h1 class="ti">반대쪽 끝</h1></main>
+    <div id="play"></div>
+  </div>
+  <div id="vid" hidden></div>
+  <div id="strip" role="status"></div>
+  <nav id="hud" aria-label="차례 이동">
+    <button type="button" id="btPrev" hidden>이전</button>
+    <p id="where" aria-live="polite"></p>
+    <button type="button" id="btSkip" hidden></button>
+    <button type="button" id="btDo" class="go" disabled>여는 중이에요</button>
+  </nav>
+  <div id="index" role="dialog" aria-modal="true" aria-label="차례" hidden></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <section id="print" hidden></section>
+  <noscript>이 화면은 자바스크립트가 켜져 있어야 열려요.</noscript>
+  <script>setTimeout(function () { if (!window.A) document.getElementById('where').textContent = '화면을 열지 못했어요. 새로고침해도 그대로면 크롬이나 엣지를 최신판으로 바꿔 열어 주세요.'; }, 15000);</script>
+  <script type="module" src="app.js?v=1"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+  <script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/baroque/" data-title="반대쪽 끝 · 실로 만지는 바로크" data-theme="light" data-mode="attach" defer></script>
+</body>
+</html>

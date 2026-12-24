@@ -1,0 +1,11 @@
+import open from './ch/open.js';
+import air from './ch/air.js';
+import dido from './ch/dido.js';
+import canon from './ch/canon.js';
+import mine from './ch/mine.js';
+import fugue from './ch/fugue.js';
+import spring from './ch/spring.js';
+import klass from './ch/klass.js';
+import { c1, c2, c3, unknown } from './ch/check.js';
+export const LESSONS = ['1차시 붙들기', '2차시 돌아오기', '3차시 대답하기'];
+export const CH = [open, air, dido, c1, canon, mine, c2, fugue, spring, unknown, c3, klass];
