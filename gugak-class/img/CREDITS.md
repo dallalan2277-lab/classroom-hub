@@ -17,4 +17,4 @@ stage-orchestra.webp, madang-*.webp, head-*.webp | 생성 (AI 이미지 생성, 
 화면 글꼴과 도구 (밖에서 불러오지 않고 이 폴더에 담음)
 - 큰 제목 글꼴 `fonts/disp.woff2`: [Hahmlet](https://fonts.google.com/specimen/Hahmlet)에서 화면에 쓰는 글자만 담음 (SIL Open Font License 1.1, 전문은 `fonts/OFL.txt`)
 - 본문 글꼴 `fonts/sans-*.woff2`: [IBM Plex Sans KR](https://fonts.google.com/specimen/IBM+Plex+Sans+KR)에서 화면에 쓰는 글자만 담음 (SIL Open Font License 1.1). 문구를 고친 뒤에는 `python fonts/build.py --check`로 빠진 글자를 확인
-- QR 그림 `qrcode.min.js`: [qrcodejs](https://github.com/davidshimjs/qrcodejs) 1.0.0 (MIT License, © davidshimjs)
+- QR 그림 `qrcode.min.js`: [qrcodejs](https://github.com/davidshimjs/qrcodejs) 1.0.0 (MIT License, © 2012 davidshimjs, 전문은 `qrcode.LICENSE.txt`)

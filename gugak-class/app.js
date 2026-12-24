@@ -914,10 +914,10 @@
     sg.setVib(false); sg.whole();
     if (!ST.reduce() && sg.el.animate) sg.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
   }
-  var kbPick = false, kbPend = '';
+  var kbPick = false, kbPend = '', playAt = 0;
   view.addEventListener('keydown', function (e) {
     var el = e.target; if (!el || el.type !== 'radio' || !el.hasAttribute('data-kind')) return;
-    if (/^Arrow/.test(e.key)) kbPick = true;
+    if (/^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) kbPick = true;   // Alt+←(뒤로) 같은 조합은 보기를 바꾸지 않아요
     else if ((e.key === 'Enter' || e.key === ' ') && el.checked) { e.preventDefault(); pickAnswer(el, true); }
   });
   view.addEventListener('focusout', function (e) {
@@ -979,7 +979,7 @@
   function showBoth(lv, scr, lh) {
     var y = window.scrollY, to = y, T = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 56, B = document.querySelector('.pager').getBoundingClientRect().top;
     snap(function () {
-      var r = scr.getBoundingClientRect(); if (r.top < T) window.scrollBy(0, r.top - T - 8); else if (r.bottom > B) window.scrollBy(0, Math.min(r.bottom - B + 8, r.top - T));
+      var r = scr.getBoundingClientRect(); if (r.top < T) window.scrollBy(0, r.top - T - 8); else if (r.bottom > B) { window.scrollBy(0, Math.min(r.bottom - B + 8, r.top - T)); if (Math.abs(scr.getBoundingClientRect().top - r.top) < 1) window.scrollTo(0, y); }   // 이미 붙어 있는 재생기는 움직여도 그대로라 되돌려요
       var a = lv.getBoundingClientRect(), c = lh.getBoundingClientRect();
       if (c.left < a.right && c.right > a.left && c.top < a.bottom + 4 && c.bottom > a.top) window.scrollBy(0, c.top - a.bottom - 10);
       to = window.scrollY; window.scrollTo(0, y);
@@ -1080,7 +1080,7 @@
         var scr = document.getElementById('lvScreen'), lv = document.getElementById('lv'); if (!scr) return;
         lv.classList.add('on'); card.classList.add('now'); nowG = g; syncCover();
         scr.insertBefore(ytFrame(+card.getAttribute('data-start'), +card.getAttribute('data-end'), card.querySelector('.lh b').textContent, lvState, lv.classList.contains('covered')), scr.firstChild);
-        showBoth(lv, scr, card.querySelector('.lh')); return;
+        showBoth(lv, scr, card.querySelector('.lh')); playAt = Date.now(); return;
       }
       if (t.hasAttribute('data-wg')) {
         var wid = g.replace(/^w:/, '');
@@ -1110,7 +1110,8 @@
         return;
       }
     }
-    if (t.id === 'lvCover') { coverOn = !coverOn; adOff = !coverOn && document.getElementById('lv').getAttribute('data-st') === 'ad'; syncCover(); return; }
+    if (t.id === 'lvCover') { if (Date.now() - playAt < 500) return;   // 듣기를 빠르게 두 번 누를 때 그 자리로 온 단추가 눌려 답이 보이지 않게
+      coverOn = !coverOn; adOff = !coverOn && document.getElementById('lv').getAttribute('data-st') === 'ad'; syncCover(); return; }
     if (t.id === 'lvStop') { stopVideos(); return; }
     if (t.id === 'btnFresh') {
       if (t.hasAttribute('data-sure')) { if (e.detail > 1) return; wipe(); view.focus({ preventScroll: true }); toast('남은 답과 체크를 지웠어요. 새 반으로 시작해요.'); return; }
