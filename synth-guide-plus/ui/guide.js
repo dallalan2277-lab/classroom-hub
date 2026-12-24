@@ -20,17 +20,12 @@ export function makeGuide({ read, allow, save, hasKept, melodyPlaying, focusFilt
   const root = document.getElementById('play-guide');
   const get = id => document.getElementById('guide-' + id);
   const task = get('task'), open = get('open'), reopen = get('reopen'), firstAction = get('filter');
-  const listen = document.getElementById('listen-once');
   let filterDown = false, heardKept = false, tryParam;
   // 처음 소리와 달라진 부분의 수. 새로 고쳐도 남도록 지금 값에서 센다.
   const partCount = () => {
     const { values, baseline } = read();
     return new Set(Object.keys(values).filter(id => Math.abs(values[id] - baseline[id]) > 1e-6).map(controlPart).filter(Boolean)).size;
   };
-
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--play-guide-height', root.offsetHeight + 'px');
-  }).observe(root);
 
   function render() {
     const { guideStep, guideClosed } = read();
@@ -63,14 +58,14 @@ export function makeGuide({ read, allow, save, hasKept, melodyPlaying, focusFilt
   get('skip').addEventListener('click', () => {
     if (!allow()) return;
     advance();
-    if (open.hidden) listen.focus({ preventScroll: true });
+    if (open.hidden) reopen.focus({ preventScroll: true });
   });
   get('close').addEventListener('click', () => {
     if (!allow()) return;
     read().guideClosed = true;
     render();
     save();
-    listen.focus({ preventScroll: true });
+    reopen.focus({ preventScroll: true });
   });
   reopen.addEventListener('click', () => {
     if (!allow()) return;

@@ -110,7 +110,8 @@ export function useKeyboard(on, off, allow, blockedFocus) {
   function showKeys(show) {
     keys.hidden = !show;
     toggle.setAttribute('aria-expanded', String(show));
-    toggle.textContent = show ? '화면 건반 닫기' : '화면 건반 열기';
+    toggle.textContent = show ? '건반 닫기' : '건반 열기';
+    toggle.setAttribute('aria-label', '화면 ' + toggle.textContent);
   }
   $('octave-down').addEventListener('click', () => { if (allow()) shift(-1); });
   $('octave-up').addEventListener('click', () => { if (allow()) shift(1); });

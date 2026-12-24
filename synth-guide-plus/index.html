@@ -23,186 +23,23 @@
     </div>
   </header>
   <main>
+    <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="page-heading">
       <h1>자유 연주 공간</h1>
       <p id="app-status" role="status">연주를 시작하려면 먼저 학생 정보를 확인해요.</p>
+      <section class="play-guide" id="play-guide" aria-label="놀이 안내" inert hidden>
+        <div id="guide-open" class="guide-open">
+          <p><b>이렇게 놀아 보세요</b> <span id="guide-task" role="status"></span></p>
+          <button id="guide-filter" type="button">가락 틀고 필터로 가기</button>
+          <button id="guide-skip" type="button">넘기기</button>
+          <button id="guide-close" type="button">닫기</button>
+        </div>
+        <button id="guide-reopen" type="button" hidden>놀이 안내 다시 보기</button>
+      </section>
       <div id="session-state"></div>
     </div>
     <section id="learn" aria-label="소리 실험실" hidden></section>
-    <div id="board" class="board" aria-label="신디사이저 조작판" inert>
-      <section class="play-guide" id="play-guide" aria-labelledby="guide-title" hidden>
-        <div id="guide-open" class="guide-open">
-          <div class="guide-copy">
-            <h2 id="guide-title">이렇게 놀아 보세요</h2>
-            <p id="guide-task" role="status"></p>
-          </div>
-          <div class="guide-actions">
-            <button id="guide-filter" type="button">가락 틀고 필터로 가기</button>
-            <button id="guide-skip" type="button">넘기기</button>
-            <button id="guide-close" type="button">닫기</button>
-          </div>
-        </div>
-        <div class="guide-listen">
-          <button class="sequence-button" id="sequence-toggle" type="button" aria-pressed="false">
-            <span id="sequence-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l12-7z" fill="currentColor"/></svg>
-              <svg viewBox="0 0 24 24" focusable="false">
-                <circle class="ring-track" cx="12" cy="12" r="10"/>
-                <circle id="sequence-ring" cx="12" cy="12" r="10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-              </svg>
-            </span>
-            <span id="sequence-action">가락 재생</span>
-          </button>
-          <button id="listen-once" type="button">한 번 듣기</button>
-        </div>
-      </section>
-
-      <div class="play-desk">
-        <div class="play-grid">
-          <section class="panel" id="panel-sequence" aria-labelledby="sequence-title">
-            <div class="panel-heading"><h2 id="sequence-title">가락 <small lang="en">MELODY</small></h2></div>
-            <select id="patterns" aria-label="가락 고르기" aria-describedby="pattern-tempo"></select>
-            <p id="pattern-tempo" class="pattern-tempo"></p>
-            <p id="pattern-drums" class="panel-note" hidden>드럼은 손잡이를 옮겨도 달라지지 않아요. 바꾼 소리는 건반으로 들어 보세요.</p>
-            <button id="guide-reopen" type="button" hidden>놀이 안내 다시 보기</button>
-          </section>
-
-          <section class="panel" id="panel-preset" aria-labelledby="preset-title">
-            <div class="panel-heading"><h2 id="preset-title">소리 고르기 <small lang="en">SOUNDS</small></h2></div>
-            <div class="sound-select">
-              <select id="presets" aria-label="소리 고르기"></select>
-              <button type="button" id="preset-reset">처음 소리로</button>
-            </div>
-            <label class="guess-switch"><input id="guess-switch" type="checkbox"><span>짐작하고 설명 보기</span></label>
-            <fieldset id="sound-guess" class="sound-guess" hidden>
-              <legend>소리를 먼저 들어 보세요. 어느 부분이 가장 크게 일했을까요?</legend>
-              <button type="button" id="guess-listen">소리 듣기</button>
-              <div class="guess-parts">
-                <button type="button" data-part="발진기">발진기</button>
-                <button type="button" data-part="필터">필터</button>
-                <button type="button" data-part="엔벨로프">엔벨로프</button>
-                <button type="button" data-part="LFO">LFO</button>
-              </div>
-              <div class="guess-more">
-                <button type="button" id="guess-skip">설명 바로 보기</button>
-              </div>
-            </fieldset>
-            <p id="guess-said" class="guess-said" role="status" hidden></p>
-            <div class="sound-detail" id="sound-detail">
-              <div class="sound-detail-head">
-                <h3 id="sound-how-title" tabindex="-1">이 소리는 이렇게 만들었어요</h3>
-                <span id="sound-part"></span>
-              </div>
-              <p id="sound-how"></p>
-              <p id="sound-changes" hidden></p>
-              <div class="sound-try">
-                <button id="sound-try" type="button" aria-describedby="sound-try-text">해 보기</button>
-                <p id="sound-try-text"></p>
-              </div>
-            </div>
-            <div id="sound-hidden" class="sound-hidden" hidden>
-              <p>이 소리는 숨은 손잡이도 써요.</p>
-              <button id="show-hidden" type="button">모두 보기</button>
-            </div>
-          </section>
-
-          <section class="panel filter" id="panel-play" aria-labelledby="play-title">
-            <div class="panel-heading"><h2 id="play-title">XY 패드 <small lang="en">XY PAD</small></h2></div>
-            <p id="xy-reconnect" class="panel-note" hidden>‘처음 소리로’를 누르면 다시 연결돼요.</p>
-            <button id="xy" class="xy" type="button" aria-label="XY 패드">
-              <span class="xy-surface" aria-hidden="true">
-                <span class="xy-grid"><span id="xy-point"></span></span>
-                <span class="axis axis-x" id="xy-x"></span>
-                <span class="axis axis-y" id="xy-y"></span>
-              </span>
-            </button>
-          </section>
-        </div>
-
-        <div class="play-tools">
-          <section class="panel" id="panel-record" aria-labelledby="record-title">
-            <div class="panel-heading"><h2 id="record-title">녹음 <small lang="en">RECORD</small></h2></div>
-            <div class="record-line">
-              <button id="record-toggle" class="record-button" type="button" aria-pressed="false">
-                <span class="record-mark" aria-hidden="true"></span><span id="record-action">녹음 시작</span>
-              </button>
-              <output id="record-time" aria-label="녹음 시간">0:00 / 1:00</output>
-            </div>
-            <div id="record-result" class="record-result" hidden>
-              <button type="button" id="record-preview" aria-pressed="false">미리 듣기</button>
-              <a id="record-download" download>WAV 저장</a>
-            </div>
-          </section>
-
-          <section class="panel" id="panel-keyboard" aria-labelledby="keyboard-title">
-            <div class="panel-heading"><h2 id="keyboard-title">건반 <small lang="en">KEYBOARD</small></h2></div>
-            <div class="keyboard-tools">
-              <button id="keyboard-toggle" type="button" aria-expanded="false" aria-controls="screen-keys">화면 건반 열기</button>
-              <select id="keyboard-layout" aria-label="건반 배열">
-                <option value="piano">피아노 배열</option><option value="iso">같은 간격 배열</option>
-              </select>
-              <div class="octave-line">
-                <button id="octave-down" type="button" aria-label="옥타브 내리기" title="옥타브 내리기 (Z)">−</button>
-                <output id="octave" aria-label="옥타브 이동">0</output>
-                <button id="octave-up" type="button" aria-label="옥타브 올리기" title="옥타브 올리기 (X)">+</button>
-              </div>
-              <output id="note" class="note" aria-label="지금 나는 음">—</output>
-            </div>
-          </section>
-        </div>
-        <div id="screen-keys" aria-label="화면 건반" hidden></div>
-      </div>
-
-      <section class="signal-flow" aria-labelledby="signal-title">
-        <div class="layer-heading">
-          <h2 id="signal-title">소리가 지나가는 길</h2>
-          <div class="view-switch" role="group" aria-label="손잡이 보기">
-            <button id="view-basic" type="button" aria-pressed="true" aria-controls="signal-panels movement-panels">기본 보기</button>
-            <button id="view-all" type="button" aria-pressed="false" aria-controls="signal-panels movement-panels">모두 보기</button>
-          </div>
-        </div>
-        <div class="signal-panels" id="signal-panels">
-          <section class="panel source" id="panel-oscillator" aria-labelledby="oscillator-title">
-            <div class="panel-heading"><h3 id="oscillator-title">발진기 <small lang="en">OSCILLATOR</small></h3></div>
-            <p class="panel-meaning" id="oscillator-meaning"></p>
-            <div class="oscillator-graphs"></div>
-            <div id="oscillator-controls"></div>
-          </section>
-          <section class="panel filter" id="panel-filter" aria-labelledby="filter-title">
-            <div class="panel-heading"><h3 id="filter-title">필터 <small lang="en">FILTER</small></h3></div>
-            <p class="panel-meaning" id="filter-meaning"></p>
-            <div id="filter-controls"></div>
-          </section>
-          <section class="panel level" id="panel-amp" aria-labelledby="amp-title">
-            <div class="panel-heading"><h3 id="amp-title">음량 <small lang="en">VOLUME</small></h3></div>
-            <div id="amp-controls"></div>
-            <div class="panel-heading sub-heading"><h4 id="amp-env-title">음량 엔벨로프 <small lang="en">AMPLITUDE ENVELOPE</small></h4></div>
-            <p class="panel-meaning" id="amp-env-meaning"></p>
-            <div id="amp-env-controls"></div>
-          </section>
-        </div>
-      </section>
-
-      <section class="movement" aria-labelledby="movement-title">
-        <div class="layer-heading"><h2 id="movement-title">값을 움직이는 부분</h2></div>
-        <div class="movement-panels" id="movement-panels">
-          <section class="panel mod" id="panel-lfo" aria-labelledby="lfo-title">
-            <div class="panel-heading"><h3 id="lfo-title">LFO <small lang="en">LOW FREQUENCY OSCILLATOR</small></h3></div>
-            <p class="panel-meaning" id="lfo-meaning"></p>
-            <div id="lfo-controls"></div>
-            <p id="lfo-fast-note" class="panel-note" data-extra hidden>1초에 20번보다 빠르면 흔들림이 아니라 거친 음색으로 들려요.</p>
-            <h4 class="sub-heading">LFO가 흔드는 곳</h4>
-            <div class="lfo-destinations" id="lfo-destinations"></div>
-          </section>
-          <section class="panel level" id="panel-mod-env" aria-labelledby="mod-env-title" data-extra hidden>
-            <div class="panel-heading"><h3 id="mod-env-title">변조 엔벨로프 <small lang="en">MODULATION ENVELOPE</small></h3></div>
-            <p class="panel-meaning">음량이 아니라 음높이나 필터를 움직이는 엔벨로프예요. 움직이고 싶은 곳의 엔벨로프 폭을 올려 보세요.</p>
-            <div id="mod-env-controls"></div>
-          </section>
-          <div class="panel response-controls" id="response-controls" data-extra hidden></div>
-        </div>
-      </section>
-    </div>
+    <div id="board" class="board" aria-label="신디사이저 조작판" inert></div>
   </main>
   <dialog id="contents" aria-labelledby="contents-title">
     <div class="drawer-head"><h2 id="contents-title">수업 목차</h2><button type="button" id="contents-close" aria-label="목차 닫기">×</button></div>

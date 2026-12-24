@@ -6,6 +6,7 @@ import * as C from './curriculum.js';
 import * as S from './session.js';
 import { EVAL, renderPatchAsync, extractFeatures, judge, abGain } from './audio-eval.js';
 import { createShell } from './shell.js';
+import { loadFonts } from '../ui/fonts.js';
 
 const copy = patch => ({ ...patch });
 
@@ -43,11 +44,7 @@ export function createLearn(bridge) {
   });
   function fetchStage() {
     if (files) return files;
-    // 글꼴은 늦거나 막혀도 기다리지 않는다(기기 글꼴로 보인다).
-    for (const href of [
-      'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@200;300;400;500&display=swap',
-      'https://cdn.jsdelivr.net/npm/galmuri@2.40.0/dist/galmuri.css'
-    ]) sheet(href).catch(() => {});
+    loadFonts();
     files = Promise.all([import('./stage/view.js'), sheet('learn/stage/stage.css')]).then(([module]) => module);
     files.catch(() => { files = null; });
     return files;

@@ -7,7 +7,7 @@ export const initial = () => ({
   base: firstSound.id, baseline: { ...firstSound.params }, values: { ...firstSound.params },
   xy: padPosition(firstSound.params), unmapped: [], changed: false, custom: null, showCustom: false,
   pattern: patterns[0].id, patternTouched: false, soundTouched: false,
-  view: 'basic', guideStep: 0, guideClosed: false, guess: false
+  guideStep: 0, guideClosed: false, guess: false
 });
 
 const cleanUnmapped = list => Array.isArray(list)
@@ -20,11 +20,12 @@ function cleanValues(values, base) {
   const patched = { ...base };
   for (const [id, param] of Object.entries(parameters)) {
     const value = values?.[id];
-    if (!Number.isFinite(value)) continue;
+    if (!Number.isFinite(value) || id === 'global_slew_time') continue;      // 화면에 손잡이가 없는 값은 소리에 정해진 대로 둔다
     patched[id] = param.curve === 'steps' ? Math.round(clamp(value, param.min, param.max)) : clamp(value, param.min, param.max);
   }
   return patched;
 }
+const differ = (values, first) => Object.keys(values).some(id => values[id] !== first[id]);
 function soundDefaults(id) {
   return presets.find(sound => sound.id === id)?.params
     ?? (typeof id === 'string' && id.startsWith('my-') ? firstSound.params : null);
@@ -44,7 +45,6 @@ export function restore() {
   if (pattern) state.pattern = pattern.id;
   // Older saved boards only changed the pattern through the student's selection.
   state.patternTouched = typeof saved.patternTouched === 'boolean' ? saved.patternTouched : state.pattern !== patterns[0].id;
-  state.view = saved.view === 'all' ? 'all' : 'basic';
   state.guideStep = Number.isInteger(saved.guideStep) ? clamp(saved.guideStep, 0, 3) : 0;
   state.guideClosed = saved.guideClosed === true;
   state.guess = saved.guess === true;
@@ -58,15 +58,17 @@ export function restore() {
   const customDefaults = soundDefaults(saved.custom?.base);
   if (customDefaults) {
     const values = cleanValues(saved.custom.values, customDefaults);
-    state.custom = {
-      base: saved.custom.base, values, xy: cleanXY(saved.custom.xy, values), unmapped: cleanUnmapped(saved.custom.unmapped)
+    const unmapped = cleanUnmapped(saved.custom.unmapped);
+    // 화면에 없는 값만 달랐던 예전 기록은 '내가 바꾼 소리'로 치지 않는다.
+    if (unmapped.length || differ(values, customDefaults)) state.custom = {
+      base: saved.custom.base, values, xy: cleanXY(saved.custom.xy, values), unmapped
     };
   }
   return {
     ...state, base, baseline, values, xy: cleanXY(saved.xy, values), unmapped,
     soundTouched: typeof saved.soundTouched === 'boolean' ? saved.soundTouched : (base !== firstSound.id || saved.changed === true
-      || !!state.custom || unmapped.length > 0 || Object.keys(values).some(id => values[id] !== baseline[id])),
-    changed: saved.changed === true, showCustom: saved.showCustom === true && !!state.custom
+      || !!state.custom || unmapped.length > 0 || differ(values, baseline)),
+    changed: saved.changed === true && (unmapped.length > 0 || differ(values, baseline)), showCustom: saved.showCustom === true && !!state.custom
   };
 }
 export function write(state) {

@@ -5,6 +5,8 @@ import { keptSound, padPosition, patterns, presets, suggestedPattern, xyValue } 
 import * as storage from './storage.js';
 import { createGuess } from './guess.js';
 import { closeHelp, controlName, drawGraphs, makeBoard, readableValue } from '../ui/panels.js';
+import { loadFonts } from '../ui/fonts.js';
+import { makeGlow } from '../ui/glow.js';
 import { makeGuide } from '../ui/guide.js';
 import { noteLabel, useKeyboard } from '../ui/keyboard.js';
 import { createLearn } from '../learn/controller.js';
@@ -38,12 +40,14 @@ function blockedFocus(target) {
 const kit = makeBoard(board, setControl, freeAllowed, key => state.baseline[key], {
   begin() { if (audition && !audition.sent) stopAudition(); },
   end: listenOnce
-});
+}, () => releaseHeld());
 const recToggle = $('record-toggle');
 const keyboard = useKeyboard(startNote, stopNote, freeAllowed, blockedFocus);
 const presetMenu = $('presets'), patternMenu = $('patterns'), pad = $('xy');
 const padSurface = pad.querySelector('.xy-surface');
-const padGrid = pad.querySelector('.xy-grid');
+const glow = makeGlow($('lights'), $('xy-light'), redraw), padEdge = 12;      // 패드 가장자리에서 점이 잘리지 않게 두는 여백
+const padView = { x: state.xy[0], y: 1 - state.xy[1], rx: 0, ry: 0 };
+let padFrame = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const engine = new AudioEngine(updateTelemetry, recordMessage);
 const guide = makeGuide({
@@ -60,7 +64,7 @@ function refreshAccess() {
   if (chip) $('session-state').append(chip);
   const permitted = allow();
   const lostAccess = !permitted && !board.inert;
-  board.inert = !permitted;
+  board.inert = $('play-guide').inert = !permitted;
   if (lostAccess) stopAll();
   const dock = $('learn');
   if (dock) dock.inert = board.inert;
@@ -82,7 +86,9 @@ function redraw() {
   if (graphFrame || document.body.dataset.stage) return;
   graphFrame = requestAnimationFrame(() => {
     graphFrame = 0;
-    drawGraphs(kit.drawings, state.values, live, previewFrame ? preview : null);
+    const calm = reducedMotion.matches;
+    drawGraphs(kit.drawings, state.values, live, previewFrame ? preview : null, calm);
+    glow.paint(state.values, live, currentNote ?? lastKeyboardNote, padEdge, calm);
   });
 }
 // Before the audio runs (or if its messages stop), the LFO graph keeps moving
@@ -124,11 +130,11 @@ function updateTelemetry(data) {
   if (sequence?.start != null && data.sequence_progress != null && engine.context) {
     ring = { progress:data.sequence_progress, time:engine.context.currentTime };
   }
-  for (const [id, source] of [
+  if (!document.body.dataset.stage) for (const [id, source] of [
     ['oscillator_pulse_width','pulse_width'], ['oscillator_pitch_offset','pitch_offset'],
     ['filter_frequency','filter_frequency'], ['amplitude','amplitude'], ['lfo_frequency','lfo_frequency']
   ]) {
-    for (const slider of kit.sliders.get(id)) slider.modulate(data[source]);
+    kit.sliders.get(id).modulate(data[source]);
   }
   if (data.note !== currentNote) {
     currentNote = data.note;
@@ -154,13 +160,32 @@ function activeMapping() {
   const keep = axis => axis.filter(([id]) => !state.unmapped.includes(id));
   return { x:keep(mapping.x), y:keep(mapping.y) };
 }
+// 점과 빛은 손가락을 조금 늦게 따라오고, 누르고 있는 동안 판이 그쪽으로 기운다.
 function paintPad() {
-  padSurface.style.setProperty('--point-x', state.xy[0] * 100 + '%');
-  padSurface.style.setProperty('--point-y', (1 - state.xy[1]) * 100 + '%');
+  padFrame = 0;
+  const x = state.xy[0], y = 1 - state.xy[1], still = reducedMotion.matches;
+  const tilt = !still && (xyPointer !== null || focusedXY) ? 8.5 : 0;
+  const target = { x, y, rx: (y * 2 - 1) * tilt, ry: (1 - x * 2) * tilt };
+  let moving = false;
+  for (const key of Object.keys(target)) {
+    const delta = target[key] - padView[key];
+    if (still || Math.abs(delta) < (key.length === 1 ? .0005 : .02)) padView[key] = target[key];
+    else {
+      padView[key] += delta / 5;
+      moving = true;
+    }
+  }
+  padSurface.style.setProperty('--point-x', padEdge + padView.x * (pad.clientWidth - 2 * padEdge) + 'px');
+  padSurface.style.setProperty('--point-y', padEdge + padView.y * (pad.clientHeight - 2 * padEdge) + 'px');
+  padSurface.style.setProperty('--rx', padView.rx + 'deg');
+  padSurface.style.setProperty('--ry', padView.ry + 'deg');
+  if (moving) requestPad();
 }
+function requestPad() { if (!padFrame && !document.body.dataset.stage) padFrame = requestAnimationFrame(paintPad); }
+new ResizeObserver(requestPad).observe(pad);
 
 function updatePad() {
-  paintPad();
+  requestPad();
   const mapping = activeMapping();
   const label = (axis, id, direction) => direction + ' · ' + controlName(id) + (axis.length ? '' : ' 연결 없음');
   const x = label(mapping.x, K.cut, '가로'), y = label(mapping.y, K.res, '세로');
@@ -203,7 +228,6 @@ function syncPresetOptions() {
   const reset = $('preset-reset');
   reset.disabled = !state.changed && !state.unmapped.length;
   reset.title = activePreset().name + '의 처음 소리로 돌아가요.';
-  $('sound-hidden').hidden = state.view !== 'basic' || !kit.usesExtra(state.values);
 }
 function changedControls() {
   return Object.keys(state.values).filter(id => Math.abs(state.values[id] - state.baseline[id]) > 1e-9);
@@ -218,7 +242,7 @@ function showSoundInfo() {
 }
 function showChanges(changes) {
   const edited = changes.length > 0;
-  $('sound-how-title').textContent = edited ? '처음 소리는 이렇게 만들었어요' : '이 소리는 이렇게 만들었어요';
+  $('sound-how-title').textContent = edited ? '처음엔 이렇게 만들었어요' : '이 소리는 이렇게 만들었어요';
   const summary = $('sound-changes');
   summary.hidden = !edited;
   if (edited) {
@@ -230,8 +254,9 @@ function showChanges(changes) {
 }
 function refreshValues(values) {
   for (const [id,value] of Object.entries(values)) {
-    for (const slider of kit.sliders.get(id) ?? []) slider.update(value);
+    kit.sliders.get(id)?.update(value);
   }
+  kit.link(state.values);
   engine.send({ type:'params', values });
   redraw();
 }
@@ -298,7 +323,7 @@ function applyPreset(id, reset = false) {
 }
 function movePad(x,y) {
   state.xy = [clamp(x),clamp(y)];
-  paintPad();
+  requestPad();
   const mapping = activeMapping();
   const patch = {};
   for (const [coordinate, axis] of [[state.xy[0],mapping.x],[state.xy[1],mapping.y]]) {
@@ -406,6 +431,7 @@ function updatePadEngagement() {
   const engaged = xyPointer !== null || focusedXY;
   pad.classList.toggle('engaged',engaged);
   pad.classList.toggle('playing',engaged || currentNote !== null);
+  requestPad();
 }
 pad.addEventListener('pointerdown', event => {
   if (!freeAllowed() || event.button !== 0 || xyPointer !== null) return;
@@ -417,8 +443,8 @@ pad.addEventListener('pointerdown', event => {
 });
 function pointerPad(event) {
   if (event.pointerId !== xyPointer || !freeAllowed()) return;
-  const box = padGrid.getBoundingClientRect();
-  movePad((event.clientX-box.left)/box.width,1-(event.clientY-box.top)/box.height);
+  const box = pad.getBoundingClientRect();
+  movePad((event.clientX-box.left-padEdge)/(box.width-2*padEdge),1-(event.clientY-box.top-padEdge)/(box.height-2*padEdge));
 }
 pad.addEventListener('pointermove',pointerPad);
 for (const type of ['pointerup','pointercancel','lostpointercapture']) {
@@ -455,7 +481,8 @@ document.addEventListener('keyup',event => {
 function sequenceState(running) {
   const button = $('sequence-toggle');
   button.setAttribute('aria-pressed', String(running));
-  $('sequence-action').textContent = running ? '가락 멈추기' : '가락 재생';
+  button.title = running ? '가락 멈추기' : '가락 재생';
+  button.setAttribute('aria-label', button.title);
   $('sequence-icon').querySelector('path').setAttribute('d', running ? 'M7 7h10v10H7z' : 'M8 5v14l12-7z');
   if (!running) {
     ring = null;
@@ -511,8 +538,9 @@ async function startSequence() {
 function recordState(running, seconds = 0) {
   recToggle.setAttribute('aria-pressed',String(running));
   $('listen-once').disabled = $('guess-listen').disabled = running;
-  $('record-action').textContent = running ? '녹음 끝내기' : '녹음 시작';
-  $('record-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') + ' / 1:00';
+  recToggle.title = running ? '녹음 끝내기' : '녹음 시작';
+  recToggle.setAttribute('aria-label', recToggle.title);
+  $('record-time').textContent = running ? Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') : '';
 }
 function pausePreview() {
   listening?.pause();
@@ -616,6 +644,7 @@ function stopAll() {
   xyPointer = null;
   focusedXY = false;
   pad.classList.remove('playing','engaged');
+  requestPad();
   held.clear();
   stopSequence();
   stopRecord(false);
@@ -656,6 +685,7 @@ function releaseHeld() {
   xyPointer = null;
   focusedXY = false;
   pad.classList.remove('playing','engaged');
+  requestPad();
 }
 window.addEventListener('blur', () => { releaseHeld(); learn?.release(); });
 window.addEventListener('pagehide', () => {
@@ -672,9 +702,7 @@ function selectedPattern() { return patterns.find(pattern => pattern.id === stat
 function showTempo() {
   const pattern = selectedPattern();
   const hasTones = pattern.notes.length > 0;
-  $('pattern-tempo').textContent = '1분에 ' + pattern.bpm + '박' + (hasDrums(pattern) && hasTones ? ' · 드럼도 나와요' : '');
-  $('pattern-drums').hidden = hasTones;
-  patternMenu.setAttribute('aria-describedby', hasTones ? 'pattern-tempo' : 'pattern-tempo pattern-drums');
+  $('pattern-tempo').textContent = '1분에 ' + pattern.bpm + '박' + (!hasTones ? ' · 손잡이를 옮겨도 드럼 소리는 그대로예요' : hasDrums(pattern) ? ' · 드럼도 나와요' : '');
 }
 function setPattern(id) {
   if (state.pattern === id) return;
@@ -693,18 +721,7 @@ async function focusFilter() {
   }
   if (freeAllowed()) focusControl(K.cut);
 }
-function showView(view, remember = true) {
-  state.view = view;
-  const all = view === 'all';
-  kit.showAll(all);
-  $('view-all').setAttribute('aria-pressed', String(all));
-  $('view-basic').setAttribute('aria-pressed', String(!all));
-  $('sound-hidden').hidden = all || !kit.usesExtra(state.values);
-  redraw();
-  if (remember) save();
-}
 function focusControl(id) {
-  if (kit.sliders.get(id)?.every(({ element }) => element.closest('[hidden]'))) showView('all');
   kit.highlight(id, reducedMotion.matches ? 'instant' : 'smooth');
 }
 function restoreBoard() {
@@ -716,17 +733,9 @@ function restoreBoard() {
   updatePad();
   syncPresetOptions();
   showSoundInfo();
-  showView(state.view, false);
   guide.render();
   refreshValues(state.values);
 }
-$('view-basic').addEventListener('click', () => { if (allow()) showView('basic'); });
-$('view-all').addEventListener('click', () => { if (allow()) showView('all'); });
-$('show-hidden').addEventListener('click', () => {
-  if (!allow()) return;
-  showView('all');
-  $('view-all').focus();
-});
 $('sound-try').addEventListener('click', () => {
   if (!allow()) return;
   const { tryParam } = activePreset();
@@ -847,4 +856,5 @@ window.addEventListener('hashchange',route);
 route();
 refreshAccess();
 startPreview();
-reducedMotion.addEventListener('change', () => { if (!live) startPreview(); redraw(); });
+reducedMotion.addEventListener('change', () => { if (!live) startPreview(); requestPad(); redraw(); });
+loadFonts();
