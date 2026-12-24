@@ -4,6 +4,7 @@ import { filterMagnitude } from '../../audio/synth-dsp.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SHADE = [.16, .34, .62, 1];   // 점의 밝기 네 단계
+const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };   // 늘 같은 자리에 흩어진 점(잡음)
 
 class Lcd {
   constructor(canvas) { this.canvas = canvas; this.g = canvas.getContext('2d'); this.w = 0; }
@@ -64,12 +65,90 @@ export const GRAPH = {
       if (last !== null) lcd.span(x, last, y, 4); else lcd.dot(x, y, 4);
       lcd.dot(x, y + 1, 3); last = y;
     }
+  },
+  // 시작 시간: 0에서 가장 커질 때까지 올라가는 길
+  attack(lcd, pos) {
+    const X = pos * (lcd.cols - 1), top = 5, bot = lcd.rows - 2;
+    let last = bot;
+    for (let x = 0; x < lcd.cols; x++) {
+      const y = bot - (x >= X ? 1 : (x / X) ** .75) * (bot - top), on = x <= X;
+      lcd.span(x, last, y, 4); last = y;
+      for (let k = Math.ceil(y) + 1; k <= bot; k++) if ((k + x) % (on ? 2 : 4) === 0) lcd.dot(x, k, on ? 3 : 1);
+    }
+  },
+  // 디케이: 꼭대기에서 누르고 있는 동안의 크기까지 줄어든다. 서스테인: 그 크기 자체.
+  decay(lcd, pos) {
+    const X = Math.max(1, pos * (lcd.cols - 1)), top = 5, bot = lcd.rows - 2, rest = .58, end = Math.exp(-3.4);
+    let last = top;
+    for (let x = 0; x < lcd.cols; x++) {
+      const fall = x >= X ? 0 : (Math.exp(-3.4 * x / X) - end) / (1 - end), y = top + (1 - fall) * rest * (bot - top), on = x <= X;
+      lcd.span(x, last, y, on ? 4 : 2); last = y;
+      for (let k = Math.ceil(y) + 1; k <= bot; k++) if ((k + x) % (on ? 2 : 4) === 0) lcd.dot(x, k, on ? 3 : 1);
+    }
+  },
+  sustain(lcd, pos) {
+    const X = pos * (lcd.cols - 1), top = 5, bot = lcd.rows - 2;
+    for (let x = 0; x < lcd.cols; x++) {
+      const y = Math.round(bot - x / (lcd.cols - 1) * (bot - top)), on = x <= X;
+      lcd.dot(x, y, on ? 4 : 2);
+      for (let k = y + 1; k <= bot; k++) if ((k + x) % (on ? 2 : 4) === 0) lcd.dot(x, k, on ? 3 : 1);
+    }
+  },
+  // 여운: 손을 뗀 뒤 사라질 때까지 내려가는 길
+  release(lcd, pos) {
+    const X = Math.max(1, pos * (lcd.cols - 1)), top = 5, bot = lcd.rows - 2, end = Math.exp(-3.4);
+    let last = top;
+    for (let x = 0; x < lcd.cols; x++) {
+      const y = bot - (x >= X ? 0 : (Math.exp(-3.4 * x / X) - end) / (1 - end)) * (bot - top);
+      lcd.span(x, last, y, x <= X ? 4 : 2); last = y;
+      for (let k = Math.ceil(y) + 1; k < bot; k++) if ((k + x) % 2 === 0) lcd.dot(x, k, 3);
+    }
+  },
+  // 빠르기: 오른쪽으로 갈수록 촘촘한 물결
+  rate(lcd, pos) {
+    const X = pos * (lcd.cols - 1), mid = (lcd.rows - 1) / 2, A = lcd.rows * .34, f0 = 1.1 / lcd.cols, f1 = 1 / 5;
+    let turn = 0, last = mid;
+    for (let x = 0; x < lcd.cols; x++) {
+      turn += 2 * Math.PI * f0 * (f1 / f0) ** (x / lcd.cols);
+      const y = mid - Math.sin(turn) * A;
+      lcd.span(x, last, y, x <= X ? 4 : 1); last = y;
+    }
+  },
+  // 움직이는 폭: 오른쪽으로 갈수록 위아래로 벌어지는 쐐기
+  depth(lcd, pos) {
+    const X = pos * (lcd.cols - 1), mid = (lcd.rows - 1) / 2;
+    for (let x = 0; x < lcd.cols; x++) {
+      const h = x / (lcd.cols - 1) * (mid - 3), on = x <= X;
+      if (x % 3 === 0) lcd.span(x, mid - h, mid + h, on ? 3 : 1);
+      lcd.dot(x, mid - h, on ? 4 : 2); lcd.dot(x, mid + h, on ? 4 : 2);
+    }
+  },
+  // 음높이: 왼쪽 아래에서 오른쪽 위로 올라가는 길. 가운데가 원래 음이다
+  slope(lcd, pos) {
+    const X = pos * (lcd.cols - 1), top = 5, bot = lcd.rows - 3, mid = (top + bot) / 2, C = (lcd.cols - 1) / 2;
+    for (let x = 0; x < lcd.cols; x++) {
+      const y = bot - x / (lcd.cols - 1) * (bot - top), on = x >= Math.min(X, C) && x <= Math.max(X, C);
+      if (x % 4 === 0) lcd.dot(x, mid, 2);
+      lcd.span(x, y, y + 1, on ? 4 : 2);
+      if (on) for (let k = Math.min(y, mid); k <= Math.max(y, mid); k++) if ((Math.round(k) + x) % 2 === 0) lcd.dot(x, k, 3);
+    }
+  },
+  // 재료의 양: 그 재료의 물결(shape)이 오른쪽으로 갈수록 커진다
+  amount(lcd, pos, { shape }) {
+    const X = pos * (lcd.cols - 1), mid = (lcd.rows - 1) / 2, wave = Math.max(8, Math.round(lcd.cols / 5));
+    let last = mid;
+    for (let x = 0; x < lcd.cols; x++) {
+      const A = x / (lcd.cols - 1) * (mid - 3), on = x <= X ? 4 : 1, f = x % wave / wave;
+      if (shape === 'noise') { for (let n = 0; n < 5; n++) lcd.dot(x, mid + (hash(x * 7 + n * 31) * 2 - 1) * A, on); continue; }
+      const y = mid - (shape === 'pulse' ? f < .5 ? 1 : -1 : 2 * f - 1) * A;
+      lcd.span(x, last, y, on); last = y;
+    }
   }
 };
 
 let uid = 0;
 export class Ruler {
-  // spec: { param, label, graph, min, max, log, pow, ends:[왼쪽, 오른쪽], text(값) }
+  // spec: { param, label, graph, shape, min, max, log, pow, ends:[왼쪽, 오른쪽], text(값) }
   // on: { grab(손가락으로 잡음), move, drop(ruler, 끊겼는지), nudge(글쇠) }
   constructor(spec, on) {
     Object.assign(this, spec);

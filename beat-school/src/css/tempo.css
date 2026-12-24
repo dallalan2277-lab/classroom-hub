@@ -1,0 +1,25 @@
+/* 레슨 2: 초 눈금과 박 사이 */
+.tp-ax{transition:opacity .5s}.tp-ax.off{opacity:0}
+.tp-ax line{stroke:var(--ink);stroke-opacity:.28;stroke-width:1.4}
+.over .tp-s{font-size:15px;font-weight:700;fill:var(--sub)}
+.tp-now{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.tp-row{stroke:var(--ink);stroke-opacity:.13;stroke-width:1}
+.over .tp-n{font-size:15px;font-weight:600;fill:var(--sub)}.over .tp-n.on{font-weight:800;fill:var(--ink)}
+.over .tp-name{font-size:26px;font-weight:800}.over .tp-tick{font-size:17px;font-weight:700;text-anchor:start}
+.tp-arc{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-opacity:.72}
+.tp-stem{stroke:var(--ink);stroke-width:2.4}.tp-h{fill:var(--ink)}.over .tp-g{fill:var(--bg);font-size:17px;font-weight:800;letter-spacing:.06em}
+.tp-guess{display:grid;gap:10px}.tp-guess .btn{min-width:76px}
+.tp-hush{fill:var(--ink);fill-opacity:.07}.tp-base{stroke:var(--ink);stroke-opacity:.45;stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round}
+.over .tp-side{font-size:15px;font-weight:600;fill:var(--sub)}
+.tp-live,.tp-old{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.tp-old{stroke-opacity:.22}
+.tp-why{display:grid;gap:8px}
+/* 실제 곡에 맞춰 두드리기: 위는 영상, 아래는 내가 그린 템포 */
+.tp-ref{fill:none;stroke:var(--ink);stroke-width:18;stroke-opacity:.13;stroke-linecap:round;stroke-linejoin:round}.tp-rug{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.over .tp-now-n{font-size:24px;font-weight:800}.over .tp-here{font-size:20px;font-weight:700;fill:var(--sub)}
+body[data-lesson=tempo][data-scene=song] #stage{touch-action:pan-y}
+body[data-lesson=tempo] .ask.wide .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.board .over .tp-s,body.board .over .tp-n,body.board .over .tp-side{font-size:21px}body.board .over .tp-name{font-size:36px}body.board .over .tp-tick,body.board .over .tp-here{font-size:28px}body.board .over .tp-now-n{font-size:34px}
+@media (max-width:640px),(max-width:899px) and (min-height:481px){body[data-lesson=tempo][data-scene=song] #stage{height:min(500px,62dvh)}}
+@media (max-width:640px){.over .tp-s,.over .tp-n,.over .tp-side{font-size:13px}.over .tp-name{font-size:20px}.over .tp-tick{font-size:15px}}
+/* 물음이 길어져 화면을 내려도 북이 함께 따라온다(예전에는 북이 아래로 밀려 3번 나사가 막대에 가렸다) */
+

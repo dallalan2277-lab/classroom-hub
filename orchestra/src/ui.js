@@ -84,7 +84,7 @@ export class Labels {
 // ---- 실제 녹음에서 잰 파형 한 주기 → 선 그림
 export function wavePath(id, w, h, n = 2) { const W = WAVE[id] || { h: [1], p: [0] }; let mx = 0; const N = 160, v = []; for (let i = 0; i <= N; i++) { const t = i / N * n; let s = 0; for (let k = 0; k < W.h.length; k++) s += W.h[k] * Math.sin(2 * Math.PI * (k + 1) * t + (W.p[k] || 0)); v.push(s); mx = Math.max(mx, Math.abs(s)); } return v.map((s, i) => `${i ? 'L' : 'M'}${(i / N * w).toFixed(1)} ${(h / 2 - s / mx * h * .46).toFixed(1)}`).join(''); }
 export const waveSVG = (id, w = 84, h = 26, n = 2) => `<svg class="wv" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${wavePath(id, w, h, n)}"/></svg>`;
-// ---- 가락 선: 음높이가 오르내리는 모양 + 지금 자리
+// ---- 멜로디 선: 퍼셀 주제가 오르내리는 모양 + 지금 자리. 누가 어디를 연주했는지 색으로 남아요
 export class Contour {
   constructor(cv, sound) { this.cv = cv; this.s = sound; const m = THEME.map((n) => n[2]); this.lo = Math.min(...m); this.hi = Math.max(...m); this.T = THEME[THEME.length - 1][0] + THEME[THEME.length - 1][1]; this.trail = []; this.on = true; const f = () => { if (!this.on || !cv.isConnected) return; requestAnimationFrame(f); this.draw(); }; requestAnimationFrame(f); }
   draw() {

@@ -1,230 +1,334 @@
-import { defaults, denormalize, formatValue, normalize, clamp, parameters } from '../audio/parameters.js';
+﻿import { defaults, denormalize, formatValue, normalize, clamp, parameters } from '../audio/parameters.js';
 import { filterMagnitude, lfoValue, pulseDuty } from '../audio/synth-dsp.js';
-import { HELP_LINKS } from '../learn/curriculum.js';
+import { HELP_LINKS, K, WORDS } from '../learn/curriculum.js';
+import { hertz } from '../learn/stage/parts.js';
 
-const osc = 'oscillator_';
+const $ = id => document.getElementById(id);
+const words = new Map([...WORDS, ['사각파 위쪽 비율', '사각파가 한 번 떨릴 때 위에 있는 시간의 비율이에요.']]);
+const meaning = word => words.get(word)?.replace(/\([A-Z]+\)$/, '');
+const envLabels = [['어택', 'ATTACK'], ['디케이', 'DECAY'], ['서스테인', 'SUSTAIN'], ['릴리스', 'RELEASE']];
+const envelopeFields = prefix => ['attack', 'decay', 'sustain', 'release'].map((stage, i) => [prefix + stage, ...envLabels[i]]);
 const amp = 'amplitude_envelope_';
 const mod = 'modulation_envelope_';
-const envControls = prefix => [['attack','어택'],['decay','디케이'],['sustain','서스테인'],['release','릴리스']]
-  .map(([suffix, label]) => [prefix + suffix, label]);
+const pitchLfo = [K.vib, '음높이 LFO 폭', 'LFO DEPTH'];
+const filterLfo = [K.wah, '필터 LFO 폭', 'LFO DEPTH'];
+const levelLfo = [K.trem, '음량 LFO 폭', 'LFO DEPTH'];
 
-export const definitions = [
-  ['play','연주하기','XY Pad','두 방향으로 손가락을 움직여 여러 설정을 함께 바꿔 보세요. 누르고 있는 동안 소리가 나요.'],
-  ['record','녹음','Recording','빨간 버튼을 눌러 연주를 담아 보세요. 최대 1분까지 신디사이저에서 나는 소리를 WAV 파일에 담아요.'],
-  ['sequence','시퀀스','Sequence','미리 준비한 음과 리듬을 반복해서 연주해요. 재생 중에도 음색을 바꿀 수 있어요.'],
-  ['preset','프리셋','Preset','미리 만들어 둔 음색이에요. 하나를 골라 연주하고 설정을 바꿔 새 음색을 만들어 보세요.'],
-  ['keyboard','키보드','Keyboard','화면 건반을 누르거나 컴퓨터 키를 눌러 연주해요. 동시에 누르면 마지막에 누른 음이 들려요.'],
-  ['pulse','사각파 발진기','Pulse Oscillator','위아래로 번갈아 움직이는 파형이에요. 펄스 폭을 바꾸면 한 주기에서 위쪽에 머무는 시간이 달라져요.','source',[
-    [osc+'pulse_amplitude','진폭'],[osc+'pulse_width','펄스 폭',1],
-    [osc+'pulse_width_lfo_amount','저주파 변조량'],[osc+'pulse_width_envelope_amount','엔벨로프 깊이']]],
-  ['saw','톱니파 발진기','Saw Oscillator','천천히 올라가다가 한 번에 떨어지는 파형이에요. 여러 배음이 섞인 밝은 소리를 내고, 사각파와 따로 조율할 수 있어요.','source',[
-    [osc+'saw_amplitude','진폭'],[osc+'saw_detune_fine','미세 조율'],[osc+'saw_detune_coarse','반음 조율']]],
-  ['pitch','음높이','Pitch','두 발진기의 높이를 한 번에 바꿔요. 활주는 한 음에서 다음 음으로 미끄러지듯 이동하게 해요.','source',[
-    [osc+'pitch_offset','음높이 이동',1],[osc+'pitch_offset_lfo_amount','저주파 변조량'],
-    [osc+'pitch_offset_envelope_amount','엔벨로프 깊이'],['glide_time','활주 시간']]],
-  ['noise','잡음','Noise','규칙 없이 흔들리는 소리예요. 바람이나 심벌즈 같은 음색을 만들 때 섞어 보세요.','source',[[osc+'noise_amplitude','진폭']]],
-  ['amp-env','음량 엔벨로프','Amplitude Envelope','건반을 누른 뒤 소리가 커지고, 유지되고, 손을 뗀 뒤 사라지는 모양을 정해요.','level',envControls(amp)],
-  ['amp','진폭','Amplitude','파형이 얼마나 크게 흔들리는지 정해요. 저주파 변조를 더하면 음량이 주기적으로 오르내려요.','level',[
-    ['amplitude','진폭',1],['amplitude_lfo_amount','저주파 변조량']]],
-  ['filter','저역 통과 필터','Low-pass Filter','낮은 성분은 통과시키고 높은 성분을 줄여요. 공명은 경계 주파수 주변을 강조해요.','filter',[
-    ['filter_frequency','주파수',1],['filter_lfo_amount','저주파 변조량'],['filter_envelope_amount','엔벨로프 깊이'],['filter_resonance','공명']]],
-  ['lfo','저주파 발진기','Low-frequency Oscillator','느린 파형을 만들어 다른 설정을 반복해서 움직여요. 모양을 바꿔 흔들리는 방식의 차이를 들어 보세요.','mod',[
-    ['lfo_frequency','주파수',1],['lfo_frequency_envelope_amount','엔벨로프 깊이']]],
-  ['mod-env','변조 엔벨로프','Modulation Envelope','음을 누른 뒤 다른 설정이 시간에 따라 얼마나 움직이는지 정해요. 각 패널의 엔벨로프 깊이를 올려 연결해 보세요.','mod',envControls(mod)]
-];
-
-const visuals = new Set(['pulse','saw','amp-env','amp','filter','lfo','mod-env']);
-const waveChoices = [
-  ['사인','M1 9 Q5 0 9 9 T17 9'],['하강 톱니','M1 4 L8 14 V4 L16 14'],
-  ['사각','M1 13 V5 H8 V13 H16'],['샘플 앤 홀드','M1 11 H5 V5 H10 V14 H13 V8 H17']
-];
-const svg = (body, box = '0 0 24 24') => '<svg viewBox="' + box + '" fill="none" aria-hidden="true">' + body + '</svg>';
-export const playPath = '<path fill="currentColor" d="M8 4v16l13-8z"/>';
-const playIcon = svg(playPath);
-
-const markup = {
-  play: `<button id="xy" class="xy" type="button" aria-label="XY 패드, 화살표로 이동하고 스페이스바를 눌러 연주">
-    <span class="xy-surface">
-      <span class="xy-cross"></span>
-      <span class="xy-frame"></span>
-      <span class="xy-glow"></span>
-      <span id="xy-point"></span>
-      <span class="axis axis-x" id="xy-x"></span>
-      <span class="axis axis-y" id="xy-y"></span>
-    </span>
-  </button>`,
-  record: '<div class="inline record-line"><output id="record-time" aria-label="녹음 시간">:00 / :60</output><button class="icon-button record-button" id="record-toggle" type="button" aria-label="녹음 시작" aria-pressed="false"><span></span></button></div><div id="record-result" class="record-result" hidden><button type="button" id="record-preview" aria-pressed="false">미리듣기</button><a id="record-download" download>WAV 저장</a></div>',
-  sequence: '<div class="inline"><button class="icon-button sequence-button" id="sequence-toggle" type="button" aria-label="시퀀스 재생" aria-pressed="false">'+ playIcon + svg('<circle class="ring-track" cx="12" cy="12" r="10"/><circle id="sequence-ring" cx="12" cy="12" r="10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>') + '</button></div><select id="patterns" aria-label="연주 패턴" aria-describedby="pattern-tempo"></select><p id="pattern-tempo" class="pattern-tempo"></p>',
-  preset: '<button class="icon-button" id="preset-reset" type="button" aria-label="프리셋 초기화">' + svg('<path d="M5 10a7 7 0 1 1 4 8 M5 5v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>') + '</button><select id="presets" aria-label="음색 프리셋"></select>',
-  keyboard: '<output id="note" class="note" aria-label="현재 음표">—</output><label class="sr-only" for="keyboard-layout">건반 배열</label><select id="keyboard-layout"><option value="piano">피아노 배열</option><option value="iso">이소모픽 배열</option></select><div class="octave-line"><button id="octave-down" type="button" aria-label="옥타브 내리기">−</button><output id="octave" aria-label="옥타브 이동">0</output><button id="octave-up" type="button" aria-label="옥타브 올리기">+</button><span>Z / X</span></div><button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-expanded="false" aria-controls="screen-keys">화면 건반</button><div id="screen-keys" hidden></div>'
+const basicFields = {
+  'oscillator-controls': [
+    [K.pulse, '사각파 크기', 'PULSE LEVEL'], [K.saw, '톱니파 크기', 'SAW LEVEL'],
+    [K.noise, '잡음 크기', 'NOISE LEVEL'], [K.pitch, '음높이 이동', 'PITCH']
+  ],
+  'filter-controls': [[K.cut, '차단 주파수', 'CUTOFF'], [K.res, '공명', 'RESONANCE']],
+  'amp-controls': [[K.level, '크기', 'LEVEL']],
+  'amp-env-controls': envelopeFields(amp),
+  'lfo-controls': [[K.rate, '빠르기', 'RATE'], [K.shape, '모양', 'SHAPE']],
+  'lfo-destinations': [pitchLfo, filterLfo, levelLfo]
 };
+const extraFields = {
+  'oscillator-controls': [
+    [K.width, '사각파 위쪽 비율', 'PULSE WIDTH'],
+    ['oscillator_pulse_width_lfo_amount', '사각파 비율 LFO 폭', 'LFO DEPTH'],
+    ['oscillator_pulse_width_envelope_amount', '사각파 비율 엔벨로프 폭', 'ENVELOPE AMOUNT'],
+    [K.fine, '톱니파 미세 조율', 'FINE TUNE'], [K.coarse, '톱니파 반음 조율', 'COARSE TUNE'],
+    pitchLfo, [K.drop, '음높이 엔벨로프 폭', 'ENVELOPE AMOUNT'], [K.glide, '음높이 이어지기', 'GLIDE TIME']
+  ],
+  'filter-controls': [filterLfo, [K.open, '필터 엔벨로프 폭', 'ENVELOPE AMOUNT']],
+  'amp-controls': [levelLfo],
+  'lfo-controls': [['lfo_frequency_envelope_amount', 'LFO 빠르기 엔벨로프 폭', 'ENVELOPE AMOUNT']],
+  'mod-env-controls': envelopeFields(mod),
+  'response-controls': [['global_slew_time', '손잡이 반응 시간', 'SMOOTHING TIME']]
+};
+const basicIds = new Set(Object.values(basicFields).flat().map(([id]) => id));
+const advancedIds = Object.keys(parameters).filter(id => !basicIds.has(id));
+const markers = new Set([K.width, K.pitch, K.cut, K.level, K.rate]);
+const waveNames = ['사인파', '내려가는 톱니파', '사각파', '불규칙한 계단'];
+const decimal = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
+const signed = value => (value > 0 ? '+' : '') + decimal.format(value || 0);
+// Display ranges for free play. The audio engine still receives its original values.
+const percentDepth = { min: 0, max: 1, curve: 1 };
+const depthRanges = new Map([
+  [K.vib, { min: 0, max: 24, curve: 1.4 }], [K.wah, percentDepth], [K.trem, percentDepth]
+]);
+const basicRate = { ...parameters[K.rate], max: 20 };
+const arrowDirections = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 };
 
-function makeSlider(id, label, hasMarker, panel) {
-  const el = document.createElement('div');
-  el.className = 'slider';
-  el.dataset.param = id;
-  if (id.endsWith('_amount')) el.classList.add('depth');
-  el.innerHTML = '<div class="slider-caption"><span id="' + id + '-label">' + label + '</span><output></output></div>'
-    + '<div class="slider-hit" tabindex="0" role="slider" aria-label="' + panel + ' ' + label
+export function controlName(id) {
+  return [...Object.values(basicFields), ...Object.values(extraFields)].flat().find(([key]) => key === id)?.[1] ?? '';
+}
+
+export function readableValue(id, value) {
+  const { min, max, unit } = parameters[id];
+  if (id === K.shape) return waveNames[value];
+  if (id === K.width) return Math.round(pulseDuty(value) * 100) + '%';
+  if (id === K.vib) return '위아래 ' + decimal.format(Math.round(Math.abs(value) * 10) / 10) + '반음';
+  if (depthRanges.has(id)) return Math.round(Math.abs(value) * 100) + '%';
+  if (unit === 'ms') {
+    return value < 20 ? '바로' : (value / 1000).toFixed(2) + '초';
+  }
+  if (unit === 'st') return signed(Math.round(value * 10) / 10) + '반음';
+  if (unit === 'ct') return signed(Math.round(value)) + '센트';
+  if (id === K.rate) return '1초에 ' + (value < 10 ? value.toFixed(1) : Math.round(value)) + '번';
+  if (unit === 'Hz') return hertz(value);
+  if (unit === '%' && max === 1) {
+    return (min < 0 ? signed(Math.round(value * 100)) : Math.round(value * 100)) + '%';
+  }
+  return formatValue(id, value);
+}
+
+function createSlider([id, label, english], change, allow, baseline, isAll, hear) {
+  const element = document.createElement('div');
+  element.className = 'slider';
+  element.dataset.param = id;
+  element.innerHTML = '<div class="slider-caption"><span>' + label + ' <small lang="en">' + english + '</small></span><output></output></div>'
+    + '<div class="slider-hit" tabindex="0" role="slider" aria-label="' + label
     + '" aria-valuemin="0" aria-valuemax="100"><div class="rail"><span class="rail-fill"></span><span class="thumb"></span>'
-    + (hasMarker ? '<span class="mod-point" aria-hidden="true"></span>' : '') + '</div></div>';
-  return el;
-}
+    + (markers.has(id) ? '<span class="mod-point" aria-hidden="true"></span>' : '') + '</div></div>';
 
-// `baseline(key)` gives the value a double-click returns to (the active preset's own value).
-export function makeBoard(board, change, allow, baseline = key => defaults[key]) {
-  const cards = new Map(), sliders = new Map(), drawings = new Map();
-  for (const [id, label, english, help, group = 'control', controls = []] of definitions) {
-    const card = document.createElement('section');
-    card.className = 'panel ' + group;
-    card.id = 'panel-' + id;
-    card.setAttribute('aria-labelledby', id + '-title');
-    const heading = document.createElement('div');
-    heading.className = 'panel-heading';
-    heading.innerHTML = '<h2 id="' + id + '-title">' + label + '</h2><button type="button" class="help-button"'
-      + ' aria-label="' + label + ' 도움말" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>';
-    const helpButton = heading.querySelector('button');
-    helpButton.addEventListener('click', () => openHelp(helpButton, label, english, help));
-    card.append(heading);
-    if (markup[id]) {
-      card.insertAdjacentHTML('beforeend', markup[id]);
-      const action = { record:'.record-line', sequence:'.inline', preset:'#preset-reset', keyboard:'.note' }[id];
-      if (action) heading.append(card.querySelector(action));
-    }
-    if (visuals.has(id)) {
-      card.insertAdjacentHTML('beforeend', '<svg class="graph" viewBox="0 0 160 84" role="img" aria-label="' + label
-        + ' 그래프"><path class="graph-grid" d="M0 21H160M0 42H160M0 63H160M40 0V84M80 0V84M120 0V84"/>'
-        + '<path class="signal"/><circle class="trace" r="3.7" hidden/></svg>');
-      drawings.set(id, card.querySelector('.graph'));
-    }
-    if (id === 'lfo') {
-      card.insertAdjacentHTML('beforeend','<div class="wave-choices" aria-label="LFO 파형" role="group"></div>');
-      waveChoices.forEach(([title, d], shape) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = title;
-        btn.setAttribute('aria-label', title);
-        btn.innerHTML = svg('<path d="' + d + '" stroke="currentColor" stroke-width="1.6"/>','0 0 18 18');
-        btn.addEventListener('click', () => { if (allow()) change('lfo_shape', shape); });
-        card.querySelector('.wave-choices').append(btn);
-      });
-    }
-    controls.forEach(([key, title, marker]) => {
-      const slider = makeSlider(key, title, marker, label);
-      const hit = slider.querySelector('[role=slider]');
-      const rail = slider.querySelector('.rail');
-      let x = normalize(key, defaults[key]);
-      const param = parameters[key];
-      const step = param.min < 0 ? (param.unit === '%' ? .01 : 1) / (param.max - param.min) : .01;
-      let drag;
-      const commit = next => change(key, denormalize(key, clamp(next)));
-      hit.addEventListener('pointerdown', event => {
-        if (!allow() || event.button !== 0 || drag) return;
-        hit.focus({ preventScroll:true });
-        hit.setPointerCapture(event.pointerId);
-        const rect = rail.getBoundingClientRect();
-        const next = hit.querySelector('.thumb').contains(event.target) ? x : clamp((event.clientX - rect.left) / rect.width);
-        drag = { id:event.pointerId, lastX:event.clientX, startY:event.clientY, width:rect.width, position:next };
-        commit(next);
-      });
-      hit.addEventListener('pointermove', event => {
-        if (!drag || drag.id !== event.pointerId) return;
-        if (!allow()) { drag = null; return; }
-        const distance = Math.abs(drag.startY - event.clientY);
-        const sensitivity = 1 + distance / 19;
-        drag.position = clamp(drag.position + (event.clientX - drag.lastX) / drag.width / sensitivity);
-        drag.lastX = event.clientX;
-        slider.classList.toggle('fine', distance > 16);
-        commit(drag.position);
-      });
-      const end = event => {
-        if (drag?.id === event.pointerId) drag = null;
-        slider.classList.remove('fine');
-      };
-      ['pointerup','pointercancel','lostpointercapture'].forEach(type => hit.addEventListener(type, end));
-      hit.addEventListener('dblclick', () => { if (allow()) change(key, baseline(key)); });
-      hit.addEventListener('keydown', event => {
-        const movements = { ArrowLeft:x-step, ArrowRight:x+step, ArrowDown:x-step, ArrowUp:x+step, Home:0, End:1 };
-        if (!(event.key in movements) || !allow()) return;
-        event.preventDefault();
-        commit(movements[event.key]);
-      });
-      sliders.set(key, value => {
-        x = normalize(key, value);
-        const readable = formatValue(key, value);
-        slider.style.setProperty('--position', (x * 100) + '%');
-        slider.querySelector('output').textContent = readable;
-        hit.setAttribute('aria-valuenow', String(+(x * 100).toFixed(3)));
-        hit.setAttribute('aria-valuetext', readable);
-      });
-      card.append(slider);
+  const hit = element.querySelector('.slider-hit');
+  const rail = element.querySelector('.rail');
+  const thumb = element.querySelector('.thumb');
+  const output = element.querySelector('output');
+  const { min, max, curve, unit } = parameters[id];
+  const title = meaning(label);
+  if (title) hit.title = label + ' · ' + title;
+  const depth = depthRanges.get(id);
+  const range = () => depth ?? (id === K.rate && !isAll() ? basicRate : null);
+  function positionFor(value) {
+    const display = range();
+    if (!display) return normalize(id, value);
+    const shown = depth ? Math.abs(value) : value;
+    return clamp((shown - display.min) / (display.max - display.min)) ** (1 / display.curve);
+  }
+  function commit(next) {
+    const display = range(), position = clamp(next);
+    change(id, display ? display.min + (display.max - display.min) * position ** display.curve
+      : denormalize(id, position));
+  }
+  let value = defaults[id], x = positionFor(value), drag;
+  const pressed = new Set();
+  const step = curve === 'steps' ? 1 / (max - min)
+    : min < 0 && !depth ? (unit === '%' ? .01 : 1) / (max - min) : .025;
+  hit.addEventListener('pointerdown', event => {
+    if (!allow() || event.button !== 0 || drag) return;
+    hear.begin();
+    hit.focus({ preventScroll: true });
+    hit.setPointerCapture(event.pointerId);
+    const rect = rail.getBoundingClientRect();
+    const position = thumb.contains(event.target) ? x : clamp((event.clientX - rect.left) / rect.width);
+    drag = { id: event.pointerId, lastX: event.clientX, startY: event.clientY, width: rect.width, position };
+    if (position !== x) commit(position);
+  });
+  hit.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!allow()) { clearDrag(); return; }
+    const distance = Math.abs(drag.startY - event.clientY);
+    const sensitivity = 1 + distance / 19;
+    const position = clamp(drag.position + (event.clientX - drag.lastX) / drag.width / sensitivity);
+    drag.lastX = event.clientX;
+    element.classList.toggle('fine', distance > 16);
+    if (drag.position === position) return;
+    drag.position = position;
+    commit(position);
+  });
+  function clearDrag() {
+    if (drag && hit.hasPointerCapture(drag.id)) hit.releasePointerCapture(drag.id);
+    drag = null;
+    element.classList.remove('fine');
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    hit.addEventListener(type, event => {
+      if (drag?.id !== event.pointerId) return;
+      clearDrag();
+      if (type === 'pointerup' && allow()) hear.end();
     });
-    cards.set(id, card);
   }
-  const desktop = matchMedia('(min-width:1192px)');
-  const tablet = matchMedia('(min-width:640px)');
-  const screenKeys = cards.get('keyboard').querySelector('#screen-keys');
-  function layout() {
-    const groups = desktop.matches ? [
-      ['play','record','sequence','preset','keyboard'], ['pulse','pitch'], ['saw','noise'],
-      ['amp-env','amp'], ['filter'], ['lfo','mod-env']
-    ] : tablet.matches ? [
-      ['play','record','sequence','preset','keyboard','pitch','noise'], ['pulse','saw','amp-env','amp'],
-      ['filter','lfo','mod-env']
-    ] : [[...cards.keys()]];
-    const focused = document.activeElement;
-    const restore = board.contains(focused);
-    board.replaceChildren(...groups.map(group => {
-      const rack = document.createElement('div');
-      rack.className = 'rack';
-      rack.append(...group.map(id => cards.get(id)));
-      return rack;
-    }), screenKeys);
-    if (restore) focused.focus({ preventScroll:true });
-  }
-  [desktop, tablet].forEach(query => query.addEventListener('change', layout));
-  layout();
-  return { sliders, drawings };
+  hit.addEventListener('dblclick', () => { if (allow()) change(id, baseline(id)); });
+  hit.addEventListener('keydown', event => {
+    const direction = arrowDirections[event.key], edge = event.key === 'Home' || event.key === 'End';
+    if (!allow() || (!direction && !edge)) return;
+    event.preventDefault();
+    pressed.add(event.key);
+    hear.begin();
+    if (edge) commit(event.key === 'Home' ? 0 : 1);
+    else if (id === K.rate) {
+      const high = range()?.max ?? max, shown = clamp(value, min, high);
+      const next = clamp(shown + direction * Math.max(.1, shown * .05), min, high);
+      if (next !== shown) change(id, next);
+    } else {
+      const next = clamp(x + direction * step);
+      if (next !== x) commit(next);
+    }
+  });
+  hit.addEventListener('keyup', event => {
+    if (pressed.delete(event.key) && !pressed.size && allow()) hear.end(400);
+  });
+  hit.addEventListener('blur', () => pressed.clear());
+  if (curve === 'steps') hit.setAttribute('aria-valuemax', String(max));
+
+  return {
+    element, hit,
+    cancelGesture() { clearDrag(); pressed.clear(); },
+    modulate(position) {
+      const shown = id === K.rate ? positionFor(denormalize(id, position)) : clamp(position);
+      element.style.setProperty('--mod', shown * 100 + '%');
+    },
+    update(next = value) {
+      value = next;
+      x = positionFor(value);
+      const readable = readableValue(id, value);
+      element.style.setProperty('--position', (x * 100) + '%');
+      output.textContent = readable;
+      hit.setAttribute('aria-valuenow', String(curve === 'steps' ? value : +(x * 100).toFixed(3)));
+      hit.setAttribute('aria-valuetext', readable);
+    }
+  };
 }
 
-const dialog = document.getElementById('help');
-let opener;
-function openHelp(button, title, english, description) {
+const graphBoxes = [
+  ['pulse', '.oscillator-graphs', '사각파 파형'], ['saw', '.oscillator-graphs', '톱니파 파형'],
+  ['filter', '#filter-controls', '필터'], ['amp-env', '#amp-env-controls', '음량 엔벨로프'],
+  ['lfo', '#lfo-controls', 'LFO 모양'], ['mod-env', '#mod-env-controls', '변조 엔벨로프']
+];
+const helpTopics = [
+  ['play-title', '패드를 누르고 있으면 한 음이 이어져요. 가로로 움직이면 차단 주파수가, 세로로 움직이면 공명이 바뀌고 음높이는 그대로예요.', ['차단 주파수', '공명']],
+  ['sequence-title', '가락은 미리 준비한 음과 리듬이에요. 틀어 놓고 손잡이를 옮겨 보세요.'],
+  ['preset-title', '소리를 하나 고르고 건반이나 가락으로 들어 보세요. ‘처음 소리로’를 누르면 고른 소리의 처음 값으로 돌아가요.', ['음색']],
+  ['record-title', '녹음 시작을 누르고 연주해요. 녹음을 끝내거나 1분이 지나면 WAV 소리 파일이 만들어져요.'],
+  ['keyboard-title', '컴퓨터 글쇠 A부터 누르거나 화면 건반을 눌러요. Z와 X로 음높이를 한 옥타브(12반음)씩 옮겨요.'],
+  ['oscillator-title', '사각파와 톱니파, 따라 부를 음높이가 없는 잡음의 크기를 바꿔 섞어요. 음높이 이어지기는 한 음에서 다음 음으로 미끄러지는 시간이에요.', ['발진기', '파형', '음색', '반음', '사각파 위쪽 비율'], HELP_LINKS.pulse],
+  ['filter-title', '차단 주파수를 내리면 높은 떨림이 줄어서 소리가 어두워져요.', ['필터', '차단 주파수', '공명', 'Hz(헤르츠)'], HELP_LINKS.filter],
+  ['amp-title', '음량의 크기를 올리면 소리가 크게 들려요.', [], HELP_LINKS.amp],
+  ['amp-env-title', '누르거나 손을 뗄 때 소리의 크기가 어떻게 변할지 정해요.', ['엔벨로프', ...envLabels.map(([label]) => label)], HELP_LINKS['amp-env']],
+  ['lfo-title', '빠르기는 1초에 흔드는 횟수예요. 흔들고 싶은 곳의 LFO 폭을 올려 보세요. 모양은 값이 어떻게 오르내리는지를 정해요. 사인파는 부드럽게 오르내려요.', ['LFO', '반음', 'Hz(헤르츠)'], HELP_LINKS.lfo],
+  ['mod-env-title', '음량이 아니라 음높이나 필터를 움직이는 엔벨로프예요. 움직이고 싶은 곳의 엔벨로프 폭을 올려 보세요.', ['변조 엔벨로프', '엔벨로프'], HELP_LINKS['amp-env']]
+];
+
+export function makeBoard(board, change, allow, baseline, hear) {
+  const sliders = new Map(), drawings = new Map();
+  let all = false;
+  for (const [key, selector, label] of graphBoxes) {
+    const container = board.querySelector(selector);
+    container.insertAdjacentHTML('beforeend', '<svg class="graph" viewBox="0 0 160 84" preserveAspectRatio="none" role="img" aria-label="' + label
+      + ' 그래프"><path class="graph-grid" d="M0 21H160M0 42H160M0 63H160M40 0V84M80 0V84M120 0V84"/>'
+      + '<path class="signal"/><path class="trace" hidden/></svg>');
+    drawings.set(key, container.lastElementChild);
+  }
+  for (const [selector, term] of [['oscillator', '발진기'], ['filter', '필터'], ['amp-env', '엔벨로프'], ['lfo', 'LFO']]) {
+    $(selector + '-meaning').textContent = meaning(term) + '이에요.';
+  }
+  for (const [groups, extra] of [[basicFields, false], [extraFields, true]]) {
+    for (const [target, fields] of Object.entries(groups)) {
+      for (const field of fields) {
+        const id = field[0], slider = createSlider(field, change, allow, baseline, () => all, hear);
+        if (extra) {
+          slider.element.setAttribute('data-extra', '');
+          slider.element.hidden = true;
+        }
+        $(target).append(slider.element);
+        if (!sliders.has(id)) sliders.set(id, []);
+        sliders.get(id).push(slider);
+      }
+    }
+  }
+  for (const [id, description, terms, step] of helpTopics) {
+    const heading = $(id);
+    const label = heading.firstChild.textContent.trim(), english = heading.querySelector('small').textContent;
+    const button = document.createElement('button');
+    button.className = 'help-button';
+    button.type = 'button';
+    button.textContent = '?';
+    button.title = label + ' 도움말';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', 'help');
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => { if (allow()) openHelp(button, label, english, description, terms, step); });
+    heading.after(button);
+  }
+  const extras = board.querySelectorAll('[data-extra]');
+  let highlighted;
+  return {
+    drawings, sliders,
+    showAll(show) {
+      all = show;
+      extras.forEach(element => { element.hidden = !all; });
+      for (const slider of sliders.get(K.rate)) {
+        slider.update();
+        if (all) slider.hit.setAttribute('aria-describedby', 'lfo-fast-note');
+        else slider.hit.removeAttribute('aria-describedby');
+      }
+    },
+    cancelGestures() {
+      for (const group of sliders.values()) for (const slider of group) slider.cancelGesture();
+    },
+    usesExtra(values) { return advancedIds.some(id => Math.abs(values[id] - defaults[id]) > 1e-6); },
+    highlight(id, behavior) {
+      const match = sliders.get(id)?.find(({ element }) => !element.closest('[hidden]'));
+      if (!match) return;
+      highlighted?.classList.remove('spotlight');
+      highlighted = match.element;
+      highlighted.classList.add('spotlight');
+      match.hit.focus({ preventScroll: true });
+      highlighted.scrollIntoView({ block: 'center', behavior });
+    }
+  };
+}
+
+const dialog = $('help');
+let opener, scrollAtOpen;
+function openHelp(button, title, english, description, terms = [], step) {
   if (dialog.open && opener === button) { closeHelp(); return; }
   opener?.setAttribute('aria-expanded', 'false');
   opener = button;
   opener.setAttribute('aria-expanded', 'true');
-  document.getElementById('help-title').textContent = title;
-  document.getElementById('help-english').textContent = english;
-  document.getElementById('help-description').textContent = description;
-  const future = dialog.querySelector('.future');
-  const step = HELP_LINKS[button.closest('.panel')?.id.slice(6)];
-  if (future) {
-    future.hidden = !step;
-    if (step && document.body.dataset.mode === 'learn') future.textContent = '지금 단계에서 해 보고 있어요';
-    else if (step) {
-      const link = document.createElement('a');
-      link.href = '#/ko/learn/' + step;
-      link.textContent = '소리 실험실에서 직접 해 보기 →';
-      future.replaceChildren(link);
+  $('help-title').textContent = title;
+  $('help-english').textContent = english;
+  const helpBody = $('help-description');
+  const paragraph = document.createElement('p');
+  paragraph.textContent = description;
+  helpBody.replaceChildren(paragraph);
+  if (terms.length) {
+    const list = document.createElement('dl');
+    for (const word of terms) {
+      const explanation = words.get(word);
+      if (!explanation) continue;
+      const term = document.createElement('dt'), definition = document.createElement('dd');
+      term.textContent = word;
+      definition.textContent = explanation;
+      list.append(term, definition);
     }
+    if (list.childElementCount) helpBody.append(list);
   }
+  const future = dialog.querySelector('.future');
+  future.hidden = !step;
+  if (step) {
+    const link = document.createElement('a');
+    link.href = '#/ko/learn/' + step;
+    link.textContent = '소리 실험실에서 해 보기';
+    future.replaceChildren(link);
+  }
+  const guideBottom = $('play-guide').getBoundingClientRect().bottom;
+  const top = Math.max(12, Math.ceil(guideBottom) + 8);
+  dialog.style.maxHeight = (innerHeight - top - 12) + 'px';
+  dialog.style.top = top + 'px';
   if (!dialog.open) dialog.show();
   const box = button.getBoundingClientRect();
-  const width = dialog.offsetWidth;
-  const height = dialog.offsetHeight;
-  dialog.style.left = clamp(box.left - 12, 12, innerWidth - width - 12) + 'px';
-  dialog.style.top = (box.bottom + height + 12 < innerHeight ? box.bottom + 8 : Math.max(12, box.top - height - 8)) + 'px';
-  document.getElementById('help-close').focus({ preventScroll:true });
+  const bottom = innerHeight - dialog.offsetHeight - 12;
+  const anchor = box.bottom + 8 <= bottom ? box.bottom + 8 : box.top - dialog.offsetHeight - 8;
+  dialog.style.left = clamp(box.left - 12, 12, innerWidth - dialog.offsetWidth - 12) + 'px';
+  dialog.style.top = clamp(anchor, top, bottom) + 'px';
+  $('help-close').focus({ preventScroll: true });
+  scrollAtOpen = [window.scrollX, window.scrollY];
 }
 export function closeHelp(restore = true) {
   if (!dialog.open) return;
   dialog.close();
-  opener.setAttribute('aria-expanded','false');
-  if (restore) opener.focus({ preventScroll:true });
+  opener?.setAttribute('aria-expanded', 'false');
+  if (restore) opener?.focus({ preventScroll: true });
   opener = null;
 }
-document.getElementById('help-close').addEventListener('click', () => closeHelp());
+$('help-close').addEventListener('click', () => closeHelp());
 const interactive = 'button,a[href],input,select,textarea,label,summary,[tabindex],[contenteditable]';
 document.addEventListener('click', event => {
   if (dialog.open && !dialog.contains(event.target) && !event.target.closest('.help-button')) {
@@ -237,17 +341,17 @@ document.addEventListener('keydown', event => {
     closeHelp();
   }
 });
-window.addEventListener('scroll', () => closeHelp(), { passive:true });
-window.addEventListener('resize', () => closeHelp(), { passive:true });
-
+window.addEventListener('scroll', () => {
+  if (dialog.open && (scrollAtOpen[0] !== window.scrollX || scrollAtOpen[1] !== window.scrollY)) closeHelp();
+}, { passive: true });
+window.addEventListener('resize', () => closeHelp(), { passive: true });
 function path(points) {
   return points.map(([x,y], i) => (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)).join(' ');
 }
 function trace(draw, x, y) {
   const mark = draw.querySelector('.trace');
   mark.removeAttribute('hidden');
-  mark.setAttribute('cx', x);
-  mark.setAttribute('cy', y);
+  mark.setAttribute('d', 'M' + x + ' ' + y + 'h0');
 }
 
 function envelope(draw, values, prefix, progress) {
@@ -292,21 +396,26 @@ export function drawGraphs(drawings, p, live, idle = null) {
     pulse:'M4 '+hi+' H'+(4+76*duty)+' V'+lo+' H80 V'+hi+' H'+(80+76*duty)+' V'+lo+' H156',
     // Rising ramp, the same direction as the oscillator: −1 → +1, then a drop.
     saw:'M4 '+(42+27*p.oscillator_saw_amplitude)+' L80 '+(42-27*p.oscillator_saw_amplitude)
-      +' V'+(42+27*p.oscillator_saw_amplitude)+' L156 '+(42-27*p.oscillator_saw_amplitude),
-    amp:'M5 77 L155 '+(77-68*(live?.amplitude ?? p.amplitude))+' V77 Z'
+      +' V'+(42+27*p.oscillator_saw_amplitude)+' L156 '+(42-27*p.oscillator_saw_amplitude)
   };
   for (const [key, d] of Object.entries(variants)) drawings.get(key).querySelector('.signal').setAttribute('d',d);
   envelope(drawings.get('amp-env'), p, amp, live?.amp);
-  envelope(drawings.get('mod-env'), p, mod, live?.mod);
+  const modGraph = drawings.get('mod-env');
+  if (!modGraph.closest('[hidden]')) envelope(modGraph, p, mod, live?.mod);
   const cutoff = live ? denormalize('filter_frequency', live.filter_frequency) : p.filter_frequency;
   const resonance = live?.filter_resonance ?? p.filter_resonance;
-  // One point per graph unit, so a narrow resonant peak is not skipped.
-  const filter = Array.from({length:153}, (_,i) => {
-    const hz = denormalize('filter_frequency',i/152);
-    const db = 20 * Math.log10(filterMagnitude(hz,cutoff,resonance,live?.sample_rate));
-    return [4 + i, filterY(db)];
-  });
-  drawings.get('filter').querySelector('.signal').setAttribute('d', path(filter)+' V77 H4 Z');
+  const filterGraph = drawings.get('filter');
+  const response = [cutoff, resonance, live?.sample_rate].join('/');
+  if (filterGraph.dataset.response !== response) {
+    filterGraph.dataset.response = response;
+    // One point per graph unit, so a narrow resonant peak is not skipped.
+    const filter = Array.from({length:153}, (_,i) => {
+      const hz = denormalize('filter_frequency',i/152);
+      const db = 20 * Math.log10(filterMagnitude(hz,cutoff,resonance,live?.sample_rate));
+      return [4 + i, filterY(db)];
+    });
+    filterGraph.querySelector('.signal').setAttribute('d', path(filter)+' V77 H4 Z');
+  }
   const lfo = drawings.get('lfo');
   const shape = p.lfo_shape;
   const sample = live ? (live.lfo_shape === shape ? live : null) : idle;

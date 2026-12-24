@@ -1,0 +1,6 @@
+/* 1차시 확인: 같은 3초를 두 줄로 */
+.ck-line{stroke:var(--ink);stroke-opacity:.25;stroke-width:2}.over .ck-t{font-weight:800;text-anchor:start}
+/* 차시 확인 공통: 세 가지를 한 줄에 */
+.cmp.ck-3,.ask.wide.ck-3 .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 휴대폰: 무대를 줄여 보기가 첫 화면에 함께 보이게 한다 */
+@media (max-width:640px){body[data-lesson^=check] #stage{height:min(80vw,37vh);height:min(80vw,37dvh)}}

@@ -1,0 +1,23 @@
+/* 레슨: 당김음 */
+.sy-cord{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.sy-hole{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:5 5}
+.sy-full{fill:var(--ink)}.sy-none{fill:var(--bg);stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}
+.over .sy-tick{fill:#fff;font-weight:800}
+.sy-zone{fill:none;stroke:var(--ink);stroke-opacity:.8;stroke-width:6;stroke-linecap:round}
+.sy-b{font-weight:800}.over .sy-l{font-weight:600;fill:var(--sub)}
+.sy-axis{stroke:var(--ink);stroke-opacity:.28;stroke-width:1.5}
+.sy-mid{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+/* 휴대폰: 무대를 줄여 물음과 북이 한 화면에 함께 보이게 한다 */
+@media (max-width:640px){
+  body[data-lesson=syncopation-pop]:is([data-scene=pulse],[data-scene=which]) #stage{height:min(80vw,37vh);height:min(80vw,37dvh)}
+}
+/* 휴대폰: 영상 바로 아래에서 두드리고, 물음은 그 밑에 온다 */
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
+  body[data-lesson=syncopation-pop][data-scene=song] #say{order:-4}
+  body[data-lesson=syncopation-pop][data-scene=song] #panel{display:contents}
+  body[data-lesson=syncopation-pop][data-scene=song] #panel>*{margin-top:12px;order:-2}
+  body[data-lesson=syncopation-pop][data-scene=song] #panel>.film{order:-3}
+  body[data-lesson=syncopation-pop][data-scene=song] #panel>:is(.sy-low,.ask){order:1}
+  body[data-lesson=syncopation-pop][data-scene=song] #panel>p:empty{display:none}
+  body[data-lesson=syncopation-pop][data-scene=song] #stage{height:min(88vw,38vh);height:min(88vw,38dvh)}
+}

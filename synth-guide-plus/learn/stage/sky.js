@@ -269,7 +269,6 @@ export class Sky {
   }
   // 가로 0..1, 높이 -1..1 자리의 바탕 면(주름 빼고)
   on(b, k, y) { const x = (k - .5) * b.width, s = Math.sin(x * 1.7 + this.time * .22) * .10 + Math.sin(x * 3.9 - this.time * .17 + 1.3) * .045; return [x, y * b.tall, s * (b.sway ?? 1) - (b.bend || 0) * x * x]; }
-  point(b, p) { const [x, y] = this.clip(b, p); return [(x * .5 + .5) * this.canvas.clientWidth, (.5 - y * .5) * this.canvas.clientHeight]; }
   draw(dt, scene) {
     if (!this.ready) return this.plain(dt, scene); const gl = this.gl; this.resize(); this.time += dt; const { w, h } = this, [A, B, C] = this.fbo, { sheets = [], veils = [], lines = [], sparks = [] } = scene;
     gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
@@ -293,8 +292,13 @@ export class Sky {
     gl.disable(gl.BLEND);
   }
   plain(dt, { sheets = [], veils = [], lines = [] }) {
-    const g = this.flat; if (!g) return; const w = this.canvas.width = this.canvas.clientWidth, h = this.canvas.height = this.canvas.clientHeight; this.time += dt;
+    const g = this.flat; if (!g) return; const c = this.canvas, w = c.clientWidth, h = c.clientHeight; if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; this.time += dt;
     const X = p => (p[0] * .5 + .5) * w, Y = p => (.5 - p[1] * .5) * h, css = (c, a) => `rgba(${c.map(v => v * 255 | 0)},${Math.min(1, a)})`; g.fillStyle = '#0a0d1c'; g.fillRect(0, 0, w, h);
+    // 잡음 = 줄 없이 고르게 흩어진 빛 알갱이
+    for (const b of sheets) if (!b.far && !b.kind && b.noise * b.bright > .02) {
+      g.fillStyle = css(b.colors[1], b.noise * b.bright);
+      for (let i = 1; i <= 600; i++) { const c = this.clip(b, this.on(b, i * .61803 % 1, i * .75488 % 1 * 2 - 1)); g.fillRect(X(c), Y(c), 2, 2); }
+    }
     for (const b of sheets) if (!b.far && b.bright > .02) for (let i = 0; i < LINES; i += i < 8 ? 1 : 3) {
       const a = b.amps[i] * b.bright; if (a < .03) continue; g.strokeStyle = css(b.colors[1], a); g.lineWidth = i ? 1.2 : 2.4; g.beginPath();
       for (let n = 0; n <= 90; n++) { const k = n / 90, v = b.kind ? 0 : b.depth * (b.saw * partial(0, i + 1, (k * 4 + b.flow) * 6.2832) + b.pulse * partial(1, i + 1, (k * 4 + b.flow) * 6.2832)), H = b.hist?.[k * 255 | 0] ?? 1, y = b.kind === 1 ? -1 + (lift(i) + 1) * H : lift(i), q = this.on(b, k, y); if (b.kind && b.kind < 3 && k > b.head) break; if (b.kind === 2) q[1] = H + (lift(i) + 1) * b.tall; q[2] += v * b.foldZ; const c = this.clip(b, q); n ? g.lineTo(X(c), Y(c)) : g.moveTo(X(c), Y(c)); } g.stroke();
@@ -304,5 +308,4 @@ export class Sky {
   }
   // 기기 빠르기 재기: 화면 갱신 간격이 아니라 실제로 그리는 데 걸린 시간을 본다(창이 느려진 것과 헷갈리지 않게).
   cost(scene, n = 2) { const gl = this.gl, px = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { this.draw(0, scene); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; }
-  calibrate(scene, limit = 11) { if (!this.ready) return null; const log = []; for (const q of [2, 1, 0]) { this.quality = q; this.cost(scene, 1); const c = this.cost(scene, 2); log.push(+c.toFixed(1)); if (c <= limit) break; } return log; }
 }

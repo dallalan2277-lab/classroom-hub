@@ -1,0 +1,39 @@
+import { P } from '../inst.js';
+import { night, marks } from './ear-missing.js';
+const E8 = [0, 2, 4, 6, 8, 10, 12, 14], Q = [0, 4, 8, 12];
+
+export default {
+  check: 3, id: 'check-3', title: '3차시 확인', minutes: 3, goal: '당김음을 가려내고, 처음 물음에 다시 답해요', motif: { p: { kick: [0, 7], snare: [4, 12], closedHat: Q } },
+  tip: '<b>3분.</b> 둘째 물음은 취향을 묻는 것이 아니라 박이 얼마나 잘 들리는지를 묻는 거예요. 마지막에는 “돌아올 순간을 어떻게 알았죠?”라고 물어, 단원 첫 시간의 물음으로 돌아가 주세요.',
+  scenes: [
+    { id: 'pulled', name: '당김음 찾기', qs: ['check-3.pulled@당김음'], enter(c) {
+      const { stage } = c, R = { a: P({ kick: [0, 8], clap: [4, 12], closedHat: Q, openHat: [2, 6, 10, 14] }), b: P({ kick: [0, 7], clap: [4, 12], closedHat: E8 }) }; let lit = false, mark = null, pulse = false;
+      night(c); c.say('당김음은 어느 쪽에 있을까요?', '두 비트 모두 박 사이에 소리가 있어요. 셋째 박에 와야 할 ‘쿵’이 어디에서 나는지 들어 보세요.'); const g = c.goals([['two', '(가)와 (나)를 모두 들어요'], ['q', '당김음이 있는 쪽을 골라요']]);
+      const draw = (k) => { if (!lit) return; stage.pattern(R[k]); mark(k === 'b' ? [{ k: 'kick', step: 8, dash: true }, { k: 'kick', step: 7 }] : [{ k: 'kick', step: 8 }]); };
+      const cmp = c.compare([['a', '(가)'], ['b', '(나)']].map(([key, t]) => ({ key, t, need: 15, play: () => ({ pattern: pulse ? P({ kick: R[key].kick.flatMap((v, s) => (v ? [s] : [])) }) : R[key], bpm: 94, pulse }) })), { need: () => { g.ok('two'); c.add(ask); }, onpick: draw }); c.add(cmp.el);
+      const ask = c.ask({ id: 'pulled', concept: '당김음', wide: true, q: '[[당김음]]이 있는 비트는?', options: [{ t: '(가)', why: '‘쿵’과 박 소리만 남겼어요. (가)의 둘째 ‘쿵’은 셋째 박과 딱 만나요. (나)는 어떤가요?', act: () => { pulse = true; c.audio.stop(); cmp.pick('a'); } }, { t: '(나)', ok: true, why: '셋째 박에 올 ‘쿵’이 앞으로 당겨지고, 셋째 박의 ‘쿵’ 자리는 비었어요. (가)의 ‘치이’는 박 사이에 있지만 ‘쿵’은 제자리를 지켜요.' }], done: () => { lit = true; pulse = false; g.ok('two'); c.add(ask); g.ok('q'); stage.ring(); c.light('lit'); mark = marks(c); draw('b'); if (c.audio.playing) { c.audio.stop(); cmp.pick('b'); } c.say('셋째 박을 기다리지 않고 먼저 나왔어요', '점선은 ‘쿵’이 비운 셋째 박 자리, 실선은 먼저 나온 ‘쿵’이에요. (가)를 누르면 ‘쿵’이 제자리에 있어요.'); } });
+    } },
+
+    { id: 'nod', name: '끄덕이기 쉬운 차례', qs: ['check-3.nod@당김음'], enter(c) { // 셋 다 ‘쿵’ 넷, ‘짝’ 둘이고 자리만 다르다. 박 위의 소리: 다 네 번 → 가 세 번 → 나 없음(네 번 모두 박보다 먼저)
+      const { stage, store } = c, R = { a: P({ kick: [0, 4, 7, 12], clap: [4, 12] }), b: P({ kick: [3, 6, 10, 15], clap: [3, 10] }), d: P({ kick: Q, clap: [4, 12] }) }, T = { a: '(가)', b: '(나)', d: '(다)' }, OK = 'dab', KEY = 'check-3.nod@당김음'; let lit = false, seen = false, tries = 0, pulse = false, list = [];
+      c.dark(['clap', 'kick']); c.say('고개를 끄덕이기 쉬운 차례는?', '좋고 싫은 것을 묻는 게 아니에요. 들으면서 박에 맞춰 고개를 끄덕여 보세요. 빠르기는 셋 다 같아요.'); const g = c.goals([['all', '(가), (나), (다)를 모두 들어요'], ['q', '끄덕이기 쉬운 것부터 차례로 눌러요']]);
+      const draw = (k) => { if (lit || seen) { stage.pattern(R[k]); stage.ball({ group: 4 }); } }, cmp = c.compare(Object.keys(R).map((key) => ({ key, t: T[key], need: 15, play: () => ({ pattern: R[key], bpm: 100, pulse }) })), { need: () => { g.ok('all'); c.add(box); }, onpick: draw }); cmp.el.classList.add('ck-3'); c.add(cmp.el);
+      const fb = c.h('p.fb', { role: 'status' }), bs = Object.keys(R).map((k) => { const b = c.h('button.opt.ck-n', { type: 'button', 'aria-pressed': 'false', on: { click: () => put(k) } }, c.h('i', { 'aria-hidden': 'true' }), c.h('span', {}, T[k])); b._k = k; return b; }), box = c.h('fieldset.ask.wide.ck-3', {}, c.h('legend', {}, '끄덕이기 쉬운 것부터 차례로 누르세요.'), c.h('div.opts', {}, ...bs), fb);
+      const paint = () => bs.forEach((b) => { const n = list.indexOf(b._k); b.querySelector('i').textContent = n < 0 ? '' : n + 1; b.setAttribute('aria-pressed', String(n >= 0)); });
+      const put = (k) => { if (lit) return; const n = list.indexOf(k); if (n >= 0) list.splice(n); else list.push(k); paint(); if (list.length < 3) return; const ok = list.join('') === OK; store.answer(KEY, ok); if (ok) return open(); tries++; fb.dataset.r = 'no';
+        if (tries > 2 && !seen) { seen = true; stage.ring(); c.light('lit'); draw(cmp.cur || 'a'); } pulse = true; if (c.audio.playing) { const q = cmp.cur; c.audio.stop(); cmp.pick(q); } fb.textContent = tries === 1 ? '박 소리를 같이 넣었어요. 박 소리와 자주 만나는 비트일수록 끄덕이기 쉬워요. 번호를 다시 눌러 바꿔 보세요.' : tries === 2 ? '비트를 하나씩 틀고, 박 소리와 같은 때에 나는 소리를 세어 보세요. 한 마디에 몇 번 만나나요? 많이 만나는 것부터 눌러요.' : '북에 불을 켰어요. 비트를 하나씩 누르고, 큰 나사 네 개 가운데 가루가 놓인 곳을 세어 보세요. 많은 것부터 차례로 눌러요.'; c.reveal(fb); c.later(() => { list = []; paint(); }, 900); };
+      const open = (shown) => { lit = true; pulse = false; paint(); fb.dataset.r = 'ok'; fb.classList.toggle('ck-q', !!shown); fb.textContent = '(다), (가), (나) 차례예요. (다)는 네 박 모두, (가)는 네 박 가운데 셋에 소리가 있어요. (나)는 모두 박보다 먼저 나와서 박 위가 텅 비어요.'; bs.forEach((b) => { b.disabled = true; b.style.opacity = 1; }); see && see.remove(); stage.ring(); c.light('lit'); if (c.audio.playing) { const q = cmp.cur; c.audio.stop(); cmp.pick(q); } draw(cmp.cur || 'd'); c.say('박이 들려야 당김음도 느껴져요', '기댈 박이 있을 때 당겨진 소리가 돋보여요. (가), (나), (다)를 눌러 큰 나사 위에 가루가 있는지 보세요.'); g.ok('all'); g.ok('q'); c.reveal(fb); };
+      const see = c.teacher ? c.h('button.see', { type: 'button', on: { click: () => { list = [...OK]; open(true); } } }, '답 보기') : null; if (see) box.append(see); if (store.q(KEY)?.ok) { list = [...OK]; c.add(box); open(true); }
+    } },
+
+    { id: 'stay', name: '처음의 물음', qs: ['check-3.stay@박'], enter(c) {
+      const { stage } = c, one = { kick: [0, 6, 10], snare: [4, 12], closedHat: E8, openHat: [14] }, beat = P(one, 32); let hit = 0, miss = 0, lit = false, jump = null, last = 0; c.onplay = () => { last = 0; }; beat.closedHat[14] = 0;
+      night(c, { needle: false }); c.auto = false; c.say('드럼이 돌아오는 순간을 맞혀 보세요', '한 마디 치고, 한 마디 쉬어요. 속으로 박을 세다가 드럼이 돌아오는 바로 그때 북을 두드려요.'); const g = c.goals([['tap', '듣기를 누르고, 돌아오는 순간에 두드려요 0/2'], ['q', '물음에 답해요']]);
+      c.transport({ bpm: 104, get: () => ({ pattern: beat, steps: 32 }) }); const line = c.add(c.p('', 'big')), help = c.btn('공을 보며 세기', (b) => { stage.ball({ group: 4 }); b.remove(); });
+      c.onbeat = (ev, t) => { if (lit) { stage.lamp(ev.step % 16); for (const q of ev.hits) stage.strike(q.inst, ev.step % 16, q.vel, t); if (ev.step > 15 && ev.step % 4 === 0) { const p = stage.at(ev.step - 16, .56); c.pop(String((ev.step - 16) / 4 + 1), p.x, p.y, { size: .26 }); } } };
+      c.tap({ sound: 'rim', mark: false, onTap(e) { if (lit) return; if (!c.audio.playing) { c.toast('먼저 듣기를 눌러요'); return; } const d = (e.pos + 16) % 32 - 16, turn = Math.round(e.abs / 32); if (Math.round(d / 2) === 0) { if (turn < 1) { line.textContent = '지금은 처음 시작한 때예요. 한 마디를 듣고, 쉬는 마디를 지나 돌아올 때 두드려요.'; return; } if (turn === last) return; last = turn; hit++; line.textContent = '딱 맞았어요.'; if (hit < 2) { g.text('tap', `돌아오는 순간에 두드려요 ${hit}/2`); return; } g.ok('tap'); help.remove(); jump && jump.remove(); line.textContent = '돌아오는 순간을 두 번 맞혔어요. 아무 소리도 없었는데 어떻게 알았을까요?'; c.add(ask); return; } if (d > -9 && d < 0) line.textContent = '조금 일렀어요. 하나, 둘, 셋, 넷을 다 세고 두드려요.'; else if (d > 0 && d < 5) line.textContent = '드럼을 듣고 나서 치면 늦어요. 쉬는 동안 속으로 세어 보세요.'; else return; if (++miss === 3) c.add(help); } });
+      const ask = c.ask({ id: 'stay', concept: '박', q: '첫 시간의 물음이에요. 소리를 다 꺼도 남아 있는 것은 무엇일까요?', options: [{ t: '드럼이 되풀이하는 무늬', why: '무늬는 소리와 쉼으로 이루어져요. 쉬는 마디에는 드럼 무늬가 들리지 않았어요. 무엇을 세고 있었나요?' }, { t: '아무것도 남지 않는다', why: '아무것도 없었다면 드럼이 돌아오는 순간을 맞힐 수 없었을 거예요. 쉬는 동안 무엇을 세고 있었나요?' }, { t: '고르게 뛰는 박', ok: true, why: '박이 속에서 계속 뛰었기 때문에 돌아올 순간을 미리 알 수 있었어요. 비트도, 백비트도, 당김음도 이 박 위에서 만들어져요.' }], done: () => { lit = true; c.tapping = false; g.ok('tap'); line.remove(); help.remove(); stage.ring(); c.light('lit'); stage.host.classList.remove('tappable'); stage.pattern(P({ ...one, closedHat: E8.slice(0, 7) })); stage.ball({ group: 4 }); c.say('소리가 멈춰도 박은 남아요', '쉬는 마디에도 공은 같은 간격으로 떨어져요.'); g.ok('q'); } });
+      if (ask.solved()) c.add(ask); else if (c.teacher) jump = c.add(c.h('button.see', { type: 'button', on: { click: () => { jump.remove(); line.remove(); help.remove(); g.ok('tap'); c.add(ask); } } }, '물음으로 바로 가기'));
+    } },
+  ],
+};

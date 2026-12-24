@@ -1,0 +1,3 @@
+/* 3차시 확인: 차례 번호 */
+.ck-n[aria-pressed=true] i{box-shadow:none;background:var(--press);color:var(--onpress)}
+.fb.ck-q[data-r=ok]::before{content:none}

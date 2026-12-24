@@ -1,11 +1,13 @@
 import { AudioEngine, pcm16Wave } from '../audio/output.js';
 import { clamp } from '../audio/parameters.js';
 import { lfoValue } from '../audio/synth-dsp.js';
-import { patterns, presets, xyValue } from './library.js';
+import { keptSound, padPosition, patterns, presets, suggestedPattern, xyValue } from './library.js';
 import * as storage from './storage.js';
-import { closeHelp, drawGraphs, makeBoard, playPath } from '../ui/panels.js';
+import { closeHelp, controlName, drawGraphs, makeBoard, readableValue } from '../ui/panels.js';
+import { makeGuide } from '../ui/guide.js';
 import { noteLabel, useKeyboard } from '../ui/keyboard.js';
 import { createLearn } from '../learn/controller.js';
+import { K } from '../learn/curriculum.js';
 
 const $ = id => document.getElementById(id);
 const board = $('board'), status = $('app-status'), contents = $('contents');
@@ -15,41 +17,50 @@ let state = storage.restore(), saveTimer, switching = false, audioEpoch = 0;
 let focusedXY = false, xyPointer = null, live = null, graphFrame = 0;
 let sequence = null, generation = 0, pendingSequence = false, clockFrame = 0;
 let capture = null, pendingRecord = false, recordId = 0, lastURL = '', listening;
-let currentNote = null, lastXYNote = null;
-// 소리 실험실(#/ko/learn)에 있는 동안 state는 실험실 세션이고, 자유 연주 상태는 freeState에 그대로 보관한다.
-let learn = null, freeState = null, freeShowCustom = false;
-// Shown as '사용자 지정' only when the student picked it or it came back after a reload.
-// While editing, the menu keeps the name of the preset being changed.
-let showCustom = false;
+const defaultNote = 55, auditionId = 'listen-once';
+let currentNote = null, lastKeyboardNote = defaultNote, audition = null;
+// 실험실에 있는 동안 자유 연주의 상태는 freeState에 보관한다.
+let learn = null, freeState = null, keptSounds = [];
 let ring = null, ringShown = 0;
 let lastTelemetry = -Infinity, previewWatch = 0, previewFrame = 0, previewClock = 0;
 const preview = { lfo_phase:0, lfo_value:0, lfo_next:.65, held:-.4 };
 const held = new Map();
-// XY notes are drawn from a D minor chord: D2, F2, A2, D3, A3.
-const xyNotes = [50, 53, 57, 62, 69];
-
 function allow() {
-  return ready && !document.querySelector('.cr-veil') && !contents.open && !switching;
+  return ready && !document.hidden && !document.querySelector('.cr-veil') && !contents.open && !switching;
 }
+const freeAllowed = () => allow() && !learn?.active;
 function blockedFocus(target) {
   const selector = 'input,select,textarea,[contenteditable]:not([contenteditable=false]),[role=dialog],[role=alertdialog],dialog';
   return document.body.dataset.stage || document.querySelector('.qd-pop:not([hidden])')
     || target?.closest?.(selector) || document.activeElement?.closest(selector);
 }
-const kit = makeBoard(board, setControl, allow, key => state.baseline[key]);
+const kit = makeBoard(board, setControl, freeAllowed, key => state.baseline[key], {
+  begin() { if (audition && !audition.sent) stopAudition(); },
+  end: listenOnce
+});
 const recToggle = $('record-toggle');
-const keyboard = useKeyboard(startNote, stopNote, allow, blockedFocus);
+const keyboard = useKeyboard(startNote, stopNote, freeAllowed, blockedFocus);
 const presetMenu = $('presets'), patternMenu = $('patterns'), pad = $('xy');
 const padSurface = pad.querySelector('.xy-surface');
+const padGrid = pad.querySelector('.xy-grid');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const padView = { x:state.xy[0], y:1-state.xy[1], rx:0, ry:0 };
-let padFrame = 0;
 const engine = new AudioEngine(updateTelemetry, recordMessage);
+const guide = makeGuide({
+  read: () => state, allow: freeAllowed, save,
+  hasKept: () => keptSounds.length > 0, melodyPlaying: () => Boolean(sequence?.hasTones),
+  focusFilter, focusSound() {
+    presetMenu.focus({ preventScroll: true });
+    presetMenu.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  }
+});
 
 function refreshAccess() {
   const chip = document.querySelector('body > .cr-chip');
   if (chip) $('session-state').append(chip);
-  board.inert = !allow();
+  const permitted = allow();
+  const lostAccess = !permitted && !board.inert;
+  board.inert = !permitted;
+  if (lostAccess) stopAll();
   const dock = $('learn');
   if (dock) dock.inert = board.inert;
   const stage = $('learn-stage');
@@ -57,14 +68,15 @@ function refreshAccess() {
   if (switching) return;
   if (!ready) status.textContent = '연주를 시작하려면 먼저 학생 정보를 확인해요.';
   else if (learn?.active) status.textContent = learn.status();
-  else if (engine.context && engine.context.state === 'running') status.textContent = '건반과 XY 패드로 연주하면서 소리를 바꿔 보세요.';
-  else status.textContent = 'XY 패드를 누르거나 키보드로 첫 음을 연주해 보세요.';
+  else status.textContent = '';
 }
 if (hub?.ready) hub.ready.then(() => { ready = true; refreshAccess(); });
 else status.textContent = '학습지 모음에서 이 화면을 다시 열어 주세요.';
-new MutationObserver(refreshAccess).observe(document.body, { childList:true });
+const accessObserver = new MutationObserver(refreshAccess);
+accessObserver.observe(document.body, { childList: true });
+accessObserver.observe(contents, { attributes: true, attributeFilter: ['open'] });
 
-// 빛 무대(깎기 단계)가 열려 있으면 보드가 보이지 않으니 그리지 않는다.
+// 빛 무대가 열려 있으면 보드가 보이지 않으니 그리지 않는다.
 function redraw() {
   if (graphFrame || document.body.dataset.stage) return;
   graphFrame = requestAnimationFrame(() => {
@@ -115,7 +127,7 @@ function updateTelemetry(data) {
     ['oscillator_pulse_width','pulse_width'], ['oscillator_pitch_offset','pitch_offset'],
     ['filter_frequency','filter_frequency'], ['amplitude','amplitude'], ['lfo_frequency','lfo_frequency']
   ]) {
-    board.querySelector('[data-param="'+id+'"]').style.setProperty('--mod', clamp(data[source])*100 + '%');
+    for (const slider of kit.sliders.get(id)) slider.modulate(data[source]);
   }
   if (data.note !== currentNote) {
     currentNote = data.note;
@@ -126,14 +138,15 @@ function updateTelemetry(data) {
   learn?.telemetry(data);
 }
 function save() {
-  if (learn?.active) return;
+  if (switching || learn?.active) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = 0;
     storage.write(state);
   },500);
 }
-function activePreset() { return presets.find(preset => preset.id === state.base) ?? presets[0]; }
+function findSound(id) { return keptSounds.find(sound => sound.id === id) ?? presets.find(sound => sound.id === id); }
+function activePreset() { return findSound(state.base) ?? presets[0]; }
 // The preset's pad mapping, minus the parameters the student set by hand.
 function activeMapping() {
   const { mapping } = activePreset();
@@ -141,91 +154,118 @@ function activeMapping() {
   return { x:keep(mapping.x), y:keep(mapping.y) };
 }
 function paintPad() {
-  padFrame = 0;
-  const x = state.xy[0], y = 1 - state.xy[1];
-  const tilt = !reducedMotion.matches && (xyPointer !== null || focusedXY);
-  const target = { x, y, rx:tilt ? (y * 2 - 1) * 8.5 : 0, ry:tilt ? (1 - x * 2) * 8.5 : 0 };
-  const easing = 5;
-  let moving = false;
-  for (const key of Object.keys(target)) {
-    const delta = target[key] - padView[key];
-    const threshold = key.length === 1 ? .0001 : .01;
-    if (reducedMotion.matches || Math.abs(delta) < threshold) padView[key] = target[key];
-    else {
-      padView[key] += delta / easing;
-      moving = true;
-    }
-  }
-  padSurface.style.setProperty('--point-x', padView.x * pad.clientWidth + 'px');
-  padSurface.style.setProperty('--point-y', padView.y * pad.clientHeight + 'px');
-  padSurface.style.setProperty('--rx', padView.rx + 'deg');
-  padSurface.style.setProperty('--ry', padView.ry + 'deg');
-  if (moving) requestPadPaint();
+  padSurface.style.setProperty('--point-x', state.xy[0] * 100 + '%');
+  padSurface.style.setProperty('--point-y', (1 - state.xy[1]) * 100 + '%');
 }
-function requestPadPaint() {
-  if (!padFrame) padFrame = requestAnimationFrame(paintPad);
-}
-new ResizeObserver(requestPadPaint).observe(pad);
-reducedMotion.addEventListener('change',requestPadPaint);
 
 function updatePad() {
-  requestPadPaint();
-  const title = id => {
-    const field = board.querySelector('[data-param="'+id+'"]');
-    if (!field) return id;
-    const label = field.querySelector('.slider-caption span').textContent;
-    return label === '주파수' || label === '진폭' || label.endsWith('량') || label.endsWith('깊이')
-      ? field.closest('.panel').querySelector('h2').textContent.split(' ')[0] + ' ' + label : label;
-  };
+  paintPad();
   const mapping = activeMapping();
-  const label = axis => axis.map(([id]) => title(id));
-  $('xy-x').textContent = '가로 · ' + (label(mapping.x)[0] ?? '연결 없음');
-  $('xy-y').textContent = '세로 · ' + (label(mapping.y)[0] ?? '연결 없음');
-  pad.title = [mapping.x,mapping.y].map((axis,i) =>
-    (i ? '세로 · ' : '가로 · ') + (label(axis).join(' · ') || '연결 없음')).join(' / ');
+  const label = (axis, id, direction) => direction + ' · ' + controlName(id) + (axis.length ? '' : ' 연결 없음');
+  const x = label(mapping.x, K.cut, '가로'), y = label(mapping.y, K.res, '세로');
+  $('xy-x').textContent = x;
+  $('xy-y').textContent = y;
+  pad.title = 'XY 패드. ' + x + ', ' + y + '. 방향키로 옮기고 스페이스바로 연주해요.';
+  pad.setAttribute('aria-label', pad.title);
+  const disconnected = !mapping.x.length || !mapping.y.length;
+  $('xy-reconnect').hidden = !disconnected;
+  if (disconnected) pad.setAttribute('aria-describedby', 'xy-reconnect');
+  else pad.removeAttribute('aria-describedby');
+}
+
+function refreshSoundList() {
+  keptSounds = (learn?.kept() ?? []).map(keptSound);
+  presetMenu.replaceChildren();
+  if (keptSounds.length) {
+    const mine = document.createElement('optgroup');
+    mine.label = '내가 만든 소리';
+    mine.append(...keptSounds.map(sound => new Option(sound.name, sound.id)));
+    presetMenu.append(mine);
+  }
+  for (const sound of presets) presetMenu.add(new Option(sound.name, sound.id));
+  if (state.custom && !findSound(state.custom.base)) {
+    state.custom = null;
+    state.showCustom = false;
+  }
+  const latest = !state.soundTouched && keptSounds.at(-1);
+  if (latest && (latest.id !== state.base || Object.keys(latest.params).some(id => latest.params[id] !== state.baseline[id]))) {
+    applyPreset(latest.id);
+  } else if (!findSound(state.base)) {
+    applyPreset(presets[0].id);
+  }
 }
 function syncPresetOptions() {
   const option = presetMenu.querySelector('option[value=custom]');
-  if (state.custom && !option) presetMenu.add(new Option('사용자 지정','custom'));
+  if (state.custom && !option) presetMenu.add(new Option('내가 바꾼 소리','custom'));
   if (!state.custom) option?.remove();
-  presetMenu.value = showCustom && state.custom ? 'custom' : state.base;
+  presetMenu.value = state.showCustom && state.custom ? 'custom' : state.base;
   const reset = $('preset-reset');
   reset.disabled = !state.changed && !state.unmapped.length;
-  reset.title = reset.disabled ? '' : '"' + activePreset().name + '" 처음 소리로 되돌리기';
+  reset.title = activePreset().name + '의 처음 소리로 돌아가요.';
+  $('sound-hidden').hidden = state.view !== 'basic' || !kit.usesExtra(state.values);
 }
-function presetEdited() {
-  return Object.keys(state.values).some(id => Math.abs(state.values[id] - state.baseline[id]) > 1e-9);
+function changedControls() {
+  return Object.keys(state.values).filter(id => Math.abs(state.values[id] - state.baseline[id]) > 1e-9);
+}
+function showSoundInfo() {
+  const sound = activePreset();
+  $('sound-part').textContent = sound.part;
+  $('sound-part').dataset.part = sound.part;
+  $('sound-how').textContent = sound.how;
+  $('sound-try-text').textContent = sound.tryText;
+  showChanges(changedControls());
+}
+function showChanges(changes) {
+  const edited = changes.length > 0;
+  $('sound-how-title').textContent = edited ? '처음 소리는 이렇게 만들었어요' : '이 소리는 이렇게 만들었어요';
+  const summary = $('sound-changes');
+  summary.hidden = !edited;
+  if (edited) {
+    const details = changes.slice(0, 3).map(id =>
+      controlName(id) + ' ' + readableValue(id, state.baseline[id]) + ' → ' + readableValue(id, state.values[id]));
+    summary.textContent = '내가 바꾼 것: ' + details.join(', ')
+      + (changes.length > 3 ? ' 외 ' + (changes.length - 3) + '개' : '');
+  } else summary.textContent = '';
 }
 function refreshValues(values) {
-  for (const [id,value] of Object.entries(values)) kit.sliders.get(id)?.(value);
-  $('panel-lfo').querySelectorAll('.wave-choices button').forEach((button,i) =>
-    button.setAttribute('aria-pressed', String(i === state.values.lfo_shape)));
+  for (const [id,value] of Object.entries(values)) {
+    for (const slider of kit.sliders.get(id) ?? []) slider.update(value);
+  }
   engine.send({ type:'params', values });
   redraw();
 }
-function edit(values) {
-  Object.assign(state.values, values);
-  state.changed = presetEdited();
+function edit(values, byHand = false) {
+  for (const [id, value] of Object.entries(values)) {
+    const previous = state.values[id];
+    state.values[id] = value;
+    if (Math.abs(previous - value) > 1e-9) state.soundTouched = true;
+    guide.adjusted(id, previous, value, byHand);
+  }
+  const changes = changedControls();
+  state.changed = changes.length > 0;
   state.custom = state.changed
     ? { base:state.base, values:{ ...state.values }, xy:[...state.xy], unmapped:[...state.unmapped] }
     : state.custom?.base === state.base ? null : state.custom;
-  if (!state.custom) showCustom = false;
+  if (!state.custom) state.showCustom = false;
   syncPresetOptions();
+  showChanges(changes);
   refreshValues(values);
   save();
 }
 // A slider moved by hand (drag, click, keys, double-click) leaves the XY pad,
 // so a later pad touch cannot overwrite what the student set.
 function setControl(id,value) {
-  if (learn?.active) return learn.setControl(id, value);
+  if (!freeAllowed() || Math.abs(state.values[id] - value) < 1e-9) return;
   const { x, y } = activeMapping();
   if ([...x, ...y].some(([mapped]) => mapped === id)) {
     state.unmapped = [...state.unmapped, id];
     updatePad();
   }
-  edit({ [id]:value });
+  edit({ [id]:value }, true);
 }
 function applyPreset(id, reset = false) {
+  if (learn?.active) return;
+  stopAudition();
   if (id === 'custom' && state.custom) {
     const previousBase = state.base;
     state.base = state.custom.base;
@@ -233,28 +273,31 @@ function applyPreset(id, reset = false) {
     state.values = { ...state.custom.values };
     state.xy = [...state.custom.xy];
     state.unmapped = [...(state.custom.unmapped ?? [])];
-    state.changed = presetEdited();
-    showCustom = true;
+    state.changed = changedControls().length > 0;
+    state.showCustom = true;
   } else {
-    const patch = presets.find(preset => preset.id === id) ?? presets[0];
+    const patch = findSound(id) ?? presets[0];
     if (!reset || patch.id !== state.base) state.baseline = { ...patch.params };
     state.base = patch.id;
     state.values = { ...state.baseline };
-    state.xy = [.5,.5];
+    state.xy = padPosition(state.values);
     state.unmapped = [];
     state.changed = false;
-    showCustom = false;
+    state.showCustom = false;
     if (reset && state.custom?.base === patch.id) state.custom = null;
   }
   live = null;
+  if (!reset && !state.patternTouched) setPattern(suggestedPattern(state.base));
+  guide.resetSound();
   updatePad();
   syncPresetOptions();
+  showSoundInfo();
   refreshValues(state.values);
   if (!switching) save();
 }
 function movePad(x,y) {
   state.xy = [clamp(x),clamp(y)];
-  requestPadPaint();
+  paintPad();
   const mapping = activeMapping();
   const patch = {};
   for (const [coordinate, axis] of [[state.xy[0],mapping.x],[state.xy[1],mapping.y]]) {
@@ -265,7 +308,14 @@ function movePad(x,y) {
   edit(patch);
 }
 
+// iPad: 손가락을 '떼는' 순간부터 소리가 허락된다. 자고 있으면 두드릴 때마다 다시 깨우고, 무음 스위치와 관계없이 들리게 한다.
+function rouse() {
+  const context = engine.context;
+  if (context && context.state !== 'running' && allow()) context.resume?.().catch(() => {});
+}
+for (const type of ['pointerup','touchend','click','keydown']) document.addEventListener(type,rouse,{ passive:true,capture:true });
 async function awaken(epoch) {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 지원하지 않는 기기는 그대로 */ }
   await engine.start();
   if (epoch !== audioEpoch || !allow()) return false;
   engine.enable();
@@ -273,22 +323,72 @@ async function awaken(epoch) {
   return true;
 }
 function audioError() { status.textContent = '소리를 시작할 수 없어요. 페이지를 다시 열고 한 번 더 눌러 보세요.'; }
-const xyKey = 'xy:key';
-function nextXYNote() {
-  const choices = xyNotes.filter(note => note !== lastXYNote);
-  return lastXYNote = choices[Math.floor(Math.random() * choices.length)];
+function canListen() {
+  return freeAllowed() && !sequence && !pendingSequence && !held.size && currentNote === null
+    && !capture && !pendingRecord && (!listening || listening.paused);
 }
+function stopAudition() {
+  if (!audition) return;
+  clearTimeout(audition.timer);
+  if (audition.sent) engine.send({ type: 'off', id: auditionId });
+  audition = null;
+}
+// 실험실에서 만든 소리를 들었다고 놀이 안내에 알린다.
+function heardKept() { if (keptSounds.some(sound => sound.id === state.base)) guide.heardKept(); }
+async function listenOnce(delay = 0) {
+  if (audition?.sent || !canListen()) return;
+  stopAudition();
+  const sample = audition = { sent: false, timer: 0 };
+  const startAt = performance.now() + delay;
+  try {
+    // Unlock audio inside the gesture, then wait for keyboard adjustments to settle.
+    const awake = await awaken(audioEpoch);
+    if (audition !== sample) return;
+    if (!awake) { stopAudition(); return; }
+    const play = () => {
+      if (audition !== sample) return;
+      if (!canListen()) { stopAudition(); return; }
+      engine.send({ type: 'params', values: state.values });
+      engine.send({ type: 'on', id: auditionId, note: defaultNote });
+      sample.sent = true;
+      heardKept();
+      sample.timer = setTimeout(stopAudition, 2000);
+    };
+    if (delay) sample.timer = setTimeout(play, Math.max(0, startAt - performance.now()));
+    else play();
+  } catch {
+    if (audition === sample) {
+      stopAudition();
+      if (freeAllowed()) audioError();
+    }
+  }
+}
+
+const xyKey = 'xy:key';
 async function startNote(id,note) {
-  if (!allow()) return;
-  // A key played over a held pad takes the voice; letting go of the key then
-  // ends the sound instead of falling back to the pad note.
-  if (!id.startsWith('xy:')) for (const padId of ['xy:pointer', xyKey]) if (held.has(padId)) stopNote(padId);
+  if (!freeAllowed()) return;
+  stopAudition();
+  const fromKeyboard = !id.startsWith('xy:');
+  // A key played over a held pad takes the voice and remembers that pitch for the next pad touch.
+  if (fromKeyboard) {
+    lastKeyboardNote = note;
+    for (const padId of ['xy:pointer', xyKey]) if (held.has(padId)) stopNote(padId);
+  }
   const intent = { note, sent:held.get(id)?.sent ?? false };
   held.set(id,intent);
+  const epoch = audioEpoch;
   try {
-    if (!await awaken(audioEpoch) || held.get(id) !== intent) return;
+    if (!await awaken(epoch)) return;
+    // The very first tap can be over before the sound is ready: play it short.
+    const late = held.get(id) !== intent;
+    if (late && (!intent.ended || held.size)) return;
     if (!live) engine.send({ type:'params', values:state.values });
     engine.send({ type:'on', id, note });
+    if (fromKeyboard) heardKept();
+    if (late) {
+      setTimeout(() => { if (epoch === audioEpoch && !held.has(id)) engine.send({ type:'off', id }); }, 180);
+      return;
+    }
     intent.sent = true;
     $('note').textContent = noteLabel(note);
     currentNote = note;
@@ -299,24 +399,24 @@ function stopNote(id) {
   const entry = held.get(id);
   held.delete(id);
   if (entry?.sent) engine.send({ type:'off',id });
+  else if (entry) entry.ended = true;
 }
 function updatePadEngagement() {
   const engaged = xyPointer !== null || focusedXY;
   pad.classList.toggle('engaged',engaged);
   pad.classList.toggle('playing',engaged || currentNote !== null);
-  requestPadPaint();
 }
 pad.addEventListener('pointerdown', event => {
-  if (!allow() || event.button !== 0 || xyPointer !== null) return;
+  if (!freeAllowed() || event.button !== 0 || xyPointer !== null) return;
   pad.setPointerCapture(event.pointerId);
   xyPointer = event.pointerId;
   updatePadEngagement();
   pointerPad(event);
-  startNote('xy:pointer',nextXYNote());
+  startNote('xy:pointer', lastKeyboardNote);
 });
 function pointerPad(event) {
-  if (event.pointerId !== xyPointer || !allow()) return;
-  const box = pad.getBoundingClientRect();
+  if (event.pointerId !== xyPointer || !freeAllowed()) return;
+  const box = padGrid.getBoundingClientRect();
   movePad((event.clientX-box.left)/box.width,1-(event.clientY-box.top)/box.height);
 }
 pad.addEventListener('pointermove',pointerPad);
@@ -329,7 +429,7 @@ for (const type of ['pointerup','pointercancel','lostpointercapture']) {
   });
 }
 pad.addEventListener('keydown',event => {
-  if (!allow()) return;
+  if (!freeAllowed()) return;
   const [x,y] = state.xy;
   const moves = { ArrowLeft:[x-.025,y], ArrowRight:[x+.025,y], ArrowUp:[x,y+.025], ArrowDown:[x,y-.025] };
   if (moves[event.key]) {
@@ -340,7 +440,7 @@ pad.addEventListener('keydown',event => {
     if (event.repeat) return;
     focusedXY = true;
     updatePadEngagement();
-    startNote(xyKey,nextXYNote());
+    startNote(xyKey, lastKeyboardNote);
   }
 });
 document.addEventListener('keyup',event => {
@@ -354,13 +454,14 @@ document.addEventListener('keyup',event => {
 function sequenceState(running) {
   const button = $('sequence-toggle');
   button.setAttribute('aria-pressed', String(running));
-  button.setAttribute('aria-label', running ? '시퀀스 정지' : '시퀀스 재생');
-  button.firstElementChild.innerHTML = running ? '<path fill="currentColor" d="M7 7h10v10H7z"/>' : playPath;
+  $('sequence-action').textContent = running ? '가락 멈추기' : '가락 재생';
+  $('sequence-icon').querySelector('path').setAttribute('d', running ? 'M7 7h10v10H7z' : 'M8 5v14l12-7z');
   if (!running) {
     ring = null;
     ringShown = 0;
     $('sequence-ring').setAttribute('stroke-dashoffset','1');
   }
+  if (!freeState && !learn?.active) guide.render();
 }
 function stopSequence() {
   generation++;
@@ -371,18 +472,20 @@ function stopSequence() {
   sequenceState(false);
 }
 async function startSequence() {
-  if (!allow()) return;
+  if (!freeAllowed()) return;
+  stopAudition();
   pendingSequence = true;
   const token = ++generation;
   try {
     if (!await awaken(audioEpoch) || token !== generation) return;
     engine.send({ type:'params',values:state.values });
-    const pattern = patterns[state.pattern];
-    sequence = { start:null, duration:pattern.beats*60/pattern.bpm };
+    const pattern = selectedPattern();
+    sequence = { start:null, duration:pattern.beats*60/pattern.bpm, hasTones:pattern.notes.length > 0 };
     ring = null;
     ringShown = 0;
     engine.send({ type:'sequence', pattern, token });
     sequenceState(true);
+    if (sequence.hasTones) heardKept();
     // The ring follows `sequence_progress` from the render clock (50 times a
     // second) and moves on the audio clock in between, so it cannot drift.
     const tick = () => {
@@ -399,19 +502,21 @@ async function startSequence() {
       clockFrame = requestAnimationFrame(tick);
     };
     tick();
+    return true;
   } catch { if (token === generation) stopSequence(); audioError(); }
   finally { if (token === generation) pendingSequence = false; }
 }
 
 function recordState(running, seconds = 0) {
   recToggle.setAttribute('aria-pressed',String(running));
-  recToggle.setAttribute('aria-label',running ? '녹음 끝내기' : '녹음 시작');
-  $('record-time').textContent = ':' + String(seconds).padStart(2,'0') + ' / :60';
+  $('listen-once').disabled = running;
+  $('record-action').textContent = running ? '녹음 끝내기' : '녹음 시작';
+  $('record-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') + ' / 1:00';
 }
 function pausePreview() {
   listening?.pause();
   $('record-preview').setAttribute('aria-pressed','false');
-  $('record-preview').textContent = '미리듣기';
+  $('record-preview').textContent = '미리 듣기';
 }
 function discardRecording() {
   clearTimeout(capture?.timer);
@@ -425,7 +530,8 @@ function discardRecording() {
   $('record-download').removeAttribute('href');
 }
 async function startRecord() {
-  if (!allow()) return;
+  if (!freeAllowed()) return;
+  stopAudition();
   pendingRecord = true;
   const epoch = audioEpoch;
   const id = ++recordId;
@@ -466,11 +572,12 @@ function stopRecord(download = true, capped = false) {
   recordState(false);
   const { id } = capture;
   engine.capture({ type:'finish', id });
-  if (capped) {
-    // Give the audio thread time to flush its last block, even when the sink stalls.
+  if (capture?.id === id) {
+    // Give the audio thread time to flush its last block. It never answers when
+    // the sink has stalled or was suspended, and recording must not stay locked.
     capture.timer = setTimeout(() => {
-      if (capture?.id === id) finishRecording(engine.context.sampleRate * 60);
-    }, 180);
+      if (capture?.id === id) finishRecording(capped ? engine.context.sampleRate * 60 : capture.chunks.reduce((sum,chunk) => sum + chunk.length,0));
+    }, capped ? 180 : 700);
   }
 }
 function recordMessage(data) {
@@ -493,23 +600,28 @@ function finishRecording(frames) {
   download.href = lastURL;
   download.download = '신디사이저-' + new Date().toISOString().replace(/[:.]/g,'-') + '.wav';
   $('record-result').hidden = false;
-  if (recording.download && allow()) download.click();
+  if (recording.download && allow()) {
+    if (recording.chunks.some(chunk => chunk.some(sample => Math.abs(sample) > .0001))) guide.recorded();
+    download.click();
+  }
 }
 
 function stopAll() {
   audioEpoch++;
+  stopAudition();
+  kit.cancelGestures();
   keyboard.releaseAll();
   if (xyPointer !== null && pad.hasPointerCapture(xyPointer)) pad.releasePointerCapture(xyPointer);
   xyPointer = null;
   focusedXY = false;
   pad.classList.remove('playing','engaged');
-  requestPadPaint();
   held.clear();
   stopSequence();
   stopRecord(false);
   pausePreview();
   learn?.stop();
   engine.silence();
+  live = null;
   $('note').textContent = '—';
   currentNote = null;
 }
@@ -522,25 +634,27 @@ document.addEventListener('classroom:switch', () => {
   saveTimer = 0;
   storage.clear();
   learn?.clear();
-  if (freeState) { freeState = storage.initial(); freeShowCustom = false; }
+  if (freeState) freeState = storage.initial();
   else state = storage.initial();
   keyboard.reset();
-  patternMenu.selectedIndex = 0;
-  showTempo();
-  applyPreset('basic');
+  lastKeyboardNote = defaultNote;
+  if (!learn?.active) {
+    restoreBoard();
+    guide.resetSound();
+  }
+  refreshAccess();
 });
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopAll();
-});
+document.addEventListener('visibilitychange', refreshAccess);
 // Lets go of every note a hand is holding: keys, screen keys and the pad.
 function releaseHeld() {
+  stopAudition();
+  kit.cancelGestures();
   keyboard.releaseAll();
   for (const id of [...held.keys()]) stopNote(id);
   if (xyPointer !== null && pad.hasPointerCapture(xyPointer)) pad.releasePointerCapture(xyPointer);
   xyPointer = null;
   focusedXY = false;
   pad.classList.remove('playing','engaged');
-  requestPadPaint();
 }
 window.addEventListener('blur', () => { releaseHeld(); learn?.release(); });
 window.addEventListener('pagehide', () => {
@@ -551,22 +665,90 @@ window.addEventListener('pagehide', () => {
   stopAll();
 });
 
-presets.forEach(preset => presetMenu.add(new Option(preset.name,preset.id)));
 const hasDrums = pattern => pattern.drums.some(hits => hits.length);
-patterns.forEach(pattern => patternMenu.add(new Option(pattern.name + (hasDrums(pattern) ? ' (드럼)' : ''),pattern.id)));
+patterns.forEach(pattern => patternMenu.add(new Option(pattern.name, pattern.id)));
+function selectedPattern() { return patterns.find(pattern => pattern.id === state.pattern) ?? patterns[0]; }
 function showTempo() {
-  const pattern = patterns[patternMenu.selectedIndex] ?? patterns[0];
-  $('pattern-tempo').textContent = pattern.bpm + ' BPM · ' + (hasDrums(pattern) ? '드럼 포함' : '신스만');
+  const pattern = selectedPattern();
+  const hasTones = pattern.notes.length > 0;
+  $('pattern-tempo').textContent = '1분에 ' + pattern.bpm + '박' + (hasDrums(pattern) && hasTones ? ' · 드럼도 나와요' : '');
+  $('pattern-drums').hidden = hasTones;
+  patternMenu.setAttribute('aria-describedby', hasTones ? 'pattern-tempo' : 'pattern-tempo pattern-drums');
 }
-patternMenu.selectedIndex = state.pattern;
-showTempo();
-presetMenu.addEventListener('change',() => applyPreset(presetMenu.value));
-$('preset-reset').addEventListener('click',() => applyPreset(state.base,true));
-patternMenu.addEventListener('change',() => {
-  state.pattern = patternMenu.selectedIndex;
+function setPattern(id) {
+  if (state.pattern === id) return;
+  state.pattern = patternMenu.value = id;
   showTempo();
-  save();
   if (sequence || pendingSequence) { stopSequence(); startSequence(); }
+}
+async function focusFilter() {
+  if (!sequence?.hasTones) {
+    if (sequence || pendingSequence) stopSequence();
+    if (!selectedPattern().notes.length) {
+      setPattern(suggestedPattern(state.base));
+      save();
+    }
+    if (!await startSequence()) return;
+  }
+  if (freeAllowed()) focusControl(K.cut);
+}
+function showView(view, remember = true) {
+  state.view = view;
+  const all = view === 'all';
+  kit.showAll(all);
+  $('view-all').setAttribute('aria-pressed', String(all));
+  $('view-basic').setAttribute('aria-pressed', String(!all));
+  $('sound-hidden').hidden = all || !kit.usesExtra(state.values);
+  redraw();
+  if (remember) save();
+}
+function focusControl(id) {
+  if (kit.sliders.get(id)?.every(({ element }) => element.closest('[hidden]'))) showView('all');
+  kit.highlight(id, reducedMotion.matches ? 'instant' : 'smooth');
+}
+function restoreBoard() {
+  refreshSoundList();
+  state.changed = changedControls().length > 0;
+  patternMenu.value = state.pattern;
+  showTempo();
+  updatePad();
+  syncPresetOptions();
+  showSoundInfo();
+  showView(state.view, false);
+  guide.render();
+  refreshValues(state.values);
+}
+$('view-basic').addEventListener('click', () => { if (allow()) showView('basic'); });
+$('view-all').addEventListener('click', () => { if (allow()) showView('all'); });
+$('show-hidden').addEventListener('click', () => {
+  if (!allow()) return;
+  showView('all');
+  $('view-all').focus();
+});
+$('sound-try').addEventListener('click', () => {
+  if (!allow()) return;
+  const { tryParam } = activePreset();
+  guide.tryControl(tryParam);
+  focusControl(tryParam);
+});
+presetMenu.addEventListener('change', () => {
+  if (!freeAllowed()) return;
+  state.soundTouched = true;
+  applyPreset(presetMenu.value);
+});
+$('preset-reset').addEventListener('click',() => { if (allow()) applyPreset(state.base,true); });
+patternMenu.addEventListener('change', () => {
+  if (!freeAllowed()) return;
+  state.patternTouched = true;
+  setPattern(patternMenu.value);
+  save();
+});
+// 가락이나 녹음한 소리가 나오는 중이면 그것을 멈추고 들려준다(녹음하는 동안에는 단추를 쉬게 한다).
+$('listen-once').addEventListener('click', () => {
+  if (!freeAllowed()) return;
+  if (sequence || pendingSequence) stopSequence();
+  if (listening && !listening.paused) pausePreview();
+  listenOnce();
 });
 $('sequence-toggle').addEventListener('click',() => {
   if (sequence || pendingSequence) stopSequence();
@@ -577,8 +759,9 @@ recToggle.addEventListener('click',() => {
   else startRecord();
 });
 $('record-preview').addEventListener('click',async () => {
-  if (!allow() || !lastURL || capture) return;
+  if (!freeAllowed() || !lastURL || capture) return;
   if (listening && !listening.paused) { pausePreview(); return; }
+  stopAudition();
   if (!listening) {
     listening = new Audio(lastURL);
     listening.addEventListener('ended',pausePreview);
@@ -586,14 +769,13 @@ $('record-preview').addEventListener('click',async () => {
   try {
     await listening.play();
     $('record-preview').setAttribute('aria-pressed','true');
-    $('record-preview').textContent = '미리듣기 정지';
-  } catch { status.textContent = '미리듣기를 시작하지 못했어요. WAV 파일을 저장해 열어 보세요.'; }
+    $('record-preview').textContent = '미리 듣기 멈추기';
+  } catch { status.textContent = '녹음을 재생하지 못했어요. WAV 파일을 저장해 열어 보세요.'; }
 });
 $('menu-button').addEventListener('click',() => {
   closeHelp(false);
-  releaseHeld();
-  if (document.body.dataset.stage) learn.stop();
   contents.showModal();
+  refreshAccess();
   $('contents-close').focus();
 });
 $('contents-close').addEventListener('click',() => contents.close());
@@ -609,62 +791,48 @@ function swap(session) {
   stopAll();
   if (session) {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; storage.write(state); }
-    if (!freeState) { freeState = state; freeShowCustom = showCustom; }
+    freeState ??= state;
     state = session;
   } else if (freeState) {
     state = freeState;
     freeState = null;
-    showCustom = freeShowCustom;
-    updatePad();
-    syncPresetOptions();
-    patternMenu.selectedIndex = state.pattern;
-    showTempo();
   }
   live = null;
   refreshValues(state.values);
 }
-// 실험실에서 만든 소리를 자유 연주 공간으로 가져온다(curriculum의 allowImport가 켜졌을 때만 쓰임).
-function importPatch(values) {
+// 실험실에서 만든 소리를 자유 연주 공간으로 가져온다.
+function importPatch(id) {
   if (learn?.active) {
     history.replaceState(null,'',location.pathname + location.search + '#/ko/playground');
     route();
   }
-  applyPreset('basic');
-  edit({ ...values });
+  if (keptSounds.some(sound => sound.id === id)) {
+    state.soundTouched = true;
+    applyPreset(id);
+  }
 }
+// 주소에 화면이 적혀 있지 않으면 소리 실험실(하던 단계)로 연다. 옛 주소 #/ko/learn/r1~r4는 자유 연주로 보낸다.
 function route() {
-  const match = /^#\/ko\/learn(?:\/([ar]\d{1,2}))?$/i.exec(location.hash);
+  const free = /^#\/ko\/(?:playground|learn\/r\d+)$/i.test(location.hash);
   closeHelp();
   if (contents.open) contents.close();
-  if (match && learn) {
+  if (!free && learn) {
     if (!learn.active) swap(learn.session());
-    learn.enter(match[1]?.toLowerCase() ?? null);
+    learn.enter(/^#\/ko\/learn\/(a\d{1,2})$/i.exec(location.hash)?.[1].toLowerCase() ?? null);
   } else {
     if (learn?.active) { learn.leave(); swap(null); }
     if (location.hash !== '#/ko/playground') history.replaceState(null,'',location.pathname + location.search + '#/ko/playground');
+    restoreBoard();
   }
   document.body.dataset.mode = learn?.active ? 'learn' : 'playground';
   learn?.syncChrome();
   refreshAccess();
 }
-updatePad();
-state.changed = presetEdited();
-showCustom = state.changed && Boolean(state.custom);
-syncPresetOptions();
-refreshValues(state.values);
 // 실험실은 자유 연주 화면 초기화가 다 끝난 뒤에 만든다(REV-07).
 learn = createLearn({
-  engine, kit, board, hub, allow, reducedMotion, lfoValue, swap, startNote, stopNote, stopAll, stopSequence, startSequence, importPatch,
-  awaken: () => awaken(audioEpoch), startPreview,
-  apply: values => refreshValues(values),
-  noteSent: id => Boolean(held.get(id)?.sent),
-  heldCount: () => held.size,
-  sequenceRunning: () => Boolean(sequence || pendingSequence),
-  selectPattern(id) {
-    const i = patterns.findIndex(pattern => pattern.id === id);
-    if (i >= 0) { patternMenu.selectedIndex = i; state.pattern = i; showTempo(); }
-  },
-  getFreeState: () => freeState
+  engine, hub, allow, stopAll, importPatch, startPreview,
+  awaken: () => awaken(audioEpoch),
+  apply: values => refreshValues(values)
 });
 window.addEventListener('hashchange',route);
 route();

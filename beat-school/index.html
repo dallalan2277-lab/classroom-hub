@@ -1,413 +1,52 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비트 놀이터 | 우리말 음악 비트 교실</title>
-  <meta name="description" content="대한민국 아이들을 위한 무료 체험형 드럼 비트 학습 사이트. 브라우저에서 직접 두드리며 리듬, 템포, 백비트, 마디를 쉽고 재미있게 배워요." />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>비트 놀이터</title>
+  <meta name="description" content="북 위의 색 가루로 리듬이 어떻게 움직이는지 보고, 듣고, 직접 바꿔 보는 중학교 음악 리듬 교실.">
+  <meta name="theme-color" content="#DFE1E2">
+  <link rel="preload" href="assets/f/asta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/drum16.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css?v=1">
   <!-- 학습지 허브 연결: 학번·이름 받기, 자리 비움 감지, 제출 (앱 코드보다 먼저) -->
   <script src="../classroom.js" data-ws="beat-school" data-title="비트 놀이터"></script>
 </head>
-<body>
-  <div class="app-shell" id="appShell">
-    <!-- 모바일/태블릿 상단 헤더 -->
-    <header class="top-bar">
-      <div class="top-bar-left">
-        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="목차 열기" title="레슨 목차">
-          ☰
-        </button>
-        <div class="brand">
-          <span class="brand-logo" aria-hidden="true">🥁</span>
-          <div>
-            <div class="brand-title">비트 놀이터</div>
-            <div class="brand-sub">대한민국 아이들을 위한 리듬 교실</div>
-          </div>
+<body data-light="lit">
+  <div id="app">
+    <header class="topbar">
+      <button type="button" class="brand" data-act="map" aria-label="레슨 지도 열기"><b>비트 놀이터</b><span id="where"></span></button>
+      <div class="bar-r">
+        <span id="chip"></span>
+        <button type="button" class="tb send" id="send">선생님께 보내기 <b id="count">0/11</b></button>
+        <button type="button" class="tb" data-act="map">레슨 지도</button>
+        <button type="button" class="tb" data-act="more" aria-expanded="false" aria-controls="more">더 보기</button>
+        <div id="more" hidden>
+          <button type="button" data-act="board" aria-pressed="false">큰 화면 <small>칠판용 큰 글자</small></button>
+          <button type="button" data-act="tip" aria-pressed="false">선생님 팁 <small>수업 진행 도움말</small></button>
+          <button type="button" data-action="class-qr" onclick="window.QrDock&amp;&amp;QrDock.toggle()">학생용 QR <small>태블릿으로 들어오기</small></button>
         </div>
-      </div>
-
-      <div class="top-bar-right">
-        <div class="progress-pill" id="progressPill" title="완료한 미션 수">
-          ⭐ 미션 <span id="progressCount">0</span> / <span id="progressTotal">11</span>
-        </div>
-        <button class="pill-btn submit-pill" id="submitBtn" type="button" title="완료한 미션을 선생님께 보내기">
-          📤 선생님께 보내기
-        </button>
-        <button class="pill-btn" id="drumKitToggleBtn" aria-pressed="false" title="실제 드럼 세트 그림 보기/숨기기">
-          🥁 진짜 드럼
-        </button>
-        <button class="pill-btn" id="teacherModeBtn" aria-pressed="false" title="교실 수업용 선생님 팁 보기">
-          👩‍🏫 선생님 팁
-        </button>
-        <button class="pill-btn" id="boardModeBtn" aria-pressed="false" title="전자칠판용 큰 글자 모드">
-          🖥️ 큰 화면
-        </button>
       </div>
     </header>
-
-    <div class="workspace">
-      <!-- 왼쪽 레슨 사이드바 -->
-      <aside class="sidebar" id="sidebar" aria-label="레슨 목록">
-        <div class="sidebar-header">
-          <span class="sidebar-chapter">1단원 · 비트 (Beats)</span>
-          <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="목차 닫기">✕</button>
-        </div>
-        <nav class="lesson-nav" id="lessonNav"></nav>
-        <div class="sidebar-footer">
-          <div class="shortcut-hint">
-            <kbd>Space</kbd> 재생 / 정지
-          </div>
-        </div>
-      </aside>
-      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-      <!-- 오른쪽 메인 레슨 & 시퀀서 영역 -->
-      <main class="main-content" id="mainContent">
-        <div class="lesson-container">
-          <!-- 레슨 헤더 -->
-          <div class="lesson-heading">
-            <div class="lesson-header">
-              <span class="lesson-badge" id="lessonBadge">입문</span>
-              <h1 class="lesson-title" id="lessonTitle">1. 첫 번째 비트 만들기</h1>
-            </div>
-            <div class="lesson-qr">
-              <img src="img/student-qr.png" alt="비트놀이터 접속용 QR 코드" width="328" height="328">
-              <button type="button" data-action="class-qr" onclick="QrDock.toggle()">학생용 QR</button>
-            </div>
-          </div>
-
-          <!-- 레슨 본문 설명 -->
-          <section class="lesson-story" id="lessonStory"></section>
-
-          <!-- 명곡 비트 원곡 영상 (레슨에 video가 있을 때만 보임, 누르면 그 자리에서 재생) -->
-          <section class="lesson-video hidden" id="lessonVideo" aria-label="원곡 영상"></section>
-
-          <!-- 핵심 한 줄 요약 -->
-          <div class="key-point" id="keyPointBox">
-            <span class="key-point-icon">💡</span>
-            <span id="keyPointText"></span>
-          </div>
-
-          <!-- 선생님 수업 가이드 (토글 시 표시) -->
-          <div class="teacher-tip hidden" id="teacherTipBox">
-            <div class="teacher-tip-head">👩‍🏫 선생님 수업 가이드</div>
-            <p id="teacherTipText"></p>
-          </div>
-
-          <!-- 인터랙티브 실제 드럼 세트 스테이지 (2번 레슨 기본 표시, 전 레슨 토글 가능) -->
-          <section class="drum-kit-stage hidden" id="drumKitStage" aria-label="실제 드럼 세트 체험">
-            <div class="drum-stage-header">
-              <div>
-                <h2 class="drum-stage-title">🥁 진짜 드럼 세트를 만져 보세요!</h2>
-                <p class="drum-stage-sub">실제 드럼의 각 부위를 누르면 소리가 나고, 아래 비트를 재생하면 드럼이 리듬에 맞춰 빛나며 연주해요.</p>
-              </div>
-              <div class="drum-stage-controls">
-                <button type="button" class="tool-btn" id="drumLabelsToggleBtn" aria-pressed="true">
-                  🏷️ 이름표 보기
-                </button>
-              </div>
-            </div>
-
-            <!-- 실제 드럼 이미지 + 정밀 핫스팟 오버레이 -->
-            <div class="drum-visual-frame">
-              <div class="drum-photo-stage" id="drumPhotoStage">
-                <img
-                  src="img/drum-kit.png"
-                  alt="실제 어쿠스틱 드럼 세트 정면 일러스트"
-                  class="drum-kit-img"
-                  draggable="false"
-                />
-
-                <!-- 1. 크래시 심벌즈 (왼쪽 위) -->
-                <button
-                  type="button"
-                  class="drum-hotspot is-cymbal"
-                  data-drum="crash"
-                  style="left: 22%; top: 16.5%; width: 34%; height: 15%; z-index: 5; --part-color: #ca8a04;"
-                  aria-label="크래시 심벌즈 (쨍~!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">쨍~!</span>
-                  <span class="hotspot-label">크래시 심벌즈 · 쨍~!</span>
-                </button>
-
-                <!-- 2. 높은 탐탐 (왼쪽 위 랙탐) -->
-                <button
-                  type="button"
-                  class="drum-hotspot"
-                  data-drum="tomHigh"
-                  style="left: 35%; top: 36.5%; width: 20%; height: 24%; z-index: 5; --part-color: #0891b2;"
-                  aria-label="높은 탐탐 (둥!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">둥!</span>
-                  <span class="hotspot-label">높은 탐탐 · 둥!</span>
-                </button>
-
-                <!-- 3. 중간 탐탐 (오른쪽 위 랙탐) -->
-                <button
-                  type="button"
-                  class="drum-hotspot"
-                  data-drum="tomMid"
-                  style="left: 63%; top: 35.5%; width: 19%; height: 23%; z-index: 5; --part-color: #0284c7;"
-                  aria-label="중간 탐탐 (덩!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">덩!</span>
-                  <span class="hotspot-label">중간 탐탐 · 덩!</span>
-                </button>
-
-                <!-- 4. 플로어탐 (왼쪽 아래 낮은 탐탐) -->
-                <button
-                  type="button"
-                  class="drum-hotspot"
-                  data-drum="floorTom"
-                  style="left: 25.5%; top: 56.5%; width: 21%; height: 25%; z-index: 4; --part-color: #4f46e5;"
-                  aria-label="플로어탐 (통!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">통!</span>
-                  <span class="hotspot-label">플로어탐 · 통!</span>
-                </button>
-
-                <!-- 5. 킥 드럼 / 큰북 (정중앙) -->
-                <button
-                  type="button"
-                  class="drum-hotspot"
-                  data-drum="kick"
-                  style="left: 49.5%; top: 71.5%; width: 31.5%; height: 43%; z-index: 6; --part-color: #ef4444;"
-                  aria-label="킥 큰북 (쿵!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">쿵!</span>
-                  <span class="hotspot-label">킥(큰북) · 쿵!</span>
-                </button>
-
-                <!-- 6. 스네어 드럼 / 작은북 (오른쪽 중간) -->
-                <button
-                  type="button"
-                  class="drum-hotspot"
-                  data-drum="snare"
-                  style="left: 67.5%; top: 55%; width: 18%; height: 12%; z-index: 7; --part-color: #d97706;"
-                  aria-label="스네어 작은북 (딱!)"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop">딱!</span>
-                  <span class="hotspot-label">스네어(작은북) · 딱!</span>
-                </button>
-
-                <!-- 7. 하이햇 (오른쪽 두 겹 심벌즈 — 페달 상태에 따라 닫힌/열린 하이햇) -->
-                <button
-                  type="button"
-                  class="drum-hotspot is-cymbal"
-                  id="hihatHotspot"
-                  data-drum="hihat"
-                  style="left: 79.5%; top: 41.5%; width: 19%; height: 10%; z-index: 7; --part-color: #0ea5e9;"
-                  aria-label="하이햇 심벌즈"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-pop" id="hihatPopText">츠!</span>
-                  <span class="hotspot-label" id="hihatLabelText">닫힌 하이햇 · 츠!</span>
-                </button>
-
-                <!-- 8. 하이햇 발 페달 (닫힘 ↔ 열림 전환) -->
-                <button
-                  type="button"
-                  class="drum-hotspot pedal-hotspot"
-                  id="hihatPedalBtn"
-                  data-drum="pedal"
-                  style="left: 74.5%; top: 86.5%; width: 14%; height: 11%; z-index: 7; --part-color: #6366f1;"
-                  aria-label="하이햇 발 페달 (닫힘/열림 전환)"
-                  title="발 페달을 눌러 닫힌 하이햇과 열린 하이햇을 바꿔 보세요!"
-                >
-                  <span class="hotspot-ring"></span>
-                  <span class="hotspot-label pedal-label" id="pedalLabelText">🦶 페달: 닫힘</span>
-                </button>
-              </div>
-
-              <!-- 드럼 하단 보조 바: 하이햇 닫힘/열림 원클릭 비교 + 드럼 밖 리듬 친구(박수) -->
-              <div class="drum-sidekick-bar">
-                <div class="hihat-switch-group">
-                  <span class="sidekick-caption">🦶 하이햇 페달 상태</span>
-                  <div class="segmented" role="group" aria-label="하이햇 닫힘/열림 선택">
-                    <button type="button" class="seg-btn active" id="hihatClosedModeBtn">닫힘 (츠!)</button>
-                    <button type="button" class="seg-btn" id="hihatOpenModeBtn">열림 (치이~)</button>
-                  </div>
-                </div>
-
-                <button type="button" class="clap-sidekick-btn" id="clapSidekickBtn" data-drum="clap">
-                  <span class="clap-emoji">👏</span>
-                  <span>
-                    <strong>박수 (클랩 · 짝!)</strong>
-                    <small>드럼은 아니지만 비트에 자주 쓰는 손뼉 친구</small>
-                  </span>
-                </button>
-              </div>
-
-              <div class="drum-credit">
-                실제 드럼 세트 일러스트: Pbroks13 · Sertion (CC BY 3.0, Wikimedia Commons)
-              </div>
-            </div>
-
-            <!-- 방금 누른 드럼 부위 상세 설명 도감 -->
-            <div class="drum-inspector" id="drumInspector">
-              <div class="drum-inspector-badge" id="drumInspectorBadge">🥁</div>
-              <div class="drum-inspector-body">
-                <div class="drum-inspector-top">
-                  <strong class="drum-inspector-name" id="drumInspectorName">드럼의 아무 부위나 눌러 보세요!</strong>
-                  <span class="drum-inspector-en" id="drumInspectorEn">Acoustic Drum Kit</span>
-                  <span class="drum-inspector-how" id="drumInspectorHow">👆 클릭 또는 터치</span>
-                </div>
-                <p class="drum-inspector-desc" id="drumInspectorDesc">
-                  정중앙 큰북(킥), 오른쪽 작은북(스네어), 발 페달로 열고 닫는 하이햇, 탐탐 3개, 크래시 심벌즈를 직접 두드리며 실제 드럼을 체험해 보세요!
-                </p>
-              </div>
-              <div class="drum-key-hints" aria-label="키보드로 드럼 치기">
-                <span class="key-hint-title">키보드 연주</span>
-                <div class="key-hint-chips">
-                  <span><kbd>Q</kbd>열린햇</span>
-                  <span><kbd>A</kbd>닫힌햇</span>
-                  <span><kbd>S</kbd>스네어</span>
-                  <span><kbd>D</kbd>킥</span>
-                  <span><kbd>F</kbd>탐탐</span>
-                  <span><kbd>G</kbd>크래시</span>
-                  <span><kbd>H</kbd>박수</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 2번 레슨 전용: 드럼 악기 체험 카드 -->
-          <section class="instrument-cards hidden" id="instrumentCards"></section>
-
-          <!-- 6번 레슨 등 전용: 마디 & 박자 구조 안내 -->
-          <section class="bar-guide hidden" id="barGuide">
-            <div class="bar-guide-item">
-              <span class="bar-guide-badge">1마디 (Bar)</span>
-              <span>4박자(하나·둘·셋·넷)가 모인 한 묶음 = 총 16칸</span>
-            </div>
-            <div class="bar-guide-item">
-              <span class="bar-guide-badge alt">1박자 (Beat)</span>
-              <span>같은 바탕색 4칸 = 1박을 4등분(16분음표)한 칸</span>
-            </div>
-          </section>
-
-          <!-- 7·8번 귀로 듣기 활동 (사라진 소리 찾기 · 귀로 따라 만들기) -->
-          <section class="ear-panel hidden" id="earPanel" aria-label="귀로 듣기 활동"></section>
-          <div class="sr-only" id="earLive" role="status" aria-live="polite"></div>
-
-          <!-- 인터랙티브 드럼 시퀀서 카드 -->
-          <section class="sequencer-card" id="sequencerCard" aria-label="드럼 머신 시퀀서">
-            <!-- 상단 컨트롤 바 -->
-            <div class="seq-toolbar">
-              <div class="seq-toolbar-left">
-                <button class="play-btn" id="playBtn" type="button">
-                  <span class="play-icon" id="playIcon">▶</span>
-                  <span id="playLabel">재생</span>
-                </button>
-
-                <!-- 1 · 2 · 3 · 4 실시간 박자 표시등 -->
-                <div class="beat-counter" id="beatCounter" aria-label="현재 박자">
-                  <span class="beat-num" data-beat="0">1</span>
-                  <span class="beat-num" data-beat="1">2</span>
-                  <span class="beat-num" data-beat="2">3</span>
-                  <span class="beat-num" data-beat="3">4</span>
-                </div>
-              </div>
-
-              <div class="seq-toolbar-right">
-                <!-- 템포 컨트롤 -->
-                <div class="tempo-control" id="tempoControl">
-                  <label for="bpmSlider" class="tempo-label">
-                    빠르기 <strong id="bpmValue">110</strong> <small>BPM</small>
-                  </label>
-                  <input type="range" id="bpmSlider" min="60" max="180" value="110" step="1" />
-                </div>
-
-                <!-- 메트로놈 버튼 -->
-                <button class="tool-btn" id="metronomeBtn" type="button" aria-pressed="false" title="1-2-3-4 박자 소리(메트로놈) 켜기/끄기">
-                  ⏱️ 박자 소리
-                </button>
-
-                <!-- 모두 지우기 버튼 -->
-                <button class="tool-btn danger" id="clearBtn" type="button" title="모든 칸 비우기">
-                  🗑️ 지우기
-                </button>
-              </div>
-            </div>
-
-            <!-- 12번 놀이터 전용 추가 도구 바 -->
-            <div class="playground-bar hidden" id="playgroundBar">
-              <div class="playground-group">
-                <span class="playground-label">마디 길이</span>
-                <div class="segmented">
-                  <button type="button" class="seg-btn active" data-bars="1">1마디 (16칸)</button>
-                  <button type="button" class="seg-btn" data-bars="2">2마디 (32칸)</button>
-                </div>
-              </div>
-              <div class="playground-group">
-                <button type="button" class="tool-btn accent" id="randomBtn">🎲 랜덤 비트 뽑기</button>
-                <button type="button" class="tool-btn accent" id="exportWavBtn">💾 WAV 파일 저장</button>
-                <button type="button" class="tool-btn" id="shareLinkBtn">🔗 친구에게 공유</button>
-              </div>
-            </div>
-
-            <!-- 프리셋 / 예시 리듬 버튼 -->
-            <div class="preset-bar hidden" id="presetBar"></div>
-
-            <!-- 드럼 시퀀서 격자 -->
-            <div class="grid-scroll">
-              <div class="sequencer-grid" id="sequencerGrid"></div>
-            </div>
-
-            <!-- 드래그 팁 안내 -->
-            <div class="grid-footnote">
-              <span>✨ <strong>꿀팁:</strong> 왼쪽 악기 이름을 누르면 소리만 미리 들을 수 있고, 칸을 누른 채로 드래그하면 한 번에 쓱쓱 찍을 수 있어요!</span>
-            </div>
-          </section>
-
-          <!-- 단계별 미션 카드 -->
-          <section class="mission-card hidden" id="missionCard">
-            <div class="mission-body">
-              <div class="mission-title-row">
-                <span class="mission-tag">🎯 도전 미션</span>
-                <h2 class="mission-title" id="missionTitle"></h2>
-              </div>
-              <p class="mission-desc" id="missionDesc"></p>
-              <div class="mission-feedback hidden" id="missionFeedback"></div>
-            </div>
-            <div class="mission-actions">
-              <button type="button" class="check-btn" id="checkMissionBtn">
-                ✅ 미션 확인하기
-              </button>
-            </div>
-          </section>
-
-          <!-- 이전 / 다음 레슨 네비게이션 -->
-          <nav class="lesson-pager" aria-label="레슨 이동">
-            <button type="button" class="pager-btn prev" id="prevLessonBtn">
-              ← 이전 레슨
-            </button>
-            <button type="button" class="pager-btn next" id="nextLessonBtn">
-              다음 레슨 →
-            </button>
-          </nav>
-        </div>
-      </main>
-    </div>
+    <aside id="tip" aria-label="선생님 팁"></aside>
+    <main id="lesson">
+      <section id="say" aria-live="off"></section>
+      <div id="stage" role="group" aria-label="위에서 본 북. 소리가 나면 그 자리의 색 가루가 튀어 올라요."></div>
+      <section id="panel"></section>
+      <section id="deck" hidden></section>
+    </main>
+    <footer class="transport">
+      <button type="button" id="play" data-on="0" aria-label="듣기"><b aria-hidden="true">▶</b><span>듣기</span></button>
+      <div id="tempo" hidden></div>
+      <button type="button" id="pulse" aria-pressed="false" hidden>박 소리</button>
+      <p id="todo" role="status"></p>
+      <nav aria-label="장면 이동"><button type="button" id="prev">이전</button><div id="dots"></div><button type="button" id="next">다음</button></nav>
+    </footer>
   </div>
-
-  <!-- 토스트 알림 -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <!-- 축하 폭죽 캔버스 -->
-  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
-
-  <script src="js/audioEngine.js"></script>
-  <script src="js/lessons.js?v=5"></script>
-  <script src="js/app.js?v=7"></script>
-  <script src="../qr-dock.js" data-mode="attach" data-theme="light"
-          data-title="비트놀이터" data-url="https://dallalan2277-lab.github.io/classroom-hub/beat-school/"
-          data-image="img/student-qr.png" defer></script>
+  <div id="map" hidden></div>
+  <div id="toast" role="status"></div><div id="sr" class="sr" aria-live="polite"></div>
+  <noscript><p style="padding:24px">이 화면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+  <script src="app.js?v=2"></script>
+  <script src="../qr-dock.js" data-mode="attach" data-theme="light" data-title="비트놀이터" data-url="https://dallalan2277-lab.github.io/classroom-hub/beat-school/" data-image="img/student-qr.png" defer></script>
 </body>
 </html>

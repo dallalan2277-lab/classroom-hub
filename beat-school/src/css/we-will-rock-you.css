@@ -1,0 +1,31 @@
+/* 레슨: 빈자리의 힘 */
+.wr-b{font-weight:800}
+.over .wr-l{font-weight:600;fill:var(--sub)}
+.wr-line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.wr-g{stroke:var(--ink);stroke-opacity:.16;stroke-width:1.4}.wr-g.beat{stroke-opacity:.6;stroke-width:2.2}
+.wr-off{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.wr-slot{fill:none;stroke:var(--ink);stroke-opacity:.18;stroke-width:1.5}
+.wr-slot.free{stroke-opacity:.75;stroke-width:2.2}
+.wr-wave{fill:var(--ink);fill-opacity:.26}
+.wr-arc{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-opacity:.85}
+.wr-now{stroke:var(--ink);stroke-width:2;stroke-opacity:.7}
+.wr-void{fill:var(--face)}
+.wr-dot{fill:var(--ink)}
+body[data-lesson=we-will-rock-you] #panel>.see{align-self:flex-start;margin-top:0;padding:8px 0}
+body[data-lesson=we-will-rock-you][data-scene=hear] .ask.wide .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 휴대폰: 무대를 줄여 칸·막대·물음이 첫 화면에 함께 보이게 한다 */
+@media (max-width:640px){
+  body[data-lesson=we-will-rock-you][data-scene=half] #lesson:has(#deck:not([hidden])) #stage{height:min(70vw,26vh);height:min(70vw,26dvh)}
+  body[data-lesson=we-will-rock-you][data-scene=body] #stage{height:min(82vw,42vh);height:min(82vw,42dvh)}
+  body[data-lesson=we-will-rock-you]:is([data-scene=hear],[data-scene=crowd]) #stage{height:min(80vw,37vh);height:min(80vw,37dvh)}
+}
+/* 휴대폰: 영상 바로 아래에서 두드리고, 물음은 그 밑에 온다 */
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
+  body[data-lesson=we-will-rock-you][data-scene=song] #say{order:-4}
+  body[data-lesson=we-will-rock-you][data-scene=song] #panel{display:contents}
+  body[data-lesson=we-will-rock-you][data-scene=song] #panel>*{margin-top:12px;order:-2}
+  body[data-lesson=we-will-rock-you][data-scene=song] #panel>.film{order:-3}
+  body[data-lesson=we-will-rock-you][data-scene=song] #panel>:is(.wr-low,.ask){order:1}
+  body[data-lesson=we-will-rock-you][data-scene=song] #panel>p:empty{display:none}
+  body[data-lesson=we-will-rock-you][data-scene=song] #stage{height:min(88vw,38vh);height:min(88vw,38dvh)}
+}

@@ -1,0 +1,21 @@
+/* 귀로 듣기: 두 비트 갈아타기, 북 위의 표시 (ear-copy·check도 같이 쓴다) */
+.em-swap{display:grid;grid-template-columns:1fr 1fr;gap:8px}.em-swap .row{grid-column:1/-1}
+.em-swap[data-mode=both] .cmp-b[aria-pressed=true] i::before{content:"▶"}
+.em-ring{fill:none;stroke:var(--ink);stroke-width:3}.em-ring.dash{stroke-dasharray:6 6;stroke-width:2.5}
+.em-half{fill:#0E0F12;fill-opacity:.62}
+.em-d{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--k)}
+.em-in .opts{grid-template-columns:repeat(3,1fr)}.em-in .opt{position:relative;padding:10px 12px}.em-in .opt i{position:absolute;right:10px;top:12px}.em-in .opt:not([data-r]) i{display:none}
+.em-in .opt>span{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center}.em-in .opt b{font-weight:800;font-size:1.15em}.em-in .opt span span{grid-column:1/-1;font-size:.88em;opacity:.8;white-space:nowrap}
+body:is([data-lesson^=ear],[data-lesson^=check]) :is(#say,#panel){position:relative;z-index:1}
+#panel>.see{align-self:flex-start}
+/* 실제 곡: 영상, 누른 때와 ‘쿵’의 띠, 누르는 북 */
+.em-film{position:absolute;top:0}.em-film .film{height:100%;aspect-ratio:auto}
+.em-bed{fill:var(--ink);fill-opacity:.08}.em-me{fill:var(--ink)}.em-was{fill:var(--ink);fill-opacity:.32}.over .em-low{fill:#E2332C}
+.over .em-t{font-size:16px;font-weight:700;text-anchor:start}.em-cur{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+.em-pad{fill:none;stroke:var(--ink);stroke-opacity:.4;stroke-width:2.5}.em-pad.on{stroke-opacity:1;stroke-width:6}
+body[data-lesson=ear-missing][data-scene=song] #stage{-webkit-touch-callout:none}
+.over .em-w{font-size:18px;font-weight:800}
+body.board .over .em-t{font-size:21px}body.board .over .em-w{font-size:26px}
+@media (max-width:640px),(max-width:899px) and (min-height:481px){body[data-lesson=ear-missing][data-scene=song] #stage{height:min(540px,64vh);height:min(540px,64dvh)}}
+/* 휴대폰: 북을 줄여 비교 단추와 물음이 첫 화면에 함께 보이게 한다 */
+@media (max-width:640px){body[data-lesson=ear-missing]:not([data-scene=song]) #stage{height:min(80vw,37vh);height:min(80vw,37dvh)}}
