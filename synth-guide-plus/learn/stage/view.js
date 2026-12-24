@@ -1,4 +1,4 @@
-// 빛 무대: 한 단계를 여러 장면으로 나눠 보여 주는 틀. 무엇을 하는지는 단계 파일(steps/a01~a07)이 정하고, 진행·단추·눈금·고리·알림은 여기서 함께 쓴다.
+// 빛 무대: 한 단계를 여러 장면으로 나눠 보여 주는 틀. 무엇을 하는지는 단계 파일(steps/a01~a11, 2차시는 a08부터)이 정하고, 진행·단추·눈금·고리·알림은 여기서 함께 쓴다.
 // 흐름은 할 일(장면) → 소리(sound.js) → 빛(art.js·sky.js) 한쪽으로만 간다. 값·판정·저장·단계 이동은 학습 컨트롤러가 port로 준 것만 쓴다.
 //
 // 단계 파일 = kit => {
@@ -15,12 +15,14 @@
 //   start            이 장면을 시작하는 소리(처음 들어올 때와 '처음 소리로')
 //   check            만든 소리를 살펴볼 확인 이름   goal { patch, match, pattern }  목표 소리   pattern  확인할 때 울릴 가락
 //   asks             이 장면의 문항 이름들         optional  하지 않아도 되는 장면
+//   made()           문항이 없는 장면에서 꼭 남겨야 할 것을 남겼는가. 아니면 단계를 떠날 때 한 번 묻고 '덜 했음'으로 적는다(2차시)
 //   hold, wait       한 번 듣기로 누르는 초, 확인하기를 누른 뒤 판정까지(ms)     strike  눈금을 놓는 순간 한 번 듣기
 //   won()            통과한 순간의 연출 { frame(초)→계속?, end() }              song    마친 뒤 들어 볼 실제 음악(영상)
 //   hints, deaf, way 도움 단추                    todo(), next, job(), still(), replay, done()   할 일과 큰 칸
 //   intro(), heard(이름), played(), letgo(), turned(param, 값), grab()          그때그때 부르는 곳
+//   tick(지금 연주하는 자리 또는 null)   여러 층이 울리는 동안 판의 자리 표시를 옮길 때(그릴 때마다)
 // }
-import { STEPS, MAP_CELLS, PLAY, getStep } from '../curriculum.js';
+import { STEPS, MAP_CELLS, PLAY, getStep, stepName } from '../curriculum.js';
 import { Sky } from './sky.js';
 import { Art, PAL, clamp } from './art.js';
 import { StageSound } from './sound.js';
@@ -34,8 +36,12 @@ import a04 from './steps/a04.js';
 import a05 from './steps/a05.js';
 import a06 from './steps/a06.js';
 import a07 from './steps/a07.js';
+import a08 from './steps/a08.js';
+import a09 from './steps/a09.js';
+import a10 from './steps/a10.js';
+import a11 from './steps/a11.js';
 
-const MAKE = { a01, a02, a03, a04, a05, a06, a07 };
+const MAKE = { a01, a02, a03, a04, a05, a06, a07, a08, a09, a10, a11 };
 const CELL_STEP = { 1: 'a02', 2: 'a03', 3: 'a04', 4: 'a05' }, CELL_COLOR = ['blue', 'amber', 'mint', 'coral'];
 const DEAF = ['이어폰을 쓰면 끝까지 꽂혀 있는지 보고, 음량을 한 칸씩 올려 보세요.', '그래도 안 들리면 손을 들어 선생님께 알려 주세요.'];
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯'];
@@ -48,7 +54,8 @@ export function createStage(port) {
   const root = el('section', 'ls', `
     <canvas class="ls-sky" aria-hidden="true"></canvas>
     <div class="ls-top">
-      <p class="ls-count"><b aria-hidden="true"></b><span aria-hidden="true">/ 07</span><span class="sr-only"></span></p>
+      <p class="ls-count"><i aria-hidden="true"></i><b aria-hidden="true"></b><span aria-hidden="true"></span><span class="sr-only"></span></p>
+      <p class="ls-lesson">내 소리로 음악 만들기</p>
       <nav class="ls-tabs" aria-label="소리를 만드는 네 부분"></nav>
       <nav class="ls-steps"></nav>
       <p class="ls-store" hidden>이 기기에는 진도가 저장되지 않아요. 창을 닫으면 처음부터 해요.</p>
@@ -89,6 +96,7 @@ export function createStage(port) {
   let touch = .5, ready = 0, idle = 0, tint = 'moon', aid = null, way = null, tune = null, asked = 0;
   let nag = null;                  // '먼저 들어 보세요' 같은 안내는 그 까닭이 풀리면 저절로 사라진다
   let bandRun = null, passRun = null, later = 0;
+  let landing = null;              // 다른 단계의 정해 둔 장면으로 갈 때 { id, step }
   let must = '';                   // 끝까지 들어야 하는데 아직 듣고 있는 소리의 이름
 
   // 문항이나 확인이 어디까지 됐는지: '' 아직 안 함, 'part' 하는 중, 'done' 마침
@@ -111,7 +119,7 @@ export function createStage(port) {
   const won = (id = scene.check) => !!A.won[id];
   const text = t => typeof t === 'function' ? t() : t ?? '';        // 장면의 글은 때마다 달라질 수 있다
   // 남은 문항·확인이 있는 첫 장면. 모두 마쳤으면 -1.
-  const unfinished = () => def.scenes.findIndex(it => !it.optional && (it.asks || it.check) && progress(it) !== 'done');
+  const unfinished = () => def.scenes.findIndex(it => !it.optional && (it.made ? !it.made() : (it.asks || it.check) && progress(it) !== 'done'));
   const whole = () => A.top === last() && unfinished() < 0;
   const start = () => scene?.start ?? STEP.start;
   const tips = () => A.tips[A.step] ?? 0;                            // 이 장면에서 지금까지 본 힌트
@@ -122,9 +130,11 @@ export function createStage(port) {
 
   // ------------------------------------------------------------ 소리 나는 일
   // 정해진 소리(이름표가 있는 소리)를 들려준다. 끝까지 들었으면 true. veil = 가린 소리(빛에 답이 새지 않게)
+  // song = 여러 층의 음악(sound.concert). 몇 번(loops)인지 적지 않으면 끌 때까지 되풀이한다.
   // full = 처음 한 번은 거의 끝까지 들어야 '들었다'가 된다. 그동안 다시 눌러도 처음부터 되돌리지 않는다.
-  const hear = (label, patch, { veil = false, match = true, pattern = null, loops = 1, hold = PLAY.once, move = null, full = false } = {}) => {
+  const hear = (label, patch, { veil = false, match = true, pattern = null, song = null, from = 0, loops = song ? Infinity : 1, hold = PLAY.once, move = null, full = false } = {}) => {
     must = full && !known(label) ? label : '';
+    if (song) return sound.concert(song, { patch, label, loops, from, full });
     return pattern ? sound.groove(pattern, { patch, label, veil, loops, move, full }) : sound.play(patch, { label, veil, match, hold, full });
   };
   const known = label => !!A.heard[label === 'B' ? 'B' + A.step : label];
@@ -230,23 +240,31 @@ export function createStage(port) {
     covered: () => !it.open(), seen: () => !!A.heard[it.label], on: () => refOn(it.label),
     tap: () => { if (rapt() && must === it.label) return; it.tap?.(); hear(it.label, it.patch, { veil: !it.open(), ...text(it.play) }); }
   }));
+  // 다른 단계의 장면으로 바로 간다(들려주다가 고치러 갈 때, 고치고 돌아올 때).
+  function jump(id, step) { if (whole()) port.finish(); if (id === STEP.id) return show(step); landing = { id, step }; port.go(id); }
+  // 소리를 멈추지 않고 손잡이 값을 바꾼다(음악이 울리는 동안 소리를 갈아 끼울 때).
+  function put_(values) { sound.set(values); retune(); }
   const kit = {
-    port, teacher, sound, art, KEY, groove, goalSpot, checkpoint, note, hear, refOn, inTurn, load, sync, show, halt, finish, turn, own, won, target, row, ask, film: openFilm, smallest: () => panel.querySelector('.ls-words small'), left: (...names) => names.flat().filter(n => !A.heard[n]),
-    get A() { return A; }, get rulers() { return rulers; }, get spots() { return spots; }, get keys() { return keys; }
+    port, teacher, sound, art, KEY, groove, goalSpot, checkpoint, note, hear, refOn, inTurn, load, sync, show, halt, finish, turn, own, won, target, row, ask, jump, swap: put_, measure, film: openFilm, smallest: () => panel.querySelector('.ls-words small'), left: (...names) => names.flat().filter(n => !A.heard[n]),
+    step: () => STEP, get A() { return A; }, get rulers() { return rulers; }, get spots() { return spots; }, get keys() { return keys; }
   };
   const defs = new Map();
   // 단계를 무대에 올린다.
   function mount(id) {
     STEP = getStep(id); const i = STEPS.indexOf(STEP);
-    prev = STEPS[i - 1]; after = STEPS[i + 1];
+    const near = one => one?.lesson === STEP.lesson ? one : null;        // 차시의 끝에서는 다음 차시로 저절로 넘어가지 않는다
+    prev = near(STEPS[i - 1]); after = near(STEPS[i + 1]);
     if (!defs.has(id)) { defs.set(id, MAKE[id](kit, STEP)); }
-    def = defs.get(id); root.dataset.step = id;
-    const [no, , read] = $('count').children; put(no, String(STEP.no).padStart(2, '0')); put(read, `7단계 중 ${STEP.no}단계`);
+    def = defs.get(id); root.dataset.step = id; root.dataset.lesson = STEP.lesson;
+    const [part, no, all, read] = $('count').children, size = STEPS.filter(near).length;
+    put(part, `${STEP.lesson}차시`); put(no, String(STEP.no).padStart(2, '0')); put(all, '/ ' + String(size).padStart(2, '0')); put(read, `${STEP.lesson}차시, ${size}단계 중 ${STEP.no}단계`);
     nums = def.scenes.map((_, k) => button('', `<span aria-hidden="true">${k + 1}</span>`, () => step(k)));
     $('steps').replaceChildren(back, ...nums, fore); attr($('steps'), 'aria-label', `이 단계의 ${COUNT[nums.length]} 장면`);
     scene = null;
     if (!memories.has(id)) memories.set(id, fresh());
     A = memories.get(id);
+    if (landing?.id === id) { A.step = Math.min(landing.step, last()); A.top = Math.max(A.top, A.step); A.came = true; }      // came = 다른 단계에서 고치러 건너왔다
+    landing = null;
   }
 
   // ------------------------------------------------------------ 확인하기: 맞든 틀리든 내 소리를 먼저 듣고, 그다음 판정을 듣는다
@@ -335,7 +353,7 @@ export function createStage(port) {
     if (id === after?.id) return finish();
     if (whole()) port.finish();                        // 도전만 남겨 둔 단계는 끝낸 것이다
     const to = getStep(id);
-    ask(`아직 하지 않은 단계가 있어요. ‘${to.shortTitle}’(${to.no}단계)로 넘어갈까요?`, '계속 하기', null, () => port.leap(id));
+    ask(`아직 하지 않은 단계가 있어요. ‘${to.shortTitle}’(${stepName(to)})로 넘어갈까요?`, '계속 하기', null, () => port.leap(id));
   }
   const todo = () => scene.todo();
   // 확인하기가 있는 장면은 확인까지, 문항이 여럿인 장면은 모두 풀어야 마친 것이다.
@@ -451,6 +469,8 @@ export function createStage(port) {
       if (k.press || k.choice) attr(k.n, 'aria-pressed', on || !!k.miss?.());
       if (k.choice) attr(k.n, 'aria-label', k.label + (on ? text(k.said) || ', 정답' : k.miss?.() ? ', 내가 고른 답, 정답 아님' : ''));   // said = 정답이 따로 없는 고르기에서 켜졌을 때의 말
       if (k.off) attr(k.n, 'aria-disabled', !!off);
+      // live = 울리는 동안의 이름. 그림도 네모(멈추기)로 바꾼다.
+      if (k.live && k.lit !== on) { k.lit = on; put(k.n.querySelector('span'), on ? k.live : k.label); k.n.querySelector('svg').outerHTML = ICON[on ? 'stop' : k.icon]; }
     }
     for (const s of spots) if (!s.tag) {
       const dark = !!s.covered?.(), seen = !!s.seen?.(), big = text(s.big), small = text(s.small);
@@ -502,7 +522,7 @@ export function createStage(port) {
   function press() {
     if (!todo()) { shut(); const { run } = next(); return run ? run() : show(A.step + 1); }
     if (A.busy || rapt() || scene.still?.()) return;
-    const o = job(), sounding = sound.pending || (sound.ref || sound.guest) && performance.now() < sound.offAt;
+    const o = job(), sounding = sound.telling;
     if (o?.on?.() && sounding) return;                 // 듣고 있는 소리를 처음부터 다시 시작하지 않는다
     if (o && (!sounding || o.need || scene.replay)) o.n.click(); else beckon();
   }
@@ -590,6 +610,7 @@ export function createStage(port) {
     shown = art.frame(dt, { step: A.step, patch, touch, wait: sound.pending }, snd, box, W, H);
     sky.draw(dt, shown);
     idle = snd.src !== 'idle' || sound.pending ? 0 : idle + dt;
+    scene.tick?.(snd.band ?? null);
     for (const s of spots) placeSpot(s, art.at);
     for (const g of grips) placeGrip(g, art.at, idle);
     const live = snd.src === 'live', lit = live ? Math.ceil(clamp(snd.level) * 6) : 0, color = css(PAL[tint][1]), pitch = W < 600 ? 3 : unit / 16 * (unit > 20 ? 3.4 : 4);

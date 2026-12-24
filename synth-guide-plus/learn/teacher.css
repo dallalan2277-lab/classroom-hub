@@ -15,5 +15,10 @@
 /* 칠판 모드(기기에 저장하지 않는다): 글자를 키우고 전체 화면으로 */
 body[data-blackboard] .ls { --u: clamp(18px, min(1.52vw, 2.2vh), 34px); }
 body[data-blackboard] .topbar { display: none; }
+body[data-blackboard] .ls-pad.tune { --cell: calc(2.4 * var(--u)); }
+/* 칠판에서는 글자가 커져 좁은 단추 밖으로 나간다. 단추가 여럿인 줄만 한 단계 줄인다. */
+body[data-blackboard] .ls .ls-keys .ls-key { font-size: calc(1.1 * var(--u)); line-height: 1.22; padding-inline: calc(.3 * var(--u)); }
+body[data-blackboard] .ls-words { gap: calc(.25 * var(--u)); padding-block: calc(.4 * var(--u)); } body[data-blackboard] .ls-words small { font-size: calc(1.1 * var(--u)); }
+body[data-blackboard] .ls .grid .ls-keys .ls-key { font-size: calc(1 * var(--u)); gap: calc(.25 * var(--u)); }
 @media (min-width: 640px) { .lt-when { display: none; } }
 @media (max-width: 639px) { .lt-time { display: none; } .lt-memo { max-height: calc(100dvh - 11rem); } .lt-memo dl { grid-template-columns: 1fr; gap: 2px; } .lt-memo dd { margin-bottom: 10px; } }

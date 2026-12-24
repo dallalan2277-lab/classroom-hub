@@ -54,7 +54,7 @@ export function createLearn(bridge) {
   }
   const saved = () => S.current();
   // 걸린 시간은 이름을 적은 때부터 잰다(앞 학생이 바꾸고 간 화면이 한참 열려 있을 수 있다).
-  bridge.hub?.ready?.then(() => { const save = saved(); if (![save.done, save.skipped, save.checks, save.picks].some(box => Object.keys(box).length)) S.update(now => { now.started = Date.now(); }); });
+  bridge.hub?.ready?.then(() => { const save = saved(); if (![save.done, save.skipped, save.checks, save.picks].some(box => Object.keys(box).length)) S.update(now => { now.started = Date.now(); }); if (save.started2 && !S.begun(save, 2)) S.update(now => { now.started2 = Date.now(); }); });
   const port = {
     engine, teacher, get values() { return sess.values; }, rendered, gainOf,
     allow: bridge.allow, wake: bridge.awaken,
@@ -73,6 +73,8 @@ export function createLearn(bridge) {
       return { id, values, result, pass: result.pass, again, text: C.feedbackFor(id, result, again) };
     },
     record(verdict) { if (!verdict.failed) { S.update(save => S.made(save, verdict.id, verdict.result, verdict.values)); changed(); } },
+    // 2차시에 만드는 음악을 고친다. change(작품)
+    compose(change) { S.update(save => change(save.piece)); retouched(); },
     answer(id, value, ok) { S.update(save => S.answer(save, id, value, ok)); changed(); },
     // 가린 소리의 순서. 학생마다 다르게 정하고, 새로 고쳐도 그대로 둔다.
     order(name) {
@@ -80,7 +82,7 @@ export function createLearn(bridge) {
       if (!list[saved().order[name]]) S.update(save => { save.order[name] = Math.floor(Math.random() * list.length); });
       return list[saved().order[name] ?? 0];
     },
-    sentence(part, text) { S.update(save => S.setSentence(save, part, text)); },
+    sentence(part, text) { S.update(save => S.setSentence(save, part, text)); retouched(); },
     hint() { S.update(save => { save.hints[step.id] = (save.hints[step.id] ?? 0) + 1; }); },
     go, submit, play: importKept,
     // 다 하지 않고 다음 단계로 넘어간다('끝냄'과 따로 적는다). leap = 몇 단계를 건너뛰어 간다.
@@ -89,6 +91,9 @@ export function createLearn(bridge) {
     reach(scene) { if (scene > (saved().reached[step.id] ?? 0)) S.update(save => S.reach(save, step.id, scene)); },
     finish(id = step.id) { if (!saved().done[id]) { S.update(save => S.finish(save, id, true)); changed(); } }
   };
+  // 보낸 뒤에 고쳤으면 '선생님께 보내기'가 다시 나오게 한다.
+  let dirty = false;                               // 보내는 동안 고쳤다
+  function retouched() { if (sending?.state === 'busy') dirty = true; else if (sending) { sending = null; changed(); } }
   function changed() { document.dispatchEvent(new CustomEvent('learn:update')); shell.contents(active ? step?.id : null, port.view()); stage?.sync(); }
 
   // 바깥 화면(위 막대)을 무대에 맞춘다. 학생 이름표는 위 막대로 옮겨 계속 보이게 한다.
@@ -123,7 +128,7 @@ export function createLearn(bridge) {
   function enter(wanted) {
     let id = wanted ?? saved().at, blocked = false;
     if (!C.getStep(id)) id = S.furthest(saved());
-    if (!S.canEnter(id, saved(), teacher)) { blocked = true; id = S.furthest(saved()); }
+    if (!S.canEnter(id, saved(), teacher)) { blocked = true; id = S.furthest(saved(), S.lessonOf(id)); }
     if (location.hash !== '#/ko/learn/' + id) history.replaceState(null, '', location.pathname + location.search + '#/ko/learn/' + id);
     const first = !active;
     active = true;
@@ -131,7 +136,7 @@ export function createLearn(bridge) {
     if (!first) bridge.stopAll();
     turn++; stage?.close();                          // 앞 단계의 무대는 그 단계의 내용이 남아 있을 때 닫는다
     step = C.getStep(id); sending = null;
-    S.update(save => { save.at = id; });
+    S.update(save => { save.at = id; if (step.lesson > 1) save.started2 ??= Date.now(); });
     dim(true);
     port.write(copy(stepValues.get(id) ?? step.start));
     shell.contents(id, port.view());
@@ -146,7 +151,8 @@ export function createLearn(bridge) {
   }
   function go(target) {
     if (!active) return;
-    const at = C.STEPS.indexOf(step), next = target === 'next' ? C.STEPS[at + 1]?.id : target === 'prev' ? C.STEPS[at - 1]?.id : target;
+    // 앞뒤는 같은 차시 안에서만 간다. 차시의 마지막 단계 다음은 자유 연주다.
+    const near = C.STEPS[C.STEPS.indexOf(step) + (target === 'prev' ? -1 : 1)], next = target === 'next' || target === 'prev' ? near?.lesson === step.lesson ? near.id : null : target;
     if (target === 'next' && !next) { location.hash = '#/ko/playground'; return; }
     if (next) location.hash = '#/ko/learn/' + next;
   }
@@ -157,16 +163,19 @@ export function createLearn(bridge) {
   function leap(id) { if (active && stage?.isOpen) stage.leap(id); else { later = id; location.hash = '#/ko/learn/' + saved().at; } }
 
   // ---------------------------------------------------------------- 보내기와 자유 연주로 가져가기
+  const lesson = () => step?.lesson ?? S.lessonOf(saved().at);
   async function submit() {
     if (sending?.state === 'busy' || !C.SUBMIT_ENABLED) return sending;
-    sending = { state: 'busy', text: '보내고 있어요…' }; changed(); S.flush();
+    const part = lesson();                          // 지금 하고 있는 차시까지 보낸다
+    sending = { state: 'busy', text: '보내고 있어요…' }; dirty = false; changed(); S.flush();
     let answer = null;
-    try { answer = await window.Classroom?.submit?.(S.payload(saved())); } catch { /* 아래에서 다시 보내기를 안내한다 */ }
+    try { answer = await window.Classroom?.submit?.(S.payload(saved(), part)); } catch { /* 아래에서 다시 보내기를 안내한다 */ }
     if (answer?.teacher) sending = { state: 'done', text: '교사 화면이라 실제로 보내지는 않았어요.' };
     else if (answer?.ok && answer.offline) sending = { state: 'done', text: '연습용 화면이라 선생님께 보내지는 않았어요.' };
+    else if (answer?.ok && dirty) sending = { state: 'again', text: '보내는 동안 고친 것이 있어요. 한 번 더 보내 주세요.' };
     else if (answer?.ok) sending = { state: 'done', text: '선생님께 보냈어요. 더 하고 나서 다시 보내도 돼요.' };
     else sending = { state: 'fail', text: '아직 보내지 못했어요. 인터넷을 확인하고 다시 눌러 보세요.' };
-    if (answer?.ok && !answer.teacher) S.update(save => { save.submitted = Date.now(); });
+    if (answer?.ok && !answer.teacher) S.update(save => { save[part > 1 ? 'submitted2' : 'submitted'] = Date.now(); });
     changed();
     return sending;
   }
@@ -188,7 +197,7 @@ export function createLearn(bridge) {
     telemetry(data) { if (stage?.isOpen) stage.telemetry(data); },
     stop() { if (stage?.isOpen) stage.halt(); },
     release() { if (stage?.isOpen) stage.release(); },
-    status: () => step ? `소리 실험실 ${step.no}단계, ${step.title}` : '',
+    status: () => step ? `소리 실험실 ${C.stepName(step)}, ${step.title}` : '',
     syncChrome() { shell.mode(active); shell.contents(active ? step?.id : null, port.view()); },
     clear() { S.clear(); stepValues.clear(); sending = null; Object.assign(sess.values, copy(C.L0)); stage?.clear(); shell.contents(active ? step?.id : null, port.view()); }
   };

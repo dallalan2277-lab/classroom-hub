@@ -86,7 +86,7 @@ export function renderPatch(patch, opts = EVAL) {
 // Hands the thread back between slices, so a render never blocks input.
 let channel = null;
 const waiting = [];
-function nextTask() {
+export function nextTask() {
   if (typeof globalThis.scheduler?.yield === 'function') return globalThis.scheduler.yield();
   if (typeof setImmediate === 'function') return new Promise(resolve => setImmediate(resolve));
   if (typeof MessageChannel !== 'function') return new Promise(resolve => setTimeout(resolve, 0));

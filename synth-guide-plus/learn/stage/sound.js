@@ -2,6 +2,7 @@
 // 무대가 열려 있는 동안 '지금 나는 소리'의 주인은 여기 하나뿐이다. 단추·눈금·빛은 state()만 읽고, 새 소리가 날 때마다 번호(token)가 오른다.
 import { denormalize } from '../../audio/parameters.js';
 import { PLAY, LEVEL } from '../curriculum.js';
+import { Band, CYCLE } from './band.js';
 
 const NOTE = 'learn:stage';
 const EVEN = {
@@ -35,6 +36,9 @@ export class StageSound {
     this.seen = null; this.seenAt = 0;           // 빛에 마지막으로 보여 준 소리와 그때
     this.over = null;                            // 통과 연출이 잠시 덮어쓴 필터 자리(저장하지 않음)
     this.guest = null;                           // 정해진 소리로 연주하는 가락 { patch, label, veil, hold }
+    this.band = new Band(port.engine);           // 여러 층을 함께 울리는 장치(2차시)
+    this.gather = 0;                             // 여러 층을 만들며 켤 준비를 하는 중(그때의 token)
+    this.choir = null;                           // 지금 여러 층이 울리고 있다 { token, label, hold(한 번 연주하는 초), finite, patch }
     this.ends = null; this.ears = this.moving = 0;             // 가락이 끝났을 때 알릴 곳, '들었다'고 치는 때를 재는 시계
     this.onheard = null;                         // 정해진 소리를 알아들을 만큼 들었을 때 부른다(이름)
     this.listeners = new Set();
@@ -42,7 +46,9 @@ export class StageSound {
   emit() { for (const f of this.listeners) f(this); }
   get patch() { return this.port.values; }
   get cutoff() { return this.over ?? this.patch.filter_frequency; }
-  get playing() { return this.held || !!this.ref || this.tail || !!this.guest; }
+  get playing() { return this.held || !!this.ref || this.tail || !!this.guest || !!this.choir; }
+  // 끝이 정해진 소리를 들려주는 중인가(다시 눌러도 처음으로 되돌리지 않을 때)
+  get telling() { return !!this.pending || (this.ref || this.guest) && performance.now() < this.offAt || !!this.choir?.finite; }
   get asleep() { return !!this.engine.context && this.engine.context.state !== 'running'; }
   get left() { return this.held ? Math.max(0, this.until - performance.now()) / 1000 : 0; }
 
@@ -64,7 +70,7 @@ export class StageSound {
   // 이미 울리는 소리를 새로 잡으면 '한 번 듣기'의 끝을 기다리지 않고 손을 뗄 때까지 이어진다.
   hold(hand, seconds = PLAY.holdMax) {
     if (this.hands.has('riff') || this.guest) this.stop();
-    if (this.grooving) return;                   // 반주가 울리는 동안 손잡이를 잡으면 그 반주로 듣는다
+    if (this.grooving || this.choir || this.gathering) return;     // 반주나 음악이 울리는 동안 손잡이를 잡으면 그것으로 듣는다
     const on = this.held;
     this.hands.delete('once'); this.hands.add(hand);
     if (!on) { this.press(seconds); return; }
@@ -75,7 +81,7 @@ export class StageSound {
   once(seconds = PLAY.once) { this.quit(); this.hands.clear(); this.hands.add('once'); return this.press(seconds); }
   // 글쇠로 눈금을 옮길 때: 마지막 입력 뒤 0.7초까지 울린다.
   nudge() {
-    if (this.held && !this.hands.has('nudge') || this.grooving) return;
+    if (this.held && !this.hands.has('nudge') || this.grooving || this.choir || this.gathering) return;
     this.hold('nudge'); clearTimeout(this.nudging); this.nudging = setTimeout(() => this.drop('nudge'), 700);
   }
   async press(seconds) {
@@ -184,18 +190,42 @@ export class StageSound {
       this.timer = setTimeout(() => { if (!gone()) { this.ends = null; this.stop(); done(true); } }, (seconds + ring) * 1000);
     });
   }
+  // 여러 층을 함께 울린다. read()는 band.js의 약속대로 지금 울릴 것을 알려 준다. 끝까지 울렸으면 true.
+  // loops = 두 마디를 몇 번(짜임이 있으면 여덟 토막을 한 번), from = 몇째 토막부터. full은 groove와 같다.
+  async concert(read, { label = 'band', loops = Infinity, from = 0, patch = null, full = false } = {}) {
+    this.quit(); const token = this.gather = ++this.token, gone = () => token !== this.token;
+    clearTimeout(this.timer); clearTimeout(this.nudging);
+    this.hands.clear(); this.held = this.wanted = this.tail = this.sent = false; this.pending = label; this.ref = null; this.emit();
+    this.engine.stopReference(.012);
+    const awake = await this.wake().catch(() => { if (!gone()) this.onfail?.(); return false; });        // 소리를 켜야 기기의 표본 빠르기를 안다
+    const set = !gone() && awake && await this.band.prepare(read, () => !gone());
+    if (gone()) return false;
+    if (!set || !await this.engine.cutLive()) { if (!gone()) { this.gather = 0; this.pending = ''; this.engine.cutLive(.014); this.emit(); } return false; }
+    if (gone()) return false;
+    this.gather = 0; this.pending = ''; this.stroke++; this.onAt = performance.now();
+    const finite = Number.isFinite(loops) || !!read().plan, hold = finite ? CYCLE * (read().plan ? read().plan[0].length - from : loops) : CYCLE;
+    this.offAt = finite ? this.onAt + hold * 1000 : 1e15;
+    return new Promise(done => {
+      this.choir = { token, label, hold, finite, from, patch: patch ?? this.patch }; this.ends = done;
+      this.band.start(read, { loops, from, ended: () => { if (gone()) return; this.ends = null; this.choir = null; clearTimeout(this.ears); this.emit(); done(true); } });
+      this.ear(label, full ? hold * 900 : Math.min(1800, hold * 600), token);
+      this.emit();
+    });
+  }
   // 가락이 끝나거나 끊겼다. 정해진 소리로 연주한 뒤에는 엔진을 학생의 값으로 되돌린다.
   quit() {
     clearTimeout(this.ears); clearInterval(this.moving);
     const done = this.ends; this.ends = null;
+    this.choir = null; this.band.stop();
     if (this.guest) { this.guest = null; this.engine.send({ type: 'params', values: { ...this.patch, filter_frequency: this.cutoff } }); }
     done?.(false);
   }
   // '들었다'는 소리가 시작된 때가 아니라 알아들을 만큼 울린 뒤에 친다.
   ear(label, ms, token) { clearTimeout(this.ears); this.ears = setTimeout(() => { if (token === this.token && label) this.onheard?.(label); }, ms); }
   // 정해진 소리(이름)가 울리고 있거나 곧 울리는가
-  isOn(label) { return this.ref?.label === label || this.guest?.label === label || this.pending === label; }
+  isOn(label) { return this.ref?.label === label || this.guest?.label === label || this.choir?.label === label || this.pending === label; }
   get grooving() { return this.hands.has('groove'); }
+  get gathering() { return this.gather > 0 && this.gather === this.token; }
   // 지금 나는 소리의 떨림 그대로(오실로스코프가 그린다). 소리가 없으면 null.
   scope() {
     const node = this.engine.scope;
@@ -206,7 +236,7 @@ export class StageSound {
   }
   // 뚝 소리가 나지 않게 짧게 줄이며 멈춘다. 준비하던 소리도 없던 일로 한다.
   stop() {
-    if (!this.playing && !this.pending) return;
+    if (!this.playing && !this.pending) { this.token++; this.band.stop(); return; }      // 뒤에서 만들던 것(음악 파일)과 남은 여운도 멈춘다
     this.token++; clearTimeout(this.timer); clearTimeout(this.nudging); this.quit();
     this.hands.clear(); this.wanted = this.held = this.tail = this.sent = false;
     this.pending = ''; this.ref = null; this.offAt = Math.min(this.offAt, performance.now());
@@ -269,6 +299,13 @@ export class StageSound {
       return {
         id: this.stroke, src: 'ref', label, veil, hold, t, gate: t < hold, level: t < hold ? level * .8 : 0, loud: level, groove: true,
         pitch: q ? q.pitch_offset * 96 - 48 : 0, cutoff: q ? denormalize('filter_frequency', q.filter_frequency) : patch.filter_frequency, ...mixOf(patch)
+      };
+    }
+    if (this.choir) {
+      const { label, hold, from, finite, patch } = this.choir, at = this.band.look();
+      if (at) return {
+        id: this.stroke, src: 'ref', label, veil: false, hold, t: finite ? at.time - from * CYCLE : at.t, gate: true, level: Math.min(1, Math.hypot(...Object.values(at.levels)) * .8), loud: 1, groove: true,
+        pitch: 0, cutoff: patch.filter_frequency, ...mixOf(patch), band: at
       };
     }
     const p = this.patch, q = this.tele, on = this.held && this.sent || this.tail, fresh = on && q && this.teleAt >= this.onAt;

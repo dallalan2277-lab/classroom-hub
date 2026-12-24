@@ -44,11 +44,11 @@ export const presets = [
     '변조 엔벨로프가 음높이를 아주 빨리 떨어뜨려요. 필터가 높은 떨림을 줄여 북처럼 둥글게 들려요.',
     '음높이 엔벨로프 폭을 조금 줄여 첫 소리가 어떻게 달라지는지 들어 보세요.', K.drop,
     { pulse: 1, saw: 0, pitch: -17, a: 0, d: 330, s: 0, r: 80, cut: 760, drop: 25, ma: 0, md: 95, ms: 0, level: .91 }),
-  sound('wah-bass', '와우 베이스', '필터',
+  sound('wah-bass', '와우 베이스', '필터 + 엔벨로프',
     '건반을 누를 때마다 변조 엔벨로프가 필터를 잠깐 열었다 닫아요. 공명이 커서 ‘와우’ 하고 들려요.',
     '공명을 내려 ‘와우’ 소리가 어떻게 달라지는지 들어 보세요.', K.res,
     { pitch: -12, a: 5, d: 415, s: .78, r: 84, cut: 350, res: .62, open: .36, ma: 95, md: 405, ms: 0, level: .99 }),
-  sound('noise-hat', '하이햇', '발진기',
+  sound('noise-hat', '하이햇', '발진기 + 엔벨로프',
     '발진기의 잡음이 아주 짧게 울려요. 음량 엔벨로프가 소리를 바로 줄여서 심벌즈를 닮은 ‘칫’ 소리가 나요.',
     '디케이를 길게 해서 잡음이 남는 시간을 바꿔 보세요.', K.d,
     { noise: 1, saw: 0, a: 0, d: 92, s: 0, r: 50, cut: 11250, level: .641 }),
@@ -56,7 +56,7 @@ export const presets = [
     '필터의 공명이 잡음 속 한 부분을 키워요. LFO가 차단 주파수를 천천히 흔들어 바람 소리가 움직여요.',
     '필터 LFO 폭을 0%로 내려 멈춘 바람과 비교해 보세요.', K.wah,
     { noise: 1, saw: 0, a: 790, r: 2150, cut: 1040, res: .66, wah: .16, rate: .32, level: .98 }),
-  sound('rotor', '헬리콥터', 'LFO',
+  sound('rotor', '헬리콥터', '발진기 + LFO',
     '발진기의 잡음이 이어져요. LFO가 음량을 빠르게 흔들어 날개가 도는 것처럼 들려요.',
     'LFO 빠르기를 낮춰 날개가 느리게 도는 소리를 들어 보세요.', K.rate,
     { noise: 1, saw: 0, cut: 2620, a: 15, r: 90, level: .95, trem: .46, rate: 10.8 }),
@@ -64,7 +64,7 @@ export const presets = [
     '변조 엔벨로프가 낮게 시작한 음을 빠르게 끌어올려요. 음량도 금방 줄어들어 물방울처럼 들려요.',
     '음높이 엔벨로프 폭을 0반음 가까이 올려 소리를 비교해 보세요.', K.drop,
     { pulse: 1, saw: 0, a: 0, d: 164, s: 0, r: 83, cut: 1570, drop: -14, ma: 0, md: 92, ms: 0, level: .8 }),
-  sound('wobble-bass', '워블 베이스', 'LFO',
+  sound('wobble-bass', '워블 베이스', '필터 + LFO',
     'LFO가 필터를 열었다 닫아요. 저음이 밝아졌다 어두워지기를 되풀이해요.',
     'LFO 모양을 사각파로 바꿔 저음이 어떻게 흔들리는지 들어 보세요.', K.shape,
     { pulse: .69, saw: .82, pitch: -12, fine: 7, cut: 530, res: .43, wah: .21, rate: 4.65, level: .77 }),
@@ -77,6 +77,10 @@ export const presets = [
     '사각파 위쪽 비율을 가운데(50%)로 옮겨 음색을 비교해 보세요.', K.width,
     { pulse: 1, saw: 0, width: .48, cut: 7800, a: 0, r: 46, level: .28 })
 ];
+
+// 가장 크게 일한 부분(part) 말고도 함께 일한 부분. 자유 연주의 짐작 활동(guess.js)이 쓴다.
+const also = { 'string-pluck': ['필터'], 'electronic-kick': ['필터'], 'rising-wind': ['발진기', 'LFO'] };
+for (const one of presets) one.also = also[one.id] ?? [];
 
 const keptIdeas = {
   'my-F2': ['필터', '필터의 차단 주파수를 내려 높은 떨림을 줄인 소리예요. 음높이는 처음과 같아요.',

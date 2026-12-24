@@ -7,7 +7,7 @@ export const initial = () => ({
   base: firstSound.id, baseline: { ...firstSound.params }, values: { ...firstSound.params },
   xy: padPosition(firstSound.params), unmapped: [], changed: false, custom: null, showCustom: false,
   pattern: patterns[0].id, patternTouched: false, soundTouched: false,
-  view: 'basic', guideStep: 0, guideClosed: false
+  view: 'basic', guideStep: 0, guideClosed: false, guess: false
 });
 
 const cleanUnmapped = list => Array.isArray(list)
@@ -47,6 +47,7 @@ export function restore() {
   state.view = saved.view === 'all' ? 'all' : 'basic';
   state.guideStep = Number.isInteger(saved.guideStep) ? clamp(saved.guideStep, 0, 3) : 0;
   state.guideClosed = saved.guideClosed === true;
+  state.guess = saved.guess === true;
 
   const base = saved.base ?? original?.base;
   const defaults = soundDefaults(base);

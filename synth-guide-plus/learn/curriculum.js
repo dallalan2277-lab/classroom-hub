@@ -1,4 +1,4 @@
-// 소리 실험실 1차시의 내용: 단계, 문항, 들려줄 소리와 가락, 판정에 붙이는 말.
+// 소리 실험실의 내용: 단계, 문항, 들려줄 소리와 가락, 판정에 붙이는 말. 2차시의 음악 만들기에 쓰는 소리와 연주 모양은 piece.js에 있다.
 // 화면마다의 제목과 안내, 해 본 다음에 나오는 설명은 learn/stage/steps/의 단계 파일에 있다.
 //
 // 글을 고칠 때 지킬 것
@@ -209,6 +209,13 @@ export const QUESTIONS = deepFreeze({
     }
   },
   L2: { label: 'LFO가 흔든 곳 1', ...placeQuestion }, L3: { label: 'LFO가 흔든 곳 2', ...placeQuestion }, L4: { label: 'LFO가 흔든 곳 3', ...placeQuestion },
+  Q5: {
+    label: '박이 흐릿해진 까닭', answer: 'release',
+    options: [{ value: 'pitch', label: '음이 너무 높아서' }, { value: 'release', label: '앞 소리가 오래 남아서' }, { value: 'fast', label: '음악이 더 빨라서' }],
+    right: '맞아요. 릴리스가 길어서 앞 소리가 다음 소리와 겹쳐요. 박을 알려 주는 소리는 금방 사라지면 더 또렷해요.',
+    reveal: '앞 소리가 오래 남아서예요. 릴리스를 줄이면 금방 사라져서 박이 또렷해져요.',
+    wrong: { pitch: '두 음악에서 음높이가 달라진 곳은 없어요. 소리가 끝나는 모양을 견주어 보세요.', fast: '두 음악의 빠르기는 똑같아요. 소리가 끝나는 모양을 견주어 보세요.' }
+  },
   M1a: { label: '전자 드럼에서 달라진 두 곳', answer: 'osc+env' },
   M2a: { label: '워블 베이스에서 달라진 두 곳', answer: 'filter+lfo' },
   M3a: { label: '헬리콥터에서 달라진 두 곳', answer: 'osc+lfo' },
@@ -244,7 +251,7 @@ export const QUESTIONS = deepFreeze({
 export const waveText = deepFreeze({ right: waveRight, reveal: waveReveal });
 export const placeText = deepFreeze({ right: Object.fromEntries(Object.entries(placeSaid).map(([key, text]) => [key, '맞아요. ' + text])), reveal: placeSaid });
 
-// 점수에 넣는 16문항. make는 손잡이로 만든 소리를 컴퓨터가 살펴보는 것, 나머지는 고르기 문항.
+// 점수에 넣는 18문항(모두 1차시). make는 손잡이로 만든 소리를 컴퓨터가 살펴보는 것, 나머지는 고르기 문항.
 export const CHECKS = deepFreeze([
   { id: 'W1', step: 'a02', group: 'hear' }, { id: 'W2', step: 'a02', group: 'hear' }, { id: 'W3', step: 'a02', group: 'hear' },
   { id: 'F1', step: 'a03', group: 'hear' },
@@ -252,8 +259,8 @@ export const CHECKS = deepFreeze([
   { id: 'E1', step: 'a04', group: 'make', make: true, label: '피어나 오래 남는 소리' },
   { id: 'L1', step: 'a05', group: 'make', make: true, label: '사이렌 소리' },
   { id: 'L2', step: 'a05', group: 'hear' }, { id: 'L3', step: 'a05', group: 'hear' }, { id: 'L4', step: 'a05', group: 'hear' },
-  { id: 'M1', step: 'a06', group: 'make', make: true, label: '전자 드럼 소리' },
-  { id: 'M2', step: 'a06', group: 'make', make: true, label: '워블 베이스' },
+  { id: 'M1a', step: 'a06', group: 'hear' }, { id: 'M1', step: 'a06', group: 'make', make: true, label: '전자 드럼 소리' },
+  { id: 'M2a', step: 'a06', group: 'hear' }, { id: 'M2', step: 'a06', group: 'make', make: true, label: '워블 베이스' },
   { id: 'P1', step: 'a07', group: 'explain' }, { id: 'T1', step: 'a07', group: 'explain' }, { id: 'T2', step: 'a07', group: 'explain' }, { id: 'T3', step: 'a07', group: 'explain' }
 ]);
 export const STAR = deepFreeze({ id: 'M3', step: 'a06', make: true, label: '헬리콥터(도전)' });
@@ -314,11 +321,12 @@ export function feedbackFor(id, result, again = true) {
 
 // ------------------------------------------------------------------ 단계
 
-// hold = '확인하기'가 살펴보는 길이(초). minutes와 teacher는 교사 화면에만 나온다. 수업 앞의 준비(READY분)에 minutes를 차례로 더하면 그 단계가 끝나는 때다.
+// lesson = 몇 차시, no = 그 차시 안의 번호. hold = '확인하기'가 살펴보는 길이(초).
+// minutes와 teacher는 교사 화면에만 나온다. 수업 앞의 준비(READY분)에 그 차시의 minutes를 차례로 더하면 그 단계가 끝나는 때다.
 export const READY = 4;
 export const STEPS = deepFreeze([
   {
-    id: 'a01', no: 1, title: '신디사이저를 만나요', shortTitle: '만나기', cell: 0, minutes: 4.5, start: tone({}), hold: 2,
+    id: 'a01', lesson: 1, no: 1, title: '신디사이저를 만나요', shortTitle: '만나기', cell: 0, minutes: 4.5, start: tone({}), hold: 2,
     goal: '신디사이저는 음색을 직접 만들고 바꾸는 악기이고, 네 부분이 그 일을 나눠 맡는다.',
     teacher: {
       ready: '이어폰을 하나씩 준비해요. 없으면 태블릿 한 대를 둘이 함께 쓰고 음량을 절반 아래로 맞춰요. 2단계와 5단계의 넷째 화면은 학생마다 소리 순서가 달라서 칠판 소리로 대신할 수 없어요.',
@@ -331,7 +339,7 @@ export const STEPS = deepFreeze([
     }
   },
   {
-    id: 'a02', no: 2, title: '떨림과 파형', shortTitle: '발진기', cell: 1, minutes: 5.5, start: tone({}), hold: 2,
+    id: 'a02', lesson: 1, no: 2, title: '떨림과 파형', shortTitle: '발진기', cell: 1, minutes: 5.5, start: tone({}), hold: 2,
     goal: '떨림 횟수는 높이, 떨림 폭은 크기, 떨림 모양(파형)은 음색을 바꾼다.',
     teacher: {
       ask: '떨림이 1초에 두 배로 많아지면 소리는 어떻게 될까요?', expect: '“더 높아져요.” “커져요.”(크기와 헷갈리는 학생이 많아요.)',
@@ -340,7 +348,7 @@ export const STEPS = deepFreeze([
     }
   },
   {
-    id: 'a03', no: 3, title: '높은 떨림을 줄이는 필터', shortTitle: '필터', cell: 2, minutes: 4.5, start: tone({}), hold: 2,
+    id: 'a03', lesson: 1, no: 3, title: '높은 떨림을 줄이는 필터', shortTitle: '필터', cell: 2, minutes: 4.5, start: tone({}), hold: 2,
     goal: '필터는 높은 떨림을 줄여 음색을 어둡게 한다. 음높이는 그대로다.',
     teacher: {
       ask: '필터를 닫는 것과 음량을 줄이는 것은 무엇이 다를까요?', expect: '“둘 다 작아져요.” “필터는 먹먹해져요.”',
@@ -350,7 +358,7 @@ export const STEPS = deepFreeze([
     }
   },
   {
-    id: 'a04', no: 4, title: '크기의 변화를 그리는 엔벨로프', shortTitle: '엔벨로프', cell: 3, minutes: 4.5, start: tone({}), hold: 2,
+    id: 'a04', lesson: 1, no: 4, title: '크기의 변화를 그리는 엔벨로프', shortTitle: '엔벨로프', cell: 3, minutes: 4.5, start: tone({}), hold: 2,
     goal: '엔벨로프는 건반을 누를 때마다 크기가 변해 가는 모양을 정한다.',
     teacher: {
       ask: '피아노와 오르간 건반을 계속 누르고 있으면 소리가 각각 어떻게 될까요?', expect: '“피아노는 사라지고 오르간은 계속 나요.”',
@@ -359,7 +367,7 @@ export const STEPS = deepFreeze([
     }
   },
   {
-    id: 'a05', no: 5, title: '되풀이해 흔드는 LFO', shortTitle: 'LFO', cell: 4, minutes: 4.5, start: tone({ cut: 3000 }), hold: 4,
+    id: 'a05', lesson: 1, no: 5, title: '되풀이해 흔드는 LFO', shortTitle: 'LFO', cell: 4, minutes: 4.5, start: tone({ cut: 3000 }), hold: 4,
     goal: 'LFO는 아주 느린 떨림으로 다른 값을 흔든다. 어디에 잇느냐에 따라 다른 소리가 된다.',
     teacher: {
       ask: 'LFO가 직접 소리를 낼까요?', expect: '“네, 사이렌 소리를 내요.”(LFO가 소리를 낸다고 생각하기 쉬워요.)',
@@ -369,27 +377,73 @@ export const STEPS = deepFreeze([
     }
   },
   {
-    id: 'a06', no: 6, title: '음악 속 소리 탐정', shortTitle: '소리 탐정', cell: 0, minutes: 5, start: tone({}), hold: 2,
+    id: 'a06', lesson: 1, no: 6, title: '음악 속 소리 탐정', shortTitle: '소리 탐정', cell: 0, minutes: 5, start: tone({}), hold: 2,
     goal: '두 소리를 견주어 달라진 부분을 찾고, 그 부분의 손잡이로 목표 소리를 만든다.',
     teacher: {
       ask: '손잡이를 만지기 전에 말해 볼까요? 무엇이 달라졌나요?', expect: '“높이가 없어졌어요.” “짧아졌어요.”',
       answer: '높이가 없어진 것은 발진기의 파형이 잡음으로 바뀌어서예요. 짧아진 것은 엔벨로프가 바뀌어서예요.', follow: '높이가 없어지게 하는 것은 네 부분 가운데 어디일까요?',
-      film: '시간이 남으면 첫째 화면의 1975년 전자 드럼(46초), 둘째 화면의 춤 음악 베이스(36초)를 봐요.', fast: '헬리콥터 도전을 해요. 점수에는 들어가지 않아요.',
-      late: '둘째 화면을 칠판에서 다 같이 풀거나 건너뛰어요.'
+      film: '시간이 남으면 첫째 화면의 1975년 전자 드럼(46초), 둘째 화면의 춤 음악 베이스(36초)를 봐요.', fast: '헬리콥터 도전을 해요. 점수에는 들어가지 않아요.', score: '달라진 두 곳 찾기(고르기 2문항)와 목표 소리 만들기(2문항)가 점수에 들어가요.',
+      late: '둘째 화면을 칠판에서 다 같이 풀거나 건너뛰어요. 학생 기록에는 그 두 문항이 ‘안 한 문항’으로 남아요.'
     }
   },
   {
-    id: 'a07', no: 7, title: '들은 것을 말로 설명하기', shortTitle: '정리', cell: 0, minutes: 4.5, start: tone({}), hold: 2,
+    id: 'a07', lesson: 1, no: 7, title: '들은 것을 말로 설명하기', shortTitle: '정리', cell: 0, minutes: 4.5, start: tone({}), hold: 2,
     goal: '처음 듣는 소리를 네 부분의 말로 설명한다.',
     teacher: {
       ask: '오늘 들은 소리 하나를 골라 어떻게 만들었는지 짝에게 설명해 볼까요?', expect: '“잡음을 짧게 해서 드럼 소리를 만들었어요.”',
       answer: '정해진 답은 없어요. 어느 부분이 무엇을 어떻게 바꿨는지가 들어 있으면 잘한 설명이에요.', follow: '그 소리를 어떤 음악에서 들어 봤나요?',
       score: '점수에는 두 번째에 맞힌 것도 들어가요. 이해했는지는 「처음 답에 맞힌 문항」과 「오늘의 한 문장」으로 봐요.',
-      film: '모두 보낸 뒤 시간이 남으면 마지막 화면의 밴드 연주(52초)를 다 같이 보며 어느 부분을 움직이는지 말해 봐요.', fast: '자유 연주에서 「이렇게 놀아 보세요」를 차례로 해요. 이어폰이 없으면 모두 보낸 다음에 시작해요.',
+      film: '모두 보낸 뒤 시간이 남으면 마지막 화면의 밴드 연주(52초)를 다 같이 보며 어느 부분을 움직이는지 말해 봐요.', fast: '자유 연주에서 「이렇게 놀아 보세요」를 차례로 해요. 소리 고르기 아래의 「짐작하고 설명 보기」를 켜면 어느 부분이 한 일인지 맞혀 볼 수 있어요. 이어폰이 없으면 모두 보낸 다음에 시작해요.',
       late: '문항만 풀고 문장은 말로 해요. 종이 치면 어느 단계에서든 왼쪽 위 ☰의 「지금까지 한 것 보내기」를 누르고, 「선생님께 보냈어요」가 떴는지 짝끼리 확인해요.'
+    }
+  },
+
+  // ---------------------------------------------------------------- 2차시: 내 소리로 음악 만들기(점수 없음)
+  {
+    id: 'a08', lesson: 2, no: 1, title: '음악 속에서 맡은 일', shortTitle: '맡은 일', cell: 0, minutes: 6, start: tone({}), hold: 2,
+    goal: '음악 속의 소리는 저마다 다른 일을 맡고, 맡은 일에 따라 어울리는 소리의 성질이 다르다.',
+    teacher: {
+      ready: '주소를 열면 1차시 화면이 먼저 나와요. 모두 왼쪽 위 ☰을 누르고 「2차시 · 내 소리로 음악 만들기」 아래의 1번을 골라 시작해요. 이어폰을 하나씩 준비해요. 없으면 태블릿 한 대로 둘이 함께 만들고 음량을 절반 아래로 맞춰요. 낮은 소리는 태블릿 스피커로 잘 안 들리니, 1단계 둘째 화면은 칠판 소리로 다 같이 하나씩 꺼 봐요. 1차시에 만든 소리는 그 학생이 쓴 태블릿에 남아 있어요. 그 사이 다른 학생이 썼거나 태블릿이 바뀌었으면 준비된 소리로 시작하면 돼요. 끝까지 하는 데 아무 지장이 없어요.',
+      flow: '로그인에 4분, 네 단계에 35분, 남는 6분은 짝의 음악을 듣고 이야기하는 데 써요. 이 차시에는 점수가 없어요. 1단계와 3단계가 끝날 때 다 같이 멈추고 그 단계의 「물을 말」을 물어요. 음악은 끌 때까지 되풀이되니, 멈출 때는 켜져 있는 듣기 단추를 한 번 더 눌러 끄게 해요.',
+      ask: '이 음악에서 낮은 소리를 끄면 무엇이 달라질까요?', expect: '“허전해요.” “가벼워져요.”',
+      answer: '아래에서 받치던 소리가 없어져서 가볍고 허전하게 들려요. 가락은 그대로인데 음악의 느낌이 달라져요.', follow: '네 소리 가운데 하나만 남긴다면 무엇을 남길까요?',
+      film: '첫 화면의 뮤직비디오(1분 4초)는 칠판에 틀어 다 같이 봐요. 무리마다 맡은 소리가 달라요. 처음 17초 동안에는 필터가 천천히 열리는 소리가 나와서, 1차시에 배운 것을 물어보기 좋아요.',
+      late: '영상을 건너뛰고 둘째 화면부터 해요.'
+    }
+  },
+  {
+    id: 'a09', lesson: 2, no: 2, title: '소리에 일 맡기기', shortTitle: '소리 고르기', cell: 0, minutes: 11, start: tone({}), hold: 2,
+    goal: '맡은 일에 맞게 소리를 고르고, 필터와 엔벨로프를 움직여 다듬는다.',
+    teacher: {
+      ask: '이 소리에 리듬을 맡긴 까닭이 무엇인가요?', expect: '“짧아서요.” “시원해서요.”',
+      answer: '정해진 답은 없어요. 바로 시작하고 짧게 끝나는 소리는 박이 또렷하고, 천천히 커지는 소리는 뒤에서 채우기 좋아요. 맡은 일과 소리의 성질을 이어서 말하면 잘한 거예요.',
+      follow: '어택을 길게 하면 이 소리는 어떤 일에 더 어울릴까요?',
+      fast: '같은 소리를 다른 일에도 맡겨 보고, 무엇이 달라지는지 말해 봐요.', late: '리듬과 가락만 고르고 넘어가요. 고르지 않은 자리에는 준비된 소리가 들어가요. 하지 않을 화면에서는 오른쪽 위 →와 「넘어가기」를 눌러요.'
+    }
+  },
+  {
+    id: 'a10', lesson: 2, no: 3, title: '가락 짓고 짜 보기', shortTitle: '가락과 짜임', cell: 0, minutes: 11, start: tone({}), hold: 2,
+    goal: '되풀이와 변화로 가락을 짓고, 소리가 들어오고 빠지는 자리를 정한다.',
+    teacher: {
+      ask: '모든 소리가 처음부터 끝까지 함께 나오면 어떤 느낌이 들까요?', expect: '“신나요.” “계속 똑같아요.”',
+      answer: '처음부터 다 나오면 달라지는 곳이 없어서 금방 익숙해져요. 하나씩 들어오거나 잠깐 빠지면 달라지는 곳이 생겨요.', follow: '가장 신나는 곳 바로 앞에서는 무엇을 빼면 좋을까요?',
+      fast: '셋째 화면에서 배경만 남는 토막을 하나 만들고, 그 앞뒤가 어떻게 달라지는지 들어 봐요.', late: '첫 화면에서 「보기 가락 넣기」를 누르고 한두 음만 바꿔요. 둘째 화면은 오른쪽 위 →와 「넘어가기」를 눌러 건너뛰어도 돼요.'
+    }
+  },
+  {
+    id: 'a11', lesson: 2, no: 4, title: '들려주고 설명하기', shortTitle: '들려주기', cell: 0, minutes: 7, start: tone({}), hold: 2,
+    goal: '내 음악을 끝까지 듣고 고치며, 소리에 그 일을 맡긴 까닭을 말한다.',
+    teacher: {
+      ask: '짝의 음악에서 어떤 소리가 어떤 일을 맡았나요?', expect: '“사이렌 소리가 뒤에서 나와요.”',
+      answer: '짝에게 맞는지 물어봐요. 들은 것과 맡긴 일이 같으면 소리가 그 일을 잘하고 있는 거예요.', follow: '손잡이 하나만 바꾼다면 무엇을 바꾸고 싶나요?',
+      score: '점수는 없어요. 허브에는 층마다 고른 소리, 바꾼 손잡이 값, 가락, 짜임, 까닭 한 문장이 글로 와요. 소리는 오지 않으니, 들어 보고 싶으면 학생이 저장한 WAV 파일을 받아요.',
+      fast: '음악을 파일로 저장해 둬요. 그다음 「짜임 고치기」에서 한 토막만 바꿔 다시 들어 보고, 무엇이 달라졌는지 짝에게 말해 봐요.', late: '제목은 비워 두고 까닭 한 문장만 써요. 종이 치면 왼쪽 위 ☰의 「2차시까지 한 것 보내기」를 누르고, 「선생님께 보냈어요」가 떴는지 짝끼리 확인해요.'
     }
   }
 ]);
+// 보내는 글과 상태에 쓰는 단계 이름. 1차시는 '3단계', 2차시는 '2차시 3단계'
+export const LESSONS = { 1: '소리가 만들어지는 원리', 2: '내 소리로 음악 만들기' };
+export const stepName = step => (step.lesson > 1 ? `${step.lesson}차시 ` : '') + step.no + '단계';
 export const getStep = id => STEPS.find(step => step.id === String(id ?? '').toLowerCase()) ?? null;
 
 // ------------------------------------------------------------------ 영상(유튜브). 단계 파일이 이름으로 꺼내 쓴다.
@@ -438,6 +492,10 @@ export const FILMS = deepFreeze({
   band: {
     id: 'XOPa_CeQ5yo', from: 118, to: 170, ask: '밴드의 신디사이저 연주 보기', title: '이디오테잎 〈0805〉', who: '온스테이지, 2011년', note: '한국 밴드의 실제 연주',
     says: '신디사이저를 드럼, 기타와 함께 연주해요. 손잡이를 돌리는 손을 보세요. 뒤쪽에서 소리가 점점 밝아지며 치솟아요. 네 부분 가운데 무엇을 움직이면 그렇게 될까요?'
+  },
+  world: {
+    id: 'K0HSD_i2DvA', from: 8, to: 72, ask: '뮤직비디오 보기', title: '무리마다 한 가지 소리에 맞춰 춤추는 뮤직비디오', who: '다프트 펑크 〈Around the World〉, 1997년', note: '감독 미셸 공드리',
+    says: '로봇, 해골, 하얀 붕대를 감은 사람들, 머리가 아주 작은 사람들, 수영 모자를 쓴 사람들이 나와요. 한 무리를 골라, 그 무리가 움직일 때 어떤 소리가 나는지 들어 보세요.'
   }
 });
 

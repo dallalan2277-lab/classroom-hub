@@ -90,9 +90,10 @@ export default kit => {
   }, {
     wide: true, layout: 'ask', color: 'blue', title: '오늘 만든 소리를 한 문장으로 설명해 보세요', guide: '소리와 부분을 고르고, 무엇을 어떻게 했는지 직접 써 보세요. 점수에는 들어가지 않아요.', board: form, song: FILMS.band, songOn: () => sent() === 'done',
     deck: () => [words('', ' ')], group: '만든 소리로 자유 연주하기',
-    lcd: () => view().sending?.text ?? view().tally.groups.map(g => `${g.name} ${g.right}/${g.total}`).join(' · '), sub: () => view().tally.open > 0,
+    lcd: () => view().sending?.text ?? view().tally.groups.map(g => `${{ hear: '구별', make: '만들기', explain: '까닭' }[g.id]}\u00a0${g.right}/${g.total}`).join(' · '), sub: () => view().tally.open > 0,
     keys: () => made().length ? made().map(c => ({ label: c.label.replace('(도전)', ''), icon: 'beat', tap: () => kit.port.play(c.id) })) : [{ label: '자유 연주로 가기', icon: 'beat', tap: () => kit.port.play('') }],
-    intro: () => { const s = kit.smallest(); if (s) s.textContent = `아직 안 한 문항이 ${view().tally.open}개 있어요. 지금까지 한 것만 보내도 돼요.`; },
+    intro: () => { const s = kit.smallest(); if (s) s.textContent = `아직 안 한 문항 ${view().tally.open}개. 지금 보내도 돼요.`; },
+    way: { icon: 'next', label: '2차시 ‘내 소리로 음악 만들기’로 가기', on: () => sent() === 'done' || !!view().save.submitted, run: () => kit.port.go('a08') },
     todo: () => sent() === 'busy' ? '보내고 있어요' : '', next: () => sent() === 'done' ? { label: '자유 연주로', run: kit.finish } : { label: sent() === 'fail' ? '다시 보내기' : '선생님께 보내기', run: send },
     light: (v, snd) => ({ back: L.back('blue', snd, .6) })
   }];

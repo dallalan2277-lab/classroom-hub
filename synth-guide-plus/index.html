@@ -73,9 +73,24 @@
               <select id="presets" aria-label="소리 고르기"></select>
               <button type="button" id="preset-reset">처음 소리로</button>
             </div>
-            <div class="sound-detail">
+            <label class="guess-switch"><input id="guess-switch" type="checkbox"><span>짐작하고 설명 보기</span></label>
+            <fieldset id="sound-guess" class="sound-guess" hidden>
+              <legend>소리를 먼저 들어 보세요. 어느 부분이 가장 크게 일했을까요?</legend>
+              <button type="button" id="guess-listen">소리 듣기</button>
+              <div class="guess-parts">
+                <button type="button" data-part="발진기">발진기</button>
+                <button type="button" data-part="필터">필터</button>
+                <button type="button" data-part="엔벨로프">엔벨로프</button>
+                <button type="button" data-part="LFO">LFO</button>
+              </div>
+              <div class="guess-more">
+                <button type="button" id="guess-skip">설명 바로 보기</button>
+              </div>
+            </fieldset>
+            <p id="guess-said" class="guess-said" role="status" hidden></p>
+            <div class="sound-detail" id="sound-detail">
               <div class="sound-detail-head">
-                <h3 id="sound-how-title">이 소리는 이렇게 만들었어요</h3>
+                <h3 id="sound-how-title" tabindex="-1">이 소리는 이렇게 만들었어요</h3>
                 <span id="sound-part"></span>
               </div>
               <p id="sound-how"></p>

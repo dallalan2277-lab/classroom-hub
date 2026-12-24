@@ -6,7 +6,8 @@
 // - 학생을 바꾸면(classroom:switch) clear(): 기다리던 쓰기를 취소하고, 지우고, 다시 열 때까지 쓰지 않는다.
 // - 저장이 막힌 기기에서는 메모리만으로 움직인다.
 
-import { STEPS, CHECKS, STAR, GROUPS, QUESTIONS, feedbackFor } from './curriculum.js';
+import { STEPS, CHECKS, STAR, GROUPS, QUESTIONS, feedbackFor, getStep, stepName } from './curriculum.js';
+import { blankPiece, describe, tidyPiece } from './piece.js';
 
 export const STORAGE_KEY = 'synth_plus_learn_v2';
 const OLD_KEYS = ['synth_plus_learn_v1'];        // 개편 전 기록. 학생을 바꿀 때 함께 지운다.
@@ -29,7 +30,7 @@ const isMap = value => value !== null && typeof value === 'object' && !Array.isA
 
 function blank() {
   return {
-    version: VERSION, at: ORDER[0], started: Date.now(),
+    version: VERSION, at: ORDER[0], started: Date.now(), started2: null,   // 차시마다 시작한 때
     done: {}, skipped: {},          // 끝까지 한 단계, 다 하지 않고 넘어간 단계
     checks: {},                     // 점수에 넣는 문항 { ok, tries, first, last }
     picks: {},                      // 점수에 넣지 않는 물음(같은 모양)
@@ -37,7 +38,8 @@ function blank() {
     order: {},                      // 가린 소리의 순서 번호
     reached: {},                    // 단계마다 가장 멀리 간 장면(0부터). 새로 고쳐도 하던 곳에서 이어 간다
     hints: {}, sentence: { sound: '', part: '', how: '' },
-    submitted: null, importBackup: null
+    piece: blankPiece(),            // 2차시에 만든 음악
+    submitted: null, submitted2: null, importBackup: null
   };
 }
 
@@ -54,13 +56,17 @@ function tidy(raw) {
     if (Number.isInteger(raw.reached?.[id]) && raw.reached[id] > 0) save.reached[id] = raw.reached[id];
   }
   for (const box of ['checks', 'picks']) if (isMap(raw[box])) for (const [id, entry] of Object.entries(raw[box])) {
-    if (!isMap(entry) || !(box === 'checks' ? CHECK.has(id) : QUESTIONS[id])) continue;
-    save[box][id] = { ok: entry.ok === true, tries: Math.max(1, Math.floor(entry.tries) || 1), first: String(entry.first ?? ''), last: String(entry.last ?? '') };
+    if (!isMap(entry) || !(CHECK.has(id) || box === 'picks' && QUESTIONS[id])) continue;
+    // 점수에 없다가 나중에 들어간 문항(M1a·M2a)은 예전 기록의 답을 점수 칸으로 옮긴다.
+    const to = CHECK.has(id) ? 'checks' : 'picks';
+    if (box === 'picks' && save[to][id]) continue;
+    save[to][id] = { ok: entry.ok === true, tries: Math.max(1, Math.floor(entry.tries) || 1), first: String(entry.first ?? ''), last: String(entry.last ?? '') };
   }
   if (isMap(raw.kept)) for (const [id, values] of Object.entries(raw.kept)) if (CHECK.has(id) && isMap(values)) save.kept[id] = values;
   for (const name of ['wave', 'place']) if (Number.isInteger(raw.order?.[name])) save.order[name] = raw.order[name];
   for (const key of ['sound', 'part', 'how']) if (typeof raw.sentence?.[key] === 'string') save.sentence[key] = raw.sentence[key].slice(0, SENTENCE_MAX);
-  if (Number.isFinite(raw.submitted)) save.submitted = raw.submitted;
+  save.piece = tidyPiece(raw.piece);
+  for (const key of ['started2', 'submitted', 'submitted2']) if (Number.isFinite(raw[key])) save[key] = raw[key];
   if (isMap(raw.importBackup)) save.importBackup = raw.importBackup;
   return save;
 }
@@ -99,19 +105,25 @@ export function clear() {
 
 // ------------------------------------------------------------------ 진도
 const passed = (save, id) => save.done[id] === true || save.skipped[id] === true;
-export function furthest(save) {
+export const lessonOf = id => getStep(id)?.lesson ?? 1;
+const orderOf = lesson => STEPS.filter(step => step.lesson === lesson).map(step => step.id);
+// 한 차시 안에서 지금 할 수 있는 가장 먼 단계. 차시마다 첫 단계는 언제나 열려 있다(1차시를 못 한 학생도 2차시를 반과 함께 시작할 수 있게).
+export function furthest(save, lesson = lessonOf(save.at)) {
+  const order = orderOf(lesson);
   let at = 0;
-  while (at < ORDER.length - 1 && passed(save, ORDER[at])) at++;
-  return ORDER[at];
+  while (at < order.length - 1 && passed(save, order[at])) at++;
+  return order[at];
 }
-export const canEnter = (id, save, teacher = false) => ORDER.includes(id) && (teacher || ORDER.indexOf(id) <= ORDER.indexOf(furthest(save)));
+export const canEnter = (id, save, teacher = false) => ORDER.includes(id) && (teacher || ORDER.indexOf(id) <= ORDER.indexOf(furthest(save, lessonOf(id))));
 export function finish(save, id, whole) {
   if (!ORDER.includes(id)) return;
   if (whole) { save.done[id] = true; delete save.skipped[id]; } else if (!save.done[id]) save.skipped[id] = true;
 }
 
-// 한참 뒤 단계로 바로 간다. 사이의 단계는 '덜 했음'으로 적는다.
-export function leap(save, id) { for (const one of ORDER.slice(0, ORDER.indexOf(id))) finish(save, one, false); }
+// 그 차시에서 끝냈거나 넘긴 단계가 있는가
+export const begun = (save, lesson) => orderOf(lesson).some(id => save.done[id] || save.skipped[id] || save.reached[id]);
+// 한참 뒤 단계로 바로 간다. 그 차시의 사이 단계는 '덜 했음'으로 적는다.
+export function leap(save, id) { const order = orderOf(lessonOf(id)); for (const one of order.slice(0, order.indexOf(id))) finish(save, one, false); }
 export function reach(save, id, scene) { if (scene > (save.reached[id] ?? 0)) save.reached[id] = scene; }
 
 // ------------------------------------------------------------------ 답
@@ -163,22 +175,29 @@ function line(save, id) {
 }
 
 // Classroom.submit에 그대로 넘기는 묶음. answers는 { 한국어 칸: 글 }.
-export function payload(save) {
-  const { score, total, wrong, left, groups } = tally(save), answers = {};
-  const pick = CHECKS.filter(check => !check.make), first = pick.filter(check => save.checks[check.id]?.ok && save.checks[check.id].tries === 1);
-  answers['묶음별'] = groups.map(group => `${group.name} ${group.right}/${group.total}`).join(' · ');
-  answers['처음 답에 맞힌 문항'] = `고르기 ${pick.length}문항 가운데 ${first.length}문항`;
-  answers['오늘의 한 문장'] = sentenceText(save) || '-';
-  answers['아직 안 한 문항'] = left.length ? `${left.length}개: ${left.join(', ')}` : '없음';
-  for (const check of CHECKS) answers[nameOf(check.id)] = line(save, check.id);
-  for (const id of ['M1a', 'M2a', 'Q1', 'Q2', 'Q3', 'Q4']) answers['(점수 없음) ' + nameOf(id)] = line(save, id);
-  answers[nameOf(STAR.id)] = line(save, STAR.id);
-  const steps = ids => STEPS.filter(step => ids(step.id)).map(step => step.no + '단계').join(', ') || '없음';
+// lesson = 몇 차시까지 보내는가. 1차시까지 보낼 때는 2차시에 한 것을 넣지 않는다.
+export function payload(save, lesson = 1) {
+  const none = lesson > 1 && !CHECKS.some(check => save.checks[check.id]);        // 이 기기에 1차시 기록이 없다(다른 기기에서 했거나 결석했다)
+  const { score, total, wrong, left, groups } = tally(save), answers = {}, here = lesson > 1 ? ORDER : orderOf(1);
+  const steps = ids => here.filter(ids).map(id => stepName(getStep(id))).join(', ') || '없음';
+  answers['제출 차시'] = `${lesson}차시까지`;
+  answers['차시별 점수'] = (none ? '1차시 이 기기에 기록 없음' : `1차시 ${score}/${total}`) + (lesson > 1 ? ' · 2차시 점수 없음(음악 만들기)' : '');
+  if (lesson > 1) Object.assign(answers, describe(save.piece, save.kept));
+  if (!none) {
+    const pick = CHECKS.filter(check => !check.make), first = pick.filter(check => save.checks[check.id]?.ok && save.checks[check.id].tries === 1);
+    answers['묶음별'] = groups.map(group => `${group.name} ${group.right}/${group.total}`).join(' · ');
+    answers['처음 답에 맞힌 문항'] = `고르기 ${pick.length}문항 가운데 ${first.length}문항`;
+    answers['오늘의 한 문장'] = sentenceText(save) || '-';
+    answers['아직 안 한 문항'] = left.length ? `${left.length}개: ${left.join(', ')}` : '없음';
+    for (const check of CHECKS) answers[nameOf(check.id)] = line(save, check.id);
+  }
+  for (const id of ['Q1', 'Q2', 'Q3', 'Q4', ...lesson > 1 ? ['Q5'] : []]) if (!none || lesson > 1 && save.picks[id]) answers['(점수 없음) ' + nameOf(id)] = line(save, id);
+  if (!none) answers[nameOf(STAR.id)] = line(save, STAR.id);
   answers['끝까지 한 단계'] = steps(id => save.done[id]);
   answers['다 하지 않고 넘어간 단계'] = steps(id => save.skipped[id]);
-  answers['힌트를 본 단계'] = Object.entries(save.hints).map(([id, count]) => `${ORDER.indexOf(id) + 1}단계 ${count}번`).join(', ') || '없음';
-  answers['걸린 시간(분)'] = String(Math.min(999, Math.max(0, Math.round((Date.now() - save.started) / 60000))));
-  return { score, total, wrong, answers };
+  answers['힌트를 본 단계'] = here.filter(id => save.hints[id]).map(id => `${stepName(getStep(id))} ${save.hints[id]}번`).join(', ') || '없음';
+  answers['걸린 시간(분)'] = String(Math.min(999, Math.max(0, Math.round((Date.now() - (lesson > 1 && save.started2 || save.started)) / 60000))));
+  return none ? { score: 0, total: 0, wrong: [], answers } : { score, total, wrong, answers };
 }
 
 if (typeof window !== 'undefined') {

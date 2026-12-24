@@ -219,6 +219,16 @@
   .sound-select select { flex: 1 1 156px; min-width: 0; }
   .sound-select button, .sound-try button, .sound-hidden button { flex: none; }
   .sound-detail { margin-top: 10px; font-size: .84rem; }
+  .sound-detail[hidden], .sound-guess[hidden], .guess-said[hidden] { display: none; }
+  .guess-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-size: .84rem; cursor: pointer; }
+  .guess-switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  .sound-guess { min-width: 0; margin: 4px 0 0; padding: 0; border: 0; font-size: .84rem; }
+  .sound-guess legend { padding: 0; margin-bottom: 8px; font-size: .87rem; font-weight: 700; }
+  #guess-listen { width: 100%; margin-bottom: 8px; }
+  .guess-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .guess-more { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .board .guess-more button { flex: 1 1 auto; background: transparent; }
+  .guess-said { margin: 6px 0 0; font-size: .87rem; font-weight: 700; }
   .sound-detail-head { flex-wrap: wrap; margin-bottom: 3px; }
   .sound-detail h3 { font-size: .87rem; }
   #sound-part { color: var(--muted); font-size: .77rem; font-weight: 750; }

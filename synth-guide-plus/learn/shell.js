@@ -1,6 +1,6 @@
 // 소리 실험실의 바깥 화면: 목차의 단계 목록, 위쪽 화면 바꾸기, 짧은 알림, 불러오는 동안의 안내, 교사 도구 자리.
 
-import { STEPS } from './curriculum.js';
+import { LESSONS, STEPS, getStep } from './curriculum.js';
 
 export function createShell({ teacher, submit, leap }) {
   const host = document.getElementById('learn'), list = document.getElementById('toc-steps'), links = document.querySelectorAll('.mode-switch a, [data-mode-link]');
@@ -15,8 +15,10 @@ export function createShell({ teacher, submit, leap }) {
   sent.className = 'toc-sent'; sent.setAttribute('role', 'status'); list.after(send, sent);
 
   const rows = STEPS.map(step => {
+    if (step.no === 1) { const head = document.createElement('li'); head.className = 'toc-lesson'; head.textContent = `${step.lesson}차시 · ${LESSONS[step.lesson]}`; list.append(head); }
     const row = document.createElement('li'), link = document.createElement('a'), number = document.createElement('span'), name = document.createElement('span'), mark = document.createElement('small');
     number.className = 'toc-no'; number.textContent = step.no; name.textContent = step.title; mark.className = 'toc-mark';
+    if (step.lesson > 1) number.setAttribute('aria-label', `${step.lesson}차시 ${step.no}`);
     link.href = '#/ko/learn/' + step.id; link.append(number, name, mark); row.append(link); list.append(row);
     // 아직 열리지 않은 단계는 목차를 닫고 넘어갈지 묻는다(반이 다 같이 다음 단계로 갈 때 뒤처진 학생이 따라올 수 있게).
     link.addEventListener('click', event => {
@@ -33,8 +35,9 @@ export function createShell({ teacher, submit, leap }) {
     tools,
     // 목차: 지금 단계, 끝낸 단계, 다 하지 않고 넘어간 단계, 아직 열리지 않은 단계
     contents(now, view) {
-      const { open, total } = view.tally;
-      sent.textContent = view.sending?.text ?? (open ? `${total}문항 가운데 ${total - open}문항을 했어요.` : '모든 문항을 했어요.');
+      const { open, total } = view.tally, lesson = getStep(now ?? view.save.at)?.lesson ?? 1;
+      send.textContent = lesson > 1 ? '2차시까지 한 것 보내기' : '지금까지 한 것 보내기';
+      sent.textContent = view.sending?.text ?? (lesson > 1 ? '만들고 있는 음악과 1차시에 한 것을 함께 보내요.' : open ? `${total}문항 가운데 ${total - open}문항을 했어요.` : '모든 문항을 했어요.');
       for (const { step, link, mark } of rows) {
         const open = view.canEnter(step.id);
         if (step.id === now) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current');

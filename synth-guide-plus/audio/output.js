@@ -42,6 +42,7 @@ export class AudioEngine {
     this.voiceMessage = voiceMessage;
     this.masterMessage = masterMessage;
     this.reference = null;      // the reference buffer that is playing, if any
+    this.layers = new Set();    // buffers that sound together (see layer())
     this._cut = null;           // a cutLive() that has not finished yet
     this._cutToken = 0;         // raised by silence() and by every cutLive()
     this._live = false;         // true between enable() and silence()
@@ -133,7 +134,37 @@ export class AudioEngine {
     this.send({ type: 'silence' });
     this.capture({ type: 'mute', value: true });
     this.stopReference(0);
+    this.stopLayers(0);
   }
+
+  // Starts one of several buffers that sound together, at a context time and
+  // from `offset` seconds inside the buffer. It takes the path of the live
+  // voice: dry and room into the limiter. The handle's stop(fade) ends it.
+  layer(buffer, at, offset = 0) {
+    if (!this.graph) return null;
+    const { context, layers } = this, source = context.createBufferSource(), level = context.createGain();
+    source.buffer = buffer;
+    level.gain.value = offset > 0 ? 0 : 1;
+    if (offset > 0) { level.gain.setValueAtTime(0, at); level.gain.linearRampToValueAtTime(1, at + .03); }
+    source.connect(level);
+    for (const path of [this.graph.dry, this.graph.room, this.graph.scope]) level.connect(path);
+    const gone = () => { layers.delete(handle); level.disconnect(); };
+    const handle = {
+      stop(fade = .03) {
+        if (!layers.delete(handle)) return;
+        const now = context.currentTime;
+        if (at > now || fade <= 0) { source.onended = null; try { source.stop(); } catch { /* never started */ } level.disconnect(); return; }
+        const held = level.gain.value;
+        level.gain.cancelScheduledValues(now); level.gain.setValueAtTime(held, now); level.gain.linearRampToValueAtTime(0, now + fade);
+        try { source.stop(now + fade + .005); } catch { level.disconnect(); }
+      }
+    };
+    source.onended = gone;
+    layers.add(handle);
+    source.start(at, offset);
+    return handle;
+  }
+  stopLayers(fade = .02) { for (const one of [...this.layers]) one.stop(fade); }
 
   // Plays a rendered buffer through the path of the live voice: dry and room
   // into the limiter. Returns the context time at which it starts, or null

@@ -3,6 +3,7 @@ import { clamp } from '../audio/parameters.js';
 import { lfoValue } from '../audio/synth-dsp.js';
 import { keptSound, padPosition, patterns, presets, suggestedPattern, xyValue } from './library.js';
 import * as storage from './storage.js';
+import { createGuess } from './guess.js';
 import { closeHelp, controlName, drawGraphs, makeBoard, readableValue } from '../ui/panels.js';
 import { makeGuide } from '../ui/guide.js';
 import { noteLabel, useKeyboard } from '../ui/keyboard.js';
@@ -509,7 +510,7 @@ async function startSequence() {
 
 function recordState(running, seconds = 0) {
   recToggle.setAttribute('aria-pressed',String(running));
-  $('listen-once').disabled = running;
+  $('listen-once').disabled = $('guess-listen').disabled = running;
   $('record-action').textContent = running ? '녹음 끝내기' : '녹음 시작';
   $('record-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0') + ' / 1:00';
 }
@@ -708,6 +709,7 @@ function focusControl(id) {
 }
 function restoreBoard() {
   refreshSoundList();
+  guess.reset();
   state.changed = changedControls().length > 0;
   patternMenu.value = state.pattern;
   showTempo();
@@ -735,6 +737,10 @@ presetMenu.addEventListener('change', () => {
   if (!freeAllowed()) return;
   state.soundTouched = true;
   applyPreset(presetMenu.value);
+  guess.chosen(state.showCustom);
+});
+const guess = createGuess({
+  $, sound: activePreset, isOn: () => state.guess, turn: on => { state.guess = on; save(); }, listen: hearOnce, allowed: freeAllowed
 });
 $('preset-reset').addEventListener('click',() => { if (allow()) applyPreset(state.base,true); });
 patternMenu.addEventListener('change', () => {
@@ -744,12 +750,15 @@ patternMenu.addEventListener('change', () => {
   save();
 });
 // 가락이나 녹음한 소리가 나오는 중이면 그것을 멈추고 들려준다(녹음하는 동안에는 단추를 쉬게 한다).
-$('listen-once').addEventListener('click', () => {
+// 가락이나 녹음이 울리고 있으면 멈추고 한 번 들려준다.
+function hearOnce() {
   if (!freeAllowed()) return;
-  if (sequence || pendingSequence) stopSequence();
   if (listening && !listening.paused) pausePreview();
-  listenOnce();
-});
+  // 멈춘 가락의 음이 가라앉은 다음에 들려준다(그 전에는 아직 울리는 음이 있다고 여겨 듣기가 취소된다).
+  if (sequence || pendingSequence) { stopSequence(); setTimeout(listenOnce, 120); }
+  else listenOnce();
+}
+$('listen-once').addEventListener('click', hearOnce);
 $('sequence-toggle').addEventListener('click',() => {
   if (sequence || pendingSequence) stopSequence();
   else startSequence();

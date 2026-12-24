@@ -18,6 +18,7 @@
 /* ------------------------------------------------------------ 목차의 단계 목록 */
 #contents nav .toc-steps { list-style: none; padding-left: 0; margin-top: 8px; }
 #contents nav .toc-steps li { margin-bottom: 6px; }
+#contents nav .toc-steps .toc-lesson { margin: 16px 0 8px; font-size: .92rem; font-weight: 750; color: var(--ink); } #contents nav .toc-steps .toc-lesson:first-child { margin-top: 0; }
 #contents nav .toc-steps a {
   display: grid; grid-template-columns: 1.4em 1fr auto; align-items: center; gap: 2px 8px; padding: 9px 12px; min-height: 44px;
   border: 1px solid var(--bezel); border-radius: 5px; background: var(--well); color: var(--ink); font-weight: 750; text-decoration: none;

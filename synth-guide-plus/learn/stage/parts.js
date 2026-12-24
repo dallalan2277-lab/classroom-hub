@@ -12,7 +12,7 @@ export const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
 
 export const icon = (d, cls = '') => `<svg class="ls-ic${cls && ' ' + cls}" viewBox="0 0 20 20" aria-hidden="true">${d}</svg>`;
 export const DRAW = {
-  play: '<path d="M6.5 4v12L16 10z"/>', loop: '<path d="M3.5 9A6.6 6.6 0 0 1 15 5.6M16.5 11A6.6 6.6 0 0 1 5 14.4M15.4 2.4v3.4H12M4.6 17.6v-3.4H8"/>',
+  play: '<path d="M6.5 4v12L16 10z"/>', stop: '<path d="M5.5 5.5h9v9h-9z"/>', loop: '<path d="M3.5 9A6.6 6.6 0 0 1 15 5.6M16.5 11A6.6 6.6 0 0 1 5 14.4M15.4 2.4v3.4H12M4.6 17.6v-3.4H8"/>',
   undo: '<path d="M4 7.5h8a4.3 4.3 0 0 1 0 8.6H7.5M4 7.5 7.6 4M4 7.5 7.6 11"/>', check: '<path d="m4 10.6 4 4L16.2 6"/>', cross: '<path d="m5 5 10 10M15 5 5 15"/>',
   ring: '<circle cx="10" cy="10" r="6.4"/>', next: '<path d="M3.5 10h13M11.5 5l5 5-5 5"/>', prev: '<path d="M16.5 10h-13M8.500 5l-5 5 5 5"/>',
   hint: '<path d="M7.3 7.3a2.8 2.8 0 1 1 4.1 2.500c-1 .5-1.4 1.1-1.4 2.2M10 15.2v.3"/>', ear: '<path d="M3 8v4M6.5 5.500v9M10 3v14M13.500 6v8M17 8.500v3"/>',

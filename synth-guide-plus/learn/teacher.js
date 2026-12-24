@@ -1,14 +1,14 @@
 // 교사 도구: 단계 고르기, 칠판 시범(지금 장면의 목표 소리를 손잡이에 맞춰 들려주기), 칠판 모드, 단계마다의 수업 메모.
-import { READY, STEPS } from './curriculum.js';
+import { READY, STEPS, stepName } from './curriculum.js';
 import { button, el } from './stage/parts.js';
 
 const MEMO = [['ready', '준비'], ['flow', '수업 흐름'], ['ask', '물을 말'], ['expect', '나올 답'], ['answer', '맞는 답'], ['follow', '되물을 말'], ['film', '영상'], ['score', '점수'], ['fast', '먼저 끝냈다면'], ['late', '늦었다면']];
 // 이 단계가 끝나는 때(수업 시작부터 잰 분)
-const endsAt = step => Math.round(STEPS.slice(0, STEPS.indexOf(step) + 1).reduce((sum, one) => sum + one.minutes, READY));
+const endsAt = step => Math.round(STEPS.filter(one => one.lesson === step.lesson && one.no <= step.no).reduce((sum, one) => sum + one.minutes, READY));
 
 export function mountTeacher({ host, api }) {
   const pick = el('label', 'lt-pick', '단계 <select></select>'), select = pick.querySelector('select');
-  select.append(...STEPS.map(step => new Option(`${step.no}. ${step.title}`, step.id)));
+  select.append(...STEPS.map(step => new Option(`${stepName(step)}. ${step.title}`, step.id)));
   select.addEventListener('change', () => api.go(select.value));
   const demo = button('lt-btn', '칠판 시범', () => api.demo());
   demo.title = '지금 화면의 목표 소리에 손잡이를 맞추고 들려줘요';
