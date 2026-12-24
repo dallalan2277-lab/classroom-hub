@@ -2,7 +2,7 @@
 import { LOOP, PAD, EIGHTH, CODE, THEME, WAVE } from './sound.js';
 
 // 음높이가 뚜렷한 악기가 낼 수 있는 진동수(Hz)와, 주제를 몇 옥타브 옮겨 부는지. 여기 없는 타악기는 한 주기가 없어서 잰 토막을 그대로 써요.
-const HZ = { piccolo: [500, 2700, 2], flute: [240, 2200, 1], oboe: [220, 1500, 0], clarinet: [135, 1500, 0], bassoon: [55, 520, -1], violin: [185, 1900, 0], viola: [120, 1050, -1], cello: [60, 620, -2], bass: [38, 280, -2], harp: [60, 1900, 0], horn: [80, 720, -1], trumpet: [155, 1150, 0], trombone: [75, 540, -1], tuba: [40, 320, -2], timpani: [60, 260], xylophone: [340, 2700, 1] };
+const HZ = { piccolo: [500, 2700, 2], flute: [240, 2200, 0], oboe: [220, 1500, 0], clarinet: [135, 1500, 0], bassoon: [55, 520, -1], violin: [185, 1900, 0], viola: [120, 1050, -1], cello: [60, 620, -2], bass: [38, 280, -2], harp: [60, 1900, 0], horn: [80, 720, -1], trumpet: [155, 1150, 0], trombone: [75, 540, -1], tuba: [40, 320, -2], timpani: [60, 260], xylophone: [340, 2700, 1] };
 
 const HIGH = new Set(['triangle', 'tambourine', 'cymbals', 'whip', 'castanets']); // 높은 소리가 생명이라 저사양에서도 그대로 풀어요
 export class Sound extends EventTarget {
@@ -23,7 +23,7 @@ export class Sound extends EventTarget {
   }
   get on() { return !!this.ctx && this.ctx.state === 'running'; }
   mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1.15, this.ctx.currentTime, .03); }
-  url(kind, id, n = '') { return `${this.base}a/${kind}${CODE[id]}${n}.m4a?v=4`; } // 소리 파일을 바꾸면 숫자를 올려요(예전에 받아 둔 소리와 섞이지 않게)
+  url(kind, id, n = '') { return `${this.base}a/${kind}${CODE[id]}${n}.m4a?v=5`; } // 소리 파일을 바꾸면 숫자를 올려요(예전에 받아 둔 소리와 섞이지 않게)
   async load(kind, id, n = '') {
     if (!this.ctx) await this.unlock(); const k = kind + id + n; let b = this.buf.get(k); if (b) { this.order = this.order.filter((x) => x !== k); this.order.push(k); return b; }
     b = (async () => { const r = await fetch(this.url(kind, id, n)); if (!r.ok) throw new Error('소리 파일 ' + r.status); const a = await r.arrayBuffer(), D = this.low && kind === 'b' && !HIGH.has(id) ? (this.oc = this.oc || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)) : this.ctx; return await new Promise((ok, no) => { const p = D.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })();

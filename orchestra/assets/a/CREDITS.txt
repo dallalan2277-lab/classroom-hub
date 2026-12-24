@@ -182,6 +182,16 @@ pb63.m4a, rb61.m4a
     원본: https://doi.org/10.14279/depositonce-6729
     이용 조건: CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
 
+tw9.m4a(첼로), tt4.m4a(클라리넷), tc5.m4a(오보에), tf8.m4a(바순)
+    곡과 연주: 퍼셀 〈압델라저〉 론도 주제 / Orchestral Tools의 Berlin Free Orchestra 독주 첼로·클라리넷·오보에·바순을 SINE Player로 연주해 만든 것
+    원본: https://www.orchestraltools.com/berlin-free-orchestra
+    이용 조건: CC0가 아닙니다. 음원의 이용 조건은 https://www.orchestraltools.com/legal/license-agreement 를 따릅니다(음원 회사는 인공지능 학습에 쓰는 것을 허락하지 않습니다)
+
+tn5.m4a(바이올린), tp8.m4a(플루트)
+    곡과 연주: 퍼셀 〈압델라저〉 론도 주제 / 연주 로체스터 대학교 URMP 녹음 자료의 연주자들(이름은 원본에 없음), 35번 바이올린과 37번 플루트 / 빠르기를 약 1.35배 늦추고, 음높이를 맞추고, 울림을 더함(플루트는 같은 연주자가 두 번 분 대목을 이어 붙임)
+    원본: https://doi.org/10.5061/dryad.ng3r749  (Li, Liu, Dinesh, Duan, Sharma, 'University of Rochester Multi-Modal Music Performance Dataset')
+    이용 조건: CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
 그 밖의 악기 소리(t**, b**, p**, i*)
     Versilian Studios의 VSCO 2 Community Edition, VCSL(CC0 1.0), 아이오와대학교 전자음악 스튜디오 악기 녹음(제한 없음),
     freesound의 Noted451(530437), SamuelGremaud(517651), JarredGibb(263882)(CC0 1.0)로 새로 연주해 만든 것입니다.

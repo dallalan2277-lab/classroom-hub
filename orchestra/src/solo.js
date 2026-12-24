@@ -22,7 +22,8 @@ export const NEXT = { flute: {}, oboe: {}, clarinet: { t: '닐센 〈목관 5중
 export const BLIND = Object.keys(NEXT);
 // 차례 화면 맨 아래에 보이는 출처
 export const CREDITS = [
-  ['이어 만든 소리(퍼셀 멜로디, 연습용 합주)', 'Versilian Studios의 VSCO 2 CE·VCSL(CC0), 아이오와대학교 전자음악 스튜디오의 악기 녹음, freesound의 Noted451·SamuelGremaud·JarredGibb(CC0)'],
+  ['이어 만든 소리(퍼셀 멜로디, 연습용 합주)', 'Versilian Studios의 VSCO 2 CE·VCSL(CC0), 아이오와대학교 전자음악 스튜디오의 악기 녹음, freesound의 Noted451·SamuelGremaud·JarredGibb(CC0). 퍼셀 멜로디의 첼로·클라리넷·오보에·바순은 Orchestral Tools의 Berlin Free Orchestra(SINE Player)로 연주했어요'],
+  ['퍼셀 멜로디의 바이올린과 플루트', '사람이 연주한 퍼셀 〈압델라저〉 론도(로체스터 대학교 URMP 녹음 자료, CC0)예요. 다른 악기와 박자가 맞게 빠르기를 늦추고, 음높이를 맞추고, 울림을 더했어요'],
   ['문제에 나오는 진짜 연주 토막', '열 악기가 함께 쓰는 짧은 멜로디, 함께 연주하는 토막, 그리고 다른 대목 가운데 일부는 바흐 〈푸가의 기법〉(로체스터 대학교 URMP 녹음 자료, CC0)이에요. 네 관악기의 찬송 멜로디는 크뤼거의 곡이에요(ChoraleBricks 녹음 자료, 연주 크리스티나 멩거젠·하이케 발케·니콜 크로이스·슈테판 발케, 자료를 만든 사람 Balke·Berndt·Müller, CC BY 4.0). 나머지는 아래 \'진짜 연주\'와 같은 녹음의 다른 대목이고, 클라리넷과 호른은 닐센 〈목관 5중주〉 3악장(카리온 목관 5중주단, CC BY-SA 2.0)에서도 골랐어요. 소리는 짧게 자르고 크기를 고르고 울림을 조금 더했어요. 파일마다의 출처는 assets/a/CREDITS.txt에 있어요'],
   ['연주 영상', '유튜브 WDR·ARD Klassik, 클리블랜드 오케스트라, 미네소타 오케스트라, 블랙 스왐프 퍼커션'],
   ['글꼴과 도구', 'Asta Sans(OFL), three.js(MIT)'],

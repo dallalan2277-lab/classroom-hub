@@ -68,8 +68,8 @@ export function relay(A) {
   A.skip(free(A) ? '넘어가기' : '', () => A.next());
 }
 
-const SORT = [['멜로디', 0, '음이 오르내리는 모양을 따라가 보세요. 플루트는 더 높은 자리에서 불지만, 네 악기가 모두 같은 노래를 연주해요.'], ['박자', 0, '손으로 짚으며 들어 보세요. 빠르기와 박자는 그대로예요.'], ['소리의 느낌', 1, '플루트와 오보에를 이어서 들려줄게요. 정말 같은 느낌인가요?']];
-// 네 악기가 같은 퍼셀 주제를 연주해요. 플루트만 한 옥타브 위예요
+const SORT = [['멜로디', 0, '음이 오르내리는 모양을 따라가 보세요. 네 악기가 모두 같은 높이에서 같은 노래를 연주해요.'], ['박자', 0, '손으로 짚으며 들어 보세요. 빠르기와 박자는 그대로예요.'], ['소리의 느낌', 1, '플루트와 오보에를 이어서 들려줄게요. 정말 같은 느낌인가요?']];
+// 네 악기가 같은 퍼셀 주제를 같은 높이에서 연주해요
 export function timbre(A) {
   const D = A.D, set = ['flute', 'clarinet', 'oboe', 'trumpet'], ans = {}, hd = new Set(); let cur = null, last = -1, turn = 0, ok = !!D.ans.timbre;
   A.house(1); A.sheet(`<h1>무엇이 그대로이고<br>무엇이 달라졌나요</h1><p class="lead">네 악기를 번갈아 들어 보세요. 이름 아래 선은 그 소리의 <strong>파형</strong>이에요. 소리는 공기의 떨림인데, 떨리는 모양을 그린 선이 파형이에요.</p><p class="fb" aria-live="polite"></p><div class="sort">${SORT.map(([k], i) => `<div class="so" data-i="${i}" role="group" aria-label="${k}"><b>${k}</b><button type="button" class="opt" data-v="0" aria-pressed="false">그대로예요</button><button type="button" class="opt" data-v="1" aria-pressed="false">달라졌어요</button></div>`).join('')}</div>${A.T ? '<p><button type="button" class="tx key">정답 보기</button></p>' : ''}`); const Y = A.el, fb = $('.fb', Y);
@@ -83,7 +83,7 @@ export function timbre(A) {
     await new Promise((r) => A.later(10320, r)); if (g !== A.gen || cur !== id || me !== turn) return false; A.S.stopAll(); cur = null; paint(); return true; };
   const tell = () => { $('.lead', Y).hidden = true; Y.scrollTop = 0; }; // 결과 글이 좁은 화면에서도 바로 보이게 위에 둬요
   const st = () => { const lock = !ok && !free(A) && hd.size < 2; $$('.so', Y).forEach((r) => { const i = +r.dataset.i; $$('.opt', r).forEach((b) => { const v = +b.dataset.v, on = ok ? v === SORT[i][1] : ans[i] === v; b.disabled = lock || ok; b.classList.toggle('yes', on); b.setAttribute('aria-pressed', on); }); });
-    if (ok) { fb.innerHTML = '<strong>멜로디는 하나, 색은 여럿이에요.</strong> 멜로디와 박자가 같아도 다르게 들리는 소리의 느낌을 <strong>음색</strong>이라고 해요. 음색이 다르면 파형도 달라요. (플루트는 한 옥타브 위에서 불었어요.)'; tell(); A.where(''); A.main('브리튼은 어떻게 썼을까', () => A.next()); A.skip(''); return; }
+    if (ok) { fb.innerHTML = '<strong>멜로디는 하나, 색은 여럿이에요.</strong> 멜로디와 박자가 같아도 다르게 들리는 소리의 느낌을 <strong>음색</strong>이라고 해요. 음색이 다르면 파형도 달라요.'; tell(); A.where(''); A.main('브리튼은 어떻게 썼을까', () => A.next()); A.skip(''); return; }
     A.where(lock ? `먼저 두 악기를 들어 보세요 · ${hd.size} / 2` : ''); if (Object.keys(ans).length === 3) A.main('확인하기', check); else A.main(last < 0 ? '플루트부터 들어 보기' : '다른 악기 듣기', () => hear(set[(last + 1) % set.length])); A.skip(free(A) ? '넘어가기' : '', () => A.next()); };
   const check = async () => { const bad = SORT.findIndex((s, i) => ans[i] !== s[1]); if (bad < 0) { ok = true; D.ans.timbre = 1; store.save(); paint(); st(); A.lay(A.mode); return; } delete ans[bad]; st(); fb.textContent = SORT[bad][2]; tell(); A.lay(A.mode); const g = A.gen; if (bad === 2) { if (await hear('flute') && g === A.gen) hear('oboe'); } };
   $$('.so .opt', Y).forEach((b) => { b.onclick = () => { ans[+b.closest('.so').dataset.i] = +b.dataset.v; st(); }; }); if (A.T) $('.key', Y).onclick = () => { ok = true; paint(); st(); };
