@@ -13,7 +13,7 @@ export function loadScript(name) {
   });
 }
 const SOLO = 1.45;
-const VIEW_NAMES = [['front', '앞에서'], ['player', '치는 사람 눈으로'], ['chart', '코드표처럼 세워서']];
+export const VIEW_NAMES = [['front', '앞에서'], ['player', '치는 사람 눈으로'], ['chart', '코드표처럼 세워서']];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createStageView(app, { file = 'stage.js', wait: waiting = '우쿨렐레를 꺼내는 중', view = 'front' } = {}) {
@@ -27,10 +27,10 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
   const wait = h('p', { class: 'stage-wait', role: 'status' }, waiting);
   const hint = h('p', { class: 'stage-hint', hidden: true }, '줄을 쓸어 보세요');
   const home = button('제자리', { ic: 'redo', cls: 'float', onclick: () => api.setView(base), hidden: true });
-  const eye = h('button', { type: 'button', class: 'btn float', 'aria-expanded': 'false', 'aria-controls': 'viewMenu', onclick: () => openMenu(menu.hidden) }, icon('eye'), h('span', {}, '보기'));
-  const viewButtons = VIEW_NAMES.map(([v, label]) => h('button', { type: 'button', class: 'menu-item', onclick: () => { data.view = v; save(); api.setView(v); openMenu(false, true); } }, h('span', { class: 'menu-mark' }, icon('check')), label));
-  const see = toggle('손 비춰 보기', false, (on) => { want.see = on; st?.setSeeThrough(on); });
-  const nums = toggle('손가락 번호', true, (on) => { want.labels.fingers = on; st?.setLabels(tags()); });
+  const eye = h('button', { type: 'button', class: 'btn float', 'aria-expanded': 'false', 'aria-controls': 'viewMenu', onclick: () => { api.onEye?.(); openMenu(menu.hidden); } }, icon('eye'), h('span', {}, '보기'));
+  const viewButtons = VIEW_NAMES.map(([v, label]) => h('button', { type: 'button', class: 'menu-item', onclick: () => { api.pickView(v); openMenu(false, true); } }, h('span', { class: 'menu-mark' }, icon('check')), label));
+  const see = toggle('손 비춰 보기', false, (on) => api.setSee(on));
+  const nums = toggle('손가락 번호', true, (on) => api.setLabels({ fingers: on }));
   // 안내는 내용 자리를 덮으므로 소리를 듣거나 세는 중일 수 있는 다른 화면에서는 권하지 않는다
   const again = app.openGuide && h('button', { type: 'button', class: 'menu-again', onclick: () => { openMenu(false, true); app.openGuide(eye); } }, '처음 안내 다시 보기');
   const menu = h('div', { class: 'menu', id: 'viewMenu', hidden: true }, viewButtons, h('div', { class: 'menu-more' }, see, nums, h('p', { class: 'menu-note' }, '줄 바깥을 끌면 돌아가고, 두 손가락으로 벌리면 커져요.'), again));
@@ -106,9 +106,13 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
     setChord(c, dur) { if (!c || c === chord) return; chord = c; st?.setChord(c, dur); drawFlat(); },
     setView(v, o) { base = v; st?.setView(v, o); show(home, false); if (!quiet && !hint.hidden && v !== 'front') hinting(false); },
     get view() { return base; },
+    // 학생이 고른 모습은 기억해 둔다. 손 비춰 보기는 이번에만
+    pickView(v) { data.view = v; save(); api.setView(v); },
+    get see() { return want.see; }, setSee(on) { want.see = on; see.set(on); st?.setSeeThrough(on); }, get fingers() { return want.labels.fingers; },
     // 처음 안내(guide.js)가 쓰는 것: 시범, 학생이 움직인 양, 안내하는 동안 다른 안내와 '보기' 접기
     demo(kind, tick) { st?.demo(kind, tick); }, get moved() { return moved; },
-    guiding(on) { guided = on; show(eye, !on && tooled && !dead); if (on) { openMenu(false); if (!quiet) hinting(false); } else if (!data.plucked && base === 'front') hinting(true); },
+    showEye(on) { show(eye, on && tooled && !dead); eye.classList.toggle('is-lit', on && guided); },
+    guiding(on) { guided = on; api.showEye(!on); if (on) { openMenu(false); if (!quiet) hinting(false); } else if (!data.plucked && base === 'front') hinting(true); },
     setNext(c) { if (want.next === c) return; want.next = c; st?.setNext(c); },
     setHands(o) { Object.assign(want.hands, o); st?.setHands(want.hands); },
     // 화면 사정으로 잠깐 숨길 때(학생이 고른 '손가락 번호'는 그대로 둔다)
