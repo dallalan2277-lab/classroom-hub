@@ -68,7 +68,7 @@ ukulele/src/ (공통 원본)
 
 ## 4. 되돌리기(롤백)
 
-급할 때(1분 안): Cloudflare → Workers & Pages → `uke-lab` → Deployments → 되돌릴 배포의 `⋯` → **Rollback to this deployment**.
+급할 때(1분 안): Cloudflare → Workers & Pages → `uke-lab` → Deployments → 되돌릴 배포의 `⋯` → **Rollback to this deployment** → **Roll back**. 2026-12-25에 해 보니 3초 만에 바뀌었다.
 
 - 되돌려도 저장소는 그대로다. 다음 푸시가 다시 최신 `main`을 올리므로, **잘못된 커밋은 Git에서도 되돌린다**(`git revert <커밋>` 뒤 푸시).
 - 배포는 30일 동안 남고, 최근 100개와 지금 쓰는 것은 계속 남는다. 지워진 배포로는 못 돌아간다.
