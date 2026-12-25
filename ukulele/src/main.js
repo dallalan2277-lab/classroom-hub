@@ -1,4 +1,5 @@
 // 우쿨렐레: 조율 → 코드 → 리듬 → 곡. 한 악기(3D 무대)를 모든 화면이 함께 쓴다.
+// inClassroom·REC는 build.cjs가 묶을 때 넣는 값이다. 공개용(우쿨랩)에서는 if (inClassroom) 뒤의 코드가 결과물에서 통째로 빠진다.
 import { h, icon, show, text, put } from './ui/dom.js';
 import { createSound } from './sound/engine.js';
 import { RECORDINGS, getRecordings } from './sound/samples.js';
@@ -16,10 +17,11 @@ import songs from './ui/songs.js';
 import song from './ui/song.js';
 import video from './ui/video.js';
 import { createGuide } from './ui/guide.js';
+import { infoLink } from './ui/info.js';
 
 const root = document.getElementById('app');
 const listeners = new Set();
-const sound = createSound({ loadFiles: () => getRecordings('rec/', RECORDINGS), onState: () => listeners.forEach((f) => f()) });
+const sound = createSound({ loadFiles: () => getRecordings(REC, RECORDINGS), onState: () => listeners.forEach((f) => f()) });
 const app = { data, save, sound, session: null, onSound: (f) => { listeners.add(f); return () => listeners.delete(f); }, loadScript };
 app.loadVideos = async () => { if (!globalThis.UKE_VIDEOS) await loadScript('videos.js'); return globalThis.UKE_VIDEOS; };
 app.mic = createListener(sound);
@@ -61,7 +63,7 @@ function route() {
   const { id, args } = read();
   if (app.screen && app.screenId === id && app.screen.update) { app.screen.update(args); paintTop(id); return; }
   leave();
-  if (!made[id]) { made[id] = make[id](app); made[id].el.classList.add('screen', `is-${id}`); panel.append(made[id].el); }
+  if (!made[id]) { made[id] = make[id](app); made[id].el.classList.add('screen', `is-${id}`); panel.append(made[id].el); if (!inClassroom) panel.append(app.info ||= infoLink()); }      // 공개용: 어느 화면에서나 맨 아래에 '이용 안내와 개인정보'
   app.screenId = id; app.screen = made[id];
   root.dataset.screen = id;
   for (const [k, sc] of Object.entries(made)) show(sc.el, k === id);
@@ -100,11 +102,11 @@ addEventListener('keydown', (e) => {
 
 // ── 자리 비움: 소리·마이크·박자를 모두 멈춘다 ──
 function pause() { app.mic.close(); app.screen?.stop?.(); app.clock.stop(); app.stage.clear(); sound.rest(); }
-document.addEventListener('classroom:away', pause);
+if (inClassroom) document.addEventListener('classroom:away', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (sound.ctx) app.stage.raw?.draw(); });
-document.addEventListener('classroom:switch', () => { wipe(); });
-globalThis.Classroom?.ready?.then(() => { const c = document.querySelector('.cr-chip'); if (c) chip.append(c); app.signed = true; guide.maybe(); });
-if (!globalThis.Classroom) app.signed = true;
+if (inClassroom) document.addEventListener('classroom:switch', () => { wipe(); });
+if (inClassroom) globalThis.Classroom?.ready?.then(() => { const c = document.querySelector('.cr-chip'); if (c) chip.append(c); app.signed = true; guide.maybe(); });
+if (!inClassroom || !globalThis.Classroom) app.signed = true;
 
 if (!location.hash || location.hash === '#') history.replaceState(null, '', `#chord/${encodeURIComponent(hasChord(data.chord) ? data.chord : 'C')}`);
 route();

@@ -1,6 +1,7 @@
 이 폴더의 bagel.woff2 는 Bagel Fat One, wanted.woff2 는 Wanted Sans, sign.woff2 는 Noto Sans Symbols 를 이 화면에 쓰는 글자만 남겨 고친 판이다(이름은 Uke Disp, Uke Sans, Uke Sign 으로 바꿈). 모두 SIL Open Font License 1.1 이다.
 
 Copyright 2022 The Bagel Fat Project Authors (https://github.com/JAMO-TYPEFACE/BagelFat)
+Copyright 2024 The Wanted Sans Project Authors (https://github.com/wanteddev/wanted-sans)
 Copyright © 2024 Wanted Lab, Inc.
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)
 

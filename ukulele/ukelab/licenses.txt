@@ -1,0 +1,45 @@
+우쿨랩에 쓰인 공개 자료와 이용 조건
+====================================
+
+이 사이트는 아래의 공개 자료를 쓴다. 만든 이들에게 고마움을 전한다.
+
+1. 우쿨렐레 소리 (assets/rec.…/*.mp3)
+   - 줄을 튕기는 소리: Sadiquecat, "Ukulele" (Freesound 묶음 40584)
+     https://freesound.org/people/Sadiquecat/packs/40584/ — CC0 1.0
+   - 막고 치는 소리·몸통 두드리는 소리: Mateusz Dąbrowski, "Ukulele1" (FreePats project)
+     https://github.com/freepats/ukulele1 — CC0 1.0
+   앞뒤를 자르고 크기를 맞춘 뒤 mp3로 바꾸었다.
+
+2. 3D 그리기: three.js r160 — MIT (아래 전문). 그 안의 조명 환경(RoomEnvironment)은 Google model-viewer의
+   EnvironmentScene을 바탕으로 한다 (Apache-2.0, https://github.com/google/model-viewer).
+3. 3D 손 모형: WebXR Input Profiles generic-hand — MIT (아래 전문). 모양을 고쳐 썼다.
+4. 아이콘: Phosphor Icons — MIT (아래 전문)
+5. QR 그림 만들기: qrcode-generator, © 2009 Kazuhiko Arase — MIT (만들 때만 쓰고 사이트에는 그림만 들어 있다)
+6. 글꼴: Bagel Fat One, Wanted Sans, Noto Sans Symbols — SIL Open Font License 1.1 (아래 전문)
+7. 우쿨렐레 3D 모형은 이 화면을 위해 직접 만들었고, 나무결 그림은 이미지 생성 AI로 만들었다.
+
+유튜브 영상은 이 사이트에 저장하지 않고 유튜브의 재생 화면으로 보여 준다. 영상의 권리는 올린 이에게 있다.
+
+
+------------------------------------------------------------
+three.js
+------------------------------------------------------------
+{three}
+
+
+------------------------------------------------------------
+WebXR Input Profiles generic-hand
+------------------------------------------------------------
+{hand}
+
+
+------------------------------------------------------------
+Phosphor Icons
+------------------------------------------------------------
+{icons}
+
+
+------------------------------------------------------------
+글꼴
+------------------------------------------------------------
+{fonts}

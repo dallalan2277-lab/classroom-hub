@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 test/dash_preview*.html
 /hub/ExamKey.gs
+.wrangler/

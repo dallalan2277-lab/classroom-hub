@@ -1,0 +1,13 @@
+# 우쿨랩의 보안·보관 규칙(Cloudflare Pages가 읽는다). script-src의 빈자리는 build.cjs가 화면 코드의 지문으로 채운다.
+# connect-src: 화면이 자료를 주고받을 수 있는 곳. 우쿨랩 자신뿐이라, 어떤 기록도 다른 곳으로 보낼 수 없다.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob: {SCRIPTS}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'
+  Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+
+# 이름에 내용 지문이 든 파일: 한 번 받으면 다시 묻지 않는다
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

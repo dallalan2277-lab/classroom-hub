@@ -1,0 +1,4 @@
+/* 공개용(우쿨랩)에만 더하는 모양 */
+/* 유튜브 재생기는 가로세로 모두 200px 이상이어야 한다(YouTube Required Minimum Functionality) */
+.tv { min-height: 200px; max-width: min(100%, 860px); }      /* 폭 한도가 없으면 16:9 비율 때문에 좁은 휴대폰에서 356px로 벌어진다 */
+.info-link { display: inline-block; margin-top: 28px; padding: 12px 0; font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }

@@ -6,9 +6,10 @@ import { createListener } from '../sound/listen.js';
 import { createStageView, loadScript } from '../ui/stageview.js';
 import { data, save } from '../store.js';
 import tune from '../ui/tune.js';
+import { infoLink } from '../ui/info.js';
 
 const root = document.getElementById('app'), listeners = new Set();
-const sound = createSound({ loadFiles: () => getRecordings('../rec/', OPEN_ONLY), onState: () => listeners.forEach((f) => f()) });
+const sound = createSound({ loadFiles: () => getRecordings(REC, OPEN_ONLY), onState: () => listeners.forEach((f) => f()) });
 const app = { solo: true, data, save, sound, onSound: (f) => { listeners.add(f); return () => listeners.delete(f); }, loadScript, go() {}, retitle() {} };
 app.mic = createListener(sound);
 app.stage = createStageView(app, { file: 'head.js', view: 'head' });
@@ -17,6 +18,7 @@ app.screen = tune(app); app.screen.el.classList.add('screen', 'is-tune');
 const qr = h('button', { type: 'button', class: 'btn plain qr', 'data-action': 'class-qr', onclick: () => globalThis.QrDock?.toggle() }, 'QR');
 const top = h('header', { class: 'top' }, h('span', { class: 'brand' }, '우쿨렐레 조율'), h('span', { class: 'top-gap' }), link('배우기', '../', { cls: 'plain' }), qr);
 put(root, top, app.stage.el, h('main', { class: 'panel', id: 'panel', tabindex: '-1' }, app.screen.el));
+if (!inClassroom) document.getElementById('panel').append(infoLink());
 root.dataset.screen = 'tune'; root.dataset.solo = '';
 
 for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => { if (!sound.running) sound.unlock(); }, { capture: true, passive: true });
