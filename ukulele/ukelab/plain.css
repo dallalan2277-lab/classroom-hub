@@ -1,0 +1,11 @@
+/* 자바스크립트 없이 열리는 두 화면(이용 안내, 없는 주소)의 모양. 색과 글꼴은 src/css/main.css와 같다. build.cjs가 두 파일의 PLAIN 자리에 넣는다 */
+@font-face { font-family: 'Uke Disp'; src: url(fonts/bagel.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Uke Sans'; src: url(fonts/wanted.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #bcdcf2; color: #14202b; font: 500 17px/1.65 'Uke Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; word-break: keep-all; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+header { padding: 0 max(8px, env(safe-area-inset-left)); height: 60px; display: flex; align-items: center; }
+main { max-width: 42em; margin: 0 auto; padding: 12px clamp(16px, 4vw, 32px) 60px; }
+.brand { font: 800 24px/1 'Uke Disp', 'Uke Sans', sans-serif; letter-spacing: -.02em; text-decoration: none; padding: 12px 8px; }
+h1 { font: 800 clamp(28px, 7.6vw, 42px)/1.2 'Uke Disp', 'Uke Sans', sans-serif; letter-spacing: -.01em; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; } :focus-visible { outline: 3px solid #14202b; outline-offset: 3px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #a9cce5; font-weight: 700; text-decoration: none; } .btn.main { background: #14202b; color: #bcdcf2; }

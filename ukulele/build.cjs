@@ -22,8 +22,18 @@ const common = {
   loader: { '.glb': 'binary', '.jpg': 'dataurl' },
   alias: { three: path.join(vendor, 'three.module.min.js'), 'three/addons': path.join(vendor, 'addons') },
 };
-const bundle = async (entry, more = {}) => (await esbuild.build({ ...common, entryPoints: [path.join(src, entry)], ...more })).outputFiles[0].text;
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');       // 윈도우에서 받아도 리눅스에서 받아도 결과가 같게
+// 공개용에만 쓰는 줄은 src/ 안에서 '//#public'과 '//#end' 사이에 적는다. 수업용을 묶을 때는 그 줄을 글자째 지우므로 수업용 결과물에는 이름 하나도 남지 않는다
+const strip = { name: 'classroom-only', setup(b) {
+  b.onLoad({ filter: /\.js$/ }, (a) => {
+    if (a.path.startsWith(vendor)) return;
+    const t = read(a.path); if (!t.includes('//#public')) return;
+    const out = t.replace(/^[ \t]*\/\/#public.*\n([\s\S]*?)^[ \t]*\/\/#end.*\n/gm, (m, body) => { if (body.includes('//#public')) throw new Error(`${a.path}: //#end가 하나 빠졌어요`); return ''; });
+    if (/\/\/#(public|end)/.test(out)) throw new Error(`${a.path}: //#public과 //#end의 짝이 안 맞아요`);
+    return { contents: out, loader: 'js' };
+  });
+} };
+const bundle = async (entry, { plugins = [], ...more } = {}) => (await esbuild.build({ ...common, entryPoints: [path.join(src, entry)], ...more, plugins: PUBLIC ? plugins : [...plugins, strip] })).outputFiles[0].text;
 const hash = (t) => crypto.createHash('md5').update(t).digest('hex').slice(0, 8);
 const kb = (t) => `${(Buffer.byteLength(t) / 1024).toFixed(0)} KB`;
 const compileCss = async () => (await esbuild.build({ ...common, entryPoints: [path.join(src, 'css/main.css')], external: ['fonts/*'], target: ['safari14', 'chrome87'] })).outputFiles[0].text
@@ -64,6 +74,7 @@ async function buildClassroom() {
   const only = process.argv.slice(2).find((a) => !a.startsWith('-'));
   const out = Object.fromEntries(jobs.map(([n]) => [n, ''])), old = [];
   const emit = (name, body) => {
+    if (/우쿨랩|og:image/.test(body)) throw new Error(`수업용 ${name}에 공개용 내용이 섞였어요. src/의 //#public과 //#end를 살펴 주세요.`);
     if (!CHECK) { fs.writeFileSync(path.join(dir, name), body); console.log(name, kb(body)); } else if (!fs.existsSync(path.join(dir, name)) || read(path.join(dir, name)) !== body) old.push(name);
   };
   await Promise.all(jobs.map(async ([name, entry, banner, more]) => {
@@ -102,29 +113,37 @@ async function buildPublic() {
 
   const notice = (t) => t.replace(/src\/vendor\/LICENSE-[\w*-]+\.txt/g, '/licenses.txt');
   const files = Object.fromEntries(await Promise.all(jobs.map(async ([name, entry, banner, more]) => [path.basename(name), asset(path.basename(name), notice(banner) + await bundle(entry, more))])));
-  const rec = folder('rec', pick('rec', '.mp3')), fonts = folder('fonts', pick('fonts', '.woff2'));
-  const qrcode = require('qrcode-generator'), qrImage = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 32 }); };
-  const dock = asset('qr-dock.js', (await esbuild.transform(read(path.join(dir, '../qr-dock.js')), { minify: true, charset: 'utf8', legalComments: 'none', target: 'es2017' })).code);
+  const rec = folder('rec', pick('rec', '.mp3')), fonts = folder('fonts', pick('ukelab/fonts', '.woff2'));      // 공개용 글꼴은 첫 화면 문구까지 담아 따로 둔다
+  files['qrcode.js'] = asset('qrcode.js', await bundle('../ukelab/app/qrcode.js'));
   // 이름표(.cr-chip)는 classroom.js가 만드는 것이라 공개용 모양에서 뺀다
   const css = (withoutChip(await compileCss()) + (await esbuild.transform(read(path.join(own, 'extra.css')), { loader: 'css', minify: true, charset: 'utf8' })).code).replace(/url\("?fonts\//g, (m) => m.replace('fonts/', fonts));
 
-  const page = async (from, to, entry, mine, slots) => {
+  // 탭 아이콘과 공유 미리보기 그림(진짜 3D 화면을 찍은 것). 화면은 받지 않고, 주소를 붙여 넣은 메신저가 받아 간다
+  for (const n of ['icon.png', 'icon-180.png', 'og.jpg']) write(n, fs.readFileSync(path.join(own, 'pic', n)));
+  const head = (html, { title, says, at }) => {
+    const put = (t, re, to) => { if (!re.test(t)) throw new Error(`틀에서 못 찾았어요: ${re}`); return t.replace(re, () => to); };
+    let t = put(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`); t = put(t, /<meta name="description"[^>]*>/, `<meta name="description" content="${says}">`);
+    return put(t, /<link rel="icon"[^>]*>/, `<link rel="icon" href="/icon.png" type="image/png">\n<link rel="apple-touch-icon" href="/icon-180.png">\n<link rel="canonical" href="${url}${at}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="우쿨랩">\n<meta property="og:locale" content="ko_KR">\n<meta property="og:url" content="${url}${at}">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${says}">\n<meta property="og:image" content="${url}og.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">`);
+  };
+  const plain = (name) => read(path.join(own, name)).replace('/*PLAIN*/', () => read(path.join(own, 'plain.css')).replace(/^\/\*.*\*\/\n/, '').trim()).replace(/url\(fonts\//g, () => `url(${fonts}`);
+
+  const page = async (from, to, entry, mine, about, slots) => {
     const js = inline(await bundle(entry, { define: { inClassroom: 'false', REC: JSON.stringify(rec) } }));
     const html = notice(fill(from, { '<style>': `<link rel="preload" href="${files[mine[0]]}" as="script">\n<style>`, '/*CSS*/': css,
       '<!--APP-->': `<script>globalThis.UKE_FILES=${JSON.stringify(Object.fromEntries(mine.map((n) => [n, files[n]])))}</script>\n<script>${js}</script>`, ...slots }))
       .replace(/href="(?:\.\.\/)?fonts\//g, () => `href="${fonts}`);
-    write(to, html); return html;
+    const all = head(html, about); write(to, all); return all;
   };
   const made = [
-    await page('page.html', 'index.html', 'main.js', ['stage.js', 'videos.js'], { '<!--HOST-->\n': '', '<!--QR-->': qrDock(dock, '우쿨렐레', url, asset('qr.svg', qrImage(url))) }),
-    await page('tuner.html', 'tuner/index.html', 'tuner/main.js', ['head.js'], { '<!--QR-->': qrDock(dock, '우쿨렐레 튜닝기', `${url}tuner/`, asset('qr-tuner.svg', qrImage(`${url}tuner/`))) }),
+    await page('page.html', 'index.html', 'main.js', ['stage.js', 'videos.js', 'qrcode.js'], site.home, { '<!--HOST-->\n': '', '<!--QR-->\n': '' }),
+    await page('tuner.html', 'tuner/index.html', 'tuner/main.js', ['head.js', 'qrcode.js'], site.tuner, { '<!--QR-->\n': '' }),
   ];
 
   // 화면 안에 적힌 코드의 지문을 보안 규칙에 적는다. 지문이 다른 코드는 브라우저가 돌리지 않는다
   const inlines = made.flatMap((t) => [...t.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`));
   write('_headers', read(path.join(own, '_headers')).replaceAll('{SCRIPTS}', [...new Set(inlines)].join(' ')));
-  write('404.html', read(path.join(own, '404.html')));
-  write('info/index.html', read(path.join(own, 'info.html')));
+  write('404.html', plain('404.html'));
+  write('info/index.html', plain('info.html'));
   const texts = { three: 'src/vendor/LICENSE-three.txt', hand: 'src/vendor/LICENSE-webxr-input-profiles.txt', icons: 'src/vendor/LICENSE-phosphor-icons.txt', fonts: 'fonts/OFL.txt' };
   write('licenses.txt', read(path.join(own, 'licenses.txt')).replace(/\{(\w+)\}/g, (m, k) => { if (!texts[k]) throw new Error(`licenses.txt의 ${m}를 모르겠어요`); return read(path.join(dir, texts[k])).trim(); }));
   write('version.txt', `${version()}\n`);

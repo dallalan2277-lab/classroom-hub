@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>없는 주소예요</title>
-<link rel="icon" href="data:,">
-<style>body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; background: #bcdcf2; color: #1b3a52; font: 600 18px/1.6 system-ui, sans-serif; } a { color: inherit; display: inline-block; padding: 12px; }</style>
+<meta name="theme-color" content="#bcdcf2">
+<title>찾는 화면이 없어요 · 우쿨랩</title>
+<link rel="icon" href="/icon.png" type="image/png">
+<style>
+/*PLAIN*/
+main { min-height: calc(100vh - 60px); display: grid; place-content: center; justify-items: start; gap: 10px; padding-bottom: 80px; }
+h1 { font-size: clamp(30px, 8.4vw, 48px); } .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>
 </head>
 <body>
-<main><p>없는 주소예요.</p><a href="/">우쿨렐레 화면으로 가기</a></main>
+<header><a class="brand" href="/">우쿨랩</a></header>
+<main>
+<h1>찾는 화면이 없어요</h1>
+<p>주소가 바뀌었거나 잘못 적힌 것 같아요.</p>
+<p class="acts"><a class="btn main" href="/">첫 화면으로 가기</a><a class="btn" href="/tuner/">조율기</a><a class="btn" href="/#songs">곡 목록</a></p>
+</main>
 </body>
 </html>

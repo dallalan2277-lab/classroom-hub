@@ -7,6 +7,9 @@ import { createStageView, loadScript } from '../ui/stageview.js';
 import { data, save } from '../store.js';
 import tune from '../ui/tune.js';
 import { infoLink } from '../ui/info.js';
+//#public
+import { createShare } from '../../ukelab/app/share.js';
+//#end
 
 const root = document.getElementById('app'), listeners = new Set();
 const sound = createSound({ loadFiles: () => getRecordings(REC, OPEN_ONLY), onState: () => listeners.forEach((f) => f()) });
@@ -17,6 +20,10 @@ app.screen = tune(app); app.screen.el.classList.add('screen', 'is-tune');
 
 const qr = h('button', { type: 'button', class: 'btn plain qr', 'data-action': 'class-qr', onclick: () => globalThis.QrDock?.toggle() }, 'QR');
 const top = h('header', { class: 'top' }, h('span', { class: 'brand' }, '우쿨렐레 조율'), h('span', { class: 'top-gap' }), link('배우기', '../', { cls: 'plain' }), qr);
+//#public
+app.share = createShare(app, true); delete qr.dataset.action; qr.onclick = () => app.share(); put(qr, '공유');
+top.firstChild.replaceWith(h('a', { class: 'brand', href: '/' }, '우쿨랩 조율기')); document.title = '우쿨랩 조율기'; top.querySelector('a.btn').setAttribute('href', '/#chord');
+//#end
 put(root, top, app.stage.el, h('main', { class: 'panel', id: 'panel', tabindex: '-1' }, app.screen.el));
 if (!inClassroom) document.getElementById('panel').append(infoLink());
 root.dataset.screen = 'tune'; root.dataset.solo = '';

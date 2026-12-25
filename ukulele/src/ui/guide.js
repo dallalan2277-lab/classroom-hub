@@ -75,8 +75,14 @@ export function createGuide(app, { host, panel }) {
     if (++plucks === 3 && !done && (id === 'turn' || (id === 'zoom' && TOUCH.matches))) text(say, id === 'turn' ? '줄을 만지면 소리가 나요. 돌리려면 줄이 없는 곳을 밀어요.' : '줄을 만지면 소리가 나요. 두 손가락 모두 줄 아래 빈 곳에 놓고 벌려요.');
   };
   stage.onEye = () => close();   // 안내하는 동안 '보기'를 누르면 안내를 마치고 진짜 메뉴를 연다
+  //#public
+  const every = [...STEPS];
+  //#end
   function open(from) {
     if (k >= 0 || stage.dead || !app.stageReady) return;
+    //#public
+    STEPS.splice(0, 9, ...every.filter((s) => from || !data.plucked || s.id !== 'pluck'));      // 첫 화면에서 이미 쓸어 본 사람에게 줄 쓸기를 또 시키지 않는다
+    //#end
     // 점과 말이 '앞에서' 본 모습에 맞춰져 있어서 안내하는 동안만 앞모습으로 두고, 닫으면 보던 모습으로 돌려놓는다
     opener = from || null; view = stage.view; panel.inert = true; show(el, true); stage.guiding(true); stage.setView('front'); go(0); card.focus({ preventScroll: true });
   }

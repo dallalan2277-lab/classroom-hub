@@ -31,6 +31,9 @@ export default function create(app) {
   const level = h('i', { class: 'mic-dot', 'aria-hidden': 'true' });
   const note = h('p', { class: 'fine' }, MIC_NOTE);
   const el = h('section', { 'aria-label': '내 소리 확인' }, h('div', { class: 'say-row' }, level, h('div', { role: 'status' }, big, why)), h('div', { class: 'acts' }, tuneLink, next, start, song, same, diff, hear, ear, skip, eyes, again), h('div', { class: 'srows' }, rows), note);
+  //#public
+  el.prepend(h('h1', { class: 'sr' }, '내 소리 확인'));      // 화면을 읽어 주는 기기가 제목으로 찾아올 수 있게
+  //#end
 
   const btns = { start, ear, skip, again, eyes, tuneLink, next, song, hear, same, diff };
   const only = (...on) => { for (const [k, b] of Object.entries(btns)) show(b, on.includes(k)); };

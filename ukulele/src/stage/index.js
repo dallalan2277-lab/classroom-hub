@@ -33,6 +33,18 @@ const VIEWS = {
   both:   { dir: [0, -0.06, 1], up: [0, 1, 0], at: [-0.135, 0.004, 0], w: 0.345, h: 0.150 },
 };
 
+//#public
+// 공개용 첫 화면: 이름이 인쇄된 종이 위에 악기가 비스듬히 놓인다. 무대의 크기에 따라 넷 가운데 하나를 쓴다.
+// ink = 이름의 자리 [왼쪽 끝, 가운데 높이, 너비](무대 크기에 대한 비율). wide만 왼쪽은 본문 선에 맞추고 너비를 높이로 잰다
+const HOME = {
+  tall:  { dir: [0, -0.10, 1], up: [0.62, 1, 0], at: [-0.138, 0.020, 0], w: 0.285, h: 0.260, ink: [0.03, 0.195, 0.62] },
+  small: { dir: [0, -0.10, 1], up: [0.50, 1, 0], at: [-0.145, 0.018, 0], w: 0.300, h: 0.215, ink: [0.03, 0.25, 0.53] },
+  mid:   { dir: [0, -0.10, 1], up: [0.42, 1, 0], at: [-0.150, 0.022, 0], w: 0.345, h: 0.290, ink: [0.04, 0.215, 0.80] },
+  wide:  { dir: [0, -0.10, 1], up: [0.46, 1, 0], at: [-0.182, 0.034, 0], w: 0.400, h: 0.232, ink: [0, 0.33, 1.12] },
+};
+VIEWS.home = HOME.tall; VIEWS.both2 = { ...VIEWS.both, at: [-0.135, 0.016, 0] };      // 첫 화면의 두 손: 몸통의 잘록한 허리가 무대 끝에 걸리지 않게 조금 위를 본다
+//#end
+
 const FINGER = ['', '검지', '중지', '약지', '새끼손가락'];
 
 export async function create(el, opt) {
@@ -193,6 +205,9 @@ export async function create(el, opt) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     thick();
+    //#public
+    VIEWS.home = homeOf(); lay();
+    //#end
     if (!turned) place(goal(viewName), true);
     draw();
   }
@@ -212,6 +227,38 @@ export async function create(el, opt) {
     const d = Math.max(v.h / 2 / t, v.w / 2 / t / camera.aspect);
     return { q, d, at };
   }
+  //#public
+  // 종이에 인쇄된 이름. 악기와 손의 그림자가 글자 위로 떨어진다. 첫 화면을 떠나면 0.2초에 걸쳐 옅어진다(seen 1 → 0)
+  let word = null, seen = opt.view === 'home' ? 1 : 0;
+  if (opt.word) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 400;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    word = new THREE.Mesh(new THREE.PlaneGeometry(1, c.height / c.width), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
+    word.renderOrder = -1; word.visible = false; scene.add(word);
+    const ink = () => {
+      x.clearRect(0, 0, c.width, c.height); x.font = '400 372px "Uke Disp"'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = opt.wordColor;
+      const m = x.measureText(opt.word), l = m.actualBoundingBoxLeft, w = l + m.actualBoundingBoxRight, k = c.width / w;      // 글자의 잉크가 판의 왼쪽 끝에서 오른쪽 끝까지 꽉 차게
+      x.save(); x.translate(l * k, (c.height + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * k) / 2); x.scale(k, k); x.fillText(opt.word, 0, 0); x.restore(); tex.needsUpdate = true; draw();
+    };
+    document.fonts.load('400 372px "Uke Disp"', opt.word).then(ink, ink);
+  }
+  const homeOf = () => (W < 700 ? (W / H < 1.25 ? HOME.tall : HOME.small) : W / H < 2 ? HOME.mid : HOME.wide);
+  function lay() {
+    if (!word || !W || !H) return;
+    word.visible = seen > 0; word.material.opacity = seen; strings.setPixel(FOV, H, viewName.startsWith('both') || viewName === 'strip' ? 2.6 : 1.4 + 1.2 * seen);
+    if (viewName !== 'home') return;
+    // 화면의 두 점을 종이 면에 쏘아 이름의 자리와 기울기를 정한다. 그래서 크기가 달라도 글자가 늘 반듯하다
+    const g = goal('home'), v = VIEWS.home, wide = v === HOME.wide, left = wide ? Math.max(32, (W - 1080) / 2) : Math.max(16, v.ink[0] * W), wpx = v.ink[2] * (wide ? H : W), y = v.ink[1] * H;
+    const eye = g.at.clone().add(V(0, 0, g.d).applyQuaternion(g.q)), t = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const ray = (px) => { const d = V((px / W * 2 - 1) * t * W / H, (1 - y / H * 2) * t, -1).applyQuaternion(g.q); return eye.clone().addScaledVector(d, (-0.0885 - eye.z) / d.z); };
+    const a = ray(left), b = ray(left + wpx);
+    word.position.copy(a).lerp(b, 0.5); word.scale.setScalar(a.distanceTo(b)); word.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+  }
+  function fade(dt) {
+    const want = viewName === 'home' ? 1 : 0; if (!word || seen === want) return false;
+    seen = opt.still?.() ? want : want ? Math.min(1, seen + dt / 0.35) : Math.max(0, seen - dt / 0.2); lay(); return true;
+  }
+  //#end
   function place(g) {
     controls.target.copy(g.at);
     camera.position.copy(g.at).add(V(0, 0, g.d).applyQuaternion(g.q));
@@ -231,6 +278,10 @@ export async function create(el, opt) {
   function setView(name, { instant = false, dur = 650 } = {}) {
     if (!VIEWS[name]) return; endDemo();
     viewName = name; thick(); floor.visible = !name.startsWith('head');
+    //#public
+    if (instant || opt.still?.()) seen = name === 'home' ? 1 : 0;
+    lay();
+    //#end
     if (turned) { turned = false; onTurned?.(false); }
     controls.stop();
     if (instant || opt.still?.()) { viewAnim = null; place(goal(name)); draw(); return; }
@@ -298,6 +349,9 @@ export async function create(el, opt) {
     gap = Number.isFinite(mid) && mid > 1 ? mid : 30;
     const vertical = viewName === 'chart' || viewName.startsWith('head');
     labels.classList.toggle('is-close', gap < 30);
+    //#public
+    labels.classList.toggle('is-tight', gap <= 19);
+    //#end
     // 세워 볼 때 줄 사이가 이름표보다 좁으면 가운데에서 조금씩 벌린다
     const headX = viewName.startsWith('head') ? -0.006 : 0.0115; let tagMid = 0, tagStep = 0;
     if (vertical) { const at = (i) => { labelPos.set(headX, stringY(i, Math.min(0, headX)), STR_Z_NUT); toScreen(labelPos, s0); return s0.x; }, a = at(0), d = (at(3) - a) / 3; tagMid = a + d * 1.5; tagStep = Math.sign(d) * Math.max(Math.abs(d), gap < 30 ? 27 : 33); }
@@ -306,6 +360,9 @@ export async function create(el, opt) {
       if (t.i != null) {
         // 줄 이름은 머리 쪽에서 화면 안에 남도록 줄을 따라 옮긴다
         on = on && labelsOn.names && !turned && (vertical || gap > 19);   // 줄 사이가 좁아 이름이 겹치면 숨긴다
+        //#public
+        if (t.on && labelsOn.names && !turned && viewName === 'front' && gap > 15) on = true;      // 작은 휴대폰의 코드 화면: 이름을 작게 해서라도 남긴다(어느 줄인지 글로 짚어 주므로)
+        //#end
         if (on) {
           const x0 = viewName.startsWith('head') ? -0.006 : viewName === 'body' ? -0.158 : viewName === 'both' ? 0.012 : 0.0115;
           labelPos.set(x0, stringY(t.i, Math.min(0, x0)), STR_Z_NUT);
@@ -358,11 +415,24 @@ export async function create(el, opt) {
     const t = alongLine(0, p.x, p.y);
     return t > -0.12 && t < 1.05 && Math.min(d0, d3) < m && Math.max(d0, d3) > -m;
   }
+  //#public
+  // 첫 화면에서 쓸기로 받을 자리: 마우스는 어디서나, 손가락은 줄보다 72px 넘게 아래만 빼고(거기는 화면을 넘기는 자리). 다른 자세에서는 줄 언저리만
+  const reach = (p, type) => { if (viewName !== 'home') return inBand(p); if (type === 'mouse') return true; const a = lineAt(0, p.x, p.y), z = lineAt(3, p.x, p.y); return !(a * z > 0 && Math.abs(z) < Math.abs(a) && Math.abs(z) > 72); };
+  //#end
   canvas.style.touchAction = 'none';
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     try { canvas.setPointerCapture(e.pointerId); } catch { /* 이미 뗀 손가락 */ }
     const p = local(e), now = performance.now();
+    //#public
+    if (viewName === 'home') {
+      if (e.button !== 0 || !playable() || !reach(p, e.pointerType)) return;
+      touches.set(e.pointerId, { x: p.x, y: p.y, t: now }); let near = -1, nd = Math.max(11, Math.min(26, gap * 0.42));
+      for (let i = 0; i < 4; i++) { const d = Math.abs(lineAt(i, p.x, p.y)); if (d < nd) { nd = d; near = i; } }
+      if (near >= 0) hit(near, 0.62, now, 0);
+      return;
+    }
+    //#end
     if (e.button === 0 && !e.shiftKey && playable() && inBand(p)) {
       touches.set(e.pointerId, { x: p.x, y: p.y, t: now });
       let best = -1, bd = Math.max(11, Math.min(26, gap * 0.42));
@@ -444,6 +514,9 @@ export async function create(el, opt) {
       while (queue.length && queue[0].t <= c) { const p = queue.shift(); if (p.stop) strings.stop(p.si); else strings.pluck(p.si, p.fret, p.gain); }
       busy = true;
     }
+    //#public
+    if (fade(dt)) busy = true;
+    //#end
     if (strings.step(dt)) busy = true;
     if (pegs?.step(dt)) busy = true;
     render();
@@ -470,6 +543,9 @@ export async function create(el, opt) {
   }
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; onLost?.(true); });
+  //#public
+  canvas.addEventListener('webglcontextrestored', () => renderer.setClearColor(ground, 1));      // 그래픽 장치가 끊겼다 살아나면 three.js가 바탕을 검정으로 되돌린다
+  //#end
   canvas.addEventListener('webglcontextrestored', () => { lost = false; buildEnvironment(); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } onLost?.(false); draw(); });
 
   let see = false;
@@ -514,6 +590,11 @@ export async function create(el, opt) {
     setPegType(t) { pegs.setType(t); draw(); },
     setActive(on) { active = on; if (on) { W = 0; resize(); draw(); } else { cancelAnimationFrame(raf); raf = 0; last = 0; } },
     demo: startDemo,
+    //#public
+    // 첫 화면의 쓸기 시범이 지나갈 길(네 줄을 가로지르는 두 끝, 화면 좌표)과 쓸기로 받을 자리인지
+    across: () => { const x = W < 700 ? -0.150 : STRUM_X, at = (i) => { labelPos.set(x, stringY(i, x), stringZ(x)); const o = {}; toScreen(labelPos, o); return o; }; return [at(0), at(3)]; },
+    reach: (x, y, type) => reach({ x, y }, type),
+    //#end
     nudge: (yaw, pitch, zoom) => controls.nudge(yaw, pitch, zoom),
     draw, setTier,
     checkAll() {

@@ -14,7 +14,7 @@
    EnvironmentScene을 바탕으로 한다 (Apache-2.0, https://github.com/google/model-viewer).
 3. 3D 손 모형: WebXR Input Profiles generic-hand — MIT (아래 전문). 모양을 고쳐 썼다.
 4. 아이콘: Phosphor Icons — MIT (아래 전문)
-5. QR 그림 만들기: qrcode-generator, © 2009 Kazuhiko Arase — MIT (만들 때만 쓰고 사이트에는 그림만 들어 있다)
+5. QR 그림 만들기: qrcode-generator, © 2009 Kazuhiko Arase — MIT (공유 창에서 QR을 그릴 때 쓴다. 아래 전문)
 6. 글꼴: Bagel Fat One, Wanted Sans, Noto Sans Symbols — SIL Open Font License 1.1 (아래 전문)
 7. 우쿨렐레 3D 모형은 이 화면을 위해 직접 만들었고, 나무결 그림은 이미지 생성 AI로 만들었다.
 
@@ -37,6 +37,32 @@ WebXR Input Profiles generic-hand
 Phosphor Icons
 ------------------------------------------------------------
 {icons}
+
+
+------------------------------------------------------------
+qrcode-generator
+------------------------------------------------------------
+MIT License
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 
 ------------------------------------------------------------

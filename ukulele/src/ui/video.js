@@ -54,6 +54,9 @@ export default function create(app) {
 
   function update([id]) {
     app.loadVideos().then((list) => {
+      //#public
+      if (!list.some((q) => q.id === id)) { if (app.screenId === 'video' && location.hash.endsWith(id ? `/${encodeURIComponent(id)}` : '#video')) app.lose('찾는 영상이 없어요. 다른 영상을 골라 보세요.'); return; }      // 목록을 받는 사이에 다른 화면으로 갔으면 그대로 둔다
+      //#end
       const x = list.find((q) => q.id === id) || list[0]; if (v?.id === x.id) return; v = x;
       clearTimeout(slow); show(trouble, false); poster();
       text(title, v.title); text(by, [v.by, v.kind === 'lesson' && v.arr].filter(Boolean).join(' · ')); if (!inClassroom) text(by, `${by.textContent} · 유튜브 ${v.channel}`); text(noteP, v.note || ''); show(low, !!v.lowG); show(capo, !!v.capo); if (v.capo) text(capo, `카포(줄을 한꺼번에 눌러 주는 집게)를 ${v.capo}프렛에 끼우고 찍었어요. 카포 없이 치면 영상보다 소리가 낮아요.`);

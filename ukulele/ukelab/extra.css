@@ -1,4 +1,149 @@
-/* 공개용(우쿨랩)에만 더하는 모양 */
+/* 공개용(우쿨랩)에만 더하는 모양. 색과 글꼴은 src/css/main.css의 것을 그대로 쓴다: 하늘색 종이, 잉크, 네 줄의 색 */
 /* 유튜브 재생기는 가로세로 모두 200px 이상이어야 한다(YouTube Required Minimum Functionality) */
 .tv { min-height: 200px; max-width: min(100%, 860px); }      /* 폭 한도가 없으면 16:9 비율 때문에 좁은 휴대폰에서 356px로 벌어진다 */
-.info-link { display: inline-block; margin-top: 28px; padding: 12px 0; font-size: 14px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 화면 높이 단위. dvh를 모르는 옛 기기에서는 vh로 센다(main.css의 되돌림은 이 파일에 닿지 않는다) */
+:root { --vh: 1vh; }
+@supports (height: 1dvh) { :root { --vh: 1dvh; } }
+
+/* ── 어느 화면에서나 ── */
+.panel { position: relative; }      /* 읽어 주기용 숨은 글이 칸 밖을 기준으로 놓여 문서가 길어지는 것을 막는다 */
+.stage-hint.is-long { padding: 6px 10px; border-radius: 12px; background: var(--light); }      /* 소리 파일을 못 읽었다는 알림이 검은 악기 머리에 묻히지 않게 */
+.flat-string { min-height: 44px; } [data-screen="songs"] .flat-strings { display: none; }
+/* 이름은 첫 화면으로 가는 길이라 좁은 화면에서도 지우지 않는다 */
+.brand { font-size: 24px; letter-spacing: -.02em; }
+.tab { font-size: 18px; }
+@media (max-width: 480px) { #app:not([data-solo]) .brand { display: block; } }
+@media (max-height: 520px) and (orientation: landscape) { .brand { display: block; } .top .brand { font-size: 22px; } }
+/* 무대 위 끝: 악기가 잘린 자리를 종이 색으로 풀어 준다. 줄감개를 보는 조율과 이름이 찍힌 첫 자리는 그대로 */
+.stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 28px; background: linear-gradient(var(--ground), rgb(188 220 242 / 0)); pointer-events: none; }
+[data-screen="tune"] .stage::before, .stage[data-act="play"]::before, .stage[data-act="tune"]::before, .stage[data-act="class"]::before { display: none; }
+/* 화면마다 할 일 하나를 크게 */
+.btn.main { min-height: 52px; padding-inline: 22px; font-size: 18px; }
+@media (max-width: 400px), (max-height: 520px) and (orientation: landscape) { .btn.main { min-height: 48px; padding-inline: 18px; font-size: 17px; } }
+@media (min-width: 1200px) and (min-height: 700px) {
+  .btn, .btn.main { font-size: 20px; } .btn { min-height: 52px; } .btn.main { min-height: 58px; padding-inline: 28px; }
+  .top .btn { min-height: 48px; font-size: 17px; } .tab { font-size: 19px; }
+}
+/* 손가락으로 쓰는 기기에서는 눌렀던 단추에 색이 남지 않게 */
+@media (hover: none) { .btn:hover { background: var(--tint); } .btn.main:hover { background: var(--ink); } .btn.plain:hover { background: none; } .btn.float:hover { background: var(--ground); } }
+.lost { max-width: 1080px; margin: 14px auto 0; padding: 12px 18px; border-radius: var(--r); background: var(--light); font-weight: 700; }
+.info-link { display: block; width: fit-content; margin: 28px 0 0 max(0px, calc((100% - 1080px) / 2)); padding: 12px 0; font-size: 15px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+[data-screen="tune"] .info-link { margin-left: max(0px, calc((100% - 720px) / 2)); }
+
+/* ── 코드 ── */
+/* 작은 휴대폰: 큰 단추가 메뉴에 가리지 않게 악기를 조금 줄인다 */
+@media (max-width: 719px) and (max-height: 700px) and (orientation: portrait) {
+  #app[data-screen="chord"] .stage, #app[data-screen="change"] .stage { height: calc(29 * var(--vh)); }
+  #app[data-screen="chord"] .stage-tools, #app[data-screen="change"] .stage-tools { top: auto; bottom: 2px; }      /* 지판을 가리지 않게 빈 아래쪽으로 */
+  #app[data-screen="chord"] .stage-hint:not(.is-long), #app[data-screen="change"] .stage-hint:not(.is-long) { position: absolute; left: 8px; bottom: calc(29 * var(--vh) - 34px); }
+  .is-chord { padding-top: 4px; } .is-chord .chord-name { font-size: 58px; } .is-chord .now + .chords, .is-chord .tune-hint { margin-top: 8px; } .is-chord .tune-hint:not([hidden]) + .acts { margin-top: 6px; }
+}
+/* PC·칠판: 잡는 법은 왼쪽에, 코드 고르기는 오른쪽에 한눈에 */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .is-chord { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 40px; align-content: start; }
+  .is-chord > * { grid-column: 1; } .is-chord > .groups { grid-column: 2; grid-row: 1 / span 6; display: block; margin-top: 0; }
+  .is-chord .group { margin-top: 18px; } .is-chord .group:first-child { margin-top: 0; } .is-chord .group-name { padding-bottom: 6px; font-size: 21px; }
+  .is-chord .group .chord-pick { min-width: 54px; min-height: 46px; font-size: 18px; } .is-chord .now { gap: 0 24px; } .is-chord .chord-name { font-size: 92px; } .is-chord .chord-name[data-len="4"], .is-chord .chord-name[data-len="5"] { font-size: 68px; }
+  .is-chord .now-box .cbox { width: 128px; }
+}
+@media (min-width: 1200px) and (min-height: 700px) and (max-height: 767px) { .is-chord { padding-top: 0; } .is-chord .now-box .cbox { width: 112px; } .is-chord .now + .chords, .is-chord .tune-hint { margin-top: 8px; } .is-chord .tune-hint:not([hidden]) + .acts { margin-top: 8px; } }
+@media (min-width: 1600px) and (min-height: 900px) { .is-chord { column-gap: 56px; } }
+.is-tight .tag-string { padding: 0 6px; font: 700 11px/15px var(--sans); }
+
+/* ── 첫 화면 ── */
+#app[data-screen="home"] { --stage: calc(46 * var(--vh)); --bar: 62px; }
+#app[data-screen="home"] .stage { height: var(--stage); }
+#app[data-screen="home"] .panel { scroll-padding-top: 0; }
+.stage[data-act="play"] .stage-hint, [data-screen="home"] .stage-hint:not(.is-long) { display: none; }
+.is-home { padding-top: 0; }
+.act-play { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 2px; }
+.home-title { font: 800 clamp(28px, 8.4vw, 36px)/1.15 var(--disp); letter-spacing: -.01em; text-wrap: balance; }
+.home-what { margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.home-play { margin-top: 10px; }
+.home-say { min-height: 3em; margin-top: 8px; font-size: 16px; line-height: 1.5; text-wrap: pretty; } .home-say a { font-weight: 700; }
+.home-hit { margin-top: 10px; } [data-screen="home"] .flat { touch-action: none; }
+.home-acts { flex-wrap: nowrap; margin-top: 8px; } .home-acts .btn { min-width: 0; min-height: 48px; padding-inline: 18px; font-size: 17px; white-space: nowrap; }
+.home-acts .btn span { overflow: hidden; text-overflow: ellipsis; } .home-acts .main { flex-shrink: 1; } .home-acts .btn:not(.main) { flex-shrink: 0; }
+/* 노래 지도: 온 넓이가 '한 번 치기' 단추 */
+.mel { --u: 7px; --n: 28px; --c: 26px; position: relative; display: block; width: 100%; height: calc(var(--c) + var(--u) * 5 + var(--n) + 4px); border-right: 5px double var(--ink); text-align: left; }
+.mel-bar { position: absolute; top: 0; bottom: 0; left: calc(var(--x) / 16 * 100%); width: 25%; border-left: 2px solid var(--ink); } .mel-bar.is-now { background: var(--light); }
+.mel-chord { position: absolute; top: 0; left: calc(var(--x) / 16 * 100% + 7px); font: 800 17px/var(--c) var(--sans); letter-spacing: -.02em; color: var(--soft); }
+.mel-note { position: absolute; left: calc(var(--x) / 16 * 100% + 4px); width: calc(var(--w) / 16 * 100% - 5px); bottom: calc(var(--y) * var(--u) + 2px); height: var(--n); border-radius: 8px; background: var(--tint); color: var(--soft); font: 700 13px/var(--n) var(--sans); text-align: center; overflow: hidden; }
+.mel-note.is-on { background: var(--s); color: var(--ink); } .mel-note.is-next { box-shadow: 0 0 0 2.5px var(--ink); color: var(--ink); }
+@media (max-width: 380px) { .mel-note { font-size: 12px; } .mel-note.is-next { box-shadow: 0 0 0 2px var(--ink); } }
+@media (hover: hover) { button.mel:hover .is-next { background: var(--light); } }
+@media (prefers-reduced-motion: no-preference) {
+  .mel-note.is-on { animation: mel-hit .32s var(--out); } .is-asking .is-next { animation: mel-ask 1s ease-in-out 2; }
+  @keyframes mel-hit { from { transform: scale(1.28); } } @keyframes mel-ask { 50% { transform: scale(1.22); } }
+}
+/* 아래로 이어지는 자리들. 한 자리가 내용 칸을 채워서, 읽는 동안 악기가 한 자세로 머문다 */
+.act:not(.act-play) { padding: 32px 0; min-height: calc(100 * var(--vh) - var(--top) - var(--stage) - var(--bar) - 24px); }
+.act-title { font: 800 clamp(28px, 7.6vw, 42px)/1.15 var(--disp); text-wrap: balance; }
+.act-lead { max-width: 32em; margin: 6px 0 14px; text-wrap: pretty; }
+.act-do .skeys, .act-do .field, .act-do .songs { margin-top: 0; } .act-do .field + .songs { margin-top: 10px; } .act:not(.act-play) > .acts { margin-top: 14px; }
+.act-note { min-height: 1.5em; margin-top: 8px; font-weight: 600; }
+.act-qr { display: none; }
+@media (max-width: 719px), (max-height: 520px) and (orientation: landscape) { .act-songs li:nth-child(3) { display: none; } .act-do .field + .songs { margin-top: 6px; } .act .song-row { min-height: 50px; } }
+
+@media (max-width: 719px) and (max-height: 740px) and (orientation: portrait) {
+  #app[data-screen="home"] { --stage: calc(36 * var(--vh)); }
+  .home-title { font-size: 28px; } .home-what { margin-top: 2px; font-size: 15px; } .home-play { margin-top: 6px; } .mel { --u: 5px; --n: 24px; --c: 22px; }
+  .home-say { min-height: 2.9em; margin-top: 4px; font-size: 15px; line-height: 1.45; } .home-acts { gap: 8px; margin-top: 4px; }
+  .act:not(.act-play) { padding: 20px 0 24px; } .act-title { font-size: 27px; } .act-lead { margin: 4px 0 10px; } .act:not(.act-play) > .acts { margin-top: 10px; } .act .song-row { min-height: 48px; padding-block: 4px; }
+}
+@media (max-width: 380px) { .home-acts .btn { padding-inline: 14px; } .home-acts .btn .ic { display: none; } }
+@media (max-width: 340px) { .home-acts { flex-wrap: wrap; } }
+/* 태블릿·PC: 무대를 넓게 쓰고, 왼쪽에서 읽고 오른쪽에서 해 본다 */
+@media (min-width: 720px) and (min-height: 521px) { #app[data-screen="home"] { --stage: min(calc(54 * var(--vh)), 620px); --bar: 0px; } }
+@media (min-width: 720px) and (orientation: portrait) {
+  .act-play { padding-top: 8px; } .home-title { font-size: 54px; } .home-what { margin-top: 8px; font-size: 19px; } .home-play { margin-top: 18px; }
+  .mel { --u: 12px; --n: 36px; --c: 36px; } .mel-chord { font-size: 24px; } .mel-note { border-radius: 10px; font-size: 17px; }
+  .home-say { min-height: 1.5em; margin-top: 14px; font-size: 19px; } .home-acts { margin-top: 14px; } .act-lead, .act-note { font-size: 19px; }
+}
+@media (min-width: 720px) and (min-height: 521px) and (orientation: landscape) {
+  .act-play { grid-template: "t m" auto "w m" auto "a m" 1fr / minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 56px; padding-top: 4px; }
+  .home-title { grid-area: t; font-size: clamp(34px, 3.7vw, 54px); } .home-what { grid-area: w; margin-top: 8px; font-size: 20px; } .home-acts { grid-area: a; align-self: start; margin-top: 20px; } .home-play { grid-area: m; margin-top: 6px; }
+  .mel { --u: 11px; --n: 36px; --c: 34px; } .mel-chord { font-size: 23px; } .mel-note { border-radius: 10px; font-size: 17px; } .home-say { min-height: 1.5em; margin-top: 10px; font-size: 18px; }
+  .act:not(.act-play) { display: grid; grid-template: "t d" auto "l d" auto "a d" 1fr / minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 56px; }
+  .act-play { min-height: calc(100 * var(--vh) - var(--top) - var(--stage) - 88px); }      /* 다음 자리는 제목만 보이게 */
+  .act-do .chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .act-title { grid-area: t; } .act-lead { grid-area: l; } .act:not(.act-play) > .acts { grid-area: a; align-self: start; } .act-do { grid-area: d; }
+}
+@media (min-width: 1200px) and (min-height: 860px) { #app[data-screen="home"] { --stage: min(calc(62 * var(--vh)), 860px); } .act-do .chord-pick { min-height: 66px; font-size: 26px; } }
+@media (min-width: 1200px) and (min-height: 800px) { .home-acts .btn { min-height: 54px; padding-inline: 24px; font-size: 20px; } }
+@media (min-width: 720px) and (min-height: 521px) and (max-height: 799px) and (orientation: landscape) {
+  .home-title { font-size: 38px; } .act-title { font-size: 30px; } .home-what { margin-top: 4px; font-size: 17px; } .home-acts { margin-top: 12px; } .mel { --u: 8px; --n: 28px; --c: 28px; } .mel-chord { font-size: 20px; } .mel-note { border-radius: 8px; font-size: 15px; }
+  .home-say { margin-top: 6px; font-size: 16px; } .act:not(.act-play) { padding-top: 18px; }
+}
+@media (min-width: 1024px) and (min-height: 521px) { .act-qr { display: block; } .act-qr svg { display: block; width: 180px; border-radius: 12px; background: #fff; } }
+/* 눕힌 휴대폰: 왼쪽이 무대, 오른쪽이 글 */
+@media (max-height: 520px) and (orientation: landscape) {
+  #app[data-screen="home"] { --stage: 0px; --bar: 0px; } #app[data-screen="home"] .stage { height: 100%; }
+  .act-play { padding-top: 4px; } .home-title, .act-title { font-size: 29px; } .home-play { margin-top: 8px; } .mel { --u: 5px; --n: 24px; --c: 22px; } .act:not(.act-play) { padding-top: 14px; }
+}
+@media (max-width: 719px) and (max-height: 520px) and (orientation: landscape) { .home-acts { flex-wrap: wrap; } .home-acts .btn { padding-inline: 14px; } .home-acts .btn .ic { display: none; } }
+@media (max-width: 719px) { .home-acts.is-back .btn .ic { display: none; } } @media (max-width: 380px) { .home-acts.is-back .btn { padding-inline: 11px; } }      /* 이어서 할 것의 이름이 잘리지 않게 */
+
+/* ── 공유 창 ── */
+.share { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: auto; padding: 16px; background: rgb(20 32 43 / .45); }
+.share-card { width: min(400px, 100%); padding: 22px; border-radius: 24px; background: var(--light); outline: 0; box-shadow: 0 18px 44px -14px rgb(20 50 75 / .6); }
+.share-title { font: 800 28px/1.2 var(--disp); text-align: center; }
+.share-qr { display: grid; place-items: center; min-height: min(240px, 64vw); margin: 12px 0; } .share-qr svg { display: block; width: min(240px, 64vw); border-radius: 12px; background: #fff; } .share-sorry { max-width: 16em; text-align: center; }
+.share .field { margin: 0; } .share .choice { justify-content: center; } .share .opt-in { min-height: 44px; padding-inline: 14px; }
+.share-url { margin-top: 12px; font-size: 15px; text-align: center; overflow-wrap: anywhere; user-select: all; }
+.share-acts { justify-content: center; margin-top: 12px; } .share .btn { background: var(--tint); min-height: 48px; font-size: 17px; } .share .btn.main { background: var(--ink); } .share .btn.plain { background: none; }
+.share .share-copy { min-width: 128px; justify-content: center; } .share [role="status"]:not(.sr) { margin-top: 10px; font-size: 15px; font-weight: 600; text-align: center; }
+@media (max-width: 359px) { .share .share-copy { min-width: 108px; } .share-acts { flex-wrap: nowrap; gap: 6px; } .share .share-acts .btn { padding-inline: 12px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .share-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; width: min(620px, 100%); padding: 16px 20px; } .share-title { grid-column: 2; text-align: left; } .share-qr { grid-column: 1; grid-row: 1 / span 3; min-height: 0; margin: 0; } .share-qr svg { width: min(220px, 56vh); }
+  .share .choice, .share-acts { justify-content: flex-start; } .share-url { text-align: left; }
+}
+
+/* 아주 크게 확대한 PC(400%): 메뉴가 화면 밖으로 나가지 않게 */
+@media (max-width: 420px) and (max-height: 520px) and (orientation: landscape) { .nav { margin-left: 84px; grid-template-columns: repeat(4, 42px); gap: 0; } .tab { font-size: 15px; } .top .brand { font-size: 18px; } .top .btn { padding-inline: 6px; font-size: 15px; } }
+/* 고대비 화면: 색이 모두 지워지므로 테두리로 알린다. 노래 지도와 줄 이름의 색은 뜻이 있어 그대로 둔다 */
+@media (forced-colors: active) {
+  .mel-note, .skey, .share-qr svg, .act-qr svg { forced-color-adjust: none; }
+  .btn, .opt-in, .chord-pick, .share-card { border: 1px solid; } .opt input:checked + .opt-in, [aria-pressed="true"], .tab[aria-current] { outline: 3px solid Highlight; }
+}

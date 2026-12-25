@@ -45,6 +45,9 @@ export function createSound({ loadFiles, onState } = {}) {
       if (silent.paused) silent.play().catch(() => {});
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    //#public
+    if (this?.hold?.()) return true;      // 첫 화면의 악기가 아직 오는 중이면 소리 파일이 망을 나눠 쓰지 않게 미룬다(악기가 뜨면 main.js가 받는다)
+    //#end
     load();
     return true;
   }
