@@ -1,0 +1,10 @@
+import { L1 } from './l1.js';
+import { L2 } from './l2.js';
+import { L3 } from './l3.js';
+import { L4 } from './l4.js';
+import { L5 } from './l5.js';
+import { LOOK } from '../eras.js';
+export const LESSONS = [{ no: 1, title: '소리를 담다', years: '1896~1936' }, { no: 2, title: '전기가 들어오다', years: '1945~1979' }, { no: 3, title: '기계가 연주하다', years: '1980~1999' }, { no: 4, title: '손안의 노래', years: '2000~2020' }, { no: 5, title: '지금, 그리고 내 판', years: '2020~2026' }];
+export const ROOMS = [...L1, ...L2, ...L3, ...L4, ...L5];
+export const room = (id) => ROOMS.find((r) => r.id === id);
+export const lookOf = (r) => LOOK[r.look] || null;

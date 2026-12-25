@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>판을 갈다</title>
+  <meta name="description" content="아리랑 한 곡을 시대마다 다른 소리로 듣고, 뜯어 보고, 새로 짜는 한국 대중음악 130년 박물관.">
+  <meta name="theme-color" content="#CFE0D8">
+  <link rel="preload" href="font/pan.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=1">
+  <!-- 학습지 허브 연결: 학번·이름 받기, 자리 비움 감지, 제출 (앱 코드보다 먼저) -->
+  <script src="../classroom.js" data-ws="pop-museum" data-title="판을 갈다"></script>
+</head>
+<body class="at-home">
+  <div id="app">
+    <header class="top topbar">
+      <button type="button" class="brand" id="map" aria-label="판을 갈다, 전체 방 보기">판을 갈다</button><span class="where" id="where"></span>
+      <span id="chip"></span>
+      <button type="button" class="tb" id="deep" hidden>더 깊이</button>
+      <button type="button" class="tb" id="tip" aria-expanded="false" aria-controls="tip-p" hidden>발문</button>
+      <div class="menu"><button type="button" class="tb" id="more" aria-expanded="false" aria-controls="menu">더 보기</button>
+        <div id="menu" hidden><button type="button" id="board" aria-pressed="false">칠판용 큰 글자</button><button type="button" id="nextclass" hidden>다음 반 준비하기</button><button type="button" data-action="class-qr">학생용 QR</button><button type="button" id="paper">이 차시 종이로 인쇄</button><button type="button" id="cred">소리와 그림의 출처</button></div></div>
+    </header>
+    <p id="tip-p" hidden></p>
+    <div id="home" hidden></div><div id="stage"></div>
+    <footer class="foot"><button type="button" class="btn line" id="prev">이전</button><button type="button" class="ruler" id="ruler" aria-label="연표에서 다른 방 고르기"></button><button type="button" class="btn line" id="next">다음</button></footer>
+  </div>
+  <div id="toast" role="status"></div>
+  <noscript><p style="padding:24px">이 화면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+  <script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/pop-museum/" data-title="판을 갈다" data-image="img/student-qr.png" data-mode="attach" data-theme="light" defer></script>
+  <script type="module" src="app.js?v=1" onerror="var e=document.getElementById('home');e.hidden=false;e.textContent='학습지를 불러오지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.'"></script>
+</body>
+</html>
