@@ -88,7 +88,7 @@ const renderer = createRenderer();
 export const webglAvailable = Boolean(renderer);
 const labelRenderer = renderer ? new CSS2DRenderer() : null;
 if (renderer) {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -97,6 +97,20 @@ if (renderer) {
   labelRenderer.domElement.className = 'labels';
   stage.append(renderer.domElement, labelRenderer.domElement);
 }
+
+// ── 그리는 때와 선명도 ──────────────────────────────────────
+// 움직이는 것이 있을 때만 그린다. 멈춘 화면을 계속 다시 그리면 태블릿이 뜨거워지고 점점 느려진다.
+// 그리는 속도가 느린 기기에서는 움직이는 동안만 선명도를 낮추고, 멈추면 원래 선명도로 한 장을 그려 둔다.
+const FULL = Math.min(window.devicePixelRatio || 1, 2);
+const RATIOS = [FULL, 1.25, 1, 0.75, 0.6].filter((v, i) => !i || v < FULL);
+const ALWAYS = new URLSearchParams(location.search).has('dev'); // 개발용 조절판에서는 값이 바로 보이게 계속 그림
+let level = 0;          // 움직이는 동안 쓰는 선명도 단계
+let ratio = FULL;       // 지금 화면에 쓰는 선명도
+let raf = 0, sharpTimer = 0, drawn = 0, lastNow = 0;
+let castDirty = true;   // 손·모형이 움직여 그림자를 다시 만들어야 하는지(시점만 돌릴 때는 그대로 씀)
+let slowSum = 0, slowCount = 0;
+let started = false, onScreen = true;
+
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#eef1ec');
@@ -186,15 +200,18 @@ function createFreeControls(cam, dom) {
       const s = (2 * Math.PI * ctrl.rotateSpeed * boost) / h;
       velYaw -= dx * s;
       velPitch -= dy * s;
+      wake();
     } else if (mode === 2 && pointers.size === 1) {
       const dx = e.clientX - prevX, dy = e.clientY - prevY;
       prevX = e.clientX; prevY = e.clientY;
       addPan(dx, dy);
+      wake();
     } else if (mode === 3 && pointers.size >= 2) {
       const p = touchPair();
       addPan(p.mx - prevX, p.my - prevY);
       if (p.d > 1 && prevDist > 1) velZoom *= prevDist / p.d;
       prevX = p.mx; prevY = p.my; prevDist = Math.max(1, p.d);
+      wake();
     }
   });
   function endPointer(e) {
@@ -212,11 +229,15 @@ function createFreeControls(cam, dom) {
     ctrl.onInteract?.();
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     velZoom *= Math.pow(0.95, -Math.max(-300, Math.min(300, dy)) / 100);
+    wake();
   }, { passive: false });
 
   ctrl.stop = stopInertia;
-  ctrl.update = () => {
-    const f = ctrl.damping;
+  // 돌리는 관성은 60분의 1초를 기준으로 지난 시간만큼 줄인다(느린 기기에서도 손가락을 똑같이 따라옴).
+  // 아직 움직이고 있으면 true
+  ctrl.update = (dt = 1 / 60) => {
+    if (!velYaw && !velPitch && velZoom === 1 && !velPan.lengthSq()) return false;
+    const f = 1 - Math.pow(1 - ctrl.damping, dt * 60);
     const stepYaw = velYaw * f, stepPitch = velPitch * f;
     const stepZoom = Math.pow(velZoom, f);
     const stepPan = velPan.clone().multiplyScalar(f);
@@ -228,6 +249,7 @@ function createFreeControls(cam, dom) {
     if (Math.abs(velZoom - 1) < 1e-5) velZoom = 1;
     if (velPan.lengthSq() < 1e-10) velPan.set(0, 0, 0);
     applyStep(stepYaw, stepPitch, stepZoom, stepPan);
+    return true;
   };
   return ctrl;
 }
@@ -271,14 +293,16 @@ import IMG_BOARD from './img/wood-fretboard.jpg';
 import IMG_BODY from './img/wood-body.jpg';
 import IMG_NECK from './img/wood-neck.jpg';
 // 모형의 UV는 미터 단위라, 그림 한 장이 몇 m를 덮을지(tile)로 반복 횟수를 정함. 결은 x(목 방향).
+const woodReady = [];
 function woodMap(url, tileX, tileY, mats) {
-  new THREE.TextureLoader().load(url, (t) => {
+  woodReady.push(new THREE.TextureLoader().loadAsync(url).then((t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(1 / tileX, 1 / tileY);
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     for (const m of mats) { m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; }
-  });
+    wake(true);
+  }).catch(() => {})); // 그림이 없으면 단색 그대로
 }
 if (renderer) {
   woodMap(IMG_BOARD, 0.16, 0.09, [woodDark, headWood]);
@@ -437,6 +461,7 @@ export function setHandSeeThrough(on) {
     m.depthWrite = !on;
     m.needsUpdate = true;
   }
+  wake(true);
 }
 setHandSeeThrough(false);
 
@@ -819,7 +844,7 @@ const strokes = []; // 예약된 칸 {t, down, hit} (소리 시계 기준 시각
 const rs = { y: RH.restY, lift: RH.restLift, turn: 0 };
 // dur: 이 칸 길이(초), nextHit: 다음 칸에서 줄을 치는지. 다음 칸이 아직 예약 전이어도 손이 끊기지 않게 함께 받음
 export function strumSlot(t, down, hit, dur, nextHit = hit, preview = false) {
-  if (rhand.ready) strokes.push({ t, down, hit, dur, nextHit, preview });
+  if (rhand.ready) { strokes.push({ t, down, hit, dur, nextHit, preview }); wake(); }
 }
 export function strumStop() { strokes.length = 0; }
 const audioNow = () => (ctx ? ctx.currentTime : 0);
@@ -846,6 +871,8 @@ function poseRight(dt, now = audioNow()) {
   rs.y += (goal.y - rs.y) * k;
   rs.lift += (goal.lift - rs.lift) * k;
   rs.turn += (goal.turn - rs.turn) * k;
+  // 쉬는 자리에 다 왔는지(더 그려도 화면이 달라지지 않음)
+  rs.rest = !tgt && Math.abs(goal.y - rs.y) < 1e-5 && Math.abs(goal.lift - rs.lift) < 1e-5 && Math.abs(rs.turn) < 1e-3;
   // 전완은 몸통 위쪽에서 들어오고, 손목은 줄 높이 가까이에서 부채꼴로 회전한다.
   const sweep = rs.y / RH.amp;
   const F = V(0.64, -0.76, 0.10).normalize().applyAxisAngle(FRONT_AXIS, 0.23 * sweep);
@@ -869,11 +896,13 @@ function poseRight(dt, now = audioNow()) {
 // ── 애니메이션 ──────────────────────────────────────────────
 let cur = null, from = null, to = null, t0 = 0;
 let DUR = 450;
+let posed = true; // 왼손이 목표 자세에 다 왔는지
 function goTo(chord, dur = 450) {
   DUR = dur;
   to = targetsFor(chord);
   from = cur ? clonePose(cur) : clonePose(to);
   t0 = performance.now();
+  posed = false;
   showMarkers(chord);
 }
 function clonePose(p) {
@@ -940,6 +969,7 @@ function showMarkers(chord) {
     m.o.position.set(x, stringY(si, x), stringZ(x) + 0.001);
     m.o.visible = markersOn;
   });
+  wake();
 }
 let markersOn = true;
 export function setMarkers(on) { markersOn = on; if (renderer && currentChord) showMarkers(currentChord); }
@@ -973,9 +1003,41 @@ export function setView(name) {
     l1: look,
     t0: performance.now(),
   };
+  wake();
 }
 
 // ── 크기·반복 ──────────────────────────────────────────────
+function wake(shadows = false) {
+  if (shadows) castDirty = true;
+  if (!started || !onScreen || raf) return;
+  clearTimeout(sharpTimer);
+  raf = requestAnimationFrame(frame);
+}
+function setRatio(next) {
+  if (next === ratio) return;
+  ratio = next;
+  renderer.setPixelRatio(ratio);
+}
+function draw() {
+  renderer.shadowMap.needsUpdate = castDirty;
+  castDirty = false;
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+// 멈춘 뒤 원래 선명도로 한 번
+function sharpen() {
+  if (raf || !onScreen || ratio === FULL) return;
+  setRatio(FULL);
+  draw();
+}
+// 이어서 그린 장면(24장 또는 1.2초)의 평균이 1초 28장보다 느리면 한 단계 낮춘다. 쉬었다 그린 첫 장은 빼고 잰다
+function gauge(gap) {
+  if (gap > 1500 || level >= RATIOS.length - 1) return;
+  slowSum += gap;
+  if (++slowCount < 24 && (slowSum < 1200 || slowCount < 6)) return;
+  if ( slowSum / slowCount > 36) level++;
+  slowSum = slowCount = 0;
+}
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
@@ -983,13 +1045,29 @@ function resize() {
   labelRenderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  if (started && onScreen) { castDirty = true; draw(); } // 크기를 바꾸면 화면이 지워지므로 바로 다시 그림
+  wake();
 }
-if (renderer) new ResizeObserver(resize).observe(stage);
+if (renderer) {
+  renderer.shadowMap.autoUpdate = false;
+  new ResizeObserver(resize).observe(stage);
+  // 다른 탭(곡·영상)을 보거나 아래로 내려 손 모형이 안 보이면 그리지 않는다
+  new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    if (onScreen) wake(true);
+  }).observe(stage);
+  renderer.domElement.addEventListener('webglcontextrestored', () => wake(true));
+}
 
-let lastNow = 0;
 function frame(now) {
+  raf = 0;
+  if (!onScreen) { lastNow = 0; return; }
+  const gap = lastNow ? now - lastNow : 0;
+  const dt = Math.min(0.2, gap / 1000);
+  if (gap && drawn > 8) gauge(gap); // 처음 몇 장은 준비 때문에 느리니 재지 않음
+  let moving = ALWAYS;
   if (viewAnim) {
-    let t = Math.min(1, (now - viewAnim.t0) / 600);
+    let t = Math.max(0, Math.min(1, (now - viewAnim.t0) / 600));
     const e = 1 - Math.pow(1 - t, 3);
     const q = viewAnim.q0.clone().slerp(viewAnim.q1, e);
     const d = viewAnim.d0 + (viewAnim.d1 - viewAnim.d0) * e;
@@ -998,19 +1076,31 @@ function frame(now) {
     camera.up.copy(V(0, 1, 0).applyQuaternion(q)).normalize();
     camera.lookAt(controls.target);
     if (t >= 1) viewAnim = null;
-  } else {
-    controls.update();
+    moving = true;
+  } else if (controls.update(Math.min(0.2, gap / 1000) || 1 / 60)) {
+    moving = true;
   }
-  if (hand.ready && to) {
+  if (hand.ready && to && (!posed || ALWAYS)) {
     const t = Math.max(0, Math.min(1, (now - t0) / DUR));
     cur = lerpPose(from, to, t);
     poseHand(cur);
+    posed = t >= 1;
+    castDirty = moving = true;
   }
-  if (rhand.ready) poseRight(Math.min(0.05, (now - (lastNow || now)) / 1000));
-  lastNow = now;
-  renderer.render(scene, camera);
-  labelRenderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  if (rhand.ready && (strokes.length || !rs.rest)) {
+    poseRight(dt);
+    castDirty = moving = true;
+  }
+  setRatio(moving ? RATIOS[level] : ratio);
+  draw();
+  drawn++;
+  if (moving) {
+    lastNow = now;
+    raf = requestAnimationFrame(frame);
+  } else {
+    lastNow = 0;
+    sharpTimer = setTimeout(sharpen, 160);
+  }
 }
 
 // ── 소리(줄을 튕긴 소리를 계산으로 합성) ──────────────────────
@@ -1164,10 +1254,16 @@ export const ready = (async () => {
   resize();
   const v = VIEWS.front;
   camera.position.set(...v.pos); controls.target.set(...v.look);
-  requestAnimationFrame(frame);
-  await Promise.all([loadUke(), loadHand(), loadRightHand()]);
+  await Promise.all([loadUke(), loadHand(), loadRightHand(), ...woodReady]);
+  if (currentChord) goTo(currentChord);
+  // 셰이더를 뒤에서 미리 준비한다(첫 장면에서 화면이 얼지 않게). 안 되거나 오래 걸리면 그냥 그림
+  try {
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]);
+  } catch { /* 그릴 때 준비함 */ }
+  started = true;
   if (currentChord) goTo(currentChord);
   setView('front');
+  wake(true);
 })();
 // 개발용: 모든 코드에서 누르는 손가락 끝이 목표에서 얼마나 떨어지는지(mm)
 function checkAll() {
@@ -1185,4 +1281,4 @@ function checkAll() {
   }
   return res;
 }
-export const debug = { Raycaster: THREE.Raycaster, DoubleSide: THREE.DoubleSide, checkAll, rhand, RH, strokes, poseRight, strumSlot, strumStop, goTo: (c) => goTo(c), tune, hand, scene, camera, controls, targetsFor, poseHand, fretX, pressX, stringY };
+export const debug = { Raycaster: THREE.Raycaster, DoubleSide: THREE.DoubleSide, checkAll, rhand, RH, strokes, poseRight, strumSlot, strumStop, goTo: (c) => goTo(c), wake, stats: () => ({ drawn, level, ratio, idle: !raf }), tune, hand, scene, camera, renderer, key, controls, targetsFor, poseHand, fretX, pressX, stringY };

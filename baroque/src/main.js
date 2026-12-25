@@ -16,7 +16,7 @@ class App {
   }
   // 조각을 바꾸면 앞 조각이 쓰던 그림 기억을 돌려줘요
   get scene() { return this._sc || null; }
-  set scene(x) { const o = this._sc; if (o && o !== x) for (const k in o) if (o[k] instanceof Batch) this.L.free(o[k]); this._sc = x; }
+  set scene(x) { const o = this._sc; if (o && o !== x) for (const b of [...this.L.VA.keys()]) this.L.free(b); this._sc = x; }
   // 가벼운 화면으로 열지: 주소의 ?lite(끄려면 ?lite=0) → 이 기기에서 고른 것 → 기기의 기억 용량과 셈 장치 수 → 그림 장치 이름 → 그려 보고 느리면(gauge)
   weak() { this.lp = Q.has('lite') ? Q.get('lite') !== '0' : null; try { if (this.lp == null && localStorage.baroque_lite) this.lp = localStorage.baroque_lite === '1'; if (this.lp == null && sessionStorage.baroque_lite) return true; } catch (e) { /* */ } if (this.lp != null) return this.lp; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; }
   setLite(on, mine) { FX.lite = this.S.lite = on; FX.bare = false; this.L.q = on ? 1.25 : 2; this.gz = false; this.gb = null; this.gt = this.gn = this.gs = 0; this.stir(); try { if (mine) { this.lp = on; localStorage.baroque_lite = on ? '1' : '0'; } else sessionStorage.baroque_lite = 1; } catch (e) { /* */ } }
