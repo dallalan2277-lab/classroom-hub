@@ -1,58 +1,85 @@
 (() => {
   const sidebar = document.getElementById('lesson-sidebar');
   const toggle = document.getElementById('sidebar-toggle');
+  const closeBtn = document.getElementById('sidebar-close');
+  const backdrop = document.getElementById('drawer-backdrop');
   if (!sidebar || !toggle) return;
+
   const storageKey = 'signal-classroom-menu-collapsed';
-  let collapsed = false;
-  let start = null;
-  let suppressUntil = 0;
-  try { collapsed = localStorage.getItem(storageKey) === 'true'; } catch {}
+  const mobileQuery = window.matchMedia('(max-width: 900px)');
+  let desktopCollapsed = false;
+  let mobileOpen = false;
+  try { desktopCollapsed = localStorage.getItem(storageKey) === 'true'; } catch {}
+
+  function syncBackdrop() {
+    if (!backdrop) return;
+    const lyricsOpen = document.getElementById('lyrics-rail')?.classList.contains('mobile-open');
+    backdrop.hidden = !(mobileOpen || lyricsOpen);
+  }
 
   function render({ focus = false } = {}) {
-    document.body.classList.toggle('sidebar-collapsed', collapsed);
-    sidebar.inert = collapsed;
-    sidebar.setAttribute('aria-hidden', String(collapsed));
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.setAttribute('aria-label', collapsed ? '수업 메뉴 펼치기' : '수업 메뉴 접기');
-    toggle.title = collapsed ? '수업 메뉴 펼치기' : '수업 메뉴 접기';
-    toggle.querySelector('.sidebar-toggle-arrow').textContent = collapsed ? '›' : '‹';
-    try { localStorage.setItem(storageKey, String(collapsed)); } catch {}
+    const isMobile = mobileQuery.matches;
+    const hidden = isMobile ? !mobileOpen : desktopCollapsed;
+
+    document.body.classList.toggle('sidebar-collapsed', !isMobile && desktopCollapsed);
+    document.body.classList.toggle('mobile-nav-open', isMobile && mobileOpen);
+
+    sidebar.inert = hidden;
+    sidebar.setAttribute('aria-hidden', String(hidden));
+    toggle.setAttribute('aria-expanded', String(!hidden));
+    toggle.setAttribute('aria-label', hidden ? '수업 메뉴 열기' : '수업 메뉴 닫기');
+    toggle.title = hidden ? '수업 메뉴 열기' : '수업 메뉴 접기';
+
+    syncBackdrop();
+    if (!isMobile) {
+      try { localStorage.setItem(storageKey, String(desktopCollapsed)); } catch {}
+    }
     if (focus) toggle.focus({ preventScroll: true });
   }
+
+  function closeMobile({ focus = false } = {}) {
+    if (!mobileOpen) return;
+    mobileOpen = false;
+    render({ focus });
+  }
+
   toggle.addEventListener('click', () => {
-    if (Date.now() < suppressUntil) return;
-    collapsed = !collapsed;
-    render();
-  });
-  toggle.addEventListener('pointerdown', event => {
-    start = { x: event.clientX, y: event.clientY };
-    toggle.setPointerCapture?.(event.pointerId);
-  });
-  toggle.addEventListener('pointerup', event => {
-    if (!start) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    start = null;
-    if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    collapsed = dx < 0;
-    suppressUntil = Date.now() + 400;
-    render();
-  });
-  toggle.addEventListener('pointercancel', () => { start = null; });
-  let swipe = null;
-  sidebar.addEventListener('pointerdown', event => {
-    if (event.target instanceof Element && event.target.closest('.lesson-nav')) return;
-    if (event.pointerType === 'touch') swipe = { x: event.clientX, y: event.clientY };
-  }, { passive: true });
-  sidebar.addEventListener('pointerup', event => {
-    if (!swipe) return;
-    const dx = event.clientX - swipe.x;
-    const dy = event.clientY - swipe.y;
-    swipe = null;
-    if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      collapsed = true;
-      render({ focus: true });
+    if (mobileQuery.matches) {
+      mobileOpen = !mobileOpen;
+      if (mobileOpen) window.dispatchEvent(new CustomEvent('drawer:open', { detail: { source: 'sidebar' } }));
+      render();
+      if (mobileOpen) sidebar.querySelector('.lesson-nav button.active, .lesson-nav button')?.focus({ preventScroll: true });
+    } else {
+      desktopCollapsed = !desktopCollapsed;
+      render();
     }
-  }, { passive: true });
+  });
+
+  closeBtn?.addEventListener('click', () => closeMobile({ focus: true }));
+
+  sidebar.addEventListener('click', (event) => {
+    if (mobileQuery.matches && event.target instanceof Element && event.target.closest('button[data-go], a.brand')) {
+      closeMobile();
+    }
+  });
+
+  backdrop?.addEventListener('click', () => closeMobile({ focus: true }));
+
+  window.addEventListener('drawer:open', (event) => {
+    if (event.detail?.source !== 'sidebar') closeMobile();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileOpen) {
+      event.preventDefault();
+      closeMobile({ focus: true });
+    }
+  });
+
+  mobileQuery.addEventListener('change', () => {
+    mobileOpen = false;
+    render();
+  });
+
   render();
 })();

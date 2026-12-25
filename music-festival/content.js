@@ -163,7 +163,7 @@
           '<p>' + f.vibe + '</p>' +
           '<dl class="fest-meta"><div><dt>즐기기 팁</dt><dd>' + f.tip + '</dd></div>' +
           '<div><dt>주변 볼거리</dt><dd>' + f.nearby + '</dd></div></dl>' +
-          '<div class="fest-pick-row"><button type="button" class="mini pick-fest-btn" data-pick-fest="' + f.name + '">이 축제를 초대장에 담기</button></div>' +
+          '<div class="fest-pick-row"><button type="button" class="mini pick-fest-btn" data-pick-fest="' + f.name + '">초대장에 담기</button></div>' +
           '</article>';
       }).join('');
       var nextBtn = idx < seasons.length - 1
@@ -180,33 +180,23 @@
     {
       id: 'start',
       stepNum: '01',
-      stepLabel: 'INTRO · 소리 열기',
       color: '#0E6B6B',
       soft: '#E2F1F0',
       dark: '#0A5252',
       artKey: 'fest-map',
       hideHeroArtUntilReveal: true,
-      title: '소리 먼저 열기',
+      title: '축제의 소리',
       time: '5분',
       task: '서로 다른 음악 축제 소리 세 편을 듣고 장르를 짐작해요.',
-      lead: '어느 계절, 어떤 무대의 소리일까요? 눈을 감고 세 축제부터 만나요.',
+      lead: '눈을 감고 15초씩 들어 보세요. 세 무대에서 들리는 음악의 장르를 하나씩 골라요.',
       lesson: `
-        <div class="goals"><b>학습 목표</b><ol><li>다양한 장르의 음악을 들으며 서로 다른 감성과 가치를 인식하고 존중할 수 있다.</li><li>국내·외 음악 축제를 탐색하고 참여하여 연주 문화의 다양성과 사회적 가치를 말할 수 있다.</li></ol></div>
-        <aside class="bigq"><b>오늘의 질문</b><p>${Q1}</p></aside>
-        {teacher:plan}
-        <section class="activity">
-          <div class="step-band" aria-hidden="true">
-            <span class="sb-item is-on"><i>01</i> 15초 듣기</span>
-            <span class="sb-arrow">→</span>
-            <span class="sb-item"><i>02</i> 장르 짐작</span>
-            <span class="sb-arrow">→</span>
-            <span class="sb-item"><i>03</i> 정체 공개</span>
+        <section class="activity" aria-label="축제 소리 듣고 장르 고르기">
+          <div class="opening-videos">
+            <div>{vid:mysA}{warmup:mysA}</div>
+            <div>{vid:mysB}{warmup:mysB}</div>
+            <div>{vid:mysC}{warmup:mysC}</div>
           </div>
-          <h2>어느 축제의 소리일까?</h2>
-          <p>15초씩 듣고 어떤 장르의 무대일지 하나씩 골라요. 세 소리를 다 고르면 정체를 열어 볼 수 있어요.</p>
-          <div class="listen-grid opening-videos">{vid:mysA}{vid:mysB}{vid:mysC}</div>
-          <div id="showGuesses">{warmup:mysA}{warmup:mysB}{warmup:mysC}</div>
-          <div class="reveal-row">${reveal}<span class="reveal-hint" id="revealHint">세 소리의 장르를 모두 고르면 열려요</span></div>
+          <div class="reveal-row">${reveal}<span class="reveal-hint" id="revealHint" role="status">세 소리의 장르를 모두 고르면 열려요</span></div>
           <div id="showIdentities" hidden>
             <ul class="identities">
               <li><b>소리 1</b> 인천 펜타포트 록 페스티벌 · 8월 여름 야외 록 무대</li>
@@ -217,13 +207,15 @@
             <p class="after-map-note">우리나라는 봄·여름·가을·겨울 사시사철, 그리고 세계 여러 나라에서도 저마다 다른 음악 축제가 열려요.</p>
           </div>
         </section>
-        <div class="talk"><b>짝과 30초</b>세 소리 가운데 가장 마음이 끌렸던 소리와 그 까닭을 짝에게 한 마디로 말해요.</div>`,
+        <div class="talk"><b>짝과 30초</b>세 소리 가운데 가장 마음이 끌렸던 소리와 그 까닭을 짝에게 한 마디로 말해요.</div>
+        <div class="goals"><b>학습 목표</b><ol><li>다양한 장르의 음악을 들으며 서로 다른 감성과 가치를 인식하고 존중할 수 있다.</li><li>국내·외 음악 축제를 탐색하고 참여하여 연주 문화의 다양성과 사회적 가치를 말할 수 있다.</li></ol></div>
+        <aside class="bigq"><b>오늘의 질문</b><p>${Q1}</p></aside>
+        {teacher:plan}`,
       qs: []
     },
     {
       id: 'spring-summer',
       stepNum: '02',
-      stepLabel: 'STAGE 1 · 봄과 여름',
       color: '#B83E16',
       soft: '#FCECE5',
       dark: '#8F2F10',
@@ -234,28 +226,30 @@
       lead: '바닷가 클래식 홀에서 시작해 도심 공원과 뜨거운 여름 야외 무대로 옮겨 가요.',
       lesson: `
         {warmup:ss}
-        <div class="listen-grid">{vid:tongyeong}{vid:seouljazz}</div>
         <div class="stage-pair">
           <article class="stage-item">
             <h3>통영국제음악제</h3>
+            {vid:tongyeong}
             ${factsStripHTML(FESTIVALS[0])}
             <p>봄 바다가 보이는 음악당에서 세계의 오케스트라와 실내악 연주를 만나요. 현대 음악부터 정통 클래식까지 섬세하고 깊은 울림이 중심이 돼요.</p>
           </article>
           <article class="stage-item">
             <h3>서울재즈페스티벌</h3>
+            {vid:seouljazz}
             ${factsStripHTML(FESTIVALS[1])}
             <p>초록 잔디밭 위에 앉아 따뜻한 봄 햇살 속에서 재즈와 대중음악을 즐겨요. 실내와 야외 여러 무대를 자유롭게 오가는 분위기가 특징이에요.</p>
           </article>
         </div>
-        <div class="listen-grid">{vid:gugakfest}{vid:pentaport}</div>
         <div class="stage-pair">
           <article class="stage-item">
             <h3>국악관현악축제</h3>
+            {vid:gugakfest}
             ${factsStripHTML(FESTIVALS[2])}
             <p>가야금·해금·대금·타악기 등 우리 전통 악기가 대규모로 모여 현대 감각의 관현악을 연주해요. 전통 장단과 풍성한 화음이 어우러져요.</p>
           </article>
           <article class="stage-item">
             <h3>인천 펜타포트 록 페스티벌</h3>
+            {vid:pentaport}
             ${factsStripHTML(FESTIVALS[3])}
             <p>한여름 넓은 야외에서 강렬한 기타와 드럼 사운드를 온몸으로 느끼는 록 축제예요. 연주자와 관객이 함께 뛰고 합창하며 에너지를 나눠요.</p>
           </article>
@@ -271,7 +265,6 @@
     {
       id: 'autumn-winter',
       stepNum: '03',
-      stepLabel: 'STAGE 2 · 가을과 겨울',
       color: '#1C4E8A',
       soft: '#E6EFF9',
       dark: '#143A68',
@@ -282,22 +275,23 @@
       lead: '단풍이 드는 한옥과 강변을 지나, 초겨울 따뜻한 실내악 홀까지 걸어가요.',
       lesson: `
         {warmup:aw}
-        <div class="listen-grid">{vid:sori}{vid:jarasum}</div>
         <div class="stage-pair">
           <article class="stage-item">
             <h3>전주세계소리축제</h3>
+            {vid:sori}
             ${factsStripHTML(FESTIVALS[4])}
             <p>우리 전통 소리인 판소리를 중심으로 세계 여러 나라의 민속 음악과 만나는 축제예요. 전통과 현대가 만나 새로운 소리를 만들어 내요.</p>
           </article>
           <article class="stage-item">
             <h3>자라섬재즈페스티벌</h3>
+            {vid:jarasum}
             ${factsStripHTML(FESTIVALS[5])}
             <p>북한강 위 작은 섬의 맑은 가을 하늘 아래에서 열리는 대표 재즈 축제예요. 연주자들이 즉흥적으로 주고받는 솔로와 선율이 자연과 어우러져요.</p>
           </article>
         </div>
-        <div class="single-vid-wrap">{vid:pohang}</div>
         <article class="stage-item stage-single">
           <h3>포항음악제</h3>
+          {vid:pohang}
           ${factsStripHTML(FESTIVALS[6])}
           <p>바다 도시 포항에서 늦가을과 초겨울에 열리는 클래식 음악제예요. 몇 명의 연주자가 가까이 호흡을 맞추는 실내악의 아늑하고 집중된 매력을 느낄 수 있어요.</p>
         </article>
@@ -312,7 +306,6 @@
     {
       id: 'world',
       stepNum: '04',
-      stepLabel: 'STAGE 3 · 세계 무대',
       color: '#96225C',
       soft: '#F8E6EF',
       dark: '#731846',
@@ -323,28 +316,30 @@
       lead: '영국 초원, 오스트리아 고전 음악당, 스위스 호숫가, 미국 사막까지 세계의 축제를 만나요.',
       lesson: `
         {warmup:world}
-        <div class="listen-grid">{vid:glastonbury}{vid:salzburg}</div>
         <div class="stage-pair">
           <article class="stage-item">
             <h3>글래스턴베리 페스티벌</h3>
+            {vid:glastonbury}
             ${factsStripHTML(FESTIVALS[7])}
             <p>넓은 농장 초원에 수천 개의 텐트가 들어서고 닷새 동안 음악·춤·서커스·연극이 어우러지는 세계 최대 야외 축제예요.</p>
           </article>
           <article class="stage-item">
             <h3>잘츠부르크 페스티벌</h3>
+            {vid:salzburg}
             ${factsStripHTML(FESTIVALS[8])}
             <p>모차르트의 고향에서 1920년부터 이어진 축제로, 도시의 극장과 대성당 앞 광장에서 오페라와 관현악이 울려 퍼져요.</p>
           </article>
         </div>
-        <div class="listen-grid">{vid:montreux}{vid:coachella}</div>
         <div class="stage-pair">
           <article class="stage-item">
             <h3>몽트뢰 재즈 페스티벌</h3>
+            {vid:montreux}
             ${factsStripHTML(FESTIVALS[9])}
             <p>알프스와 레만 호수를 배경으로 세계 정상급 재즈·소울·록 음악가들이 즉흥 연주를 펼치는 호숫가 축제예요.</p>
           </article>
           <article class="stage-item">
             <h3>코첼라 페스티벌</h3>
+            {vid:coachella}
             ${factsStripHTML(FESTIVALS[10])}
             <p>사막 계곡의 야자수 아래 초대형 설치 미술과 첨단 무대가 어우러지며 세계 대중음악의 흐름을 보여 줘요.</p>
           </article>
@@ -361,7 +356,6 @@
     {
       id: 'explore',
       stepNum: '05',
-      stepLabel: 'WORKSHOP · 초대장',
       color: '#186A4A',
       soft: '#E3F2EC',
       dark: '#114F37',
@@ -371,7 +365,7 @@
       task: '국내와 해외 축제를 한눈에 둘러보고 나만의 축제 초대장을 만들어요.',
       lead: '내가 가고 싶은 축제를 하나 골라 친구에게 건넬 짧은 초대장을 완성해요.',
       lesson: `
-        <p>계절·해외 탭을 눌러 열한 곳의 정보를 살펴봐요. 마음에 드는 축제의 <b>이 축제를 초대장에 담기</b>를 누르거나 아래 학습지에서 직접 골라 초대장을 꾸며 봐요.</p>
+        <p>열한 곳 중 한 곳을 초대장에 담아 보세요. 아래 학습지에서도 축제를 바꿀 수 있어요.</p>
         ${seasonTabsHTML()}`,
       qs: [
         {
@@ -396,7 +390,6 @@
     {
       id: 'value',
       stepNum: '06',
-      stepLabel: 'SUMMARY · 가치와 정리',
       color: '#3F368A',
       soft: '#EAE8F8',
       dark: '#2E2769',
@@ -408,19 +401,16 @@
       lesson: `
         <div class="value-facts">
           <article class="value-card">
-            <span class="v-idx">01</span>
             <h3>지역 홍보</h3>
             <b>도시의 얼굴이 넓어져요</b>
             <p>지역의 자연과 특산물, 문화 명소가 축제와 함께 널리 알려져 많은 사람이 그 고장을 찾게 돼요.</p>
           </article>
           <article class="value-card">
-            <span class="v-idx">02</span>
             <h3>예술 문화 확산</h3>
             <b>낯선 음악과 가까워져요</b>
             <p>평소 접하기 어려웠던 클래식·재즈·국악·월드뮤직을 가까이 경험하며 문화 생활의 폭이 넓어져요.</p>
           </article>
           <article class="value-card">
-            <span class="v-idx">03</span>
             <h3>공동체 의식 높이기</h3>
             <b>함께 어울리며 하나가 돼요</b>
             <p>나이도 취향도 다른 이웃과 방문객이 같은 음악에 박수를 보내며 서로 존중하고 연결돼요.</p>

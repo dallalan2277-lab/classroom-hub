@@ -105,19 +105,21 @@
     if (v && (v.mode === 'solo' || v.mode === 'board')) return v.mode;
     return v && v.end && (v.end - (v.start || 0)) <= 20 ? 'solo' : 'board';
   }
-  function vidHTML(key, cap, mask) {
+  // o: { mask: 정체를 가린 이름, cap: 볼 점, name: 영상 제목 대신 쓸 이름, bare: 바로 옆에 제목이 있어 출처만 적을 때 }
+  function vidHTML(key, o) {
     var v = V[key]; if (!v) return '';
-    var title = mask || v.title, by = mask ? '' : v.by;
-    var mode = playMode(v), modeText = mode === 'solo' ? '태블릿 · 각자 짧게' : '칠판 · 다 같이';
+    o = o || {};
+    var mask = o.mask, title = mask || v.title, by = mask ? '' : v.by;
+    var mode = playMode(v) === 'solo' ? '태블릿 · 각자 짧게' : '칠판 · 다 같이';
     return '<figure class="vid" data-yt="' + esc(v.id) + '" data-start="' + (v.start || 0) + '" data-end="' + (v.end || 0) + '">' +
       // 정체를 가린 영상은 썸네일에도 곡 이름 글자가 박혀 있어서 그림 대신 글자 판을 띄워요(T016)
       '<button class="vid-play" type="button" aria-label="' + esc(title) + ' 재생">' +
         (mask ? '<span class="vid-mask" aria-hidden="true">' + esc((mask.match(/영상\s*([A-Z])/) || [, '?'])[1]) + '</span>'
-              : '<img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg">') +
+              : '<img alt="" loading="lazy" decoding="async" width="480" height="360" src="https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg">') +
         '<span class="play" aria-hidden="true"></span></button>' +
-      '<figcaption><div class="vid-head"><b>' + esc(title) + '</b><span class="play-mode' + (mode === 'solo' ? ' is-solo' : '') + '">' + modeText + '</span></div>' +
-      (by ? '<small>' + esc(by) + '</small>' : '') +
-      (cap ? '<em>' + esc(cap) + '</em>' : '') + '</figcaption></figure>';
+      '<figcaption>' + (o.bare ? '' : '<b>' + esc(o.name || title) + '</b>') +
+      (o.cap ? '<em>' + esc(o.cap) + '</em>' : '') +
+      '<small><span class="play-mode">' + mode + '</span>' + (by ? '<span class="vid-by">' + esc(by) + '</span>' : '') + '</small></figcaption></figure>';
   }
   function role(name, short, desc, cls) {
     return '<div class="role ' + (cls || '') + '"><b>' + esc(name) + '</b><span>' + esc(short) + '</span><p>' + esc(desc) + '</p></div>';
@@ -144,15 +146,10 @@
         '</div>' +
         '<figcaption>창극 무대 · 배경과 의상, 여러 배우, 관현악</figcaption></figure>'
   };
-  var MD_ALT = {
-    chun: '춘향가 그림: 광한루 앞에서 그네를 타는 춘향과 이를 바라보는 몽룡',
-    heung: '흥보가 그림: 흥보 부부가 박을 타자 쌀과 돈이 쏟아지고 제비가 날아요',
-    su: '수궁가 그림: 자라 등에 올라탄 토끼가 바닷속 용궁으로 가요',
-    sim: '심청가 그림: 넓은 바다 위 배에 탄 심청',
-    jeok: '적벽가 그림: 배 위에서 조자룡이 활을 겨누고, 동남풍에 돛이 펄럭여요'
-  };
   var STORY_KEYS = ['chun', 'heung', 'su', 'sim', 'jeok'];
-  var storyShown = {};
+  // 마당마다 지금 보는 컷(1부터), 한꺼번에 보기, 끝까지 봤는지. 고른 마당과 함께 화면을 여는 동안만 기억해요.
+  var story = {}, storyTab = STORY_KEYS[0];
+  function storyState(key) { return story[key] || (story[key] = { n: 1, all: false, done: false }); }
   function storyList(st) {
     if (!st) return [];
     return Array.isArray(st.cuts) && st.cuts.length ? st.cuts : (Array.isArray(st.acts) ? st.acts : []);
@@ -160,19 +157,14 @@
   function listenHTML(st) {
     if (!st || !Array.isArray(st.listen) || !st.listen.length) return '';
     var items = st.listen.map(function (l) {
-      return '<article class="listen-card">' +
-        '<h5 class="listen-t">' + esc(l.name) + '</h5>' +
-        vidHTML(l.v) +
+      return '<article class="listen-card">' + vidHTML(l.v, { name: l.name }) +
         '<dl class="listen-pts">' +
           (l.fun ? '<div><dt>재미</dt><dd>' + esc(l.fun) + '</dd></div>' : '') +
           (l.focus ? '<div><dt>집중</dt><dd>' + esc(l.focus) + '</dd></div>' : '') +
-        '</dl>' +
-      '</article>';
+        '</dl></article>';
     }).join('');
-    return '<div class="listen-sec">' +
-      '<div class="listen-head"><h4>명장면 듣기</h4><p>이야기 속 가장 재미있는 대목을 직접 들어 봐요.</p></div>' +
-      '<div class="listen-grid">' + items + '</div>' +
-    '</div>';
+    return '<h4 class="listen-h" tabindex="-1">명장면 듣기</h4><p class="listen-lead">이야기 속 가장 재미있는 대목을 직접 들어 봐요.</p>' +
+      '<div class="listen-grid pair">' + items + '</div>';
   }
   function nextMadangBtn(key) {
     var idx = STORY_KEYS.indexOf(key);
@@ -180,106 +172,84 @@
     var nst = nk && (DATA.STORIES || {})[nk];
     return nst ? '<button type="button" class="next-md" data-next="tb-' + esc(nk) + '">다른 마당 보기: ' + esc(nst.name) + '</button>' : '';
   }
+  // 네 컷을 한자리에 겹쳐 두고 하나만 보여 줘요. 그림·글 칸 크기가 그대로라 '다음 컷' 버튼이 움직이지 않아요.
   function actsHTML(key, st) {
     var list = storyList(st);
     if (!list.length) return '';
-    var total = list.length;
-    var shown = Math.max(1, Math.min(total, storyShown[key] || 1));
-    storyShown[key] = shown;
-    var allOpen = shown >= total;
-    var cards = list.slice(0, shown).map(function (a, i) {
+    var s = storyState(key);
+    var cards = list.map(function (a, i) {
       var alt = a.alt || (st.name + ' ' + (i + 1) + '컷 · ' + a.t);
-      return '<li class="act-card cut-card' + (i === shown - 1 && !allOpen ? ' is-now' : '') + '">' +
-        (a.img ? art(a.img, alt, 'cut-art', 1200, 900) : '') +
+      return '<li class="cut-card">' +
+        (a.img ? '<div class="cut-art"><img class="art-img" data-src="img/' + a.img + '" alt="' + esc(alt) + '" width="1200" height="900" decoding="async"></div>' : '') +
         '<div class="cut-body">' +
-          '<div class="act-meta"><span class="act-n">' + (i + 1) + '컷</span>' +
-          (a.mark ? '<span class="act-mark">대표 대목 · ' + esc(a.mark) + '</span>' : '') + '</div>' +
-          '<h5 class="act-t">' + esc(a.t) + '</h5>' +
+          '<h4 class="act-t"><span class="act-n">' + (i + 1) + '컷</span> ' + esc(a.t) + '</h4>' +
           '<p class="act-x">' + esc(a.x) + '</p>' +
-          (a.say ? '<div class="cut-say"><p>“' + esc(a.say) + '”</p>' + (a.who ? '<cite>— ' + esc(a.who) + '</cite>' : '') + '</div>' : '') +
-        '</div>' +
-      '</li>';
+          (a.say ? '<blockquote class="cut-say">“' + esc(a.say) + '”' + (a.who ? '<cite>— ' + esc(a.who) + '</cite>' : '') + '</blockquote>' : '') +
+          (a.mark ? '<p class="act-mark">대표 대목 · ' + esc(a.mark) + '</p>' : '') +
+        '</div></li>';
     }).join('');
-    var curAct = list[shown - 1], nBtn = nextMadangBtn(key);
-    var foot = !allOpen
-      ? '<div class="act-foot">' +
-        (curAct && curAct.cut ? '<p class="act-cut">' + esc(curAct.cut) + '</p>' : '') +
-        '<div class="act-actions">' +
-          '<button type="button" class="act-next is-ready" data-story="' + esc(key) + '">다음 컷 (' + (shown + 1) + ' / ' + total + ') →</button>' +
-          nBtn +
-        '</div></div>'
-      : listenHTML(st) +
-        '<div class="act-foot act-done">' +
-          '<p class="act-cut">' + esc(st.name) + ' 4컷 이야기를 끝까지 봤어요.</p>' +
-          '<div class="act-actions">' +
-            '<a class="act-sheet is-ready" href="#' + esc(PAGES[cur()].id) + '?sheet">학습지 쓰러 가기 ↓</a>' +
-            nBtn +
-          '</div>' +
-        '</div>';
     return '<div class="acts" id="acts-' + esc(key) + '" data-story="' + esc(key) + '">' +
-      '<div class="acts-head"><h4>4컷 이야기 <span class="acts-cnt">' + shown + ' / ' + total + '</span></h4>' +
-      '<button type="button" class="mini act-all" data-story="' + esc(key) + '" aria-pressed="' + allOpen + '">' + (allOpen ? '1컷만 보기' : '4컷 한꺼번에 보기') + '</button></div>' +
-      '<ol class="act-list' + (allOpen ? ' is-grid' : '') + '">' + cards + '</ol>' + foot + '</div>';
+      '<div class="cut-view"><ol class="act-list">' + cards + '</ol>' +
+        '<div class="cut-nav"><button type="button" class="act-prev" data-story="' + esc(key) + '">← 이전 컷</button>' +
+        '<button type="button" class="act-next is-ready" data-story="' + esc(key) + '"></button>' +
+        '<button type="button" class="act-all" data-story="' + esc(key) + '"></button></div></div>' +
+      '<p class="sr act-status" role="status"></p>' +
+      '<div class="act-done"' + (s.done ? '' : ' hidden') + '><div class="listen-sec">' + listenHTML(st) + '</div>' +
+        '<div class="act-actions"><a class="act-sheet" href="#' + esc(PAGES[cur()].id) + '?sheet">학습지 쓰러 가기 ↓</a>' + nextMadangBtn(key) + '</div></div>' +
+      '</div>';
   }
-  function updateActs(key, focusMode) {
-    var st = (DATA.STORIES || {})[key];
-    var box = document.getElementById('acts-' + key);
+  // 이미 그려 둔 칸에서 보이는 컷만 바꿔요(다시 그리지 않아 재생 중인 영상과 초점이 유지돼요)
+  function syncActs(key, say) {
+    var st = (DATA.STORIES || {})[key], box = document.getElementById('acts-' + key);
     if (!st || !box) return;
-    stopVideos();
-    var tmp = document.createElement('div');
-    tmp.innerHTML = actsHTML(key, st);
-    var nextBox = tmp.firstChild;
-    if (!nextBox) return;
-    box.replaceWith(nextBox);
-    if (focusMode === 'next') {
-      var nb = nextBox.querySelector('.act-next') || nextBox.querySelector('.act-sheet') || nextBox.querySelector('.act-all');
-      if (nb) {
-        nb.focus();
-        if (nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest' });
-      }
-    } else if (focusMode === 'all') {
-      var ab = nextBox.querySelector('.act-all');
-      if (ab) ab.focus();
-    }
+    var list = storyList(st), s = storyState(key), total = list.length;
+    if (s.all || s.n >= total) s.done = true;
+    box.classList.toggle('is-all', s.all);
+    Array.prototype.forEach.call(box.querySelectorAll('.cut-card'), function (li, i) {
+      var on = s.all || i === s.n - 1;
+      li.classList.toggle('is-on', on);
+      var im = li.querySelector('img[data-src]');
+      if (im && (on || i === s.n)) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } // 다음 컷 그림까지 미리 받아요
+    });
+    var prev = box.querySelector('.act-prev'), next = box.querySelector('.act-next'), all = box.querySelector('.act-all');
+    prev.disabled = s.n <= 1;
+    next.textContent = s.n < total ? '다음 컷 (' + (s.n + 1) + ' / ' + total + ') →' : '명장면 듣기 ↓';
+    all.textContent = s.all ? '한 컷씩 보기' : total + '컷 한꺼번에 보기';
+    box.querySelector('.act-done').hidden = !s.done;
+    if (say) box.querySelector('.act-status').textContent = s.all ? total + '컷을 모두 펼쳤어요.' : s.n + '컷 · ' + list[s.n - 1].t;
   }
-  function storyPanel(key, k) {
+  function storyPanel(key) {
     var st = (DATA.STORIES || {})[key]; if (!st) return '';
-    return '<div class="tp" role="tabpanel" id="tp-' + esc(key) + '" aria-labelledby="tb-' + esc(key) + '"' + (k ? ' hidden' : '') + ' tabindex="0">' +
-      '<div class="tp-head">' +
-        art('madang-' + key + '.webp', MD_ALT[key] || st.name, 'md-art', 1200, 900) +
-        '<div class="tp-intro">' +
-          '<p class="eyebrow">다섯 마당 · ' + (k + 1) + '</p>' +
-          '<h3>' + esc(st.name) + '</h3>' +
-          '<p class="hook">' + esc(st.hook) + '</p>' +
+    return '<div class="tp" role="tabpanel" id="tp-' + esc(key) + '" aria-labelledby="tb-' + esc(key) + '"' + (key === storyTab ? '' : ' hidden') + ' tabindex="0">' +
+      '<p class="hook">' + esc(st.hook) + '</p>' +
+      actsHTML(key, st) +
+      '<details class="more tp-more"><summary>더 알아보기 · 세 줄 요약과 주제</summary>' +
+        '<div class="tp-more-body">' +
+          '<h4>세 줄 요약</h4><p class="story-sum">' + esc(st.story) + '</p>' +
+          '<h4>주제</h4><ul>' + st.theme.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+          (st.care ? '<p class="care"><b>함께 생각해요</b> ' + esc(st.care) + '</p>' : '') +
         '</div>' +
-      '</div>' +
-      '<div class="tp-body">' +
-        actsHTML(key, st) +
-        '<details class="more tp-more"><summary>더 알아보기 · 세 줄 요약과 주제</summary>' +
-          '<div class="tp-more-body">' +
-            '<h4>세 줄 요약</h4><p class="story-sum">' + esc(st.story) + '</p>' +
-            '<h4>주제</h4><ul>' + st.theme.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-            (st.care ? '<p class="care"><b>함께 생각해요</b> ' + esc(st.care) + '</p>' : '') +
-          '</div>' +
-        '</details>' +
-      '</div></div>';
+      '</details></div>';
   }
   function build(html) {
     return html.replace(/\{(\w+):([^}]*)\}/g, function (_, kind, b) {
       var p = b.split('|');
       if (kind === 'term') return '<div><dt>' + esc(p[0]) + '</dt><dd><b>' + esc(p[1]) + '</b>' + esc(p[2]) + '</dd></div>';
-      if (kind === 'vid') return vidHTML(p[0], p[1], p[2]);
+      if (kind === 'vid') return vidHTML(p[0], { cap: p[1], mask: p[2] });
       if (kind === 'stage') return STAGE[p[0]] || '';
-      if (kind === 'madang') return '<article class="md"><div class="md-text"><p class="eyebrow">' + esc(p[0]) + '</p><h4>' + esc(p[1]) + '</h4><p>' + esc(p[3]) + '</p>' +
-        '<div class="guess" role="group" aria-label="빠르기 짐작(점수 없음)"><span>짐작</span><button type="button" aria-pressed="false">느릴 것 같아요</button><button type="button" aria-pressed="false">빠를 것 같아요</button></div>' +
-        '<button type="button" class="jd reveal" data-a="' + esc(p[2]) + '" aria-pressed="false">장단은?</button></div>' + vidHTML(p[4]) + '</article>';
+      if (kind === 'madang') return '<article class="md"><div class="md-text"><h4><span>' + esc(p[0]) + '</span> ' + esc(p[1]) + '</h4><p>' + esc(p[3]) + '</p>' +
+        '<div class="guess" role="group" aria-label="빠르기 짐작(점수 없음)"><button type="button" aria-pressed="false">느릴 것 같아요</button><button type="button" aria-pressed="false">빠를 것 같아요</button></div></div>' +
+        vidHTML(p[4], { bare: true }) +
+        '<button type="button" class="jd reveal" data-a="' + esc(p[2]) + '" aria-pressed="false">장단은?</button></article>';
       if (kind === 'tabs') {
-        return '<div class="tabs"><div class="tl" role="tablist" aria-label="다섯 마당">' + p.map(function (key, k) {
+        return '<div class="tabs"><div class="tl" role="tablist" aria-label="다섯 마당">' + p.map(function (key) {
           var st = (DATA.STORIES || {})[key]; if (!st) return '';
-          return '<button type="button" role="tab" id="tb-' + esc(key) + '" aria-controls="tp-' + esc(key) + '" aria-selected="' + (k ? 'false' : 'true') + '" tabindex="' + (k ? '-1' : '0') + '"><i>' + (k + 1) + '</i>' + esc(st.name) + '</button>';
+          var on = key === storyTab;
+          return '<button type="button" role="tab" id="tb-' + esc(key) + '" data-story="' + esc(key) + '" aria-controls="tp-' + esc(key) + '" aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">' +
+            '<img class="art-img" src="img/thumb-' + esc(key) + '.webp" alt="" width="320" height="240" decoding="async"><span>' + esc(st.name) + '</span></button>';
         }).join('') + '</div>' + p.map(storyPanel).join('') + '</div>';
       }
-      if (kind === 'now') return '<article class="nw"><p class="eyebrow">' + esc(p[1]) + '</p>' + vidHTML(p[0]) + '</article>';
+      if (kind === 'now') return vidHTML(p[0], { cap: p[1] });
       return '';
     });
   }
@@ -366,9 +336,9 @@
       if ((e - s) % 2 === 1) wideFlags[e - 1] = true;
       s = e;
     }
-    return '<section class="sheet" id="sheet" aria-labelledby="sheetTitle"><header class="sheet-head"><div><p class="eyebrow">' +
-      (idx + 1) + '장 · ' + esc(c.title) + '</p><h2 id="sheetTitle">이 장 학습지 · ' + c.qs.length + '문항</h2></div>' +
-      '<span class="cnt" id="cnt">' + n + ' / ' + c.qs.length + '</span></header>' +
+    return '<section class="sheet" id="sheet" aria-labelledby="sheetTitle"><header class="sheet-head"><h2 id="sheetTitle">이 장 학습지</h2>' +
+      '<span class="cnt" id="cnt">' + n + ' / ' + c.qs.length + '</span>' +
+      (/\{(vid|madang|tabs|now):/.test(c.lesson) ? '<button type="button" class="to-vid">↑ ' + (c.lesson.indexOf('{tabs:') >= 0 ? '이야기' : '영상') + ' 보기</button>' : '') + '</header>' +
       '<div class="sheet-body">' +
       '<p class="warn" id="saveWarn"' + (saveOk ? ' hidden' : '') + '>이 기기에 답이 저장되지 않아요. 제출할 때까지 이 화면을 닫거나 새로고침하지 마세요.</p>' +
       (TEACHER ? '<p class="t-note">교사 모드예요. 기록이 남지 않아요. <button type="button" class="mini" id="btnAns" aria-pressed="' + showAns + '">' + (showAns ? '정답 숨기기' : '정답 보기') + '</button></p>' : '') +
@@ -378,15 +348,16 @@
 
   /* ---------- 쪽 ---------- */
   function startHTML() {
-    var row = function (c, k) { return '<li><a href="#' + c.id + '"><i>' + (k + 1) + '</i><b>' + esc(c.title) + '</b><small>' + esc(c.time) + (c.qs.length ? ' · 학습지 ' + c.qs.length + '문항' : '') + '</small></a></li>'; };
-    return '<section class="hero"><p class="eyebrow">중학교 음악 · 우리 음악극</p><h1>판소리와 창극</h1>' +
+    var row = function (c, k) { return '<li><a href="#' + c.id + '"><i>' + (k + 1) + '</i><b>' + esc(c.title) + '</b><small>' + esc(c.time) + '</small></a></li>'; };
+    return '<section class="hero"><div class="hero-copy"><h1>판소리와 창극</h1>' +
       '<p class="lead">한 사람이 끌고 가는 이야기, 여럿이 나누어 맡는 이야기. 두 음악극을 듣고 견주어 봐요.</p>' +
-      '<a class="go" href="#' + CH[0].id + '">수업 시작하기</a></section>' +
-      '<section class="wrap two intro"><div><h2>오늘 배울 것</h2><ul class="goals"><li>판소리와 창극을 감상하고 특징을 비교할 수 있어요.</li><li>전통과 현대의 다양한 판소리를 감상하고, 국악의 문화적 가치를 알 수 있어요.</li></ul>' +
-      '<p class="how">장마다 위쪽은 수업 화면, 아래쪽 밝은 종이는 학습지예요. 쓴 답은 이 기기에 저절로 저장되고, 영상은 이 화면 안에서 재생돼요.</p></div>' +
-      '<div><h2>오늘의 순서</h2><p class="part">1차시</p><ol class="flow">' + CH.slice(0, SPLIT + 1).map(function (c, k) { return row(c, k); }).join('') + '</ol>' +
-      '<p class="part">2차시</p><ol class="flow">' + CH.slice(SPLIT + 1).map(function (c, k) { return row(c, k + SPLIT + 1); }).join('') +
-      '<li><a href="#submit"><i></i><b>제출하기</b><small>채점하고 선생님께 보내기</small></a></li></ol></div></section>' +
+      '<a class="go" href="#' + CH[0].id + '">수업 시작하기</a></div>' +
+      '<img class="hero-art" src="img/stage-pansori.webp" alt="돗자리 위에서 부채를 든 소리꾼이 노래하고, 옆에서 고수가 북을 치고, 청중이 둘러앉은 소리판" width="1600" height="900" fetchpriority="high"></section>' +
+      '<section class="wrap intro"><h2>오늘 배울 것</h2><ul class="goals"><li>판소리와 창극을 감상하고 특징을 비교할 수 있어요.</li><li>전통과 현대의 다양한 판소리를 감상하고, 국악의 문화적 가치를 알 수 있어요.</li></ul>' +
+      '<p class="how">장마다 위쪽은 수업 화면, 아래쪽 밝은 종이는 학습지예요. 쓴 답은 이 기기에 저절로 저장되고, 영상은 이 화면 안에서 재생돼요.</p></section>' +
+      '<details class="more plan-more"><summary>차시별 순서와 시간</summary><div class="flows"><div><h3>1차시</h3><ol class="flow">' + CH.slice(0, SPLIT + 1).map(function (c, k) { return row(c, k); }).join('') + '</ol></div>' +
+      '<div><h3>2차시</h3><ol class="flow">' + CH.slice(SPLIT + 1).map(function (c, k) { return row(c, k + SPLIT + 1); }).join('') +
+      '<li><a href="#submit"><i></i><b>제출하기</b><small>채점하고 보내기</small></a></li></ol></div></div></details>' +
       (TEACHER ? '<p class="t-plan"><b>선생님 안내</b> <b>2차시(45분×2)</b> 기준이에요. 장 시간은 차시마다 40분이고 5분은 여유예요. 첫째 시간은 <b>' + esc(CH[SPLIT].title) + '</b> 장까지 하고, 둘째 시간은 사랑가 두 무대 비교로 시작해 정리·제출까지 마쳐요. 학생 답은 각자 기기에 남으므로 둘째 시간에도 같은 기기·같은 브라우저로 들어오게 해 주세요. 제출은 차시가 끝날 때마다 그 차시까지 해요(1차시 끝 · 2차시 끝). 수업 모드 버튼을 누르면 목차가 숨고 글자가 커져요.</p>' : '') +
       '<details class="more qr" id="qrBox"' + (TEACHER ? ' open' : '') + '><summary>학생용 QR 코드</summary><div class="qr-body"><div id="qrImg" aria-label="학생용 주소 QR 코드"></div><div><p>휴대폰·태블릿 카메라로 비추면 이 수업이 열려요. 학년·반·번호와 이름을 넣고 시작해요.</p><code>' + esc(SHARE_URL) + '</code></div></div></details>' +
       '<details class="more src"><summary>영상과 자료 출처</summary><ul>' + Object.keys(V).map(function (k) { return '<li>' + esc(V[k].title) + ' — ' + esc(V[k].by) + ' (YouTube)</li>'; }).join('') +
@@ -396,25 +367,15 @@
   function chapterHTML(c, idx) {
     var artFile = c.art || ('head-' + c.id + '.webp');
     var hasQ = c.qs.length > 0;
-    var n = hasQ ? c.qs.filter(answered).length : 0, all = hasQ && n === c.qs.length;
-    var guide = hasQ ? '이 장: 위에서 보고 듣기 → 아래 학습지 ' + c.qs.length + '문항' : '이 장은 두 영상을 듣고 짝과 이야기해요';
-    var chip = hasQ ? '<a class="sheet-chip' + (all ? ' is-done' : '') + '" id="headChip" href="#' + esc(c.id) + '?sheet">이 장 학습지 <b id="headChipCnt">' + n + '/' + c.qs.length + '</b> ↓</a>' : '';
-    var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/' + esc(artFile) + ')"><p class="eyebrow">' + part(idx) + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
-      '<h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span><span>' + esc(c.title) + '</span></h1>' +
-      '<p class="lead">' + esc(c.lead) + '</p><p class="ch-guide">' + guide + '</p>' + chip + '</header>' +
+    var head = '<section class="lesson lesson-' + esc(c.id) + '"><header class="ch-head art" style="--art:url(img/' + esc(artFile) + ')">' +
+      '<h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span> <span>' + esc(c.title) + '</span></h1>' +
+      '<p class="lead">' + esc(c.lead) + '</p></header>' +
       build(c.lesson) + (hasQ ? '' : nextEndHTML(c, idx)) + '</section>';
     if (!hasQ) return head;
+    // 칠판(수업 모드)에서만 보이는 안내: 학생은 자기 태블릿에서 풀고, 선생님은 필요할 때 칠판에 펼쳐요
     return head +
-      '<div class="bridge"><div class="bridge-card">' +
-        '<div class="bridge-copy">' +
-          '<p class="bridge-norm">여기까지 봤으면 아래 학습지에서 ' + c.qs.length + '문항을 풀어요.</p>' +
-          '<p class="bridge-cls">태블릿 아래 ‘이 장 학습지’ ' + c.qs.length + '문항을 풀어요</p>' +
-        '</div>' +
-        '<div class="bridge-acts">' +
-          '<a class="bridge-go" href="#' + esc(c.id) + '?sheet">학습지로 ↓</a>' +
-          '<button type="button" class="mini cls" id="btnSheet" aria-pressed="' + sheetOn + '">' + (sheetOn ? '칠판에서 학습지 접기' : '칠판에 학습지 펼치기') + '</button>' +
-        '</div>' +
-      '</div></div>' + sheetHTML(c, idx);
+      '<div class="bridge"><p>태블릿 아래 ‘이 장 학습지’ ' + c.qs.length + '문항을 풀어요</p>' +
+        '<button type="button" class="mini" id="btnSheet" aria-pressed="' + sheetOn + '">' + (sheetOn ? '칠판에서 학습지 접기' : '칠판에 학습지 펼치기') + '</button></div>' + sheetHTML(c, idx);
   }
   function submitScope() {
     var s = Number(new URLSearchParams(hashParts().sub || '').get('s'));
@@ -467,8 +428,8 @@
       var rows = CH.slice(from, to).map(function (c, offset) {
         if (!c.qs.length) return '';
         var k = from + offset, g = c.qs.filter(function (q) { return GRADED.indexOf(q) >= 0; }), n = c.qs.filter(answered).length;
-        var hits = current && g.length && s <= doneScope && s <= targetSession ? '<span class="sum-correct"> · ' + g.filter(correct).length + ' / ' + g.length + ' 맞음</span>' : '';
-        return '<li><a href="#' + c.id + '?sheet"><span>' + (k + 1) + '장</span><b>' + esc(c.title) + '</b><span>' + n + ' / ' + c.qs.length + ' 씀' + hits + '</span></a></li>';
+        var hits = current && g.length && s <= doneScope && s <= targetSession ? '<span class="sum-correct">' + g.filter(correct).length + ' / ' + g.length + ' 맞음</span>' : '';
+        return '<li' + (n < c.qs.length ? ' class="is-left"' : '') + '><a href="#' + c.id + '?sheet"><span>' + (k + 1) + '장</span><b>' + esc(c.title) + '</b><span>' + n + ' / ' + c.qs.length + ' 씀' + hits + '</span></a></li>';
       }).join('');
       return '<section class="sum-group' + (isFuture ? ' is-future' : '') + '">' +
         '<div class="sum-head"><b>' + s + '차시</b>' + (isFuture ? '<span class="sum-tag">다음 차시</span>' : '') + '</div>' +
@@ -477,7 +438,7 @@
     var scopeText = targetSession === 1 ? '1차시' : '1~2차시';
     var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? '고친 답 다시 제출하기' : targetSession + '차시까지 제출하기');
     var showConfirm = submitConfirm === targetSession && left > 0 && !sending;
-    return '<section class="lesson submit-page"><header class="ch-head"><p class="eyebrow">마무리</p><h1>제출하기</h1>' +
+    return '<section class="lesson submit-page"><header class="ch-head"><h1>제출하기</h1>' +
       '<p class="lead">' + scopeText + ' 고르는 문제 ' + targetGraded.length + '문항을 채점해요. 생각을 쓴 글도 함께 보내요.</p>' +
       scopeTabs + '</header>' +
       (d ? '<div class="submission-status"><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점 <small class="score-scope">(' + doneScope + '차시까지)</small></span><p role="status">' + esc(d.msg || '') + '</p></div>' +
@@ -526,13 +487,13 @@
   function navHTML(i) {
     var link = function (x, k) {
       var hasQ = !!(x.ch && x.ch.qs.length);
-      var done = hasQ ? x.ch.qs.every(answered) : false, on = k === i;
-      var h = '<a href="#' + x.id + '"' + (on ? ' class="on" aria-current="page"' : '') + '><i>' + (x.ch ? k : '') + '</i><span>' + esc(x.nav) + '</span>' + (done ? '<em class="dot" title="학습지 다 씀"></em>' : '') + '</a>';
+      var on = k === i;
+      var h = '<a href="#' + x.id + '"' + (on ? ' class="on" aria-current="page"' : '') + '><i>' + (x.ch ? k : '') + '</i><span>' + esc(x.nav) + '</span></a>';
       if (hasQ) {
-        var n = x.ch.qs.filter(answered).length;
-        h += '<a class="subl' + (on ? ' here' : '') + '" href="#' + x.id + '?sheet">학습지 <span>' + n + '/' + x.ch.qs.length + '</span></a>';
+        var n = x.ch.qs.filter(answered).length, total = x.ch.qs.length;
+        h += '<a class="subl' + (on ? ' here' : '') + (n === total ? ' is-done' : '') + '" href="#' + x.id + '?sheet" aria-label="' + k + '장 학습지, ' + total + '문항 중 ' + n + '문항 씀">학습지 <span>' + n + '/' + total + '</span></a>';
       }
-      return h;
+      return '<div class="nav-row' + (on ? ' on' : '') + '">' + h + '</div>';
     };
     var grp = function (t, from, to) { var s = ''; for (var k = from; k <= to; k++) s += link(PAGES[k], k); return '<div class="grp"><p>' + t + '</p>' + s + '</div>'; };
     nav.innerHTML = link(PAGES[0], 0) + grp('1차시', 1, SPLIT + 1) + grp('2차시', SPLIT + 2, PAGES.length - 2) + link(PAGES[PAGES.length - 1], PAGES.length - 1);
@@ -577,18 +538,12 @@
       pgDo.hidden = true;
       where.hidden = false;
       where.textContent = p ? p.nav : '';
-      if (p && p.id === 'start') {
-        nextBtn.classList.add('is-ready');
-        document.getElementById('pgBar').style.width = '0%';
-      } else {
-        nextBtn.classList.remove('is-ready');
-        document.getElementById('pgBar').style.width = '100%';
-      }
+      if (p && p.id === 'start') nextBtn.classList.add('is-ready');
+      else nextBtn.classList.remove('is-ready');
       return;
     }
     var c = p.ch, chIdx = i - 1, total = c.qs.length, count = c.qs.filter(answered).length;
     var done = count === total, session = part(chIdx), sessionEnd = isSessionEnd(chIdx);
-    document.getElementById('pgBar').style.width = Math.min(100, i / CH.length * 100) + '%';
     if (sessionEnd && (total === 0 || done)) {
       pgDo.hidden = false;
       where.hidden = true;
@@ -648,13 +603,10 @@
     var n = hasQ ? p.ch.qs.filter(answered).length : 0, total = hasQ ? p.ch.qs.length : 0;
     var all = hasQ && n === total, left = total - n;
     if (all) closePagerPrompt();
-    var chip = document.getElementById('headChip'), chipCnt = document.getElementById('headChipCnt');
-    if (chip) chip.classList.toggle('is-done', all);
-    if (chipCnt) chipCnt.textContent = n + '/' + total;
     var end = document.getElementById('sheetEnd'), msg = document.getElementById('endMsg'), goBtn = document.getElementById('endGo');
     if (end) end.classList.toggle('is-done', all);
     if (msg) msg.innerHTML = all ? '이 장 학습지를 다 풀었어요.' : '아직 <b>' + left + '문항</b> 남았어요';
-    if (goBtn) goBtn.classList.toggle('is-ready', all);
+    if (goBtn) goBtn.classList.toggle('is-ready', all || !hasQ); // 학습지가 없는 장은 언제나 넘어갈 차례
     syncPager(i);
   }
   function route(keep) {
@@ -677,6 +629,7 @@
     observeSheet(i);
     syncNextUI();
     if (p.id === 'start') drawQR();
+    if (view.querySelector('.tabs')) syncActs(storyTab);
     lastPage = i;
     if (!keep) jump();
   }
@@ -723,14 +676,15 @@
     var n = p.ch.qs.filter(answered).length;
     var c = document.getElementById('cnt'); if (c) c.textContent = n + ' / ' + p.ch.qs.length;
     var sl = nav.querySelector('.subl.here span'); if (sl) sl.textContent = n + '/' + p.ch.qs.length;
-    var a = nav.querySelector('a.on'); if (a) { var dot = a.querySelector('.dot'), all = n === p.ch.qs.length;
-      if (all && !dot) a.insertAdjacentHTML('beforeend', '<em class="dot" title="학습지 다 씀"></em>'); else if (!all && dot) dot.remove(); }
+    var here = nav.querySelector('.subl.here'); if (here) { here.classList.toggle('is-done', n === p.ch.qs.length); here.setAttribute('aria-label', i + '장 학습지, ' + p.ch.qs.length + '문항 중 ' + n + '문항 씀'); }
     syncNextUI();
   }
   function onInput(e) {
     var el = e.target, id = el.getAttribute && el.getAttribute('data-q'), q = id && QBY[id]; if (!q) return;
-    if (q.type === 'multi') state.a[id] = Array.prototype.map.call(view.querySelectorAll('input[data-q="' + id + '"]:checked'), function (x) { return x.value; });
-    else state.a[id] = el.value;
+    var v = q.type === 'multi' ? Array.prototype.map.call(view.querySelectorAll('input[data-q="' + id + '"]:checked'), function (x) { return x.value; }) : el.value;
+    // 글칸을 떠날 때 오는 change는 이미 저장한 값이에요. 이때 아래 막대를 다시 그리면 막 누른 버튼의 클릭이 사라져서 건너뛰어요
+    if (JSON.stringify(v) === JSON.stringify(state.a[id])) return;
+    state.a[id] = v;
     save(); refreshCount();
     if (state.done || (TEACHER && showAns)) refreshMarks();
   }
@@ -744,6 +698,8 @@
   function selectTab(t, focus) {
     stopVideos();
     var list = t.parentNode;
+    storyTab = t.getAttribute('data-story') || storyTab;
+    syncActs(storyTab);
     Array.prototype.forEach.call(list.querySelectorAll('[role=tab]'), function (b) {
       var on = b === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
       var pn = document.getElementById(b.getAttribute('aria-controls')); if (pn) pn.hidden = !on;
@@ -758,29 +714,43 @@
   view.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
     if (t.getAttribute('role') === 'tab') { selectTab(t); return; }
-    if (t.classList.contains('next-md') && t.hasAttribute('data-next')) { var nt = document.getElementById(t.getAttribute('data-next')); if (nt) { selectTab(nt, true); var tl = nt.closest('.tl'); if (tl) tl.scrollIntoView({ block: 'start' }); } return; }
-    if (t.classList.contains('act-next')) {
-      var sk = t.getAttribute('data-story'), list1 = storyList((DATA.STORIES || {})[sk]);
-      if (list1.length) { storyShown[sk] = Math.min(list1.length, (storyShown[sk] || 1) + 1); updateActs(sk, 'next'); }
+    if (t.classList.contains('next-md') && t.hasAttribute('data-next')) { var nt = document.getElementById(t.getAttribute('data-next')); if (nt) { selectTab(nt); nt.focus({ preventScroll: true }); nt.closest('.tl').scrollIntoView({ block: 'start' }); } return; }
+    if (t.classList.contains('act-next') || t.classList.contains('act-prev')) {
+      var sk = t.getAttribute('data-story'), s1 = storyState(sk), len = storyList((DATA.STORIES || {})[sk]).length, fwd = t.classList.contains('act-next');
+      if (fwd && s1.n >= len) { var lh = document.querySelector('#acts-' + sk + ' .listen-h'); if (lh) { lh.focus({ preventScroll: true }); lh.scrollIntoView({ block: 'start' }); } return; }
+      s1.n = Math.max(1, Math.min(len, s1.n + (fwd ? 1 : -1)));
+      syncActs(sk, true);
+      if (t.disabled) t.parentNode.querySelector('.act-next').focus({ preventScroll: true });
       return;
     }
     if (t.classList.contains('act-all')) {
-      var sk2 = t.getAttribute('data-story'), list2 = storyList((DATA.STORIES || {})[sk2]);
-      if (list2.length) { storyShown[sk2] = (storyShown[sk2] || 1) >= list2.length ? 1 : list2.length; updateActs(sk2, 'all'); }
+      var sk2 = t.getAttribute('data-story'), s2 = storyState(sk2);
+      s2.all = !s2.all; if (!s2.all) s2.n = 1;
+      syncActs(sk2, true);
+      if (!s2.all) document.getElementById('acts-' + sk2).scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (t.classList.contains('to-vid')) {
+      var back = view.querySelector('.lesson .tl, .lesson .vid');
+      if (back) { (back.querySelector('[aria-selected="true"]') || back.querySelector('.vid-play:not([hidden])') || view).focus({ preventScroll: true }); (back.closest('.versus') || back).scrollIntoView({ block: 'start' }); }
       return;
     }
     if (t.id === 'btnSheet') { setSheet(!sheetOn); if (sheetOn) { var sh = document.getElementById('sheet'); if (sh) sh.scrollIntoView({ block: 'start', behavior: 'instant' }); } return; }
     if (t.classList.contains('vid-play')) {
+      var f = t.parentNode, top0 = f.getBoundingClientRect().top;
       stopVideos();
-      var f = t.parentNode, id = f.getAttribute('data-yt'), st = +f.getAttribute('data-start') || 0, en = +f.getAttribute('data-end') || 0;
+      var id = f.getAttribute('data-yt'), st = +f.getAttribute('data-start') || 0, en = +f.getAttribute('data-end') || 0;
       var fr = document.createElement('iframe');
       fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1' + (st ? '&start=' + st : '') + (en ? '&end=' + en : '');
       fr.title = t.getAttribute('aria-label') || '영상'; fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; fr.allowFullscreen = true;
-      t.hidden = true; f.insertBefore(fr, f.firstChild); f.classList.add('playing'); return;
+      t.hidden = true; f.insertBefore(fr, f.firstChild); f.classList.add('playing');
+      // 위에서 재생하던 영상 칸이 작아지며 누른 영상이 밀려 올라가면 그만큼 되돌려요
+      var moved = f.getBoundingClientRect().top - top0; if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
+      return;
     }
     if (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('guess')) {
       Array.prototype.forEach.call(t.parentNode.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b === t)); });
-      var mdText = t.closest ? t.closest('.md-text') : null;
+      var mdText = t.closest('.md');
       var revBtn = mdText && mdText.querySelector('.jd.reveal');
       if (revBtn && revBtn.getAttribute('aria-pressed') !== 'true') revBtn.classList.add('is-ready');
       return;
@@ -791,7 +761,7 @@
       t.textContent = open ? t.getAttribute('data-a') : '장단은?';
       if (open) t.classList.remove('is-ready');
       else {
-        var md = t.closest ? t.closest('.md-text') : null;
+        var md = t.closest('.md');
         if (md && md.querySelector('.guess button[aria-pressed="true"]')) t.classList.add('is-ready');
       }
       return;

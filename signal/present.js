@@ -1,7 +1,6 @@
 (() => {
   const body = document.body;
   const presentBtn = document.getElementById('present-toggle');
-  const lyricsBtn = document.getElementById('lyrics-present-toggle');
   const footerNow = document.getElementById('footer-now');
   const navButtons = [...document.querySelectorAll('.lesson-nav [data-go]')];
   const KEY = 'signal-present-mode';
@@ -12,12 +11,11 @@
     body.classList.toggle('present', on);
     if (!on) body.classList.remove('present-lyrics');
     presentBtn?.setAttribute('aria-pressed', String(on));
-    lyricsBtn?.setAttribute('aria-pressed', String(body.classList.contains('present-lyrics')));
-    if (lyricsBtn) lyricsBtn.textContent = body.classList.contains('present-lyrics') ? '가사 전문 접기' : '가사 전문 보기';
     try { localStorage.setItem(KEY, String(on)); } catch {}
+    window.dispatchEvent(new CustomEvent('present:change', { detail: { present: on } }));
   }
+
   presentBtn?.addEventListener('click', () => { on = !on; render(); });
-  lyricsBtn?.addEventListener('click', () => { body.classList.toggle('present-lyrics'); render(); });
 
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -35,8 +33,13 @@
     const name = btn.querySelector('.nav-number + span')?.firstChild?.textContent?.trim() || '';
     const time = btn.querySelector('.nav-time')?.textContent || '';
     footerNow.replaceChildren(document.createTextNode(name));
-    if (time) { const s = document.createElement('small'); s.textContent = time; footerNow.append(s); }
+    if (time) {
+      const s = document.createElement('small');
+      s.textContent = time;
+      footerNow.append(s);
+    }
   }
+
   window.addEventListener('lesson:slide', e => syncFooter(e.detail?.index ?? 0));
   const shown = document.querySelector('.slide:not([hidden])');
   syncFooter(Number(shown?.dataset.slide || 0));

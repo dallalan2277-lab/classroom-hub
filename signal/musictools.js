@@ -408,7 +408,7 @@
       const highest = Math.max(...scores);
       const leaders = scores.filter(score => score === highest).length;
       cards.forEach((card, i) => {
-        const leading = scores[i] === highest;
+        const leading = highest > 0 && scores[i] === highest;
         card.element.classList.toggle('mt-leading', leading);
         card.score.textContent = String(scores[i]);
         card.score.setAttribute('aria-label', `${i + 1}모둠 ${scores[i]}점`);

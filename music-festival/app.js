@@ -150,11 +150,11 @@
     var player = v.id
       ? '<button class="vid-play' + (v.blind ? ' is-blind' : '') + '" type="button" aria-label="' + title + ' 재생">' +
           thumb + '<span class="vid-play-scrim" aria-hidden="true"></span>' +
-          '<span class="vid-play-center"><span class="play" aria-hidden="true"></span><span class="vid-mask">' + title + '</span></span>' +
-          '<span class="vid-mode-tag">' + mode + '</span></button>'
+          '<span class="vid-play-center"><span class="play" aria-hidden="true"></span></span>' +
+          (v.blind ? '' : '<span class="vid-mode-tag">' + mode + '</span>') + '</button>'
       : '<div class="vid-pending"><span class="vid-mask">' + title + '</span><small>영상 준비 중</small></div>';
     return '<figure class="vid" data-video="' + esc(key) + '" data-yt="' + esc(v.id) + '" data-start="' + v.start + '" data-end="' + v.end + '">' +
-      player + '<figcaption><div class="vid-head"><b>' + title + '</b><span class="vid-state">▶ ' + dur + '</span></div>' +
+      player + '<figcaption><div class="vid-head"><b>' + (v.blind ? title : esc(v.title.split(' · ').slice(1).join(' · ') || v.title)) + '</b><span class="vid-state">▶ ' + dur + '</span></div>' +
       (v.by ? '<small>' + esc(v.by) + '</small>' : '') + '</figcaption></figure>';
   }
 
@@ -205,7 +205,7 @@
 
     if (!fest && !who && !vibes.length && !slogan && !plan) {
       return '<div class="ticket-pass is-empty"><div class="ticket-main">' +
-        '<p class="ticket-kicker">MY FESTIVAL PASS · 미리보기</p>' +
+        '<p class="ticket-kicker">초대장 미리보기</p>' +
         '<h3>아직 초대장이 비어 있어요</h3>' +
         '<p class="ticket-plan">위 학습지에서 가고 싶은 축제와 한 줄 문구를 고르거나 쓰면 나만의 초대장 티켓이 완성돼요.</p>' +
         '</div><div class="ticket-stub"><dl><div><dt>상태</dt><dd>작성 대기 중</dd></div></dl><div class="ticket-barcode" aria-hidden="true"></div></div></div>';
@@ -217,7 +217,7 @@
 
     return '<article class="ticket-pass" aria-label="완성된 축제 초대장">' +
       '<div class="ticket-main">' +
-        '<p class="ticket-kicker">' + (forSubmit ? '완성된 축제 초대장' : 'MY FESTIVAL PASS · 나만의 초대장') + '</p>' +
+        '<p class="ticket-kicker">' + (forSubmit ? '완성된 축제 초대장' : '나만의 축제 초대장') + '</p>' +
         '<h3>' + esc(fest ? fest.name : '어느 축제로 초대할까요?') + '</h3>' +
         (slogan
           ? '<p class="ticket-slogan">“' + esc(slogan) + '”</p>'
@@ -238,7 +238,14 @@
 
   function renderInvite() {
     var box = document.getElementById('invitePreview');
-    if (box) box.innerHTML = ticketHTML(false);
+    if (!box) return;
+    box.innerHTML = ticketHTML(false);
+    view.querySelectorAll('[data-pick-fest]').forEach(function (button) {
+      var selected = state.a['p-fest'] === button.dataset.pickFest;
+      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-label', button.dataset.pickFest + ' 초대장에 담기');
+      button.textContent = selected ? '✓ 초대장에 담김' : '초대장에 담기';
+    });
   }
 
   /* ---------- 6장 Summary 빈칸 종합 카드 ---------- */
@@ -255,7 +262,7 @@
     var q1Text = val(QBY['t-q1']).trim();
 
     return '<section class="summary-sheet" aria-label="오늘의 배움 한 문단 정리">' +
-      '<div class="summary-head"><h3>오늘 배움 요약 · Summary</h3><span>앞선 활동과 내 답이 한 문단으로 모여요</span></div>' +
+      '<div class="summary-head"><h3>오늘 배운 내용</h3><span>앞선 활동과 내 답이 한 문단으로 모여요</span></div>' +
       '<p class="summary-prose">' +
         '나는 ' + slotHTML(fest, '5장에서 축제 고르기 →', '#explore?sheet') + '에 ' +
         slotHTML(who, '함께 갈 사람 고르기 →', '#explore?sheet') + ' 함께 가고 싶다. ' +
@@ -374,19 +381,17 @@
   function heroHTML(c) {
     var total = c.sheet.length;
     var n = c.sheet.filter(answered).length;
-    var guide = total ? '이 장: 위에서 보고 듣기 → 아래 학습지 ' + total + '문항' : '이 장은 학습지 없이 세 축제의 소리를 듣고 짐작해요';
+    if (c.hideHeroArtUntilReveal) {
+      // 지도는 공개 영역 한 곳에만 둔다. 공개해도 재생 위치가 바뀌지 않는다.
+      return '<header class="lesson-intro"><h1>어느 축제의 소리일까요?</h1>' +
+        '<p class="lead">' + esc(c.lead) + '</p></header>';
+    }
     var chip = total
       ? '<a class="sheet-chip' + (n === total ? ' is-done' : '') + '" id="headChip" href="#' + c.id + '?sheet">이 장 학습지 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>'
       : '';
     var art = DATA.ART[c.artKey];
     var rightCol = '';
-    if (c.hideHeroArtUntilReveal && !state.revealed) {
-      rightCol = '<div class="hero-blind-card">' +
-        '<small>BLIND LISTENING · 스포일러 방지</small>' +
-        '<b>아직 무대 그림을 가려 두었어요</b>' +
-        '<p>먼저 아래 15초 소리 세 편을 듣고 장르를 짐작해 보세요. 정체 공개를 누르면 사계절 축제 지도가 나타나요.</p>' +
-        '</div>';
-    } else if (art) {
+    if (art) {
       rightCol = '<figure class="hero-art' + (art.w === 1200 ? ' is-four-three' : '') + '">' +
         '<img class="art-img" src="img/' + esc(art.file) + '" alt="' + esc(art.alt) + '" width="' + art.w + '" height="' + art.h + '" decoding="async">' +
         '</figure>';
@@ -394,10 +399,9 @@
 
     return '<header class="step-hero">' +
       '<div class="hero-copy">' +
-        '<div class="hero-kicker-row"><span class="hero-badge">' + esc(c.stepLabel) + '</span><span class="hero-time">' + esc(c.time) + '</span></div>' +
-        '<div class="hero-title-row"><span class="hero-num" aria-hidden="true">' + c.stepNum + '</span><h1>' + esc(c.title) + '</h1></div>' +
+        '<h1>' + esc(c.title) + '</h1>' +
         '<p class="lead">' + esc(c.lead) + '</p>' +
-        '<div class="hero-foot"><span class="hero-guide">' + guide + '</span>' + chip + '</div>' +
+        '<div class="hero-foot">' + chip + '<span class="hero-time">' + esc(c.time) + '</span></div>' +
       '</div>' +
       rightCol +
       '</header>';
@@ -447,19 +451,15 @@
     var btnLabel = sending ? '보내는 중…' : d ? '다시 제출하기' : '채점하고 제출하기';
 
     return '<section class="lesson">' +
-      '<header class="step-hero"><div class="hero-copy">' +
-        '<div class="hero-kicker-row"><span class="hero-badge">FINAL · 마무리</span></div>' +
-        '<div class="hero-title-row"><span class="hero-num" aria-hidden="true">✓</span><h1>제출하기</h1></div>' +
-        '<p class="lead">고르기 ' + GRADED.length + '문항을 채점해요. 축제 초대장과 생각 한 줄은 쓴 만큼 점수 없이 함께 보내요. 빈 글 칸이 있어도 제출할 수 있어요.</p>' +
-      '</div>' +
-      '<div class="hero-blind-card"><small>CHECKLIST</small><b>아직 풀지 않은 채점 문항: ' + left + '개</b><p>아래 목록에서 장 이름을 누르면 해당 학습지로 바로 이동해요.</p></div>' +
-      '</header>' +
+      '<header class="lesson-intro"><h1>제출하기</h1>' +
+        '<p class="lead">고르기 ' + GRADED.length + '문항을 채점해요. 초대장과 생각 한 줄은 점수 없이 함께 보내요. 글 칸은 비워 둬도 돼요.</p>' +
+        '<p class="submit-guide">' + (left ? '<strong>아직 풀지 않은 채점 문항 ' + left + '개</strong> ' : '') +
+        '아래에서 장을 선택하면 답을 확인하거나 고칠 수 있어요.</p></header>' +
       (d ? '<div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점</span></div><p>' + esc(d.msg || '') + '</p>' +
            (changed ? '<p class="warn">제출한 뒤에 답을 고쳤어요. 위 점수는 전에 낸 답의 점수예요. 고친 답을 다시 제출할 수 있어요.</p>' : '')
          : '') +
       '<ul class="sum">' + rows + '</ul>' +
-      (left ? '<p class="warn">아직 답하지 않은 채점 문항이 <b>' + left + '개</b> 있어요. 장 이름을 눌러 돌아갈 수 있어요.</p>' :
-        '<p class="fine">채점 문항에 모두 답했어요.</p>') +
+      (!left ? '<p class="fine">채점 문항에 모두 답했어요.</p>' : '') +
       (showConfirm ? '<div class="submit-confirm" role="alert">' +
         '<p class="warn">아직 답하지 않은 채점 문항이 <b>' + left + '개</b> 있어요. 빈 문항은 0점 처리돼요. 그래도 제출할까요?</p>' +
         '<div class="submit-confirm-btns">' +
@@ -529,9 +529,8 @@
       var on = k === i;
       var num = p.ch ? p.ch.stepNum : '✓';
       var c = p.ch ? p.ch.color : '#3F368A';
-      var soft = p.ch ? p.ch.soft : '#EAE8F8';
       var h = '<a href="#' + p.id + '"' + (on ? ' class="on" aria-current="page"' : '') +
-        ' style="--nav-c:' + c + ';--nav-soft:' + soft + '"><i>' + num + '</i><span>' + esc(p.nav) + '</span>' +
+        ' style="--nav-c:' + c + '"><i>' + num + '</i><span>' + esc(p.nav) + '</span>' +
         (qs.length && n === qs.length ? '<em class="dot" title="학습지 다 풂"></em>' : '') + '</a>';
       if (qs.length) {
         h += '<a class="subl' + (on ? ' here' : '') + '" href="#' + p.id + '?sheet">학습지 <span>' + n + '/' + qs.length + '</span></a>';
@@ -545,9 +544,9 @@
       stepRibbon.innerHTML = PAGES.map(function (p, k) {
         var on = k === i;
         var num = p.ch ? p.ch.stepNum : '✓';
-        var c = p.ch ? p.ch.color : '#3F368A';
         var shortNav = p.ch ? p.nav : '제출';
-        return '<a class="sr-pill' + (on ? ' is-on' : '') + '" href="#' + p.id + '" style="--pill-c:' + c + '">' +
+        return '<a class="sr-pill' + (on ? ' is-on' : '') + '" href="#' + p.id + '" aria-label="' + esc(shortNav) + '"' +
+          (on ? ' aria-current="page"' : '') + '>' +
           '<b>' + num + '</b><span>' + esc(shortNav) + '</span></a>';
       }).join('');
     }
@@ -732,16 +731,10 @@
     box.hidden = !state.revealed;
     if (hint) {
       hint.textContent = state.revealed
-        ? '정체를 확인했어요! 사계절 지도와 함께 아래 짝 활동을 진행해요.'
-        : ready
-          ? '세 소리를 모두 골랐어요. 버튼을 눌러 정체를 열어 보세요.'
-          : '세 소리의 장르를 모두 고르면 열려요 (' + guessedCount + '/3)';
-    }
-    var stepItems = view.querySelectorAll('.step-band .sb-item');
-    if (stepItems.length === 3) {
-      stepItems[0].classList.toggle('is-on', guessedCount === 0 && !state.revealed);
-      stepItems[1].classList.toggle('is-on', guessedCount > 0 && !state.revealed);
-      stepItems[2].classList.toggle('is-on', !!state.revealed);
+        ? '예상한 장르와 실제 무대를 비교해 보세요.'
+        : TEACHER ? '다 같이 듣고 장르를 짐작한 뒤 공개하세요.'
+        : ready ? '세 무대의 장르를 모두 골랐어요.'
+        : '세 소리의 장르를 모두 고르면 열려요 (' + guessedCount + '/3)';
     }
   }
 
@@ -986,7 +979,9 @@
     } else if (t.id === 'btnReveal') {
       state.revealed = !state.revealed;
       save();
-      route(true);
+      stopVideos();
+      syncRevealUI();
+      if (state.revealed) document.querySelector('.identities').scrollIntoView({ block: 'nearest' });
     } else if (t.id === 'btnAns' && TEACHER && !classOn) {
       showAns = !showAns;
       refreshMarks();

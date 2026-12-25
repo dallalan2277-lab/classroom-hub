@@ -75,7 +75,7 @@
     const concept = concepts[button.dataset.concept];
     if (!concept) return;
     trigger = button;
-    document.getElementById('concept-dialog-index').textContent = `SONG FORM ${concept.number}`;
+    document.getElementById('concept-dialog-index').textContent = `노래 구조 ${concept.number}`;
     document.getElementById('concept-dialog-reading').textContent = concept.reading;
     document.getElementById('concept-dialog-title').textContent = concept.title;
     document.getElementById('concept-dialog-definition').textContent = concept.definition;

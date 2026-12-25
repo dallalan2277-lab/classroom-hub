@@ -491,11 +491,12 @@
       id: 'open', nav: '열기', title: '이거 조선시대 노래라고?', time: '5분', art: 'head-c5.webp',
       lead: '요즘 밴드 노래 같은데, 사실 200년 넘은 이야기에서 왔어요.',
       lesson:
-        '<p class="hint">먼저 이 영상을 <b>40초쯤</b> 들어 봐요. <b>무슨 장면 같아요?</b> 머릿속에 떠오르는 느낌을 말로 나누어 봐요.</p>' +
-        '{vid:leenalchi|40초쯤 들어 봐요 · 무슨 장면 같아요?|영상 A · 요즘 밴드 노래}' +
-        '<h3>원래는 어떻게 불렀을까요?</h3>' +
-        '<p class="hint">이번에는 <b>30초쯤</b> 들어 봐요. 앞에서 들은 노래와 어떤 느낌이 닮았나요?</p>' +
-        '{vid:sugung|30초쯤 들어 봐요|영상 B · 옛 소리}' +
+        '<div class="versus first-listen">' +
+          '<div><h3>무슨 장면 같아요?</h3><p class="hint">먼저 이 영상을 <b>40초쯤</b> 들어 봐요. 머릿속에 떠오르는 느낌을 말로 나누어 봐요.</p>' +
+          '{vid:leenalchi||영상 A · 요즘 밴드 노래}</div>' +
+          '<div><h3>원래는 어떻게 불렀을까요?</h3><p class="hint">이번에는 <b>30초쯤</b> 들어 봐요. 앞에서 들은 노래와 어떤 느낌이 닮았나요?</p>' +
+          '{vid:sugung||영상 B · 옛 소리}</div>' +
+        '</div>' +
         '<p class="talk"><b>짝과 이야기해 봐요</b> 두 영상에서 <b>같은 점 하나, 다른 점 하나</b>를 짝과 말해 봐요.</p>' +
         '<details class="more"><summary>짝과 말한 뒤에 열어 봐요 · 두 영상의 정체는?</summary><p class="hint">사실 두 영상은 모두 판소리 <b>수궁가</b>의 같은 대목 <b>\'좌우나졸\'</b>이에요. 용궁 군사들이 토끼를 잡아들이는 장면이지요.</p>' +
         '<ul class="reveal-src"><li><b>영상 A</b> 이날치 \'좌우나졸\' — LEENALCHI</li><li><b>영상 B</b> 수궁가 중 \'좌우나졸\'(토끼 잡아들이는 대목) — KBS전주 · 국악한마당 (소리 왕기석)</li></ul></details>' +
@@ -552,7 +553,7 @@
       id: 'c2', nav: '장면과 장단', title: '장면과 장단', time: '15분', split: true,
       lead: '이야기 속 장면의 분위기가 달라지면 장단도 달라져요. 어떤 장면에 어떤 장단이 어울릴까요?',
       lesson:
-        '<p class="ladder"><b>장단 빠르기</b><span>진양조(가장 느림) → 중중모리 → 자진모리 → 휘모리(가장 빠름)</span></p>' +
+        '<ol class="ladder" aria-label="장단 빠르기, 느린 것부터"><li>진양조 <small>가장 느림</small></li><li>중중모리</li><li>자진모리</li><li>휘모리 <small>가장 빠름</small></li></ol>' +
         '<ol class="steps"><li><b>장면 읽기</b> 느릴까, 빠를까? 먼저 짐작해서 눌러 봐요.</li><li><b>짧게 듣기</b> 손으로 박을 짚으며 북소리를 들어요.</li><li><b>장단 확인</b> "장단은?"을 눌러 이름을 확인해요.</li></ol>' +
         '<div class="madang">' +
           '{madang:심청가|범피중류|진양조|심청이 탄 배가 넓은 바다 한가운데로 떠가는 장면|simcheong|c-sim}' +
@@ -576,9 +577,9 @@
       lead: "앞에서 들은 '사랑가'를 이번에는 창극으로도 들어 봐요. 두 무대를 견주어 보고 창극의 특징을 정리해요.",
       lesson:
         '<p class="hint">설명을 듣기 전에 먼저 봐요. 영상을 1분쯤씩 보면서 <b>누가 부르는지 · 무엇으로 반주하는지 · 무대에 무엇이 보이는지</b> 찾아요.</p>' +
-        '<div class="versus">' +
-          '<div><p class="tag">판소리</p><h3>춘향가 · 사랑가</h3>{vid:sarang}</div>' +
-          '<div><p class="tag">창극</p><h3>춘향 · 사랑가</h3>{vid:cgSarang}</div>' +
+        '<div class="versus pair">' +
+          '<div><h3>판소리</h3>{vid:sarang}</div>' +
+          '<div><h3>창극</h3>{vid:cgSarang}</div>' +
         '</div>' +
         '<p class="talk"><b>찾은 것을 말해 봐요</b> 선생님과 함께 칠판에 두 무대의 다른 점을 모아요.</p>' +
         '<h3>창극이란?</h3>' +
@@ -606,12 +607,12 @@
       lesson:
         '<div class="bigq"><b>처음 질문 다시 꺼내기</b><p>“200년 된 노래가 왜 아직도 살아 있을까요?”</p><small>아래 두 무대를 듣고, 오늘 배운 내용과 이어서 내 생각을 정리해 봐요.</small></div>' +
         '<p class="hint">판소리 대목이 요즘 음악가의 손에서 어떻게 달라졌는지 1분쯤씩 들어 봐요. 서도밴드는 앞에서 들은 <b>사랑가</b>, 이날치는 수궁가의 <b>좌우나졸</b>이에요(옛 소리는 \'장면과 장단\' 장 \'더 들어보기\'와 \'열기\'에 있어요).</p>' +
-        '<div class="today">' +
+        '<div class="today pair">' +
           '{now:seodo|춘향가 · 사랑가}' +
           '{now:leenalchi|수궁가 · 좌우나졸}' +
         '</div>' +
         '<p class="talk"><b>이야기해 봐요</b> 옛 판소리와 무엇이 달라졌나요? 그래도 그대로 남아 있는 것은 무엇인가요?</p>' +
-        '<details class="more"><summary>더 들어보기 · 다른 팀들</summary><div class="today">' +
+        '<details class="more"><summary>더 들어보기 · 다른 팀들</summary><div class="today pair">' +
           '{now:toris|흥보가 · 박 타는 소리}' +
           '{now:jeonju|심청가 · 인당수}' +
           '{now:scape|적벽가 · 조자룡 활 쏘는 대목}' +
