@@ -6,182 +6,177 @@
 <title>서양 음악의 연주 형태</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  /* 레이아웃: 왼쪽 진행 레일(8단계) + 오른쪽 학습 카드 한 장. 기악=코랄, 성악=청록 */
-  --bg: #f6f5f2;
-  --surface: #ffffff;
-  --ink: #1f2433;
-  --muted: #646a7a;
-  --line: #e2e0da;
-  --inst: #e0606e;
-  --inst-soft: #fdecee;
-  --vocal: #198f86;
-  --vocal-soft: #e3f4f2;
-  --good: #2c8a4b;
-  --good-soft: #e5f4e9;
-  --bad: #c0392b;
-  --bad-soft: #fbe9e7;
-  --display: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  color-scheme: light;
+:root{
+  color-scheme:light dark;
+  --bg:#fbf9f3;--ink:#182d38;--muted:#56646a;--line:#d8d7ce;--paper:#fffefa;
+  --inst:#994222;--vocal:#09635a;--spot:#ffce75;--accent:#163e4b;--wash:#e9efec;
+  --yes:#116347;--no:#9e312d;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15171e; --surface: #1e212b; --ink: #ecedf1; --muted: #a3a8b6; --line: #333847;
-    --inst: #f2818c; --inst-soft: #3a2328; --vocal: #4cc3b8; --vocal-soft: #1b3533;
-    --good: #5cc27b; --good-soft: #1d3324; --bad: #f07466; --bad-soft: #3b2220;
-    color-scheme: dark;
-  }
+@media(prefers-color-scheme:dark){
+  :root{--bg:#13212a;--ink:#f8f1e1;--muted:#c1c9cc;--paper:#1c303b;--line:#42515a;
+    --inst:#ffb487;--vocal:#83e2d3;--accent:#174c54;--wash:#233d45;--yes:#7ce0b9;--no:#ffa39d}
 }
-:root[data-theme="dark"] {
-  --bg: #15171e; --surface: #1e212b; --ink: #ecedf1; --muted: #a3a8b6; --line: #333847;
-  --inst: #f2818c; --inst-soft: #3a2328; --vocal: #4cc3b8; --vocal-soft: #1b3533;
-  --good: #5cc27b; --good-soft: #1d3324; --bad: #f07466; --bad-soft: #3b2220;
-  color-scheme: dark;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.64 'IBM Plex Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,figure{margin:0}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;background:none;padding:0;border:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #d97827;outline-offset:3px}
+a{text-underline-offset:.2em}
+[hidden]{display:none!important}
+.app{max-width:1540px;margin:auto;display:grid;grid-template-columns:248px minmax(0,1fr)}
+.rail{position:sticky;top:0;height:100vh;height:100dvh;border-right:1px solid var(--line);padding:32px 22px 22px;overflow:auto;scrollbar-width:thin}
+.brand h1{font-size:1.22rem;letter-spacing:-.03em;line-height:1.4}
+#menuBtn,.shade{display:none}
+.progress-label{font-size:.9rem;color:var(--muted);margin-top:12px}
+.progress-bar{height:3px;background:var(--line);margin:8px 0 18px}
+#bar{display:block;height:100%;background:var(--vocal)}
+.steps{padding:0;list-style:none}
+.group-label{margin:17px 0 4px 10px;color:var(--muted);font-size:.87rem;font-weight:700}
+.step-btn{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-height:41px;padding:7px 9px;font-weight:500;line-height:1.35;border-radius:6px}
+.step-btn:disabled{color:var(--muted)}
+.step-btn:disabled:after{content:"";margin-left:auto;width:11px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M3 7V5a3 3 0 1 1 6 0v2M1 7h10v7H1z' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.dot{min-width:20px;text-align:center;font-variant-numeric:tabular-nums;font-size:.9rem}
+.done .dot{color:var(--vocal);font-weight:bold}
+.step-btn:not(:disabled):hover,.teacher:hover,.ghost:hover{background:var(--wash)}
+.step-btn[aria-current=step],.step-btn[aria-current=step]:hover{background:var(--accent);color:white;font-weight:700}
+.step-btn[aria-current=step] .dot{color:var(--spot)}
+.teacher{display:block;margin-top:20px;border-top:1px solid var(--line);width:100%;font-size:.9rem;padding:14px 0;font-weight:500}
+.teacher[aria-pressed=true]{color:var(--inst);font-weight:bold}
+main{min-width:0;padding:clamp(26px,3vw,54px) clamp(24px,4vw,72px) 60px}
+.card{margin:auto;max-width:1080px}
+h2,h3{line-height:1.28;letter-spacing:-.035em;text-wrap:balance}
+h2{font:700 clamp(2.15rem,3.35vw,3.7rem)/1.22 'Gowun Batang','Batang',serif}
+h2 small{font:500 1.05rem 'IBM Plex Sans KR',sans-serif;display:inline-block;margin-left:14px;color:var(--muted);letter-spacing:0}
+.definition{margin-top:10px;font-size:1.1rem;max-width:46em;color:var(--muted)}
+.intro-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:7px;font-weight:700;font-size:1rem;line-height:1.4}
+.primary{background:var(--accent);color:#fff}
+.primary:not(:disabled):hover{background:#245e68}
+.primary:disabled{background:var(--wash);color:var(--muted)}
+.ghost{box-shadow:inset 0 0 0 1px var(--line)}
+.intro-head .btn{flex-shrink:0}
+.stage{margin-top:18px;background:#102e40;border-radius:12px;overflow:hidden;color:#fff}
+.stage svg{display:block;width:100%;max-height:clamp(285px,38vh,410px)}
+.stage figcaption{padding:14px clamp(14px,2vw,30px) 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#102e40}
+.switch{display:flex;gap:4px;background:#071e2a;padding:4px;border-radius:9px}
+.switch button{padding:8px 16px;min-height:42px;color:#deeaed;font-size:1rem;border-radius:6px;font-weight:700}
+.switch button[aria-pressed=true]{color:#152e38;background:var(--spot)}
+.switch button:hover:not([aria-pressed=true]){background:#295061}
+#example{font-weight:500;font-size:1.02rem;line-height:1.5}
+#example strong{color:var(--spot)}
+.intro-keys{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:28px}
+.intro-keys h3,.section-title{font-size:1.35rem;margin-bottom:14px}
+.intro-keys ol{padding-left:1.4em;margin:0}
+.intro-keys li+li{margin-top:5px}
+.intro-keys li::marker{color:var(--muted)}
+.intro-keys dt{font-weight:700}
+.inst,.inst-c{--part:var(--inst)}
+.vocal,.vocal-c{--part:var(--vocal)}
+.intro-keys dt,.k,.group-label.inst,.group-label.vocal{color:var(--part)}
+.intro-keys dd{margin:1px 0 10px;color:var(--muted)}
+.intro-keys dl{margin:0}
+.how{margin-top:20px;padding:16px 0;border-top:1px solid var(--line);font-size:1rem;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1.13fr;gap:clamp(22px,3vw,50px);border-block:1px solid var(--line);margin:24px 0 30px;padding:24px 0}
+.points{padding-left:1.15em}
+.points li+li{margin-top:8px}
+.points li::marker,.points b{color:var(--part)}
+.diagram-cap{margin-bottom:10px;font-weight:700;color:var(--part);font-size:1rem}
+.voice-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 6px;min-height:46px;border-bottom:1px solid var(--line);text-align:left;line-height:1.3}
+.voice-row[aria-pressed=true],.voice-row:hover{background:var(--wash)}
+.voice-row[aria-pressed=true] .voice-name{text-decoration:underline;text-underline-offset:4px}
+.voice-name{width:6.6em;flex:none;font-size:.91rem;font-weight:500}
+.people{display:flex;flex:1;gap:4px;flex-wrap:wrap}
+.person{position:relative;width:12px;height:18px;color:var(--part)}
+.person:before,.person:after{content:"";position:absolute;background:currentColor;inset:0 2px auto;height:8px;border-radius:100%}
+.person:after{inset:auto 0 0;height:9px;border-radius:7px 7px 2px 2px}
+.person.acc{color:var(--muted)}
+.voice-count{margin-left:auto;font-size:.9rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.voice-note{font-size:.88rem;color:var(--muted);margin-top:8px;min-height:3.2em}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}
+.piece{min-width:0;display:flex;flex-direction:column}
+.tag{color:var(--part);font-size:.88rem;font-weight:bold}
+.title{font-size:1.2rem;font-weight:700;line-height:1.45}
+.composer{font-size:.92rem;color:var(--muted);margin-bottom:12px}
+.video{aspect-ratio:16/9;width:100%;position:relative;background:#102e40;border-radius:8px;overflow:hidden}
+.video-poster,.video iframe{width:100%;height:100%;border:0;display:block;position:absolute;inset:0}
+.video-poster{background-size:cover;background-position:center;color:white}
+.video-poster:focus-visible{outline-offset:-5px}
+.video-poster:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000b)}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;display:grid;place-items:center;background:var(--spot);color:#112f40;border-radius:50%;width:54px;height:54px}
+.video-poster:hover .play{background:#fff}
+.label{position:absolute;bottom:10px;left:15px;font-weight:700;font-size:1rem}
+.video-meta{font-size:.85rem;display:flex;align-items:center;gap:2px 14px;flex-wrap:wrap;color:var(--muted);margin:5px 0}
+.video-meta a,.chapter{display:inline-flex;min-height:42px;align-items:center;color:var(--part);text-decoration:underline;font-weight:500}
+.listen{font-size:1rem;margin-top:6px}
+.compare{background:var(--wash);padding:18px 22px;margin:28px 0;border-radius:8px}
+.quiz-head,.nav{display:flex;gap:10px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.quiz-head span{font-size:.95rem;color:var(--muted)}
+.q{padding:20px 0 16px;border-bottom:1px solid var(--line)}
+.q-text{margin-bottom:12px;font-weight:700;font-size:1.1rem}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.opt{background:var(--paper);border:1px solid var(--line);border-radius:7px;min-height:48px;text-align:left;padding:10px 14px;line-height:1.5}
+.opt:not(:disabled):hover{background:var(--wash);border-color:var(--ink)}
+.opt.correct,.opt.wrong{border-color:currentColor;padding-right:34px;position:relative}
+.opt.correct,.good{color:var(--yes)}
+.opt.wrong,.bad{color:var(--no)}
+.opt.correct:after,.opt.wrong:after{content:"✓";position:absolute;right:11px;top:10px;font-weight:bold}
+.opt.wrong:after{content:"×"}
+.feedback{font-size:1rem}
+.feedback.show{margin-top:10px}
+.nav{margin-top:24px}
+.score{font-weight:bold;font-size:2rem}
+.table-wrap{margin:26px 0 36px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:1rem}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--wash)}
+td.k{font-weight:700;white-space:nowrap}
+@media(max-width:1100px){.app{grid-template-columns:212px minmax(0,1fr)}.rail{padding-inline:15px}.two-col{grid-template-columns:1fr}.intro-head{flex-wrap:wrap}.intro-keys{gap:20px}}
+@media(max-width:900px){
+  .app{display:block}
+  .rail{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 18px;height:auto;border:0;border-bottom:1px solid var(--line);overflow:visible}
+  .brand{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .brand h1{font-size:1.03rem}
+  #menuBtn{display:block;font-size:.95rem;min-height:42px;border:1px solid var(--line);padding:6px 13px;border-radius:6px;white-space:nowrap}
+  .progress-bar{margin:8px 0 -10px}
+  .progress-label{display:none}
+  .rail:not(.open) .menu{display:none}
+  .menu{overflow:auto;max-height:calc(90dvh - 64px);padding:12px 0}
+  .step-btn{min-height:44px}
+  .rail.open+.shade{display:block;position:fixed;inset:0;background:#091d3266;z-index:2}
+  main{padding:24px 22px 52px}
+  html{scroll-padding-top:74px}
+  .two-col{grid-template-columns:1fr 1fr}
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.65; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.25; }
-button { font: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--vocal); outline-offset: 2px; }
+@media(max-width:720px){
+  main{padding:20px 16px 42px}
+  .intro-head{display:contents}
+  .intro{display:flex;flex-direction:column}
+  .intro-head>div{order:-2}
+  .stage{order:-1;margin:18px 0}
+  .stage figcaption{flex-direction:column;align-items:stretch;padding:8px 12px 14px;gap:10px}
+  .switch button{flex:1;padding:7px 3px;font-size:.94rem;white-space:nowrap;min-height:44px}
+  #example{font-size:.96rem;text-align:center}
+  .intro-keys,.two-col,.opts{grid-template-columns:1fr}
+  .intro-keys{margin-top:24px}
+  h2{font-size:clamp(1.66rem,5.8vw,2.15rem)}
+  .definition{font-size:1rem}
+  .two-col{margin:20px 0;padding:20px 0}
+  .nav{gap:8px}
+  .nav .btn{padding:10px 12px}
+  .voice-name{width:5.8em}
+  table,tbody,td{display:block}
+  thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}
+  tr{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;border-bottom:1px solid var(--line);padding:15px 0}
+  td{padding:0;border:0}
+  td:nth-child(n+3){grid-column:1/-1}
+  td:last-child{color:var(--muted);font-size:.9rem}
+}
+@media print{.rail,.nav,.video,.video-meta,.switch{display:none}.app{display:block}main{padding:0}.q,.piece,.two-col{break-inside:avoid}}
 
-.app { display: grid; grid-template-columns: 260px 1fr; gap: 28px; max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
-@media (max-width: 860px) { .app { grid-template-columns: 1fr; gap: 16px; padding: 16px; } }
-
-/* 진행 레일 */
-.rail { position: sticky; top: 20px; align-self: start; display: flex; flex-direction: column; gap: 18px; }
-@media (max-width: 860px) { .rail { position: static; } }
-.brand h1 { font-size: 30px; }
-.brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.progress-bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
-.progress-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--inst), var(--vocal)); width: 0; transition: width .4s; }
-.progress-label { font-size: 13px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
-.group-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; margin: 4px 0 6px; }
-.group-label.inst { color: var(--inst); }
-.group-label.vocal { color: var(--vocal); }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-@media (max-width: 860px) { .steps { flex-direction: row; flex-wrap: wrap; } }
-.step-btn { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; background: none; color: var(--ink); padding: 7px 10px; border-radius: 10px; text-align: left; }
-.step-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--line); }
-.step-btn[aria-current="step"] { background: var(--surface); border-color: var(--line); font-weight: 700; }
-.step-btn:disabled { color: var(--muted); cursor: not-allowed; opacity: .6; }
-.dot { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 2px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
-.step-btn.done .dot { background: var(--good); border-color: var(--good); color: #fff; }
-.step-btn.inst[aria-current="step"] .dot { border-color: var(--inst); color: var(--inst); }
-.step-btn.vocal[aria-current="step"] .dot { border-color: var(--vocal); color: var(--vocal); }
-.teacher { font-size: 13px; color: var(--muted); border: 1px dashed var(--line); background: none; border-radius: 8px; padding: 6px 10px; }
-
-/* 카드 */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
-.card-head { padding: 28px 32px 22px; border-bottom: 1px solid var(--line); }
-.card-head.inst { background: var(--inst-soft); }
-.card-head.vocal { background: var(--vocal-soft); }
-.eyebrow { font-size: 14px; font-weight: 700; }
-.inst .eyebrow { color: var(--inst); }
-.vocal .eyebrow { color: var(--vocal); }
-.card-head h2 { font-size: 44px; margin-top: 2px; }
-.card-head h2 small { font-family: var(--body); font-size: 17px; color: var(--muted); margin-left: 8px; }
-.definition { font-size: 20px; margin: 10px 0 0; max-width: 40em; }
-.card-body { padding: 26px 32px 32px; display: flex; flex-direction: column; gap: 28px; }
-@media (max-width: 600px) { .card-head, .card-body { padding-left: 18px; padding-right: 18px; } .card-head h2 { font-size: 36px; } }
-
-.section-title { font-size: 22px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-.section-title .num { font-family: var(--body); font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
-
-.two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
-@media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
-.points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-.points li::marker { color: var(--muted); }
-
-/* 성부 × 사람 다이어그램 */
-.diagram { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-.diagram-cap { font-size: 13px; color: var(--muted); }
-.voice-row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; }
-.voice-name { font-size: 13px; color: var(--muted); text-align: right; }
-.people { display: flex; flex-wrap: wrap; gap: 4px; }
-.person { width: 16px; height: 16px; border-radius: 50%; }
-.inst-c .person { background: var(--inst); }
-.vocal-c .person { background: var(--vocal); }
-.person.acc { background: transparent !important; border: 2px dashed var(--muted); }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
-.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
-
-.pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.piece { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
-.piece.main { border-width: 2px; }
-.inst-c .piece.main { border-color: var(--inst); }
-.vocal-c .piece.main { border-color: var(--vocal); }
-.piece .tag { font-size: 12px; font-weight: 700; color: var(--muted); }
-.piece .title { font-size: 19px; font-weight: 700; line-height: 1.4; }
-.piece .composer { color: var(--muted); font-size: 15px; }
-.piece .listen { font-size: 15px; margin-top: 6px; }
-.piece .listen b { font-weight: 700; }
-
-/* 대표곡 영상: 누르기 전에는 썸네일만, 누르면 그 자리에서 유튜브 재생 */
-.video { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; margin: 8px 0 2px; }
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-poster { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: #000 center / cover no-repeat; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-.video-poster::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .35); transition: background .15s; }
-.video-poster:hover::before { background: rgba(0, 0, 0, .15); }
-.video-poster > * { position: relative; }
-.video-poster .play { width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #1f2433; display: grid; place-items: center; font-size: 22px; padding-left: 4px; }
-.video-poster .label { font-weight: 700; font-size: 15px; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
-.video-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--muted); }
-.video-meta a { color: inherit; }
-.chapter { font-size: 13px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 99px; padding: 2px 10px; }
-.chapter:hover { border-color: var(--muted); }
-
-.compare { border-radius: 14px; padding: 14px 18px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); }
-.compare b { font-weight: 700; }
-
-/* 퀴즈 */
-.quiz { border-top: 2px dashed var(--line); padding-top: 24px; display: flex; flex-direction: column; gap: 22px; }
-.quiz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.quiz-head span { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.q { display: flex; flex-direction: column; gap: 10px; }
-.q-text { font-weight: 700; font-size: 18px; }
-.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
-.opt { text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 11px 14px; line-height: 1.45; transition: border-color .15s, background .15s; }
-.opt:hover:not(:disabled) { border-color: var(--muted); }
-.opt.correct { border-color: var(--good); background: var(--good-soft); font-weight: 700; }
-.opt.wrong { border-color: var(--bad); background: var(--bad-soft); text-decoration: line-through; color: var(--muted); }
-.opt:disabled { cursor: default; }
-.feedback { font-size: 15px; border-radius: 10px; padding: 10px 14px; display: none; }
-.feedback.show { display: block; }
-.feedback.good { background: var(--good-soft); color: var(--ink); border-left: 4px solid var(--good); }
-.feedback.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
-
-.nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-.btn { border: none; border-radius: 12px; padding: 13px 22px; font-weight: 700; font-size: 17px; }
-.btn.primary { background: var(--ink); color: var(--bg); }
-.btn.primary:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
-.btn.ghost { background: none; border: 1.5px solid var(--line); color: var(--ink); }
-.lock-note { font-size: 14px; color: var(--muted); }
-
-/* 시작·마무리 */
-.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 640px) { .intro-grid { grid-template-columns: 1fr; } }
-.intro-box { border-radius: 14px; padding: 18px 20px; }
-.intro-box.inst { background: var(--inst-soft); }
-.intro-box.vocal { background: var(--vocal-soft); }
-.intro-box h3 { font-size: 24px; }
-.intro-box p { margin: 6px 0 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { font-size: 14px; background: var(--surface); border-radius: 99px; padding: 3px 12px; border: 1px solid var(--line); }
-.key-idea { font-size: 18px; border-left: 4px solid var(--ink); padding: 4px 0 4px 16px; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
-table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
-th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 13px; color: var(--muted); font-weight: 700; background: var(--bg); }
-tr:last-child td { border-bottom: none; }
-td.k { font-weight: 700; white-space: nowrap; }
-td.k.inst { color: var(--inst); }
-td.k.vocal { color: var(--vocal); }
-.score { font-family: var(--display); font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -189,16 +184,17 @@ td.k.vocal { color: var(--vocal); }
   <aside class="rail" aria-label="학습 진행">
     <div class="brand">
       <h1>서양 음악의 연주 형태</h1>
-      <p>배우고 → 퀴즈 맞히고 → 다음 장르로</p>
+      <button id="menuBtn" aria-controls="menu" aria-expanded="false">목차</button>
     </div>
-    <div>
-      <div class="progress-bar"><span id="bar"></span></div>
-      <div class="progress-label" id="progressLabel">0 / 8 장르 완료</div>
+    <div class="progress-label" id="progressLabel"></div>
+    <div class="progress-bar"><span id="bar"></span></div>
+    <div id="menu" class="menu">
+      <nav id="stepNav" aria-label="수업 목차"></nav>
+      <button class="teacher" id="teacherBtn" type="button" aria-pressed="false">교사용 · 모든 단계 열기</button>
     </div>
-    <nav id="stepNav"></nav>
-    <button class="teacher" id="teacherBtn" type="button">교사용: 모든 단계 열기</button>
   </aside>
-  <main id="main" aria-live="polite"></main>
+  <div class="shade" hidden></div>
+  <main id="main" tabindex="-1"></main>
 </div>
 
 <script>
@@ -380,7 +376,7 @@ const STEPS = ["intro", ...GENRES.map(g => g.id), "final"];
 const state = { current: 0, done: new Set(), answered: {}, teacher: false, final: {} };
 
 const $ = s => document.querySelector(s);
-const esc = s => s;
+
 
 function unlockedIndex() {
   if (state.teacher) return STEPS.length - 1;
@@ -402,21 +398,37 @@ function renderNav() {
   GENRES.forEach((g, i) => { if (g.group === "inst") html += item(i + 1, g.name, "inst", i + 1); });
   html += `</ul><div class="group-label vocal">성악곡의 연주 형태</div><ul class="steps">`;
   GENRES.forEach((g, i) => { if (g.group === "vocal") html += item(i + 1, g.name, "vocal", i + 1); });
-  html += `</ul><div class="group-label" style="color:var(--muted)">마무리</div><ul class="steps">${item(STEPS.length - 1, "정리 & 종합 퀴즈", "", "★")}</ul>`;
+  html += `</ul><div class="group-label" style="color:var(--muted)">마무리</div><ul class="steps">${item(STEPS.length - 1, "정리와 종합 퀴즈", "", "★")}</ul>`;
   $("#stepNav").innerHTML = html;
   const n = GENRES.filter(g => state.done.has(g.id)).length;
+  $("#menuBtn").textContent = "목차 " + n + "/" + GENRES.length;
   $("#bar").style.width = (n / GENRES.length * 100) + "%";
-  $("#progressLabel").textContent = `${n} / ${GENRES.length} 장르 완료`;
+  $("#progressLabel").textContent = `${n} / ${GENRES.length}단계 완료`;
   document.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => go(+b.dataset.idx)));
 }
 
 function diagramHTML(g) {
-  const rows = g.diagram.map(r => `<div class="voice-row"><div class="voice-name">${r.v}</div><div class="people">${
-    Array.from({ length: r.n }, () => `<span class="person ${r.acc ? "acc" : ""}"></span>`).join("")}</div></div>`).join("");
-  const hasAcc = g.diagram.some(r => r.acc);
-  return `<div class="diagram ${g.group}-c" role="img" aria-label="${g.diagramCap}">
+  const rows = g.diagram.map((r,i) => `<button class="voice-row" type="button" data-part="${i}" aria-pressed="false">
+    <span class="voice-name">${r.v}</span>
+    <span class="people" aria-hidden="true">${Array.from({length:r.n},()=>`<span class="person${r.acc?" acc":""}"></span>`).join("")}</span>
+    <span class="voice-count">${r.n}명</span></button>`).join("");
+  return `<div class="diagram">
     <div class="diagram-cap">${g.diagramCap}</div>${rows}
-    <div class="legend"><span><i style="background:var(--${g.group})"></i>${g.group === "inst" ? "연주자" : "노래하는 사람"} 1명</span>${hasAcc ? `<span><i style="border:2px dashed var(--muted)"></i>반주</span>` : ""}<span>한 줄 = 한 성부</span></div></div>`;
+    <p class="voice-note" role="status">사람 모양 하나는 한 명이에요. 줄을 눌러 누가 어떤 부분을 맡았는지 확인하세요.</p></div>`;
+}
+
+function bindDiagram(g) {
+  const note=$(".voice-note"), hint=note.textContent;
+  const buttons=document.querySelectorAll("[data-part]");
+  buttons.forEach(button=>button.addEventListener("click",()=>{
+    const row=g.diagram[Number(button.dataset.part)];
+    const active=button.getAttribute("aria-pressed")!=="true";
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(active && b===button)));
+    const role=row.acc ? "반주는 주된 가락을 받쳐 줘요." :
+      g.id==="orchestra" && row.v==="관·타악기" ? "여러 관악기와 타악기를 한 줄에 모아 나타냈어요." :
+      row.n===1 ? "한 사람이 이 성부를 맡아요." : "여러 사람이 같은 성부를 맡아요.";
+    note.textContent=active ? row.v+" "+row.n+"명 · "+role : hint;
+  }));
 }
 
 function quizHTML(g) {
@@ -432,7 +444,7 @@ function quizHTML(g) {
         else if (wrongs.includes(oi)) cls = "wrong";
         return `<button type="button" class="opt ${cls}" data-o="${oi}" ${solved || wrongs.includes(oi) ? "disabled" : ""}>${String.fromCharCode(9312 + oi)} ${o}</button>`;
       }).join("")}</div>
-      <div class="feedback ${solved ? "show good" : wrongs.length ? "show bad" : ""}">${solved ? "정답이에요! " + q.e : wrongs.length ? "다시 생각해 보세요. 위의 설명과 다이어그램을 참고해도 좋아요." : ""}</div>
+      <div class="feedback ${solved ? "show good" : wrongs.length ? "show bad" : ""}">${solved ? "정답이에요! " + q.e : wrongs.length ? "다시 생각해 보세요. 위의 설명과 성부 그림을 참고하세요." : ""}</div>
     </div>`;
   }).join("");
 }
@@ -440,19 +452,19 @@ function quizHTML(g) {
 function genreHTML(g, idx) {
   const solvedCount = Object.values(state.answered[g.id] || {}).filter(x => x.solved).length;
   const isLast = idx === GENRES.length;
-  const nextLabel = isLast ? "정리 & 종합 퀴즈로" : `다음: ${GENRES[idx].name}`;
+  const nextLabel = isLast ? "종합 퀴즈 풀기" : `${GENRES[idx].name} 배우기`;
   return `<article class="card">
     <header class="card-head ${g.group}">
-      <div class="eyebrow">${g.groupName}의 연주 형태 · ${idx} / ${GENRES.length}</div>
-      <h2>${g.name}<small>${g.en}</small></h2>
+
+      <h2>${g.name}<small>${g.groupName} · ${g.en}</small></h2>
       <p class="definition">${g.def}</p>
     </header>
     <div class="card-body ${g.group}-c">
       <section class="two-col">
-        <div><h3 class="section-title"><span class="num">1</span>알아보기</h3><ul class="points">${g.points.map(p => `<li>${p}</li>`).join("")}</ul></div>
-        <div><h3 class="section-title"><span class="num">2</span>성부와 사람 수</h3>${diagramHTML(g)}</div>
+        <div><h3 class="section-title">알아보기</h3><ul class="points">${g.points.map(p => `<li>${p}</li>`).join("")}</ul></div>
+        <div><h3 class="section-title">성부와 사람 수</h3>${diagramHTML(g)}</div>
       </section>
-      <section><h3 class="section-title"><span class="num">3</span>대표곡 감상</h3>
+      <section><h3 class="section-title">대표곡 감상</h3>
         <div class="pieces">${g.pieces.map(p => `<div class="piece ${p.main ? "main" : ""}">
           <div class="tag">${p.main ? "교과서 대표곡" : "함께 들어 볼 곡"}</div>
           <div class="title">${p.title}</div><div class="composer">${p.composer}</div>
@@ -461,12 +473,12 @@ function genreHTML(g, idx) {
       </section>
       <div class="compare">${g.compare}</div>
       <section class="quiz">
-        <div class="quiz-head"><h3 class="section-title" style="margin:0"><span class="num">4</span>확인 퀴즈</h3><span>${solvedCount} / ${g.quiz.length} 정답 · 모두 맞히면 다음 장르가 열려요</span></div>
+        <div class="quiz-head"><h3 class="section-title" style="margin:0">확인 퀴즈</h3><span>${solvedCount} / ${g.quiz.length} 정답 </span></div>
         ${quizHTML(g)}
       </section>
       <div class="nav">
         <button type="button" class="btn ghost" id="prevBtn">이전</button>
-        <span class="lock-note">${state.done.has(g.id) || state.teacher ? "" : "퀴즈를 모두 맞히면 버튼이 열려요"}</span>
+        <span class="lock-note" role="status">${state.done.has(g.id) || state.teacher ? "" : "두 문제를 맞히면 다음 단계가 열려요."}</span>
         <button type="button" class="btn primary" id="nextBtn" ${state.done.has(g.id) || state.teacher ? "" : "disabled"}>${nextLabel} →</button>
       </div>
     </div>
@@ -513,27 +525,92 @@ function bindVideos() {
   });
 }
 
+// 같은 네 성부를 서로 다른 인원이 맡는 두 가지 예를 비교한다.
+function stageArt(choir) {
+  const colors = ["#eaa04a","#e16f52","#66bcad","#b0a1df"];
+  const skin = ["#f1b78e","#c57c57","#f4c39d","#a86a4f"];
+  const hair = ["#241f29","#4a3031","#211f2a","#734136"];
+  function player(i, part, singing, cello) {
+    const face = skin[i%4], ink = hair[(i+1)%4], coat = colors[part];
+    const head = `<path fill="${ink}" d="M-23 4Q-25-29 0-30Q22-31 23-3L28 34H-26Z"/>
+      <rect x="-8" y="11" width="16" height="25" fill="${face}"/>
+      <ellipse cy="-2" rx="19" ry="23" fill="${face}"/>
+      <path fill="${ink}" d="${i%2 ? 'M-20 3Q-29-28 1-29Q23-31 22-6Q2-4-10-15L-17 4Z' : 'M-20 1Q-22-31 2-30Q24-30 21 1L12-15Q4-5-20 1Z'}"/>
+      <path d="M-12 1l5 1M6 2l5-1" fill="none" stroke="#312637" stroke-width="2" stroke-linecap="round"/>
+      ${singing ? '<ellipse cy="12" rx="4" ry="5" fill="#7d382c"/>' : '<path d="M-3 12Q2 14 6 11" fill="none" stroke="#873e32" stroke-width="1.5"/>'}`;
+    const torso = `<path d="M-44 109L-38 49Q-36 31-9 28L0 37L10 28Q37 32 39 48L44 109Z" fill="${coat}"/>
+      <path d="M-12 28L0 36L12 28L0 72Z" fill="#fff0cf"/>
+      <path d="M-9 34L0 38L9 34V44L0 40L-9 44Z" fill="#20394a"/>`;
+    if(singing) return head + torso + `<path d="M-37 58L0 68L37 58L31 97L0 108L-31 97Z" fill="#173444" stroke="#f7dc9c" stroke-width="2"/>
+      <path d="M0 69V106" stroke="#d6c18c" stroke-width="2"/><g fill="${face}"><circle cx="-32" cy="83" r="7"/><circle cx="32" cy="83" r="7"/></g>`;
+    const strings = `<g transform="${cello?'translate(1 105) rotate(13) scale(1.18)':'translate(18 46) rotate(72) scale(.77)'}">
+      <path d="M0 43V68" stroke="#ebca92" stroke-width="2"/>
+      <path d="M0-32C-15-43-32-25-18-10Q-7-3-19 8C-43 28-20 50 0 42C23 50 42 28 19 8Q7-3 18-10C32-25 15-43 0-32Z" fill="#bb5131" stroke="#512936" stroke-width="3"/>
+      <path d="M0-32C-14-42-30-25-16-10Q-5-3-17 8C-38 28-22 43 0 40Z" fill="#e38538"/>
+      <path d="M-4-75H4L6 4H-6Z" fill="#3a2430"/><circle cy="-78" r="6" fill="#64332f"/>
+      <path d="M-6 2Q-13 8-10 14M10 2Q13 9 7 15" fill="none" stroke="#542535" stroke-width="2"/>
+      <path d="M-2-68V36M2-68V36" stroke="#f5c57b" stroke-width="1.1"/><path d="M-7 41L-5 21H5L7 41" fill="#382a37"/></g>`;
+    return `<path d="M-33 103L-45 156L-29 163L0 118L31 160L47 155L30 102Z" fill="#091d29"/>`+head+torso+strings+
+      `<g stroke="${coat}" stroke-linecap="round" stroke-width="15" fill="none"><path d="M-32 48L-53 85L${cello?'-33 94':'-5 85'}"/><path d="M32 48L48 78L${cello?'20 45':'61 40'}"/></g>
+      <path d="${cello?'M-44 101L64 123':'M-11 94L31 -9'}" stroke="#ffe4b2" stroke-width="3"/>
+      <g fill="${face}"><circle cx="${cello?-33:-5}" cy="${cello?94:85}" r="8"/><circle cx="${cello?20:61}" cy="${cello?45:40}" r="8"/></g>`;
+  }
+  let figures = "";
+  if(choir){
+    const rows = GENRES.find(g=>g.id==="choir").diagram;
+    rows.forEach((r,j)=>{
+      for(let i=0;i<r.n;i++){
+        const dx=(i-(r.n-1)/2)*56;
+        figures += `<g transform="translate(${400+dx} ${45+j*59+Math.abs(dx)*.045}) scale(.55)">${player(i+j,j,true)}</g>`;
+      }
+    });
+  } else {
+    [148,315,485,650].forEach((x,i)=>{
+      figures += `<g transform="translate(${x} ${i===0||i===3?110:86}) scale(${i<2?1:-1} 1)">${player(i,i,false,i===3)}</g>`;
+    });
+  }
+  return `<svg viewBox="0 0 800 310" role="img" aria-label="${choir?'네 줄에 나뉘어 노래하는 합창단 35명':'바이올린 두 대, 비올라와 첼로 한 대씩 연주하는 네 사람'}">
+    <defs><linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffde94" stop-opacity=".36"/><stop offset="1" stop-color="#ffde94" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 0H800V310H0Z" fill="#102e40"/>
+    <path d="M60 0H740V272H60Z" fill="#183b4b"/>
+    ${[0,1,2,3].map(i=>`<path d="M${102+i*167} 0h92l94 270H${8+i*167}Z" fill="url(#light)"/>`).join("")}
+    <path d="M0 280Q400 155 800 280V310H0Z" fill="#0c2436"/>
+    <path d="M0 299Q400 203 800 299" fill="none" stroke="#c69a59" stroke-width="2"/>
+    ${[0,1].map(i=>`<g transform="${i?'translate(800) scale(-1 1)':''}"><path d="M0 0H128Q104 108 35 172L75 298H0Z" fill="#824337"/><path d="M0 0H94Q75 96 31 162L46 290H0Z" fill="#bd583b"/><path d="M60 0Q41 111 15 172L29 301H0V0Z" fill="#6e3834"/><path d="M0 160L41 166L38 178L0 172Z" fill="#ecc36d"/></g>`).join("")}
+    ${figures}</svg>`;
+}
+
+function showExample(choir) {
+  $("#stageArt").innerHTML = stageArt(choir);
+  $("#example").innerHTML = choir ? "35명이 네 성부를 <strong>여러 명씩</strong> 맡아요." : "4명이 네 성부를 <strong>한 명씩</strong> 맡아요.";
+  document.querySelectorAll("[data-example]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.example==="choir")===choir)));
+}
+
 function introHTML() {
-  const chip = g => `<span class="chip">${g.name}</span>`;
-  return `<article class="card">
-    <header class="card-head">
-      <div class="eyebrow" style="color:var(--muted)">학습 목표</div>
-      <h2>다양한 서양 음악의 연주 형태를 구별하여 감상할 수 있다</h2>
+  const names = group => GENRES.filter(g=>g.group===group).map(g=>g.name).join(" · ");
+  return `<article class="card intro">
+    <header class="intro-head">
+      <div><h2>네 성부, 몇 명이 맡을까요?</h2>
+      <p class="definition">두 무대를 바꿔 보며 성부(가락의 줄기)마다 몇 명이 연주하는지 비교해 보세요.</p></div>
+      <button type="button" class="btn primary" id="nextBtn">독주부터 시작하기 →</button>
     </header>
-    <div class="card-body">
-      <p class="key-idea">연주 형태를 구별하는 세 가지 질문<br>
-      ① 악기로 연주하나요, 목소리로 노래하나요?<br>
-      ② 성부(가락의 줄기)는 몇 개인가요?<br>
-      ③ 한 성부를 몇 명이 맡고 있나요?</p>
-      <div class="intro-grid">
-        <div class="intro-box inst"><h3>기악곡</h3><p>악기로 연주하는 음악</p><div class="chips">${GENRES.filter(g => g.group === "inst").map(chip).join("")}</div></div>
-        <div class="intro-box vocal"><h3>성악곡</h3><p>사람의 목소리로 부르는 음악</p><div class="chips">${GENRES.filter(g => g.group === "vocal").map(chip).join("")}</div></div>
-      </div>
-      <p style="margin:0">각 장르마다 <b>설명 → 성부 다이어그램 → 대표곡 감상 → 확인 퀴즈</b> 순서로 진행해요. 퀴즈 두 문제를 모두 맞혀야 다음 장르로 넘어갈 수 있어요. 틀리면 다시 고를 수 있으니 걱정 말아요!</p>
-      <div class="nav"><span></span><button type="button" class="btn primary" id="nextBtn">시작하기: 독주 →</button></div>
+    <figure class="stage">
+      <div id="stageArt"></div>
+      <figcaption><div class="switch" role="group" aria-label="무대 바꾸기">
+        <button type="button" data-example="quartet">현악 4중주</button>
+        <button type="button" data-example="choir">4부 합창</button>
+      </div><p id="example" role="status"></p></figcaption>
+    </figure>
+    <div class="intro-keys">
+      <section><h3>연주 형태를 구별하는 세 가지 질문</h3>
+        <ol><li>악기로 연주하나요, 목소리로 노래하나요?</li><li>성부는 몇 개인가요?</li><li>한 성부를 몇 명이 맡고 있나요?</li></ol></section>
+      <dl><dt class="inst">악기로 연주하는 기악곡</dt><dd>${names("inst")}</dd>
+          <dt class="vocal">목소리로 부르는 성악곡</dt><dd>${names("vocal")}</dd></dl>
     </div>
+    <p class="how">대표곡을 듣고 두 문제를 모두 맞히면 다음 단계가 열려요. 틀리면 다시 고를 수 있어요.</p>
   </article>`;
 }
+
 
 function finalHTML() {
   const rows = GENRES.map(g => `<tr><td class="k ${g.group}">${g.name}</td><td>${g.groupName}</td><td>${g.def.replace(" 형태입니다.", "")}</td><td>${g.pieces[0].composer.split(" (")[0]} · ${g.pieces[0].title}</td></tr>`).join("");
@@ -548,11 +625,12 @@ function finalHTML() {
         if (done && oi === q.a) cls = "correct";
         else if (done && state.finalPick[qi] === oi) cls = "wrong";
         return `<button type="button" class="opt ${cls}" data-o="${oi}" ${done ? "disabled" : ""}>${String.fromCharCode(9312 + oi)} ${o}</button>`;
-      }).join("")}</div></div>`;
+      }).join("")}</div>
+      <div class="feedback ${done ? (picked ? 'show good' : 'show bad') : ''}" tabindex="-1">${done ? (picked ? '정답이에요!' : '정답은 '+q.o[q.a]+'입니다.') : ''}</div></div>`;
   }).join("");
   return `<article class="card">
     <header class="card-head">
-      <div class="eyebrow" style="color:var(--muted)">마무리</div>
+
       <h2>한눈에 정리하기</h2>
       <p class="definition">중주↔중창은 <b>한 성부 한 사람</b>, 합주↔합창은 <b>한 성부 여러 사람</b>으로 짝지어 기억해요.</p>
     </header>
@@ -567,8 +645,8 @@ function finalHTML() {
           <div class="score">${correct}<span style="font-size:24px;color:var(--muted)"> / ${FINAL_QUIZ.length}</span></div>
           <div>${answered < FINAL_QUIZ.length ? `${FINAL_QUIZ.length - answered}문제 남았어요.` :
             correct === FINAL_QUIZ.length ? "완벽해요! 모든 연주 형태를 구별할 수 있어요." :
-            correct >= 4 ? "잘했어요! 틀린 문제의 연주 형태를 왼쪽 목록에서 다시 살펴보세요." :
-            "왼쪽 목록에서 헷갈린 장르를 다시 복습해 보세요."}</div>
+            correct >= 4 ? "잘했어요! 틀린 문제의 연주 형태를 목차에서 다시 살펴보세요." :
+            "목차에서 헷갈린 연주 형태를 다시 복습해 보세요."}</div>
         </div>
       </section>
       <div class="nav">
@@ -587,6 +665,10 @@ function render() {
   else if (step === "final") html = finalHTML();
   else html = genreHTML(GENRES[state.current - 1], state.current);
   $("#main").innerHTML = html;
+  if (step === "intro") {
+    showExample(false);
+    document.querySelectorAll("[data-example]").forEach(b=>b.addEventListener("click",()=>showExample(b.dataset.example==="choir")));
+  } else if (step !== "final") bindDiagram(GENRES[state.current-1]);
   bind();
   bindVideos();
 }
@@ -616,6 +698,11 @@ function bind() {
         $("#main .quiz").replaceWith(tmp.querySelector(".quiz"));
         $("#main .nav").replaceWith(tmp.querySelector(".nav"));
         bind();
+        const question = document.querySelectorAll(".quiz .q")[qi];
+        const feedback = question.querySelector(".feedback");
+        feedback.tabIndex = -1;
+        feedback.focus({preventScroll:true});
+        feedback.scrollIntoView({block:"nearest"});
       }));
     });
   }
@@ -629,6 +716,8 @@ function bind() {
         const y = window.scrollY;
         render();
         window.scrollTo(0, y);
+        const feedback = document.querySelectorAll("[data-fq]")[qi].querySelector(".feedback");
+        feedback.focus({preventScroll:true});
       }));
     });
   }
@@ -636,16 +725,49 @@ function bind() {
 
 function go(idx) {
   if (idx < 0 || idx > unlockedIndex()) return;
+  closeMenu();
   state.current = idx;
   render();
-  $("#main").scrollIntoView({ block: "start" });
+  $("#main").focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
 
 state.finalPick = {};
+function closeMenu() {
+  $(".rail").classList.remove("open");
+  $(".shade").hidden=true;
+  $("#menuBtn").setAttribute("aria-expanded","false");
+  $("#main").inert=false;
+}
+$("#menuBtn").addEventListener("click",()=>{
+  if ($(".rail").classList.contains("open")) return closeMenu();
+  $(".rail").classList.add("open");
+  $(".shade").hidden=false;
+  $("#main").inert=true;
+  $("#menuBtn").setAttribute("aria-expanded","true");
+  $(".step-btn[aria-current]")?.focus();
+});
+$(".shade").addEventListener("click",closeMenu);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && $(".rail").classList.contains("open")){
+    closeMenu(); $("#menuBtn").focus();
+  }
+});
+window.matchMedia("(max-width:900px)").addEventListener("change",closeMenu);
 $("#teacherBtn").addEventListener("click", () => {
   state.teacher = !state.teacher;
-  $("#teacherBtn").textContent = state.teacher ? "교사용: 순서대로 잠그기" : "교사용: 모든 단계 열기";
-  render();
+  $("#teacherBtn").setAttribute("aria-pressed", String(state.teacher));
+  $("#teacherBtn").textContent = state.teacher ? "학생 순서로 잠그기" : "교사용 · 모든 단계 열기";
+  if (!state.teacher && state.current > unlockedIndex()) go(unlockedIndex());
+  else {
+    renderNav();
+    const g=GENRES[state.current-1];
+    if(g) {
+      const open = state.done.has(g.id) || state.teacher;
+      $("#nextBtn").disabled = !open;
+      $(".lock-note").textContent = open ? "" : "두 문제를 맞히면 다음 단계가 열려요.";
+    }
+  }
 });
 render();
 </script>

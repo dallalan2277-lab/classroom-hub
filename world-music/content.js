@@ -326,9 +326,8 @@
   var CHAPTERS = [
     {
       id: 'start', title: '여행 준비', time: '5분', task: '소리 세 개를 듣고 어느 대륙에서 왔을지 짐작해요.',
-      lead: '어디서 온 소리일까요? 귀를 기울이며 여행을 시작해요.',
+      lead: '세 가지 소리를 듣고 어느 대륙에서 왔는지 짐작해 봐요.',
       lesson: `
-        <div class="goals"><b>학습 목표</b><ol><li>세계 여러 나라의 악기·음악·노래를 듣고 음색과 특징을 구별할 수 있다.</li><li>각 지역의 음악과 문화를 세계 지도 위에 연결하며 다양성을 존중할 수 있다.</li></ol></div>
         {capsule:q1}
         {teacher:plan}
         <section class="activity reveal-flow" data-reveal-flow="start">
@@ -345,6 +344,7 @@
           <div id="showIdentities" hidden><ul class="identities"><li><b>소리 1</b> 오세아니아(호주)</li><li><b>소리 2</b> 아메리카(브라질)</li><li><b>소리 3</b> 아시아(일본)</li></ul>
             {art:world-map}<p>오늘은 지도 위 열 곳의 정거장을 차례로 들러요.</p></div>
         </section>
+        <div class="goals"><b>학습 목표</b><ol><li>세계 여러 나라의 악기·음악·노래를 듣고 음색과 특징을 구별할 수 있다.</li><li>각 지역의 음악과 문화를 세계 지도 위에 연결하며 다양성을 존중할 수 있다.</li></ol></div>
         <div class="talk"><b>짝과 30초</b>어떤 소리로 알아챘는지 한 가지씩 이야기해요.</div>`,
       qs: []
     },

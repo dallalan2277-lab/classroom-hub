@@ -46,6 +46,13 @@
     pansori: { prompt: '소리꾼 혼자 몇 사람을 맡을까?', opts: ['한 사람', '두 사람', '세 사람 이상'] }
   };
 
+  // 공개 단추를 누르면 각 공연 바로 아래에 보여요.
+  var IDENTITY = {
+    showA: '한국 · 판소리',
+    showB: '스페인 발렌시아 시장 · 오페라',
+    showC: '네덜란드 · 뮤지컬 (동물로 변신한 배우들의 무대)'
+  };
+
   var QUESTION_1 = '대사가 있으면 뮤지컬, 대사 없이 노래만 하면 오페라일까?';
   var QUESTION_2 = '무대 장치가 거의 없는데, 관객은 바다나 말 타는 장면을 어떻게 알아챌까?';
 
@@ -63,29 +70,21 @@
       lesson: `
         <aside class="bigq"><b>오늘의 질문 1</b><p>${QUESTION_1}</p></aside>
         {teacher:plan}
-        <div class="listen-grid opening-videos">
-          {vid:showA}{vid:showB}{vid:showC}
-        </div>
         <section class="activity">
           <h2>어떤 공연일까?</h2>
           <p>세 공연의 앞 40초씩 보고, 어떤 장르일지 짐작해 봐요.</p>
-          <div id="showGuesses">{warmup:showA}{warmup:showB}{warmup:showC}</div>
-          <button type="button" class="mini cls reveal-shows" id="btnReveal" aria-expanded="false" aria-controls="showIdentities" disabled>정체 공개</button>
-          <div id="showIdentities" hidden>
-            <ul class="identities">
-              <li><b>공연 A</b> 한국 · 판소리</li>
-              <li><b>공연 B</b> 스페인 발렌시아 시장 · 오페라</li>
-              <li><b>공연 C</b> 네덜란드 · 뮤지컬 (동물로 변신한 배우들의 무대)</li>
-            </ul>
-            {art:start}
+          {shows:showA|showB|showC}
+          <div class="reveal-row">
+            <button type="button" class="mini reveal-shows" id="btnReveal" aria-expanded="false" aria-controls="showIdentities" aria-describedby="revealHint" disabled>정체 공개</button>
+            <span id="revealHint">세 공연을 모두 짐작하면 열려요.</span>
           </div>
+          <div id="showIdentities" hidden>{art:start}</div>
         </section>
-        <section class="observation"><p class="eyebrow">첫 장 · 관찰</p><h2>무대에서 무엇을 발견했나요?</h2>{activity:p1-1}</section>
+        <section class="observation"><h2>무대에서 무엇을 발견했나요?</h2>{activity:p1-1}</section>
         <div class="define"><p><b>음악극</b>은 노래와 연기로 이야기를 들려주는 공연이에요.</p></div>`,
       qs: [
         { id: 'p1-1', label: '세 영상에서 보거나 들은 것', previousLabel: '한 장면에서 들은 소리와 본 행동', type: 'multi', activity: true,
           prompt: '세 영상 중 한 번이라도 보거나 들은 것에 체크해요.',
-          material: '<details class="more replay-set"><summary>공연 다시 보기</summary><div class="listen-grid opening-videos">{vid:showA}{vid:showB}{vid:showC}</div></details>',
           opts: ['노래', '악기 연주', '춤·몸짓', '의상·분장', '등장인물과 상황(이야기)', '관객'],
           optionLabels: ['노래하는 소리', '악기를 연주하는 소리', '배우의 춤이나 몸짓', '공연 의상이나 얼굴 분장', '배우가 인물을 맡아 연기하는 모습', '공연을 보는 관객'],
           completeText: '맞아요! 세 영상을 합쳐 보면 여섯 가지가 다 나와요.' },
@@ -97,11 +96,17 @@
       id: 'musical', title: '뮤지컬', time: '10분',
       lead: '두 사람이 무대에서 맞서는 장면을 들어요.',
       lesson: `
-        {warmup:musical}
-        {vid:lesmis|두 사람이 서로에게 무슨 말을 하는지 들어요.}
-        {art:musical}
-        <h3>뮤지컬에서는 이야기를 어떻게 이어 갈까?</h3>
-        <p>친구가 떠나는 장면을 뮤지컬로 만든다고 상상해 봐요. 같은 이야기도 다르게 들려줄 수 있어요.</p>
+        <div class="scene-row">
+          <div>{warmup:musical}</div>
+          {vid:lesmis|두 사람이 서로에게 무슨 말을 하는지 들어요.}
+        </div>
+        <div class="with-art">
+          {art:musical}
+          <div>
+            <h3>뮤지컬에서는 이야기를 어떻게 이어 갈까?</h3>
+            <p>친구가 떠나는 장면을 뮤지컬로 만든다고 상상해 봐요. 같은 이야기도 다르게 들려줄 수 있어요.</p>
+          </div>
+        </div>
         <dl class="terms terms-two">
           {term:대사에서 노래로|“벌써 가려고?” 하고 말해요.|친구가 대답한 뒤, 주인공이 차마 말하지 못한 마음을 노래해요. 「사운드 오브 뮤직」처럼 말하는 대사와 노래를 오가는 뮤지컬이 있어요.}
           {term:대화까지 노래로|“벌써 가려고?”라는 물음도 노래해요.|친구의 대답도 선율에 실려요. 「레 미제라블」처럼 작품 전체에서 말하는 대사가 거의 없이 이야기가 음악으로 이어지는 뮤지컬도 있어요.}
@@ -134,19 +139,23 @@
       id: 'opera', title: '오페라', time: '14분',
       lead: '목소리를 어떻게 써서 인물의 마음과 이야기를 전하는지 들어요.',
       lesson: `
-        {vid:queen|여왕의 목소리가 가장 높아지는 순간을 찾아요.}
-        <p class="talk"><b>짝과 30초</b> 말처럼 들렸나요, 노래처럼 들렸나요? 그렇게 느낀 까닭도 말해요.</p>
-        <div class="activity">
+        <div class="listen-grid">
+          {vid:queen|여왕의 목소리가 가장 높아지는 순간을 찾아요.}
           {vid:recitative|청년과 약장수가 주고받는 소리에서 말과 닮은 점을 찾아요.}
         </div>
-        {art:opera}
+        <p class="talk"><b>짝과 30초</b> 말처럼 들렸나요, 노래처럼 들렸나요? 그렇게 느낀 까닭도 말해요.</p>
         <h3>방금 들은 장면에 이름 붙이기</h3>
         <dl class="terms terms-two">
           {term:아리아|여왕에게 귀를 기울여요.|밤의 여왕이 홀로 노래하며 치솟는 음과 빠른 소리로 분노를 드러내요.}
           {term:레치타티보|약장수는 청년을 어떻게 속였을까요?|청년 네모리노가 사랑의 묘약을 찾고 약장수 둘카마라가 둘러댈 때 말하듯 소리가 빠르게 오가요. 그 소리에는 높낮이가 있고 건반 반주도 들려요.}
         </dl>
-        <h3>오페라 가수의 목소리</h3>
-        <p>가수가 편안하고 힘 있게 노래하는 음의 범위를 <b>음역</b>이라고 해요. 음역과 음색에 따라 목소리에 이름을 붙여요.</p>
+        <div class="with-art">
+          {art:opera}
+          <div>
+            <h3>오페라 가수의 목소리</h3>
+            <p>가수가 편안하고 힘 있게 노래하는 음의 범위를 <b>음역</b>이라고 해요. 음역과 음색에 따라 목소리에 이름을 붙여요.</p>
+          </div>
+        </div>
         <dl class="terms terms-two">
           {term:여성 성부|높은 쪽은 소프라노, 낮은 쪽은 알토예요.|밤의 여왕은 소프라노가 맡아요. 오페라에서 낮은 여성 독창 성부는 콘트랄토라고도 해요.}
           {term:남성 성부|높은 쪽은 테너, 낮은 쪽은 베이스예요.|높고 낮다는 말은 음의 높이를 뜻해요. 베이스도 큰 소리로, 테너도 작은 소리로 부를 수 있어요.}
@@ -174,6 +183,12 @@
     {
       id: 'compare', title: '뮤지컬 vs 오페라', time: '13분',
       lead: '각 문장이 한쪽에 어울리는지, 두 무대에 다 어울리는지 골라요.',
+      // 2장과 3장에서 본 두 장면을 나란히 다시 보며 문항의 근거를 찾아요(영상·구간은 그 장과 같음).
+      lesson: `
+        <div class="listen-grid">
+          {vid:lesmis|뮤지컬}
+          {vid:queen|오페라}
+        </div>`,
       after: `
         <p class="talk"><b>짝과 30초</b> 방금 고른 문장에서 두 무대의 가장 큰 차이 한 가지를 찾아 짝에게 말해요.</p>
         <aside class="bigq"><b>오늘의 질문 1 다시 보기</b><p>${QUESTION_1}</p>
@@ -200,9 +215,13 @@
           {vid:lesmis|10초만 듣고 멈춤|10}
         </div>
         <aside class="bigq"><b>오늘의 질문 2</b><p>${QUESTION_2}</p></aside>
-        {warmup:pansori}
-        {vid:pansori|목소리와 몸짓이 달라지는 순간을 살펴봐요.}
-        <p class="talk"><b>손가락으로 세기</b> 한 사람이 여러 인물을 오가는 장면이에요. 다른 인물이 나올 때마다 손가락을 하나씩 펴요.</p>
+        <div class="scene-row">
+          <div>
+            {warmup:pansori}
+            <p class="talk"><b>손가락으로 세기</b> 한 사람이 여러 인물을 오가는 장면이에요. 다른 인물이 나올 때마다 손가락을 하나씩 펴요.</p>
+          </div>
+          {vid:pansori|목소리와 몸짓이 달라지는 순간을 살펴봐요.}
+        </div>
         {art:pansori}
         <h3>방금 들은 장면에 이름 붙이기</h3>
         <dl class="terms terms-two">
@@ -226,19 +245,10 @@
       id: 'explore', title: '골라 탐험: 경극과 가부키', time: '13분',
       lead: '배우가 관객에게 어떤 단서를 건네는지 찾아요.',
       lesson: `
-        <p class="talk"><b>감상 순서</b>학습지에서 경극은 소리로, 가부키는 걸음걸이로 살펴보고 각각 한 줄을 적어요.</p>
-        <details class="more"><summary>두 무대 영상 더 보기</summary>
-        <div class="listen-grid">
-          {vid:peking|2:16~4:11 · 배우의 움직임을 따라가요.}
-          {vid:kabuki|0:00~1:25 · 얼굴과 옷차림을 살펴봐요.}
-        </div>
-        </details>
         <section class="activity">
-          <h2>읽어 볼 무대 고르기</h2>
-          <p class="play-mode">태블릿 · 각자 (소리 없음)</p>
           {activity:x1}
+          <p class="how">태블릿 · 각자 (소리 없음)</p>
           <section class="explore-panel" data-explore="경극" hidden>
-            {art:peking}
             <dl class="terms">
               {term:창·념·작·타|노래하고, 말하고, 움직여요.|창은 노래, 념은 대사, 작은 연기, 타는 무술과 곡예예요.}
               {term:양식화된 동작|채찍 하나면 말이 나타나요.|채찍을 들고 몸을 흔들면 말을 타는 모습, 노를 젓는 몸짓이면 배가 떠가는 모습으로 읽을 수 있어요.}
@@ -246,7 +256,6 @@
             </dl>
           </section>
           <section class="explore-panel" data-explore="가부키" hidden>
-            {art:kabuki}
             <dl class="terms">
               {term:미에|중요한 순간에 딱 멈춰요.|배우가 힘 있는 자세로 멈춰 서면 어떤 순간에 눈길을 줘야 하는지 알아차릴 수 있어요.}
               {term:하나미치|배우가 객석 사이를 지나가요.|객석을 가로지르는 통로 역시 무대예요. 배우가 그 길로 나타나거나 나가요.}
@@ -257,7 +266,14 @@
             {activity:x2}
             <p class="talk"><b>짝과 30초</b> 고른 무대에서 관객이 알아챌 수 있는 단서를 하나씩 알려 줘요.</p>
           </div>
-        </section>`,
+        </section>
+        <details class="more"><summary>두 무대 영상 더 보기</summary>
+          <div class="listen-grid">
+            {vid:peking|2:16~4:11 · 배우의 움직임을 따라가요.}
+            {vid:kabuki|0:00~1:25 · 얼굴과 옷차림을 살펴봐요.}
+          </div>
+        </details>
+        <p class="talk"><b>감상 순서</b> 학습지에서 경극은 소리로, 가부키는 걸음걸이로 살펴보고 각각 한 줄을 적어요.</p>`,
       qs: [
         { id: 'note-jingju-sound', label: '경극 · 소리로 짐작한 분위기', type: 'text',
           prompt: '경극 · 12초를 듣고, 귀에 남은 소리 하나와 그 소리에서 느낀 분위기를 적어요.',
@@ -269,7 +285,7 @@
           ph: '배우가 걸을 때 ___이 움직이는 모습이 보였다.',
           material: '{vid:kabukiWalk|무대를 가로지를 때 배우가 한 걸음씩 어떻게 이동하는지 살펴봐요.}' },
         { id: 'x1', label: '골라 탐험 고른 장르', type: 'radio', activity: true,
-          prompt: '어떤 무대를 읽어 볼까요?', opts: ['경극', '가부키'] },
+          prompt: '어떤 무대를 읽어 볼까요?', opts: ['경극', '가부키'], optionArt: ['peking', 'kabuki'] },
         { id: 'x2', label: '골라 탐험 단서', type: 'radio', activity: true,
           prompt: '관객이 알아챈 단서는 무엇이었나요?', opts: ['몸동작', '분장 색', '노래와 대사', '객석 통로 무대'] }
       ]
@@ -297,5 +313,5 @@
     });
   });
 
-  window.STAGE = { V: V, ART: ART, WARMUP: WARMUP, CHAPTERS: CHAPTERS };
+  window.STAGE = { V: V, ART: ART, WARMUP: WARMUP, IDENTITY: IDENTITY, CHAPTERS: CHAPTERS };
 })();

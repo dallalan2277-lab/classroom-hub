@@ -178,8 +178,8 @@
   }
   function artHTML(key) {
     var a = DATA.ART[key];
-    return '<div hidden class="scene-art' + (a.w === 1200 ? ' art-four-three' : '') + '"><img class="art-img" src="img/' +
-      esc(a.file) + '" alt="' + esc(a.alt) + '" width="' + a.w + '" height="' + a.h + '" decoding="async"></div>';
+    return '<div class="scene-art' + (a.w === 1200 ? ' art-four-three' : '') + '"><img class="art-img" src="img/' +
+      esc(a.file) + '" alt="' + esc(a.alt) + '" width="' + a.w + '" height="' + a.h + '" loading="lazy" decoding="async" onerror="this.parentNode.hidden=true"></div>';
   }
   function warmupHTML(key) {
     var w = DATA.WARMUP[key];
@@ -201,7 +201,7 @@
         var on = chosen === o;
         return '<button type="button" class="cap-btn" data-cap-id="' + esc(c.id) + '" data-cap-val="' + esc(o) + '" aria-pressed="' + String(on) + '">' + esc(o) + '</button>';
       }).join('') + '</div>' +
-      '<p class="cap-status" aria-live="polite"' + (chosen ? '' : ' hidden') + '>' + (chosen ? '저장된 첫 생각: <b>' + esc(chosen) + '</b> (마지막 장에서 다시 열려요)' : '') + '</p>' +
+      '<div class="cap-status" aria-live="polite">' + (chosen ? '저장한 첫 생각이에요.' : '차시 끝에 첫 생각을 다시 봐요.') + '</div>' +
       '</aside>';
   }
   function capsuleRecallHTML(key) {
@@ -341,31 +341,20 @@
     var out = opts.slice(), shift = (seed * 2 + 1) % out.length;
     return out.slice(shift).concat(out.slice(0, shift));
   }
-  function mapStepsBarHTML(ui, allDone) {
-    var curStep = allDone ? 4 : (ui.step === 2 ? 3 : (ui.listened ? 2 : 1));
-    var steps = ['① 듣기', '② 지도에서 나라 누르기', '③ 이름 고르기'];
-    return '<ol class="map-stage-steps" aria-label="미션 진행 단계">' + steps.map(function (label, idx) {
-      var n = idx + 1;
-      var isDone = allDone || n < curStep;
-      var isCur = !allDone && n === curStep;
-      var cls = isDone ? 'is-done' : (isCur ? 'is-current' : '');
-      return (idx ? '<li class="map-stage-arrow" aria-hidden="true">→</li>' : '') +
-        '<li data-mstep="' + n + '"' + (cls ? ' class="' + cls + '"' : '') + (isCur ? ' aria-current="step"' : '') + '>' + esc(label) + '</li>';
-    }).join('') + '</ol>';
-  }
   function mapStepGuideText(ui) {
-    if (ui.step === 2) return '③ 이름 고르기';
-    return ui.listened ? '② 지도에서 나라 누르기' : '① 소리 듣기 → ② 지도에서 나라 누르기';
+    if (ui.step === 2) return '③ 아래에서 이름 고르기';
+    return ui.listened ? '② 지도에서 나라 핀 누르기' : '① 소리 듣기 → ② 지도에서 나라 핀 누르기';
   }
   function syncMapSteps(key) {
     var box = view.querySelector('[data-map-game="' + key + '"]');
     var g = DATA.MAPGAME && DATA.MAPGAME[key];
     if (!box || !g) return;
     var done = mapDoneList(g), ui = getMapUI(key, g), allDone = done.length >= g.rounds.length;
-    var bar = box.querySelector('.map-stage-steps');
-    if (bar) bar.outerHTML = mapStepsBarHTML(ui, allDone);
     var guide = box.querySelector('.map-step-guide');
-    if (guide && !allDone) guide.textContent = mapStepGuideText(ui);
+    if (guide && !allDone) {
+      guide.textContent = mapStepGuideText(ui);
+      guide.classList.toggle('is-step3', ui.step === 2);
+    }
   }
   function mapRoundsHTML(key, g, done, ui, allDone) {
     return '<div class="map-round-bar"><span class="map-round-label">미션</span>' +
@@ -384,49 +373,47 @@
           (isSolved ? '<span class="map-tab-chk" aria-hidden="true">✓</span>' : '') + (idx + 1) + '</button>';
       }).join('') + '</div></div>';
   }
-  function mapGameInnerHTML(key) {
-    var g = DATA.MAPGAME && DATA.MAPGAME[key];
-    if (!g) return '';
-    var done = mapDoneList(g), ui = getMapUI(key, g), total = g.rounds.length;
+  function mapMissionHTML(key, g, done, ui) {
+    var total = g.rounds.length;
     var allDone = done.length >= total;
-    var matchedByPin = {};
-    done.forEach(function (idx) {
-      var r = g.rounds[idx];
-      if (r) matchedByPin[r.pin] = { round: r, idx: idx };
-    });
-
-    var missionHTML = '';
     if (allDone) {
       var insp = ui.inspectIdx >= 0 && g.rounds[ui.inspectIdx] ? g.rounds[ui.inspectIdx] : null;
       var inspPin = insp ? PIN_BY[insp.pin] : null;
-      missionHTML = '<div class="map-mission is-complete">' +
-        '<p class="map-step-badge is-done">지도 완성 · ' + total + ' / ' + total + '</p>' +
+      return '<div class="map-mission is-complete">' +
+        '<div class="map-mission-top"><span class="map-step-badge is-done">지도 완성 · ' + total + ' / ' + total + '</span></div>' +
         '<h4>세계 음악 지도를 모두 채웠어요!</h4>' +
         (ui.feedback ? '<p class="map-fb ' + esc(ui.feedbackType || '') + '" role="status" aria-live="polite">' + esc(ui.feedback) + '</p>' : '') +
         '<p class="map-clue">지도의 핀이나 위 번호를 누르면 각 나라의 소리와 음색 특징을 다시 확인할 수 있어요.</p>' +
         (insp && inspPin ? '<div class="map-inspect"><b>' + esc(inspPin.name) + ' · ' + esc(insp.answer) + '</b><span>' + esc(insp.tag) + '</span>' +
           '<p>' + esc(insp.clue) + '</p>' + vidInlineHTML(insp.listen) + '</div>' : '') +
         '</div>';
-    } else {
-      var r = g.rounds[ui.roundIdx], targetPin = PIN_BY[r.pin];
-      var step2 = ui.step === 2;
-      var fbHTML = ui.feedback ? '<p class="map-fb ' + esc(ui.feedbackType || '') + '" role="status" aria-live="polite">' + esc(ui.feedback) + '</p>' : '';
-      var optsHTML = step2 ? '<div class="map-opts" role="group" aria-label="악기 또는 노래 고르기">' +
-        '<p class="map-opts-prompt"><b>③ 이름 고르기</b> ' + esc(targetPin.name) + '에서 들은 이 소리의 이름은?</p>' +
-        '<div class="map-opt-row">' + rotateOpts(r.opts, ui.roundIdx).map(function (opt) {
-          return '<button type="button" class="map-opt" data-map-key="' + esc(key) + '" data-map-opt="' + esc(opt) + '">' + esc(opt) + '</button>';
-        }).join('') + '</div></div>' : '';
-      missionHTML = '<div class="map-mission">' +
-        '<div class="map-mission-top"><span class="map-step-badge">미션 ' + (ui.roundIdx + 1) + ' / ' + total + ' · ' + esc(r.tag) + '</span>' +
-        '<span class="map-step-guide">' + esc(mapStepGuideText(ui)) + '</span></div>' +
-        fbHTML +
-        optsHTML +
-        '<p class="map-clue"><b>음색 단서</b> ' + esc(r.clue) + '</p>' +
-        vidInlineHTML(r.listen) +
-        '</div>';
     }
-
-    var pinsHTML = g.pins.map(function (pid) {
+    var r = g.rounds[ui.roundIdx], targetPin = PIN_BY[r.pin];
+    var step2 = ui.step === 2;
+    var fbHTML = ui.feedback ? '<p class="map-fb ' + esc(ui.feedbackType || '') + '" role="status" aria-live="polite">' + esc(ui.feedback) + '</p>' : '';
+    var optsHTML = step2 ? '<div class="map-opts" role="group" aria-label="악기 또는 노래 고르기">' +
+      '<p class="map-opts-prompt"><b>③ 이름 고르기</b> ' + esc(targetPin.name) + '에서 들은 이 소리의 이름은?</p>' +
+      '<div class="map-opt-row">' + rotateOpts(r.opts, ui.roundIdx).map(function (opt) {
+        return '<button type="button" class="map-opt" data-map-key="' + esc(key) + '" data-map-opt="' + esc(opt) + '">' + esc(opt) + '</button>';
+      }).join('') + '</div></div>' : '';
+    return '<div class="map-mission">' +
+      '<div class="map-mission-top"><span class="map-step-badge">미션 ' + (ui.roundIdx + 1) + ' / ' + total + ' · ' + esc(r.tag) + '</span>' +
+      '<span class="map-step-guide' + (step2 ? ' is-step3' : '') + '">' + esc(mapStepGuideText(ui)) + '</span></div>' +
+      '<div class="map-mission-core">' +
+        vidInlineHTML(r.listen) +
+        '<p class="map-clue"><b>음색 단서</b> ' + esc(r.clue) + '</p>' +
+      '</div>' +
+      '<div class="map-mission-action">' + fbHTML + optsHTML + '</div>' +
+      '</div>';
+  }
+  function mapPinsHTML(key, g, done, ui) {
+    var total = g.rounds.length, allDone = done.length >= total;
+    var matchedByPin = {};
+    done.forEach(function (idx) {
+      var r = g.rounds[idx];
+      if (r) matchedByPin[r.pin] = { round: r, idx: idx };
+    });
+    return g.pins.map(function (pid) {
       var p = PIN_BY[pid];
       if (!p) return '';
       var m = matchedByPin[pid];
@@ -438,32 +425,81 @@
         '<i class="pin-dot" aria-hidden="true"></i><span class="pin-name">' + esc(p.name) + '</span>' +
         (m ? '<em class="pin-ans">' + esc(m.round.answer) + '</em>' : '') + '</button>';
     }).join('');
-
-    var deckHTML = done.length ? '<ul class="map-deck">' + done.map(function (idx) {
+  }
+  function mapHeadHTML(key, g, done, allDone) {
+    var total = g.rounds.length;
+    return '<div class="map-head"><div class="map-head-copy"><h3>' + esc(g.title) + '</h3>' +
+      '<p class="map-intro">' + esc(g.intro) + '</p></div>' +
+      '<div class="map-meta"><span class="map-cnt' + (allDone ? ' is-done' : '') + '">완료 <b>' + done.length + '</b> / ' + total + '</span>' +
+      (done.length ? '<button type="button" class="mini map-reset" data-map-reset="' + esc(key) + '">처음부터 다시</button>' : '') + '</div></div>';
+  }
+  function mapDeckHTML(g, done) {
+    return done.length ? '<ul class="map-deck">' + done.map(function (idx) {
       var r = g.rounds[idx], p = PIN_BY[r.pin];
       return '<li><b>' + esc(p.name) + '</b><span>' + esc(r.answer) + '</span><small>' + esc(r.tag) + '</small></li>';
     }).join('') + '</ul>' : '';
-
-    return '<div class="map-head"><div><p class="map-eyebrow">' + esc(g.eyebrow) + '</p><h3>' + esc(g.title) + '</h3>' +
-      '<p class="map-intro">' + esc(g.intro) + '</p></div>' +
-      '<div class="map-meta"><span class="map-cnt">완료 <b>' + done.length + '</b> / ' + total + '</span>' +
-      '<button type="button" class="mini map-reset" data-map-reset="' + esc(key) + '">처음부터 다시</button></div></div>' +
-      mapStepsBarHTML(ui, allDone) +
+  }
+  function mapGameInnerHTML(key) {
+    var g = DATA.MAPGAME && DATA.MAPGAME[key];
+    if (!g) return '';
+    var done = mapDoneList(g), ui = getMapUI(key, g), total = g.rounds.length;
+    var allDone = done.length >= total;
+    return mapHeadHTML(key, g, done, allDone) +
       mapRoundsHTML(key, g, done, ui, allDone) +
-      '<div class="map-board"><div class="map-stage"><img class="map-base" src="img/map-base.webp" width="1600" height="893" alt="세계 대륙과 바다를 그린 지도" decoding="async" onerror="this.hidden=true"><div class="map-pins">' + pinsHTML + '</div></div></div>' +
+      '<div class="map-board"><div class="map-stage"><img class="map-base" src="img/map-base.webp" width="1600" height="893" alt="세계 대륙과 바다를 그린 지도" decoding="async" onerror="this.hidden=true"><div class="map-pins">' + mapPinsHTML(key, g, done, ui) + '</div></div></div>' +
       '<p class="map-scroll-hint">지도를 좌우로 밀어 모든 나라 핀을 살펴볼 수 있어요.</p>' +
-      missionHTML +
-      deckHTML;
+      mapMissionHTML(key, g, done, ui) +
+      mapDeckHTML(g, done);
   }
   function mapGameHTML(key) {
     if (!DATA.MAPGAME || !DATA.MAPGAME[key]) return '';
     return '<section class="map-game" id="map-' + esc(key) + '" data-map-game="' + esc(key) + '">' + mapGameInnerHTML(key) + '</section>';
   }
+  function syncMapPinFound(key, pid) {
+    var box = view.querySelector('[data-map-game="' + key + '"]');
+    var g = DATA.MAPGAME && DATA.MAPGAME[key];
+    if (!box || !g) return;
+    var ui = getMapUI(key, g), r = g.rounds[ui.roundIdx], targetPin = PIN_BY[r.pin];
+    box.querySelectorAll('.map-pin').forEach(function (btn) {
+      btn.classList.toggle('is-found', btn.dataset.pin === pid);
+      btn.classList.remove('is-wrong');
+    });
+    syncMapSteps(key);
+    var actionSlot = box.querySelector('.map-mission-action');
+    if (actionSlot) {
+      var fbHTML = ui.feedback ? '<p class="map-fb ' + esc(ui.feedbackType || '') + '" role="status" aria-live="polite">' + esc(ui.feedback) + '</p>' : '';
+      var optsHTML = '<div class="map-opts" role="group" aria-label="악기 또는 노래 고르기">' +
+        '<p class="map-opts-prompt"><b>③ 이름 고르기</b> ' + esc(targetPin.name) + '에서 들은 이 소리의 이름은?</p>' +
+        '<div class="map-opt-row">' + rotateOpts(r.opts, ui.roundIdx).map(function (opt) {
+          return '<button type="button" class="map-opt" data-map-key="' + esc(key) + '" data-map-opt="' + esc(opt) + '">' + esc(opt) + '</button>';
+        }).join('') + '</div></div>';
+      actionSlot.innerHTML = fbHTML + optsHTML;
+      var firstOpt = actionSlot.querySelector('.map-opt');
+      if (firstOpt) firstOpt.focus({ preventScroll: true });
+    }
+  }
   function refreshMapGame(key) {
     var box = view.querySelector('[data-map-game="' + key + '"]');
-    if (!box) return;
+    var g = DATA.MAPGAME && DATA.MAPGAME[key];
+    if (!box || !g) return;
     stopVideos(box);
-    box.innerHTML = mapGameInnerHTML(key);
+    var pinsEl = box.querySelector('.map-pins');
+    var headEl = box.querySelector('.map-head');
+    var roundEl = box.querySelector('.map-round-bar');
+    var missionEl = box.querySelector('.map-mission');
+    if (!pinsEl || !headEl || !roundEl || !missionEl) {
+      box.innerHTML = mapGameInnerHTML(key);
+      return;
+    }
+    var done = mapDoneList(g), ui = getMapUI(key, g), allDone = done.length >= g.rounds.length;
+    headEl.outerHTML = mapHeadHTML(key, g, done, allDone);
+    roundEl.outerHTML = mapRoundsHTML(key, g, done, ui, allDone);
+    pinsEl.innerHTML = mapPinsHTML(key, g, done, ui);
+    missionEl.outerHTML = mapMissionHTML(key, g, done, ui);
+    var oldDeck = box.querySelector('.map-deck');
+    if (oldDeck) oldDeck.remove();
+    var deck = mapDeckHTML(g, done);
+    if (deck) box.insertAdjacentHTML('beforeend', deck);
   }
   function scrollMapMission(key) {
     var m = view.querySelector('[data-map-game="' + key + '"] .map-mission');
@@ -582,7 +618,7 @@
     }
     return '<section class="sheet" id="sheet" aria-labelledby="sheetTitle">' +
       '<header class="sheet-head"><div><p class="eyebrow">' + (idx + 1) + '장 · ' + esc(c.title) + '</p>' +
-      '<h2 id="sheetTitle">이 장 학습지 · ' + total + '문항</h2></div><span class="cnt" id="cnt">' + n + ' / ' + total + '</span></header>' +
+      '<h2 id="sheetTitle">이 장 학습지</h2></div><span class="cnt' + (n === total ? ' is-done' : '') + '" id="cnt">' + n + ' / ' + total + '</span></header>' +
       '<div class="sheet-body">' +
       '<p class="warn" id="saveWarn"' + (saveOk ? ' hidden' : '') + '>이 기기에 답이 저장되지 않아요. 제출할 때까지 이 화면을 닫거나 새로고침하지 마세요.</p>' +
       (TEACHER ? '<p class="t-note">교사 모드예요. <button type="button" class="mini" id="btnAns" aria-pressed="' +
@@ -594,23 +630,22 @@
   /* ---------- 쪽 ---------- */
   function chapterHTML(c, idx) {
     var p = PAGES[idx], total = c.sheet.length, n = c.sheet.filter(answered).length;
-    var guideText = total
-      ? '이 장: 위에서 보고 듣기 → 아래 학습지 ' + total + '문항'
-      : (c.id === 'start' ? '이 장은 학습지 없이 소리 3개를 듣고 대륙을 짐작해요' : '이 장은 학습지 없이 지난 시간을 소리로 떠올려요');
     var chip = total ? '<a class="sheet-chip' + (n === total ? ' is-done' : '') + '" id="headChip" href="#' + c.id +
-      '?sheet">이 장 학습지 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>' : '';
-    var head = '<section class="lesson"><header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)"><p class="eyebrow">' +
-      p.session + '차시 · ' + (idx + 1) + '장 · ' + esc(c.time) + '</p>' +
-      '<h1 class="ch-title"><span class="ch-num">' + (idx + 1) + '장</span><span>' + esc(c.title) + '</span></h1>' +
-      '<p class="lead">' + esc(c.lead) + '</p>' +
-      '<p class="ch-guide">' + guideText + '</p>' + chip + '</header>' +
+      '?sheet">학습지 <b id="headChipCnt">' + n + '/' + total + '</b> ↓</a>' : '';
+    var opening = c.id === 'start';
+    var backdrop = opening
+      ? '<header class="ch-head departure"><div class="journey" aria-hidden="true"><svg viewBox="0 0 360 160" fill="none"><path d="M35 111 Q89 7 161 73 T306 42" stroke="#ffe3a5" stroke-dasharray="6 6" stroke-width="2.7"/><circle cx="35" cy="111" r="6" stroke="#ffe3a5" stroke-width="3"/><circle cx="188" cy="92" r="5" fill="#ffe3a5"/><path transform="translate(304 45) rotate(-53)" d="M-25 -3 -31 -14 -25 -14 -15 -5 -4 -5 -16 -34 -8 -34 11 -5 25 -5 Q40 0 25 5 L11 5 -8 34 -16 34 -4 5 -15 5 -25 14 -31 14 -25 3Z" fill="#ffce63"/></svg></div>'
+      : '<header class="ch-head art" style="--art:url(img/head-' + c.id + '.webp)">';
+    var head = '<section class="lesson">' + backdrop +
+      '<h1 class="ch-title"><span class="ch-num" aria-label="' + (idx + 1) + '장">' + (idx + 1) + '</span><span>' + esc(c.title) + '</span></h1>' +
+      '<div class="ch-meta-row"><p class="eyebrow">' + p.session + '차시 · ' + esc(c.time) + '</p>' + chip + '</div>' +
+      '<p class="lead">' + esc(c.lead) + '</p></header>' +
       build(c.lesson) + (total ? '' : nextEndHTML(c, idx)) + '</section>';
     if (!total) return head;
     return head +
       '<div class="bridge"><div class="bridge-card"><div class="bridge-copy">' +
-        '<p class="bridge-norm"><b>여기까지 봤으면</b> 아래 학습지에서 ' + total + '문항을 풀어요.</p>' +
         '<p class="bridge-cls">태블릿 아래 ‘이 장 학습지’ ' + total + '문항을 풀어요</p></div>' +
-        '<div class="bridge-acts"><a class="bridge-go" href="#' + c.id + '?sheet">학습지로 ↓</a>' +
+        '<div class="bridge-acts">' +
         '<button type="button" class="mini cls" id="btnSheet" aria-pressed="' + sheetOn + '">' +
           (sheetOn ? '칠판에서 학습지 접기' : '칠판에 학습지 펼치기') + '</button></div></div></div>' +
       sheetHTML(c, idx) + (c.after ? '<section class="lesson after-sheet">' + build(c.after) +
@@ -684,9 +719,12 @@
         var c = p.ch;
         var n = c.qs.filter(answered).length;
         var g = c.sheet.filter(function (q) { return q.ans !== undefined; });
+        var isDoneCh = c.qs.length > 0 && n === c.qs.length;
+        var isUnfinished = !isFuture && c.qs.length > 0 && n < c.qs.length;
+        var statusCls = isDoneCh ? ' is-done' : (isUnfinished ? ' is-pending' : '');
         var hits = !isFuture && s <= doneScope && !classOn && current && g.length ? '<span class="sum-correct"> · ' + g.filter(correct).length + ' / ' + g.length + ' 맞음</span>' : '';
-        return '<li><a href="#' + c.id + (c.sheet.length ? '?sheet' : '') + '"><span>' + (p.index + 1) + '장</span><b>' + esc(c.title) +
-          '</b><span>' + (c.qs.length ? n + ' / ' + c.qs.length + ' 답함' : '듣기·말하기') + hits + '</span></a></li>';
+        return '<li><a href="#' + c.id + (c.sheet.length ? '?sheet' : '') + '"><span class="sum-ch">' + (p.index + 1) + '장</span><b>' + esc(c.title) +
+          '</b><span class="sum-stat' + statusCls + '">' + (c.qs.length ? (isDoneCh ? '✓ ' : '') + n + ' / ' + c.qs.length + ' 답함' : '듣기·말하기') + hits + '</span></a></li>';
       }).join('');
       return '<section class="sum-group' + (isFuture ? ' is-future' : '') + '">' +
         '<div class="sum-head"><b>' + s + '차시 · ' + esc(SESSION_NAMES[i] || '') + '</b>' +
@@ -696,7 +734,8 @@
     var scopeText = targetSession === 1 ? '1차시' : '1~' + targetSession + '차시';
     var btnLabel = sending ? '보내는 중…' : (d && doneScope >= targetSession ? '다시 제출하기' : targetSession + '차시까지 제출하기');
     var showConfirm = submitConfirm === targetSession && left.length > 0 && !sending;
-    return '<section class="lesson submit-page"><header class="ch-head"><p class="eyebrow">마무리</p><h1>제출하기</h1>' +
+    return '<section class="lesson submit-page"><header class="ch-head"><h1 class="ch-title">제출하기</h1>' +
+      '<div class="ch-meta-row"><p class="eyebrow">마무리 · ' + scopeText + '</p></div>' +
       '<p class="lead">' + scopeText + ' 고르기 ' + targetGraded.length + '문항을 채점해요. 생각 한 줄과 활동 기록은 쓴 만큼 점수 없이 함께 보내요. 빈 글 칸이 있어도 제출할 수 있어요.</p>' +
       scopeTabs + '</header>' +
       (d ? '<div class="submission-status"><div class="score"><b>' + d.score + '</b><span>/ ' + d.total + '점</span><small class="score-scope">(' + doneScope + '차시까지)</small></div><p role="status">' + esc(d.msg || '') + '</p>' +
@@ -758,8 +797,9 @@
   function navHTML(i) {
     var link = function (p, k) {
       var qs = p.ch ? p.ch.sheet : [], n = qs.filter(answered).length, on = k === i;
+      var node = p.ch ? String(k + 1) : '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
       var h = '<a href="#' + p.id + '"' + (on ? ' class="on" aria-current="page"' : '') + '><i>' +
-        (p.ch ? k + 1 : '') + '</i><span>' + esc(p.nav) + '</span>' +
+        node + '</i><span>' + esc(p.nav) + '</span>' +
         (qs.length && n === qs.length ? '<em class="dot" title="학습지 다 풂"></em>' : '') + '</a>';
       if (qs.length) {
         h += '<a class="subl' + (on ? ' here' : '') + '" href="#' + p.id + '?sheet">학습지 <span>' + n + '/' + qs.length + '</span></a>';
@@ -783,7 +823,7 @@
     if (!prompt) return;
     prompt.innerHTML = '<span class="prompt-msg" id="pagerPromptMsg">이 장 학습지 <b>' + left + '문항</b>이 남았어요</span>' +
       '<span class="prompt-acts">' +
-        '<button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로 ↓</button>' +
+        '<button type="button" class="mini is-ready prompt-sheet" aria-describedby="pagerPromptMsg">학습지로 이동 ↓</button>' +
         '<button type="button" class="mini prompt-skip" aria-describedby="pagerPromptMsg">그냥 넘어가기 →</button>' +
       '</span>';
     prompt.hidden = false;
@@ -882,7 +922,9 @@
     if (nextP) nx.setAttribute('aria-label', '다음 · ' + (nextP.ch ? (nextP.index + 1) + '장 ' + nextP.nav : nextP.nav) + (all ? ' (이 장 학습지 완료)' : ''));
     else nx.removeAttribute('aria-label');
     if (total) {
-      document.getElementById('cnt').textContent = n + ' / ' + total;
+      var cntEl = document.getElementById('cnt');
+      cntEl.textContent = n + ' / ' + total;
+      cntEl.classList.toggle('is-done', all);
       document.getElementById('headChipCnt').textContent = n + '/' + total;
       document.getElementById('headChip').classList.toggle('is-done', all);
       nav.querySelector('.subl.here span').textContent = n + '/' + total;
@@ -1229,10 +1271,7 @@
     save();
     box.querySelectorAll('.cap-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
     var status = box.querySelector('.cap-status');
-    if (status) {
-      status.hidden = false;
-      status.innerHTML = '저장된 첫 생각: <b>' + esc(capVal) + '</b> (마지막 장에서 다시 열려요)';
-    }
+    if (status) status.textContent = saveOk ? '첫 생각을 저장했어요.' : '이 화면에서만 선택했어요.';
   }
   function toggleCue(btn) {
     var key = btn.dataset.cueKey, idx = Number(btn.dataset.cueIdx), c = DATA.CUES && DATA.CUES[key];
@@ -1283,19 +1322,16 @@
   function setMapFeedback(key, msg, type) {
     var box = view.querySelector('[data-map-game="' + key + '"]');
     if (!box) return;
-    var fb = box.querySelector('.map-fb');
+    var slot = box.querySelector('.map-mission-action') || box.querySelector('.map-mission');
+    if (!slot) return;
+    var fb = slot.querySelector('.map-fb');
     if (fb) {
       fb.className = 'map-fb ' + (type || '');
       fb.textContent = msg;
       return;
     }
-    var top = box.querySelector('.map-mission-top');
     var html = '<p class="map-fb ' + esc(type || '') + '" role="status" aria-live="polite">' + esc(msg) + '</p>';
-    if (top) top.insertAdjacentHTML('afterend', html);
-    else {
-      var m = box.querySelector('.map-mission');
-      if (m) m.insertAdjacentHTML('afterbegin', html);
-    }
+    slot.insertAdjacentHTML('afterbegin', html);
   }
   function clickMapRound(btn) {
     var key = btn.dataset.mapKey, idx = Number(btn.dataset.mapRound), g = DATA.MAPGAME && DATA.MAPGAME[key];
@@ -1338,7 +1374,7 @@
       if (pid === r.pin) { scrollMapMission(key); return; }
       ui.feedback = target.name + ' 핀을 이미 찾았어요! 아래 ③ 이름 고르기에서 이름을 골라요.';
       ui.feedbackType = 'ok';
-      refreshMapGame(key);
+      setMapFeedback(key, ui.feedback, 'ok');
       scrollMapMission(key);
       return;
     }
@@ -1355,7 +1391,7 @@
       ui.step = 2;
       ui.feedback = '맞았어요! ' + p.name + '(' + p.region + ')을 찾았어요. 이제 이 소리의 이름을 골라요.';
       ui.feedbackType = 'ok';
-      refreshMapGame(key);
+      syncMapPinFound(key, pid);
       scrollMapMission(key);
     } else {
       ui.feedback = '이곳은 ' + p.region + '의 ' + p.name + '이에요. ' + target.region + ' 쪽 핀을 살펴볼까요?';
