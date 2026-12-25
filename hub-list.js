@@ -24,7 +24,8 @@ window.HUB_LIST = {
   SHEETS: [
     { cat: 'play',   url: 'beat-school/',       title: '비트놀이터',                             desc: '드럼으로 리듬 만들기' },
     { cat: 'play',   url: 'synth-guide/',       title: '신디사이저 교실',                         desc: 'XY 패드·14개 조절기·실시간 파형·프리셋 16종·시퀀스 9곡 자유 연주' },
-    { cat: 'play',   url: 'ukulele/',           title: '우쿨렐레 손 모양 3D',                     desc: '코드 손 모양 보기 · 스트럼 연습 · 곡별 영상' },
+    { cat: 'play',   url: 'ukulele/',           title: '우쿨렐레 손 모양 3D',                     desc: '코드 손 모양 · 마이크로 내 소리 확인 · 리듬 · 곡 따라 치기' },
+    { cat: 'play',   url: 'ukulele/tuner/',     title: '우쿨렐레 조율',                           desc: '휴대폰이 소리를 듣고 어느 줄감개를 어느 쪽으로 돌릴지 알려 줘요' },
     { cat: 'play',   url: 'song-drawer/',       title: '나도 작곡가 · 송드로워',                  desc: '코드 고르기 → 음정 잇기 · 8마디 곡 만들어 듣고 저장하기' },
     { cat: 'theory', url: 'pythagoras/',        title: '비율로 만드는 도레미파솔라시도',          desc: '피타고라스와 대장장이 · 가이드 영상 → 체험 → 과제 13개 3단계' },
     { cat: 'korean', url: 'kpop-history-plus/', title: '한국 대중음악사 · 개선판',                desc: '일제강점기~K-POP 3차시 · 먼저 듣고 고르는 줄자 · 수업 모드' },

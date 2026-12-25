@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T04:33:30.966Z",
+  "title": "Design System: 우쿨렐레",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "하늘 종이",
+        "canonical": "#bcdcf2",
+        "tonalRamp": [
+          "#000d18",
+          "#0c2839",
+          "#2a4658",
+          "#496578",
+          "#69879b",
+          "#8baabf",
+          "#b4cddf",
+          "#dff1fe"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "잉크",
+        "canonical": "#14202b",
+        "tonalRamp": [
+          "#050c14",
+          "#1a2632",
+          "#364450",
+          "#556370",
+          "#768492",
+          "#98a7b6",
+          "#becbd7",
+          "#e7f0f8"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "옅어진 잉크",
+        "canonical": "#26394a",
+        "tonalRamp": [
+          "#020c17",
+          "#142737",
+          "#314456",
+          "#4f6476",
+          "#708599",
+          "#92a8bd",
+          "#b9ccdd",
+          "#e3f0fd"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "흐린 잉크",
+        "canonical": "#31495a",
+        "tonalRamp": [
+          "#010d17",
+          "#102837",
+          "#2d4556",
+          "#4c6577",
+          "#6c8699",
+          "#8ea9bd",
+          "#b6cddd",
+          "#e1f1fd"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "가라앉은 하늘",
+        "canonical": "#a9cce5",
+        "tonalRamp": [
+          "#000d18",
+          "#08283b",
+          "#27465a",
+          "#46667c",
+          "#66879e",
+          "#88aac2",
+          "#b1cee2",
+          "#dff1ff"
+        ]
+      },
+      "tint-2": {
+        "role": "neutral",
+        "displayName": "진한 하늘",
+        "canonical": "#97bdd8",
+        "tonalRamp": [
+          "#000d18",
+          "#03283d",
+          "#23465d",
+          "#43667e",
+          "#6387a1",
+          "#85aac5",
+          "#afcee4",
+          "#dff1ff"
+        ]
+      },
+      "light": {
+        "role": "neutral",
+        "displayName": "밝은 하늘",
+        "canonical": "#d8ebf8",
+        "tonalRamp": [
+          "#040c13",
+          "#182731",
+          "#35444f",
+          "#53646f",
+          "#748591",
+          "#96a8b4",
+          "#bdccd6",
+          "#e6f0f8"
+        ]
+      },
+      "string-sol": {
+        "role": "secondary",
+        "displayName": "솔 노랑",
+        "canonical": "#ffd12e",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2400",
+          "#514004",
+          "#765e04",
+          "#9d7f09",
+          "#c6a114",
+          "#eac653",
+          "#ffeebd"
+        ]
+      },
+      "string-do": {
+        "role": "secondary",
+        "displayName": "도 산호",
+        "canonical": "#ff6b54",
+        "tonalRamp": [
+          "#1e0100",
+          "#4b0601",
+          "#7d0f02",
+          "#b21e09",
+          "#db4935",
+          "#fe755f",
+          "#fdb4a6",
+          "#ffe9e4"
+        ]
+      },
+      "string-mi": {
+        "role": "secondary",
+        "displayName": "미 파랑",
+        "canonical": "#4db4ff",
+        "tonalRamp": [
+          "#000c1a",
+          "#012741",
+          "#01466f",
+          "#09679e",
+          "#1289d1",
+          "#46adf8",
+          "#97d0ff",
+          "#e1f1ff"
+        ]
+      },
+      "string-la": {
+        "role": "secondary",
+        "displayName": "라 초록",
+        "canonical": "#5fd99b",
+        "tonalRamp": [
+          "#000f06",
+          "#012e1a",
+          "#014f30",
+          "#0a7449",
+          "#139a63",
+          "#42bf83",
+          "#83e0ad",
+          "#c4ffdc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "큰 말",
+        "purpose": "조율할 때의 큰 말. 한글에만."
+      },
+      "headline": {
+        "displayName": "제목",
+        "purpose": "곡 제목과 영상 제목. 한글에만."
+      },
+      "chord-name": {
+        "displayName": "코드 이름",
+        "purpose": "지금 잡을 코드."
+      },
+      "title": {
+        "displayName": "목록 제목",
+        "purpose": "곡 목록의 제목."
+      },
+      "body": {
+        "displayName": "본문",
+        "purpose": "설명. 한 줄 60자까지."
+      },
+      "action": {
+        "displayName": "단추",
+        "purpose": "단추와 메뉴."
+      },
+      "note": {
+        "displayName": "작은 글",
+        "purpose": "마이크 안내처럼 덧붙이는 글."
+      },
+      "label": {
+        "displayName": "이름표",
+        "purpose": "악기 위의 줄 이름과 번호."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float-menu",
+        "value": "0 10px 26px -8px rgb(20 50 75 / .45)",
+        "purpose": "악기 위에 뜨는 '보기' 메뉴 하나에만."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "조율 막대의 점이 움직일 때(.16s)."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s, background .15s",
+        "purpose": "단추를 누르거나 마우스를 올릴 때."
+      },
+      {
+        "name": "stage-in",
+        "value": "opacity .35s",
+        "purpose": "3D 악기가 준비되어 나타날 때."
+      },
+      {
+        "name": "reduced",
+        "value": "transition-duration: .01ms",
+        "purpose": "움직임 줄이기를 켰을 때의 화면 전환."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tiny",
+        "value": "max-width: 340px"
+      },
+      {
+        "name": "narrow",
+        "value": "max-width: 359px"
+      },
+      {
+        "name": "short-portrait",
+        "value": "max-height: 700px and portrait"
+      },
+      {
+        "name": "landscape-phone",
+        "value": "max-height: 520px and landscape"
+      },
+      {
+        "name": "wide",
+        "value": "min-width: 720px"
+      },
+      {
+        "name": "desk",
+        "value": "min-width: 1024px"
+      },
+      {
+        "name": "board",
+        "value": "min-width: 1200px and min-height: 700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "큰 단추",
+      "kind": "button",
+      "refersTo": "button-main",
+      "description": "한 상태에 하나. 지금 할 일을 적어요.",
+      "html": "<button type=\"button\" class=\"ds-main\"><svg class=\"ds-ic\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z\"/></svg><span>마이크로 조율하기</span></button>",
+      "css": ".ds-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink, #14202b); color: var(--ground, #bcdcf2); font: 700 17px/1.25 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); cursor: pointer; transition: background .15s, transform .12s; } .ds-main .ds-ic { width: 1.25em; height: 1.25em; flex: none; } .ds-main:hover { background: #26394a; } .ds-main:active { transform: scale(.97); } .ds-main:disabled { opacity: .5; cursor: default; } .ds-main:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "보통 단추",
+      "kind": "button",
+      "refersTo": "button-second",
+      "description": "큰 단추 옆의 다른 길.",
+      "html": "<button type=\"button\" class=\"ds-second\"><svg class=\"ds-ic\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z\"/></svg><span>귀로 맞추기</span></button>",
+      "css": ".ds-second { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tint, #a9cce5); color: var(--ink, #14202b); font: 700 17px/1.25 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); cursor: pointer; transition: background .15s, transform .12s; } .ds-second .ds-ic { width: 1.25em; height: 1.25em; flex: none; } .ds-second:hover { background: var(--tint-2, #97bdd8); } .ds-second:active { transform: scale(.97); } .ds-second:disabled { opacity: .5; cursor: default; } .ds-second:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "코드 단추",
+      "kind": "chip",
+      "refersTo": "chord-pick",
+      "description": "누르면 소리가 나고 3D 손이 그 코드를 잡아요.",
+      "html": "<div class=\"ds-chords\" role=\"group\" aria-label=\"처음 네 코드\"><button type=\"button\" class=\"ds-chord\" aria-pressed=\"true\">C</button><button type=\"button\" class=\"ds-chord\" aria-pressed=\"false\">Am</button><button type=\"button\" class=\"ds-chord\" aria-pressed=\"false\">F</button><button type=\"button\" class=\"ds-chord\" aria-pressed=\"false\">G7</button></div>",
+      "css": ".ds-chords { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chord { min-width: 58px; min-height: 52px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--tint, #a9cce5); color: var(--ink, #14202b); font: 800 21px/1 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); letter-spacing: -.02em; cursor: pointer; } .ds-chord:hover { background: var(--tint-2, #97bdd8); } .ds-chord[aria-pressed=\"true\"] { background: var(--ink, #14202b); color: var(--ground, #bcdcf2); } .ds-chord:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "하나 고르기",
+      "kind": "chip",
+      "refersTo": "option",
+      "description": "여럿 가운데 하나. 고르면 테두리가 생기고 글자가 굵어져요.",
+      "html": "<fieldset class=\"ds-field\"><legend>내 우쿨렐레 줄감개</legend><label class=\"ds-opt\"><input type=\"radio\" name=\"ds-peg\" checked><span>옆으로 나왔어요</span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"ds-peg\"><span>뒤로 나왔어요</span></label></fieldset>",
+      "css": ".ds-field { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; color: var(--ink, #14202b); font: 600 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); } .ds-field legend { font-weight: 700; padding: 0 0 8px; } .ds-opt { position: relative; } .ds-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .ds-opt span { display: flex; align-items: center; min-height: 46px; padding: 6px 16px; border-radius: 999px; background: var(--tint, #a9cce5); box-sizing: border-box; } .ds-opt:hover span { background: var(--tint-2, #97bdd8); } .ds-opt input:checked + span { background: var(--light, #d8ebf8); box-shadow: inset 0 0 0 2.5px var(--ink, #14202b); font-weight: 700; } .ds-opt input:focus-visible + span { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "찾기 칸",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "곡 제목을 찾는 칸.",
+      "html": "<input type=\"search\" class=\"ds-find\" placeholder=\"제목으로 찾기\" aria-label=\"제목으로 찾기\">",
+      "css": ".ds-find { appearance: none; min-height: 48px; border: 2px solid var(--ink, #14202b); border-radius: 999px; background: var(--ground, #bcdcf2); color: var(--ink, #14202b); padding: 0 16px; font: 600 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); } .ds-find::placeholder { color: var(--soft, #31495a); opacity: 1; } .ds-find:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "메뉴",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "휴대폰은 아래, 넓은 화면은 위 줄에 있어요.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"화면 고르기\"><a href=\"#\" class=\"ds-tab\">조율</a><a href=\"#\" class=\"ds-tab\" aria-current=\"page\">코드</a><a href=\"#\" class=\"ds-tab\">리듬</a><a href=\"#\" class=\"ds-tab\">곡</a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 8px; background: var(--ground, #bcdcf2); } .ds-tab { display: grid; place-items: center; min-height: 48px; border-radius: 999px; color: var(--ink, #14202b); font: 700 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); text-decoration: none; } .ds-tab:hover { background: var(--tint, #a9cce5); } .ds-tab[aria-current] { background: var(--ink, #14202b); color: var(--ground, #bcdcf2); } .ds-tab:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "조율 줄 단추",
+      "kind": "custom",
+      "refersTo": "string-key",
+      "description": "줄 색 위에 줄 이름과 음 이름. 맞으면 체크가 붙어요.",
+      "html": "<div class=\"ds-keys\" role=\"group\" aria-label=\"줄 고르기\"><button type=\"button\" class=\"ds-key\" style=\"--s: #ffd12e\" aria-pressed=\"false\"><span class=\"ds-key-name\">솔</span><span class=\"ds-key-no\">G</span><span class=\"ds-key-ok\" role=\"img\" aria-label=\"맞았어요\"><svg class=\"ds-ic\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></svg></span></button><button type=\"button\" class=\"ds-key\" style=\"--s: #ff6b54\" aria-pressed=\"true\"><span class=\"ds-key-name\">도</span><span class=\"ds-key-no\">C</span></button><button type=\"button\" class=\"ds-key\" style=\"--s: #4db4ff\" aria-pressed=\"false\"><span class=\"ds-key-name\">미</span><span class=\"ds-key-no\">E</span></button><button type=\"button\" class=\"ds-key\" style=\"--s: #5fd99b\" aria-pressed=\"false\"><span class=\"ds-key-name\">라</span><span class=\"ds-key-no\">A</span></button></div>",
+      "css": ".ds-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .ds-key { position: relative; display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 0; border: 0; border-radius: 16px; background: var(--s); color: var(--ink, #14202b); font: 700 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); cursor: pointer; } .ds-key-name { font: 400 26px/1.1 var(--disp, 'Uke Disp', 'Malgun Gothic', sans-serif); } .ds-key-no { font-size: 14px; } .ds-key[aria-pressed=\"true\"] { box-shadow: inset 0 0 0 4px var(--ink, #14202b); } .ds-key-ok { position: absolute; right: -4px; top: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink, #14202b); color: #fff; } .ds-key-ok .ds-ic { width: 16px; height: 16px; } .ds-key:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "곡 줄",
+      "kind": "custom",
+      "description": "제목, 쓰는 코드, 화살표. 상자 없이 놓아요.",
+      "html": "<a href=\"#\" class=\"ds-song\"><span class=\"ds-song-title\">비행기</span><span class=\"ds-song-chords\">C G7</span><svg class=\"ds-ic\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></svg></a>",
+      "css": ".ds-song { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; gap: 12px; align-items: center; min-height: 58px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; color: var(--ink, #14202b); font: 500 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); text-decoration: none; } .ds-song:hover { background: var(--tint, #a9cce5); } .ds-song:active { background: var(--tint-2, #97bdd8); } .ds-song-title { font-weight: 700; font-size: 18px; line-height: 1.3; } .ds-song-chords { color: var(--soft, #31495a); font-weight: 600; font-size: 15px; } .ds-song .ds-ic { width: 18px; } .ds-song:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    },
+    {
+      "name": "소리 확인 줄",
+      "kind": "custom",
+      "description": "줄 이름, 짚는 자리, 체크. 지금 할 줄은 아래 선이 굵어요.",
+      "html": "<button type=\"button\" class=\"ds-row ds-row-now\"><span class=\"ds-row-name\">라</span><span class=\"ds-row-want\">도</span><span>약지 3프렛</span><svg class=\"ds-ic\" viewBox=\"0 0 256 256\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></svg></button>",
+      "css": ".ds-row { display: grid; grid-template-columns: 62px 52px minmax(0, 1fr) 26px; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 0; border: 0; border-bottom: 2px solid var(--tint-2, #97bdd8); background: none; color: var(--ink, #14202b); font: 600 17px/1.5 var(--sans, 'Uke Sans', 'Malgun Gothic', sans-serif); text-align: left; cursor: pointer; } .ds-row-now { border-bottom: 4px solid var(--ink, #14202b); } .ds-row-name { background: #5fd99b; border-radius: 999px; text-align: center; font-weight: 700; padding: 5px 0; } .ds-row-want { font: 400 22px/1 var(--disp, 'Uke Disp', 'Malgun Gothic', sans-serif); text-align: center; } .ds-row .ds-ic { width: 1.25em; height: 1.25em; } .ds-row:focus-visible { outline: 3px solid var(--ink, #14202b); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "하늘색 종이 위의 우쿨렐레 하나",
+    "overview": "화면 끝까지 하늘색 종이 한 장이에요. 그 위에 진짜처럼 만든 3D 우쿨렐레 하나가 놓이고, 그림자가 종이에 떨어져요. 악기는 틀에 갇히지 않고 화면 양옆으로 지나가요.\n\n주인공은 우쿨렐레예요. 조율할 때는 머리를 세워 보여 주고, 코드를 잡을 때는 손이 있는 목을, 리듬을 칠 때는 울림구멍까지 보여 줘요. 화면이 바뀌어도 같은 악기를 다른 자리에서 볼 뿐이에요. 글과 단추는 진한 잉크색과 하늘색만 써요. 노랑, 산호, 파랑, 초록은 네 줄의 색이에요.\n\n수업 화면과 혼자 쓰는 튜닝기(`tuner/`)는 같은 모양 파일(`src/css/main.css`)을 써요. 튜닝기는 화면이 하나라 아래 메뉴가 없어요.",
+    "keyCharacteristics": [
+      "화면 전체를 채운 하늘색 한 가지 바탕",
+      "테두리와 상자 없이 화면 끝까지 지나가는 3D 우쿨렐레 하나",
+      "줄에만 쓰는 네 가지 색과, 색 옆에 늘 붙는 줄 이름",
+      "크게 쓴 코드 이름과 통통한 한글 제목",
+      "지금 할 일을 알려 주는 진한 단추 하나"
+    ],
+    "rules": [
+      {
+        "name": "The Strings Own The Colour Rule",
+        "body": "노랑, 산호, 파랑, 초록은 그 줄을 가리킬 때만 써요. 단추, 제목, 꾸밈, 맞고 틀림에는 쓰지 않아요.",
+        "section": "colors"
+      },
+      {
+        "name": "The Name Beside Colour Rule",
+        "body": "줄 색에는 줄 이름(솔·도·미·라)이 함께 있어요. 색이나 소리만으로 알려 주지 않아요. 맞았을 때는 체크 표시와 글이 함께 나오고, 멈춰야 할 때는 칸이 잉크색으로 바뀌면서 \"멈춰요\"라고 써요.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hangul Only Rule",
+        "body": "Bagel Fat One은 한글에만 써요. 숫자, 코드 이름, ♯·♭에는 쓰지 않아요. 크게 쓴 B가 8로 보여요. 이런 글자는 Wanted Sans 800으로 써요.",
+        "section": "typography"
+      },
+      {
+        "name": "The Small Phone First Rule",
+        "body": "360×640 휴대폰과 844×390으로 눕힌 휴대폰에서 악기, 지금 할 일, 큰 단추가 처음 화면에 함께 보여야 해요.",
+        "section": "layout"
+      },
+      {
+        "name": "The Head Stays Rule",
+        "body": "지금 코드, 시작 단추, 조율의 큰 말은 내용을 내려도 위에 붙어 있어요. 바뀌는 글의 자리는 높이를 미리 잡아서 아래 단추가 밀리지 않게 해요.",
+        "section": "layout"
+      },
+      {
+        "name": "The Only The Instrument Casts Rule",
+        "body": "그림자는 악기와 손, 그리고 악기 위에 잠깐 뜨는 메뉴에만 있어요. 내용 칸의 단추와 목록은 납작해요.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 악기는 화면에 하나만 두고, 바탕 위에 틀 없이 놓아요.",
+      "**Do** 줄 색을 쓸 때는 줄 이름을 함께 써요.",
+      "**Do** 한 상태에는 진한 단추를 하나만 두고, 할 일을 단추에 적어요.",
+      "**Do** 숫자와 코드 이름은 Wanted Sans로 써요.",
+      "**Do** 새로 만드는 누르는 곳은 높이 44px 이상으로 해요.",
+      "**Do** 소리와 색으로 알리는 것은 글이나 모양으로도 알려요.",
+      "**Do** 360×640과 844×390에서 큰 단추가 보이는지 확인해요.",
+      "**Do** 문구를 고치면 글꼴에 빠진 글자가 없는지 확인해요."
+    ],
+    "donts": [
+      "**Don't** 점수, 퍼센트, 연속 기록, 순위를 보여 주지 않아요. 30초 동안 바꾼 횟수처럼 학생이 직접 센 수는 괜찮아요.",
+      "**Don't** 노랑, 산호, 파랑, 초록을 줄이 아닌 것에 쓰지 않아요.",
+      "**Don't** 줄 색으로 글자를 쓰지 않아요. 하늘색 바탕에서 안 보여요.",
+      "**Don't** Bagel Fat One으로 숫자, 코드 이름, ♯·♭을 쓰지 않아요.",
+      "**Don't** 그림이나 아이콘을 코드로 새로 그리지 않아요. 아이콘은 Phosphor에서 가져와요.",
+      "**Don't** 내용 칸의 글과 목록을 그림자 있는 카드에 담지 않아요.",
+      "**Don't** 움직이는 것이 없는데 3D를 계속 다시 그리지 않아요."
+    ]
+  }
+}

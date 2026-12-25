@@ -1,407 +1,110 @@
-﻿import catalog from './songs.json';
-import {
-  CHORDS,
-  STRINGS,
-  FINGER_NAMES,
-  FINGER_COLORS,
-  setChord,
-  setView,
-  strum,
-  silencePreview,
-  setMarkers,
-  setHandSeeThrough,
-  webglAvailable,
-  ready,
-  debug,
-} from './app.js';
-import { initPractice } from './practice.js';
-import { drawChordSvg, initSongsModule } from './songs-ui.js';
+// 우쿨렐레: 조율 → 코드 → 리듬 → 곡. 한 악기(3D 무대)를 모든 화면이 함께 쓴다.
+import { h, icon, show, text, put } from './ui/dom.js';
+import { createSound } from './sound/engine.js';
+import { RECORDINGS, getRecordings } from './sound/samples.js';
+import { createListener } from './sound/listen.js';
+import { createClock } from './play/clock.js';
+import { createStageView, loadScript } from './ui/stageview.js';
+import { data, save, wipe } from './store.js';
+import { hasChord } from './data/music.js';
+import tune from './ui/tune.js';
+import chord from './ui/chord.js';
+import check from './ui/check.js';
+import change from './ui/change.js';
+import rhythm from './ui/rhythm.js';
+import songs from './ui/songs.js';
+import song from './ui/song.js';
+import video from './ui/video.js';
 
-const $ = (id) => document.getElementById(id);
-const box = $('chords');
-const chordFilters = [...$('chordFilters').querySelectorAll('button')];
-const chordGroups = [...box.querySelectorAll('[data-chord-group]')];
-const viewer = document.querySelector('.viewer');
-const openStringsCue = $('openStringsCue');
-const classroom = window.Classroom;
-if (classroom && !classroom.teacher) {
-  const content = document.querySelectorAll('body > header, body > main, body > footer');
-  content.forEach((section) => { section.inert = true; });
-  classroom.ready.then(() => {
-    content.forEach((section) => { section.inert = false; });
-  });
+const root = document.getElementById('app');
+const listeners = new Set();
+const sound = createSound({ loadFiles: () => getRecordings('rec/', RECORDINGS), onState: () => listeners.forEach((f) => f()) });
+const app = { data, save, sound, session: null, onSound: (f) => { listeners.add(f); return () => listeners.delete(f); }, loadScript };
+app.loadVideos = async () => { if (!globalThis.UKE_VIDEOS) await loadScript('videos.js'); return globalThis.UKE_VIDEOS; };
+app.mic = createListener(sound);
+app.clock = createClock(sound);
+app.stage = createStageView(app);
+
+// ── 화면 틀 ──
+const TABS = [['tune', '조율'], ['chord', '코드'], ['rhythm', '리듬'], ['songs', '곡']];
+const OWNER = { tune: 'tune', chord: 'chord', check: 'chord', change: 'chord', rhythm: 'rhythm', songs: 'songs', song: 'songs', video: 'songs' };
+// 리듬 탭을 누르면 곡에서 넘어온 연습을 끝내고 내 설정으로 연다
+const tabs = TABS.map(([id, label]) => h('a', { class: 'tab', href: `#${id}`, onclick: () => { if (id !== 'rhythm' || !app.session) return; app.session = null; if (app.screenId === id) { app.screen.stop(); app.screen.enter([]); paintTop(id); } } }, label));
+const back = h('button', { type: 'button', class: 'btn plain back', hidden: true, onclick: () => app.go(app.screen.back?.() || '#chord') }, icon('back'), h('span', {}, ''));
+const brand = h('a', { class: 'brand', href: '#chord' }, '우쿨렐레');
+const chip = h('span', { class: 'chip-slot' });
+const qr = h('button', { type: 'button', class: 'btn plain qr', 'data-action': 'class-qr', onclick: () => globalThis.QrDock?.toggle() }, 'QR');
+const full = h('button', { type: 'button', class: 'btn plain full', hidden: true, onclick: () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen?.().catch(() => {}); } }, '전체 화면');
+const nav = h('nav', { class: 'nav', 'aria-label': '화면 고르기' }, tabs);
+const top = h('header', { class: 'top' }, brand, back, h('span', { class: 'top-gap' }), chip, full, qr);
+const panel = h('main', { class: 'panel', id: 'panel', tabindex: '-1' });
+put(root, top, app.stage.el, panel, nav);
+if (document.fullscreenEnabled && matchMedia('(min-width: 700px)').matches) show(full, true);
+document.addEventListener('fullscreenchange', () => text(full, document.fullscreenElement ? '작게 보기' : '전체 화면'));
+
+const make = { tune, chord, check, change, rhythm, songs, song, video };
+const made = {};
+
+// ── 길 찾기: 주소의 # 뒤가 화면이다. 뒤로 가기가 그대로 통한다 ──
+function read() {
+  const [id, ...rest] = decodeURIComponent(location.hash.replace(/^#/, '')).split('/');
+  return { id: make[id] ? id : 'chord', args: rest };
 }
-let current = CHORDS[0];
-let chordFilter = 'basic';
-
-function groupFor(chord) {
-  if (chord.barre) return 'barre';
-  return chord.extended ? 'ext' : 'basic';
-}
-
-function selectChordFilter(nextFilter) {
-  chordFilter = nextFilter;
-  chordFilters.forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.chordFilter === nextFilter));
-  });
-  chordGroups.forEach((group) => {
-    group.hidden = nextFilter !== 'all' && group.dataset.chordGroup !== nextFilter;
-    group.querySelector('h2').hidden = nextFilter !== 'all';
-  });
-}
-
-$('practiceCountPill').textContent = `${CHORDS.length}코드`;
-$('songsCountPill').textContent = `${catalog.meta.songCount}곡 · 특강 ${catalog.meta.techniqueTabCount}편`;
-
-function drawMiniDiagram(chord) {
-  const svg = $('miniSvg');
-  $('miniTitle').textContent = chord.name;
-  svg.setAttribute('aria-label', `${chord.name} 코드표`);
-  drawChordSvg(svg, chord);
-}
-
-function render(chord, dur) {
-  current = chord;
-  paintOpenStringsCue();
-  $('chordName').textContent = chord.name;
-  $('chordKo').textContent = chord.ko;
-  box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === chord.id)));
-  const how = $('how');
-  how.replaceChildren();
-  if (chord.barre) {
-    const { fret, from, to } = chord.barre;
-    const li = document.createElement('li');
-    li.innerHTML = `<i aria-hidden="true" style="background:${FINGER_COLORS[1]}">1</i><span><b>검지</b>로 <b>${fret}프렛</b> ${STRINGS[from].no}~${STRINGS[to].no}번 줄 함께 누르기 (바레)</span>`;
-    how.appendChild(li);
-  }
-  const open = [];
-  STRINGS.forEach((s, i) => {
-    const fret = chord.frets[i], finger = chord.fingers[i];
-    if (!finger) {
-      open.push(`${s.no}번`);
-      return;
-    }
-    if (chord.barre && i >= chord.barre.from && i <= chord.barre.to && finger === 1) return;
-    const li = document.createElement('li');
-    li.innerHTML = `<i aria-hidden="true" style="background:${FINGER_COLORS[finger]}">${finger}</i><span><b>${FINGER_NAMES[finger]}</b>로 ${s.no}번 줄(${s.ko}) <b>${fret}프렛</b></span>`;
-    how.appendChild(li);
-  });
-  $('openNote').hidden = !open.length;
-  $('openNote').textContent = `○ 누르지 않는 줄: ${open.join('·')} 줄`;
-  drawMiniDiagram(chord);
-  setChord(chord, dur);
-}
-
-const topTabs = [$('topTabPractice'), $('topTabSongs')];
-const subTabs = [$('chordTab'), $('practiceTab')];
-const viewButtons = [...document.querySelectorAll('[data-view]')];
-let topMode = 'practice3d';
-let mode = 'chord';
-let view = 'front';
-let practicePhase = '';
-let songs;
-
-function paintOpenStringsCue() {
-  const text = mode === 'chord' && current.id === 'Am7' ? '왼손으로 줄을 누르지 않아요' : '';
-  if (openStringsCue.textContent !== text) openStringsCue.textContent = text;
-}
-
-function paintBadge() {
-  const badge = $('viewBadge');
-  const context = mode === 'chord' ? '왼손 중심' : '오른손 스트럼';
-  badge.textContent = practicePhase || (webglAvailable ? `${$('viewName').textContent} · ${context}` : '코드표 · 소리 모드');
-  badge.classList.toggle('playing', Boolean(practicePhase));
-}
-
-function chooseView(name) {
-  view = name;
-  viewer.dataset.camera = name;
-  viewButtons.forEach((button) => {
-    const selected = button.dataset.view === name;
-    button.setAttribute('aria-pressed', String(selected));
-    if (selected) {
-      $('viewName').textContent = button.textContent;
-      $('viewBtn').setAttribute('aria-label', `시점 선택 · ${button.textContent}`);
-    }
-  });
-  setView(name);
-  paintBadge();
-}
-
-function bindTabKeyboard(tabList, onSelect) {
-  tabList.forEach((tab, i) => {
-    tab.addEventListener('click', () => onSelect(tab));
-    tab.addEventListener('keydown', (event) => {
-      const target = {
-        ArrowLeft: tabList[(i - 1 + tabList.length) % tabList.length],
-        ArrowRight: tabList[(i + 1) % tabList.length],
-        Home: tabList[0],
-        End: tabList[tabList.length - 1],
-      }[event.key];
-      if (!target) return;
-      event.preventDefault();
-      onSelect(target);
-      target.focus();
-    });
-  });
-}
-
-const practice = initPractice({
-  render,
-  onPhase: (phase) => {
-    practicePhase = phase;
-    paintBadge();
-  },
-  onStart: () => {
-    songs?.stopVideo();
-  },
-  onSessionChange: (session) => {
-    const banner = $('songSessionBanner');
-    if (!session) {
-      banner.hidden = true;
-      return;
-    }
-    const label = session.songTitle || session.songId;
-    $('songSessionTitle').textContent = `곡 연습 중 · ${label}`;
-    $('songSessionNote').textContent = session.note
-      ? `${session.note} (내 연습 설정은 그대로 보존됩니다)`
-      : '곡 연습 중에는 내 연습 설정이 그대로 보존됩니다.';
-    const backBtn = $('songSessionBack');
-    backBtn.textContent = `← ${label}으로 돌아가기`;
-    backBtn.dataset.songId = session.songId;
-    banner.hidden = false;
-  },
-});
-
-songs = initSongsModule({
-  root: $('songsModule'),
-  onOpenChord3D: (chordId) => {
-    const fromSong = songs.getCurrentSong();
-    const chord = CHORDS.find((c) => c.id === chordId || c.id.toLowerCase() === chordId.toLowerCase());
-    if (!chord) return;
-    practice.stop();
-    silencePreview();
-    switchTopMode('practice3d');
-    selectSubTab($('chordTab'));
-    const group = groupFor(chord);
-    if (chordFilter !== 'all' && chordFilter !== group) selectChordFilter(group);
-    render(chord);
-    if (fromSong) {
-      $('chordReturnText').textContent = `'${fromSong.songTitle}'에서 선택한 코드: ${chord.name}`;
-      const returnBtn = $('chordReturnBtn');
-      returnBtn.textContent = `← ${fromSong.songTitle}으로 돌아가기`;
-      returnBtn.dataset.songId = fromSong.id;
-      $('chordReturnBanner').hidden = false;
-    }
-    window.scrollTo({ top: 0 });
-    box.querySelector(`[data-id="${chord.id}"]`)?.focus();
-  },
-  onLoadSongPractice: (request) => {
-    if (!practice.loadSong(request)) return;
-    switchTopMode('practice3d');
-    selectSubTab($('practiceTab'));
-    window.scrollTo({ top: 0 });
-    $('playBtn').focus();
-  },
-  onVideoPlayStart: () => {
-    practice.stop();
-    silencePreview();
-  },
-});
-
-function stopClassroomPlayback() {
-  practice.stop();
-  silencePreview();
-  songs.stopVideo();
-}
-document.addEventListener('classroom:switch', stopClassroomPlayback);
-document.addEventListener('classroom:away', () => {
-  stopClassroomPlayback();
-  if (document.fullscreenElement === viewer) document.exitFullscreen().catch(() => {});
-});
-
-function switchTopMode(nextTopMode) {
-  if (nextTopMode === topMode) return;
-  closePopover();
-  if (nextTopMode === 'songs') {
-    practice.stop();
-    silencePreview();
-    $('chordReturnBanner').hidden = true;
-  } else {
-    songs.stopVideo();
-    silencePreview();
-  }
-  topMode = nextTopMode;
-  const activeTab = nextTopMode === 'practice3d' ? $('topTabPractice') : $('topTabSongs');
-  topTabs.forEach((button) => {
-    const selected = button === activeTab;
-    button.setAttribute('aria-selected', String(selected));
-    button.tabIndex = selected ? 0 : -1;
-    $(button.getAttribute('aria-controls')).hidden = !selected;
-  });
-}
-
-function selectSubTab(tab) {
-  const nextMode = tab.id === 'chordTab' ? 'chord' : 'practice';
-  if (nextMode === mode) return;
-  mode = nextMode;
-  paintOpenStringsCue();
-  if (mode === 'chord') {
-    practice.stop();
-    silencePreview();
-  }
-  subTabs.forEach((button) => {
-    const selected = button === tab;
-    button.setAttribute('aria-selected', String(selected));
-    button.tabIndex = selected ? 0 : -1;
-    $(button.getAttribute('aria-controls')).hidden = !selected;
-  });
-  chooseView(mode === 'chord' ? 'front' : 'both');
-}
-
-bindTabKeyboard(topTabs, (tab) => switchTopMode(tab.id === 'topTabPractice' ? 'practice3d' : 'songs'));
-bindTabKeyboard(subTabs, selectSubTab);
-bindTabKeyboard(chordFilters, (button) => selectChordFilter(button.dataset.chordFilter));
-
-$('chordReturnBtn').addEventListener('click', () => {
-  const songId = $('chordReturnBtn').dataset.songId;
-  $('chordReturnBanner').hidden = true;
-  switchTopMode('songs');
-  if (songId) songs.openSong(songId);
-});
-$('chordReturnClose').addEventListener('click', () => {
-  $('chordReturnBanner').hidden = true;
-  const selectedChord = box.querySelector('[data-chord-group]:not([hidden]) [aria-pressed="true"]');
-  (selectedChord || chordFilters.find((button) => button.dataset.chordFilter === chordFilter)).focus();
-});
-
-$('songSessionBack').addEventListener('click', () => {
-  const songId = $('songSessionBack').dataset.songId;
-  practice.stop();
-  silencePreview();
-  switchTopMode('songs');
-  if (songId) songs.openSong(songId);
-});
-$('songSessionClear').addEventListener('click', () => {
-  practice.clearSongSession();
-  $('progs').focus();
-});
-
-CHORDS.forEach((chord) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.id = chord.id;
-  button.textContent = chord.name;
-  button.classList.toggle('is-barre', Boolean(chord.barre));
-  const typeLabel = chord.barre ? ' (바레 코드)' : chord.extended ? ' (추가 코드)' : '';
-  button.setAttribute('aria-label', `${chord.name} ${chord.ko}${typeLabel}`);
-  button.addEventListener('click', () => {
-    practice.stop();
-    songs.stopVideo();
-    render(chord);
-  });
-  box.querySelector(`[data-chord-group="${groupFor(chord)}"] .chord-grid`).appendChild(button);
-});
-
-let openPopover = null;
-function closePopover(restoreFocus = false) {
-  if (!openPopover) return;
-  const { panel, button } = openPopover;
-  panel.hidden = true;
-  button.setAttribute('aria-expanded', 'false');
-  openPopover = null;
-  if (restoreFocus) button.focus();
-}
-
-function bindPopover(button, panel, firstControl) {
-  button.addEventListener('click', () => {
-    if (button.disabled) return;
-    const shouldOpen = panel.hidden;
-    closePopover();
-    if (!shouldOpen) return;
-    panel.hidden = false;
-    button.setAttribute('aria-expanded', 'true');
-    openPopover = { panel, button };
-    firstControl().focus();
-  });
-}
-
-bindPopover($('viewBtn'), $('viewChoices'), () => $('viewChoices').querySelector('[aria-pressed="true"]'));
-bindPopover($('settingsBtn'), $('settings'), () => (webglAvailable ? $('markers') : $('optChord')));
-viewButtons.forEach((button) => button.addEventListener('click', () => {
-  chooseView(button.dataset.view);
-  closePopover(true);
-}));
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && openPopover) {
-    event.preventDefault();
-    closePopover(true);
-  }
-});
-document.addEventListener('click', (event) => {
-  if (openPopover && !openPopover.panel.contains(event.target) && !openPopover.button.contains(event.target)) {
-    closePopover(openPopover.panel.contains(document.activeElement));
-  }
-});
-document.addEventListener('focusin', (event) => {
-  if (openPopover && !openPopover.panel.contains(event.target) && event.target !== openPopover.button) closePopover();
-});
-
-const fullscreen = $('fullscreen');
-const syncFullscreen = () => {
-  const active = document.fullscreenElement === viewer;
-  fullscreen.setAttribute('aria-pressed', String(active));
-  fullscreen.title = active ? '전체화면 닫기' : '전체화면';
+app.go = (hash, { replace } = {}) => {
+  if (location.hash === hash) return;
+  if (replace) { history.replaceState(null, '', hash); route(); } else location.hash = hash;
 };
-if (document.fullscreenEnabled && viewer.requestFullscreen && document.exitFullscreen) {
-  fullscreen.addEventListener('click', async () => {
-    const notice = $('viewerNotice');
-    notice.hidden = true;
-    try {
-      if (document.fullscreenElement === viewer) await document.exitFullscreen();
-      else await viewer.requestFullscreen();
-    } catch {
-      notice.textContent = '이 브라우저에서 전체화면을 열거나 닫지 못했어요.';
-      notice.hidden = false;
-    }
-  });
-  document.addEventListener('fullscreenchange', syncFullscreen);
-} else {
-  fullscreen.disabled = true;
-  fullscreen.title = '이 브라우저에서는 전체화면을 사용할 수 없어요.';
+function route() {
+  const { id, args } = read();
+  if (app.screen && app.screenId === id && app.screen.update) { app.screen.update(args); app.args = args.join(); paintTop(id); return; }
+  leave();
+  if (!made[id]) { made[id] = make[id](app); made[id].el.classList.add('screen', `is-${id}`); panel.append(made[id].el); }
+  app.screenId = id; app.screen = made[id];
+  root.dataset.screen = id;
+  for (const [k, sc] of Object.entries(made)) show(sc.el, k === id);
+  app.stage.setMode({});
+  app.stage.setNext(null);
+  app.screen.enter(args);
+  panel.scrollTop = !args.length || args.join() === app.screen.keepArgs ? app.screen.keepScroll || 0 : 0;     // 다른 조건으로 다시 온 목록은 처음부터
+  app.args = args.join();
+  paintTop(id);
+  if (root.classList.contains('is-on')) panel.focus({ preventScroll: true });       // 새 화면의 처음부터 읽고 누를 수 있게
 }
-
-async function listen() {
-  songs.stopVideo();
-  practice.stop();
-  const notice = $('viewerNotice');
-  notice.hidden = true;
-  try {
-    await strum(current);
-  } catch {
-    notice.textContent = '소리를 시작하지 못했어요. 다시 눌러 보세요.';
-    notice.hidden = false;
-  }
+function leave() {
+  if (!app.screen) return;
+  app.screen.keepScroll = app.screen.remember ? panel.scrollTop : 0; app.screen.keepArgs = app.args;
+  app.mic.close(); app.screen.leave?.();                             // 화면이 스스로 멈춘 뒤에 남은 것을 끈다(단추 글자가 '멈추기'로 남지 않게)
+  app.mic.handlers.pitch = app.mic.handlers.onset = app.mic.handlers.level = app.mic.handlers.stop = null;
+  app.clock.stop(); app.stage.clear(); sound.hush();
 }
-$('viewerSound').addEventListener('click', listen);
-$('strum').addEventListener('click', listen);
-$('markers').addEventListener('change', (event) => setMarkers(event.target.checked));
-$('seethrough').addEventListener('change', (event) => setHandSeeThrough(event.target.checked));
-if (new URLSearchParams(location.search).has('dev')) window.__uke = debug;
-
-if (!webglAvailable) {
-  $('viewBtn').disabled = true;
-  $('markers').disabled = true;
-  $('seethrough').disabled = true;
-  document.querySelector('.stage-hint')?.setAttribute('hidden', '');
-  paintBadge();
+function paintTop(id) {
+  TABS.forEach(([t], i) => { if (OWNER[id] === t) tabs[i].setAttribute('aria-current', 'page'); else tabs[i].removeAttribute('aria-current'); });
+  const label = app.screen.backLabel?.();
+  show(back, !!label); show(brand, !label); if (label) text(back.lastChild, label);
+  document.title = `${app.screen.title?.() || TABS.find(([t]) => t === OWNER[id])[1]} · 우쿨렐레`;
 }
+app.retitle = () => paintTop(app.screenId);
+addEventListener('hashchange', route);
 
-render(current);
-ready.then(() => {
-  $('loading').hidden = true;
-  // 모델 로딩이 먼저 선택한 시점을 초기화하지 않게 한다.
-  if (webglAvailable && view !== 'front') setView(view);
-}).catch(() => {
-  $('loading').textContent = '손 모양을 불러오지 못했어요. 새로고침해 주세요.';
+// ── 소리 허락: 어디든 한 번 누르면 켜 둔다 ──
+for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => { if (!sound.running) sound.unlock(); }, { capture: true, passive: true });
+// 건반처럼: 1~4 = 네 줄, 스페이스는 화면마다 시작·멈춤
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'radio' && e.target.type !== 'checkbox') return;
+  const si = ['1', '2', '3', '4'].indexOf(e.key);
+  if (si >= 0 && !e.repeat && !app.stage.el.hidden) { const f = app.stage.chord?.frets[si] ?? 0; app.stage.note(si, f, 0.7); app.screen?.onPluck?.(si, 0.7, 0); }
 });
+
+// ── 자리 비움: 소리·마이크·박자를 모두 멈춘다 ──
+function pause() { app.mic.close(); app.screen?.stop?.(); app.clock.stop(); app.stage.clear(); sound.rest(); }
+document.addEventListener('classroom:away', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (sound.ctx) app.stage.raw?.draw(); });
+document.addEventListener('classroom:switch', () => { wipe(); });
+globalThis.Classroom?.ready?.then(() => { const c = document.querySelector('.cr-chip'); if (c) chip.append(c); });
+
+if (!location.hash || location.hash === '#') history.replaceState(null, '', `#chord/${encodeURIComponent(hasChord(data.chord) ? data.chord : 'C')}`);
+route();
+root.classList.add('is-on');
+// 악기를 먼저 그리고, 소리 파일은 그다음에 미리 풀어 둔다
+app.stage.boot().finally(() => sound.load());
+globalThis.UkeApp = app;
