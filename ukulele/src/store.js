@@ -1,6 +1,6 @@
 // 이 기기에만 두는 기록(허브로 보내지 않는다). 학생이 바뀌면 지운다.
 const KEY = 'ukulele-v2', OLD = 'ukulele-practice-v1';
-const base = () => ({ chord: 'C', view: 'front', passed: {}, change: {}, tuned: 0, plucked: false, rhythm: { prog: 'basic', pat: 'four', bpm: 70, bars: 1, chords: true, tick: true, custom: ['C', 'Am', 'F', 'G7'] }, song: { speed: 'slow', density: 'one', guide: true } });
+const base = () => ({ chord: 'C', view: 'front', passed: {}, change: {}, tuned: 0, plucked: false, guided: false, rhythm: { prog: 'basic', pat: 'four', bpm: 70, bars: 1, chords: true, tick: true, custom: ['C', 'Am', 'F', 'G7'] }, song: { speed: 'slow', density: 'one', guide: true } });
 let wiped = false, timer = 0;
 export const data = base();
 try {

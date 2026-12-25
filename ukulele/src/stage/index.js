@@ -202,7 +202,7 @@ export async function create(el, opt) {
 
   // ── 시점 ──
   let viewName = 'front', turned = false, viewAnim = null;
-  const controls = createControls(camera, canvas, () => { viewAnim = null; if (!turned) { turned = true; onTurned?.(true); } wake(); });
+  const controls = createControls(camera, canvas, () => { viewAnim = null; endDemo(); if (!turned) { turned = true; onTurned?.(true); } opt.onMoved?.(controls.spun, controls.scaled); wake(); });
   function goal(name) {
     const v = VIEWS[name], dir = V(...v.dir).normalize(), up = V(...v.up);
     const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(dir, V(), up));
@@ -218,8 +218,18 @@ export async function create(el, opt) {
     camera.up.copy(V(0, 1, 0).applyQuaternion(g.q));
     camera.lookAt(g.at);
   }
+  // 안내의 시범: 악기가 스스로 살짝 돌거나 커졌다 돌아온다. 세 번 하고 멈추고, 학생이 만지면 바로 비켜 준다
+  let demo = null;
+  function startDemo(kind, tick) { endDemo(); if (!kind || opt.still?.()) return; viewAnim = null; controls.stop(); demo = { kind, tick, t0: performance.now(), g: goal(viewName) }; wake(); }
+  function endDemo() { const d = demo; demo = null; d?.tick?.(null); }
+  function stepDemo(now) {
+    const t = (now - demo.t0) / 2600; if (t >= 3) { place(demo.g); endDemo(); return; }
+    const v = Math.sin(t * 2 * Math.PI) * Math.min(1, t * 4), z = (1 - Math.cos(t * 2 * Math.PI)) / 2, g = demo.g;      // 돌리기는 좌우로, 크게 보기는 한쪽으로만
+    if (demo.kind === 'turn') place({ ...g, q: g.q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.62 * v)) }); else place({ ...g, d: g.d * (1 - 0.34 * z) });
+    demo.tick?.(demo.kind === 'turn' ? v : z);
+  }
   function setView(name, { instant = false, dur = 650 } = {}) {
-    if (!VIEWS[name]) return;
+    if (!VIEWS[name]) return; endDemo();
     viewName = name; thick(); floor.visible = !name.startsWith('head');
     if (turned) { turned = false; onTurned?.(false); }
     controls.stop();
@@ -237,7 +247,7 @@ export async function create(el, opt) {
     from = cur ? hands.clonePose(cur) : hands.clonePose(to);
     t0 = performance.now(); DUR = opt.still?.() ? 1 : dur;
     tagChord();
-    if (!turned && VIEWS[viewName].follow) {
+    if (!turned && !demo && VIEWS[viewName].follow) {
       const g = goal(viewName);
       if (Math.abs(g.at.x - controls.target.x) > 0.002) viewAnim = { q0: camera.quaternion.clone(), d0: camera.position.distanceTo(controls.target), a0: controls.target.clone(), t0, dur: 500, g };
     }
@@ -361,7 +371,7 @@ export async function create(el, opt) {
       return;
     }
     if (opt.canTurn?.() === false) return;
-    controls.down(e);
+    controls.down(e);      // 시범은 손가락이 실제로 움직일 때 비켜 준다(누르기만 하면 기울어진 채 멈추지 않게)
   });
   canvas.addEventListener('pointermove', (e) => {
     const t = touches.get(e.pointerId);
@@ -411,7 +421,7 @@ export async function create(el, opt) {
     if (last) judge(now - last);
     last = now;
     let busy = false;
-    if (viewAnim) {
+    if (demo) { stepDemo(now); busy = true; } else if (viewAnim) {
       const t = Math.min(1, (now - viewAnim.t0) / viewAnim.dur), e = 1 - (1 - t) ** 4, g = viewAnim.g;
       const q = viewAnim.q0.clone().slerp(g.q, e);
       controls.target.lerpVectors(viewAnim.a0, g.at, e);
@@ -503,6 +513,7 @@ export async function create(el, opt) {
     guide(j) { pegs.aim(j); strings.only(j ? j.si : -1); if (j) strings.wind(j.si, !!j.reversed); draw(); },
     setPegType(t) { pegs.setType(t); draw(); },
     setActive(on) { active = on; if (on) { W = 0; resize(); draw(); } else { cancelAnimationFrame(raf); raf = 0; last = 0; } },
+    demo: startDemo,
     nudge: (yaw, pitch, zoom) => controls.nudge(yaw, pitch, zoom),
     draw, setTier,
     checkAll() {

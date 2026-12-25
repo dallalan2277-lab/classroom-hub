@@ -8,19 +8,19 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const HOSTS = ['https://www.youtube-nocookie.com', 'https://www.youtube.com'];
 
 // 영상 만든 이가 붙인 영어 차례 이름을 우리말로
-const PARTS = [[/^play along.*/i, '함께 치기'], [/^intro$/i, '처음'], [/^chords?( \(.*\))?$/i, '코드'], [/^strumming pattern.*/i, '리듬 배우기'], [/^cutting$/i, '컷'], [/^verse rhythm$/i, '노래 앞부분 리듬'], [/^pre-?ch\w* rhythm$/i, '후렴 바로 앞 리듬'], [/^ch\w* rhythm$/i, '후렴 리듬'], [/^slow go go rhythm\s*(\d?).*/i, '슬로우고고 리듬 $1']];
+const PARTS = [[/^play along.*/i, '함께 치기'], [/^intro$/i, '처음'], [/^chords?( \(.*\))?$/i, '코드'], [/^strumming pattern.*/i, '리듬 배우기'], [/^cutting$/i, '컷'], [/^verse rhythm$/i, '앞부분 리듬'], [/^pre-?ch\w* rhythm$/i, '후렴 바로 앞 리듬'], [/^ch\w* rhythm$/i, '후렴 리듬'], [/^slow go go rhythm\s*(\d?).*/i, '슬로우고고 리듬 $1']];
 const easy = (t) => { for (const [re, to] of PARTS) if (re.test(t)) return t.replace(re, to).trim(); return t.replace(/컷팅/g, '컷'); };
 
 export default function create(app) {
   const { stage } = app, teacher = !!globalThis.Classroom?.isTeacher || /[?&](교사|teacher)/.test(decodeURIComponent(location.search));
   let v = null, frame = null, playing = '', slow = 0, alive = false;
-  const screen = h('div', { class: 'tv' }), title = h('h1', { class: 'song-name' }), by = h('p', { class: 'why' }), noteP = h('p', { class: 'why' });
+  const screen = h('div', { class: 'tv' }), title = h('h1', { class: 'song-name' }), by = h('p', { class: 'why' }), noteP = h('p', { class: 'why' }), capo = h('p', { class: 'why', hidden: true }), low = h('p', { class: 'why', hidden: true }, '솔 줄이 낮은 우쿨렐레(Low G)로 찍었어요. 내 우쿨렐레로 쳐도 돼요. 소리만 조금 달라요.');
   const boxes = h('div', { class: 'boxes' }), chapters = h('div', { class: 'chapters' }), flow = h('dl', { class: 'flow' });
-  const chapSec = h('section', { class: 'group' }, h('h2', { class: 'group-name' }, '바로 가기'), chapters);
+  const chapSec = h('section', { class: 'group' }, h('h2', { class: 'group-name' }, '영상에서 골라 보기'), chapters);
   const practice = link('이 코드로 리듬 연습', '#rhythm', { cls: 'main', ic: 'right', onclick: () => { app.session = { title: v.title, chords: (v.prog?.length ? v.prog : v.chords.slice(0, 8)).filter(hasChord), pat: v.pat || 'four', bars: v.bars || 1, back: `#video/${v.id}` }; } });
-  const swap = link('코드 바꾸기', '#change', { ic: 'swap' });
+  const swap = link('코드 바꾸기', '#change', { ic: 'swap', onclick: () => { app.from = { label: v.title, hash: `#video/${v.id}` }; } });
   const trouble = h('div', { class: 'tv-trouble', role: 'status', hidden: true });
-  const el = h('section', { 'aria-label': '영상' }, screen, trouble, h('div', { class: 'video-body' }, h('div', {}, title, by, boxes, noteP, h('div', { class: 'acts' }, practice, swap), flow), chapSec));
+  const el = h('section', { 'aria-label': '영상' }, screen, trouble, h('div', { class: 'video-body' }, h('div', {}, title, by, boxes, noteP, capo, low, h('div', { class: 'acts' }, practice, swap), flow), chapSec));
 
   const send = (func, args = []) => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   addEventListener('message', (e) => {
@@ -55,7 +55,7 @@ export default function create(app) {
     app.loadVideos().then((list) => {
       const x = list.find((q) => q.id === id) || list[0]; if (v?.id === x.id) return; v = x;
       clearTimeout(slow); show(trouble, false); poster();
-      text(title, v.title); text(by, [v.by, v.kind === 'lesson' && v.arr, v.capo && `카포 ${v.capo}프렛`, v.lowG && '낮은 솔(Low G) 우쿨렐레로 찍은 영상'].filter(Boolean).join(' · ')); text(noteP, v.note || '');
+      text(title, v.title); text(by, [v.by, v.kind === 'lesson' && v.arr].filter(Boolean).join(' · ')); text(noteP, v.note || ''); show(low, !!v.lowG); show(capo, !!v.capo); if (v.capo) text(capo, `카포(줄을 한꺼번에 눌러 주는 집게)를 ${v.capo}프렛에 끼우고 찍었어요. 카포 없이 치면 영상보다 소리가 낮아요.`);
       const cs = v.chords.filter(hasChord).map(chordOf);
       put(boxes, cs.map((c) => h('button', { type: 'button', class: 'box-btn', 'aria-label': `${c.name} 코드 소리 듣기`, onclick: () => { pause(); app.stage.strum(c); } }, h('span', {}, c.name), chordBox(c))));
       put(chapters, v.chapters.map(([s, label]) => h('button', { type: 'button', class: 'chapter', onclick: () => { if (playing !== v.id) open(s); else { send('seekTo', [s, true]); send('playVideo'); } } }, h('span', { class: 'time' }, mmss(s)), h('span', {}, easy(label)))));

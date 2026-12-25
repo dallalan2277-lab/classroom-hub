@@ -34,6 +34,6 @@ export const PROGRESSIONS = [
   { id: 'three', name: '세 코드', chords: ['C', 'F', 'G7', 'C'] },
   { id: 'pop', name: '팝에 많은 차례', chords: ['C', 'G', 'Am', 'F'] },
   { id: 'canon', name: '캐논', chords: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F', 'G'] },
-  { id: 'gmaj', name: '사장조', chords: ['G', 'Em', 'C', 'D'] },
-  { id: 'minor', name: '가단조', chords: ['Am', 'Dm', 'E7', 'Am'] },
+  { id: 'gmaj', name: 'G로 시작하는 차례', chords: ['G', 'Em', 'C', 'D'] },
+  { id: 'minor', name: 'Am으로 시작하는 차례', chords: ['Am', 'Dm', 'E7', 'Am'] },
 ];

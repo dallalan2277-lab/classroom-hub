@@ -26,8 +26,8 @@ export default function create(app) {
   const wave = createWave({ onflip: flip });
   const go = button('시작', { ic: 'play', cls: 'main', onclick: () => { if (clock.on) stop(); else begin(); toTop(); } });
   const bpmNum = h('output', { class: 'bpm-num' }), range = h('input', { type: 'range', min: 40, max: 160, step: 1, 'aria-label': '빠르기', oninput: () => setBpm(range.value) });
-  const bpm = h('div', { class: 'bpm' }, h('button', { type: 'button', class: 'btn round', 'aria-label': '5 느리게', onclick: () => setBpm(st.bpm - 5) }, icon('minus')), bpmNum, h('button', { type: 'button', class: 'btn round', 'aria-label': '5 빠르게', onclick: () => setBpm(st.bpm + 5) }, icon('plus')), range);
-  const mode = choice('함께 치기', [['watch', '보고 듣기'], ['screen', '화면 줄로 치기'], ['mic', '내 우쿨렐레로 치기']], how, (v) => { how = v; restart(); idleSay(); });
+  const bpm = h('div', { class: 'bpm' }, h('button', { type: 'button', class: 'btn round', 'aria-label': '5 느리게', onclick: () => setBpm(st.bpm - 5) }, icon('minus')), h('span', { class: 'bpm-val' }, bpmNum, h('small', { 'aria-hidden': 'true' }, '빠르기')), h('button', { type: 'button', class: 'btn round', 'aria-label': '5 빠르게', onclick: () => setBpm(st.bpm + 5) }, icon('plus')), range);
+  const mode = choice('치는 방법', [['watch', '보고 듣기'], ['screen', '화면 줄'], ['mic', '내 우쿨렐레']], how, (v) => { how = v; restart(); idleSay(); });
   const pats = choice('리듬', [], '', (id) => { setPat(id); result = null; paint(); restart(); }, { cls: 'list' });
   const progs = choice('코드 차례', [], '', (id) => { if (id !== 'session') { app.session = null; st.prog = id; app.save(); } paint(); restart(); }, { cls: 'list' });
   const bars = choice('코드를 바꾸는 때', [[1, '한 마디마다'], [2, '두 마디마다']], st.bars, (v) => { if (app.session) app.session.bars = +v; else { st.bars = +v; app.save(); } restart(); });
@@ -63,7 +63,7 @@ export default function create(app) {
     paintBpm(); face(0, true);
     if (!clock.on) idleSay();
   }
-  function idleSay() { if (clock.on) return; if (result) { text(say, result); return; } const p = now().pat; text(say, how === 'watch' ? p.say || '' : how === 'screen' ? '시작하면 위의 줄을 손가락으로 쓸어 내리고 올려요.' : '시작하면 소리 없이 손만 보여 줘요. 내 우쿨렐레로 맞춰 쳐요.'); }
+  function idleSay() { if (clock.on) return; if (result) { text(say, result); return; } const p = now().pat; text(say, how === 'watch' ? (p.id === 'mine' ? '내가 만든 리듬이에요. 동그라미를 누르면 바뀌어요.' : p.say || '') : how === 'screen' ? '시작하면 위의 줄을 손가락으로 쓸어 내리고 올려요.' : '시작하면 소리 없이 손만 보여 줘요. 내 우쿨렐레로 맞춰 쳐요.'); }
   function face(k, still) {
     const n = now(), c = n.chords[k % n.chords.length], x = n.chords[(k + 1) % n.chords.length];
     text(big, c.name); text(after, n.chords.length > 1 ? `다음 ${x.name}` : ''); stage.setChord(c, still ? 300 : 260);
@@ -72,7 +72,7 @@ export default function create(app) {
   function restart() { if (!clock.on) { turn++; mic.close(); paint(); return; } stop(true); begin(); }
   async function begin() {
     const me = ++turn; result = null; sound.unlock(); if (how !== 'mic') mic.close();
-    if (!sound.ready) { text(say, '소리를 불러오는 중이에요.'); if (!(await sound.load())) { text(say, '소리 파일을 못 읽었어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; } if (me !== turn) return; }
+    if (!sound.ready) { text(say, '소리를 불러오는 중이에요.'); const ok = await sound.load(); if (me !== turn) return; if (!ok) { text(say, '소리 파일을 못 읽었어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; } }
     if (how === 'mic' && !mic.on) {
       text(say, '마이크를 켜는 중이에요. 허용을 물으면 눌러 주세요.');
       const r = await mic.open(); if (r === 'off' || me !== turn) { if (me === turn) idleSay(); return; }

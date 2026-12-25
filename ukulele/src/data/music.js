@@ -53,7 +53,7 @@ export const GROUPS = [
   { name: '처음 네 코드', ids: ['C', 'Am', 'F', 'G7'] },
   { name: '손가락 한두 개', ids: ['C7', 'A7', 'Am7', 'Cmaj7', 'A', 'Em7', 'Csus4', 'Esus4'] },
   { name: '손가락 세 개', ids: ['G', 'Em', 'Dm', 'D', 'E7', 'B7', 'Gsus4', 'F#m', 'Gm'] },
-  { name: '네 손가락과 바레', ids: ['D7', 'Bb', 'Gm7', 'Gmaj7', 'Cm', 'Bm7', 'Bm', 'B'] },
+  { name: '네 손가락과 바레', note: '바레는 한 손가락으로 여러 줄을 함께 누르는 거예요.', ids: ['D7', 'Bb', 'Gm7', 'Gmaj7', 'Cm', 'Bm7', 'Bm', 'B'] },
 ];
 
 // 손가락 → 누르는 자리 문장. 바레(한 손가락으로 여러 줄)는 묶어서 말한다

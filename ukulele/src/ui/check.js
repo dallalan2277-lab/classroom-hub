@@ -137,7 +137,7 @@ export default function create(app) {
     text(big, `${c.name} 코드를 잡았어요.`);
     text(why, to ? `다음은 ${cj(chordOf(to), '이에요', '예요')}.` : all && n >= 0 ? '처음 네 코드를 모두 잡았어요. 이제 바꾸기를 연습해요.' : '이제 다른 코드와 바꿔 봐요.');
     next.lastChild.textContent = to ? `${to} 코드로` : '코드 바꾸기'; next.href = to ? `#check/${encodeURIComponent(to)}` : `#change/${encodeURIComponent(c.id)}-${c.id === 'C' ? 'Am' : 'C'}`;
-    song.lastChild.textContent = c.id === 'C' && to ? 'C 하나로 치는 곡' : '칠 수 있는 곡 보기'; song.href = c.id === 'C' && to ? '#song/frere' : '#songs/can';
+    song.lastChild.textContent = c.id === 'C' && to ? 'C 하나로 치는 곡' : '확인한 코드로 치는 곡'; song.href = c.id === 'C' && to ? '#song/frere' : '#songs/can';
     only('next', 'song', 'again'); paint();
   }
   // 마이크 없이: 기준 소리와 내 소리를 번갈아 듣고 스스로 견준다

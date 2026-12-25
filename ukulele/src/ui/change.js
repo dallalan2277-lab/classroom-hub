@@ -21,18 +21,18 @@ export default function create(app) {
   const ask = pad.lastChild;
   pad.addEventListener('pointerdown', (e) => { if (e.button === 0) hit(); });
   pad.addEventListener('click', (e) => { if (e.detail === 0) hit(); });
-  const go = button('30초 재기', { ic: 'play', cls: 'main', onclick: () => (running ? finish(true) : begin()) });
+  const go = button('30초 세기', { ic: 'play', cls: 'main', onclick: () => (running ? finish(true) : begin()) });
   const seeBtn = button('바꿔 보기', { ic: 'swap', onclick: () => face(1 - cur, true) });
-  const mode = choice('세는 방법', [['mic', '마이크가 듣고 세기'], ['tap', '바꿀 때마다 누르기']], how, (v) => { how = v; mic.close(); }, { hideLegend: true });
+  const mode = choice('세는 방법', [['mic', '마이크가 세기'], ['tap', '내가 눌러서 세기']], how, (v) => { how = v; mic.close(); });
   const best = h('p', { class: 'why' }), read = h('p', { class: 'sr', role: 'status' });      // read: 결과를 소리로 읽어 주는 자리(늘 떠 있어야 읽힌다)
   const note = (t) => { text(best, t); text(read, t); };
   const pairs = h('div', { class: 'chords pairs' });
-  const sel = [0, 1].map((k) => h('select', { class: 'select', 'aria-label': k ? '뒤 코드' : '앞 코드', onchange: () => { if (sel[0].value !== sel[1].value) app.go(`#change/${encodeURIComponent(sel[0].value)}-${encodeURIComponent(sel[1].value)}`, { replace: true }); } }, CHORDS.map((c) => h('option', { value: c.id }, c.name))));
-  const idle = h('div', { class: 'change-idle' }, plan, h('div', { class: 'acts' }, go, seeBtn), mode, best, h('section', { class: 'group' }, h('h2', { class: 'group-name' }, '다른 짝'), pairs, h('div', { class: 'pick-two' }, sel[0], icon('swap'), sel[1])), h('p', { class: 'fine' }, MIC_NOTE));
+  const sel = [0, 1].map((k) => h('select', { class: 'select', 'aria-label': k ? '뒤 코드' : '앞 코드', onchange: () => { if (sel[0].value !== sel[1].value) app.go(`#change/${encodeURIComponent(sel[0].value)}-${encodeURIComponent(sel[1].value)}`, { replace: true }), toTop(); } }, CHORDS.map((c) => h('option', { value: c.id }, c.name))));
+  const idle = h('div', { class: 'change-idle' }, plan, best, h('div', { class: 'acts' }, go, seeBtn), mode, h('section', { class: 'group' }, h('h2', { class: 'group-name' }, '다른 짝'), pairs, h('p', { class: 'pick-name' }, '직접 고르기'), h('div', { class: 'pick-two' }, sel[0], icon('swap'), sel[1])), h('p', { class: 'fine' }, MIC_NOTE));
   const live = h('div', { class: 'change-live', hidden: true }, h('div', { class: 'count-rail', 'aria-hidden': 'true' }, bar), pad, left);
   const el = h('section', { 'aria-label': '코드 바꾸기' }, h('h1', { class: 'pair' }, nameA, icon('swap'), nameB), read, live, idle);
   const stopRow = h('div', { class: 'acts' }, button('그만하기', { ic: 'stop', onclick: () => finish(true) })); live.append(stopRow);
-  put(pairs, PAIRS.map(([x, y]) => h('a', { class: 'chord-pick pair-pick', href: `#change/${x}-${y}`, 'data-pair': `${x}-${y}`, onclick: (e) => { e.preventDefault(); app.go(`#change/${x}-${y}`, { replace: true }); } }, `${x} ${y}`)));
+  put(pairs, PAIRS.map(([x, y]) => h('a', { class: 'chord-pick pair-pick', href: `#change/${x}-${y}`, 'data-pair': `${x}-${y}`, onclick: (e) => { e.preventDefault(); app.go(`#change/${x}-${y}`, { replace: true }); toTop(); } }, `${x} ${y}`)));
 
   const key = () => [a.id, b.id].sort().join('-');
   function face(k, ring) {
@@ -46,7 +46,7 @@ export default function create(app) {
   }
   function tell() {
     const r = data.change[key()];
-    text(best, r ? `지난번에는 30초에 ${r.last}번 바꿨어요.${r.last >= READY ? ' 노래에 맞춰 칠 만해요.' : ` ${READY}번이 되면 느린 노래에 맞춰 칠 수 있어요.`}` : '한 번 잡을 때마다 한 번으로 세요. 빠르기보다 네 줄이 다 나는 게 먼저예요.');
+    text(best, r ? `지난번에는 30초에 ${r.last}번 바꿨어요.${r.last >= READY ? ' 곡에 맞춰 칠 만해요.' : ` ${READY}번이 되면 느린 곡에 맞춰 칠 수 있어요.`}` : '30초 동안 두 코드를 몇 번 바꾸는지 세요. 빠르기보다 네 줄이 다 나는 게 먼저예요.');
   }
   async function begin() {
     if (how === 'mic') {
@@ -88,7 +88,7 @@ export default function create(app) {
     if (early || !t0) { tell(); go.focus({ preventScroll: true }); return; }
     const old = data.change[key()]?.last;
     data.change[key()] = { last: count, best: Math.max(count, data.change[key()]?.best || 0) }; app.save();
-    note(`30초에 ${count}번 바꿨어요.${old == null ? '' : count > old ? ` 지난번보다 ${count - old}번 늘었어요.` : count === old ? ' 지난번과 같아요.' : ` 지난번은 ${old}번이었어요.`}${count >= READY ? ' 이제 노래에 맞춰 칠 만해요.' : ' 옮기는 손가락을 하나씩 천천히 다시 봐요.'}`);
+    note(`30초에 ${count}번 바꿨어요.${old == null ? '' : count > old ? ` 지난번보다 ${count - old}번 늘었어요.` : count === old ? ' 지난번과 같아요.' : ` 지난번은 ${old}번이었어요.`}${count >= READY ? ' 이제 곡에 맞춰 칠 만해요.' : ' 옮기는 손가락을 하나씩 천천히 다시 봐요.'}`);
     go.focus({ preventScroll: true });
   }
   function update([p = '']) {
@@ -101,9 +101,9 @@ export default function create(app) {
     face(0); tell(); app.screen && app.retitle?.();
   }
   return {
-    el, title: () => `${a?.name} ${b?.name} 바꾸기`, update, back: () => `#chord/${encodeURIComponent(a.id)}`, backLabel: () => '코드',
+    el, title: () => `${a?.name} ${b?.name} 바꾸기`, update, back: () => app.from?.hash || `#chord/${encodeURIComponent(a.id)}`, backLabel: () => app.from?.label || '코드',
     enter(args) { stage.setActive(true); stage.setHands({ left: true, right: false }); stage.setView('front'); update(args); },
-    leave() { finish(true); }, stop() { finish(true); },
+    leave() { finish(true); app.from = null; }, stop() { finish(true); },
     onPluck() { if (mic.on) mic.deafen(1.4); },
   };
 }

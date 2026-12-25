@@ -8,7 +8,7 @@ export const SONGS = [
       'C | G4 .5 A4 .5 G4 .5 F4 .5 E4 C4', 'C | G4 .5 A4 .5 G4 .5 F4 .5 E4 C4', 'C | C4 G4 C4 2', 'C | C4 G4 C4 2'] },
   { id: 'plane', title: '비행기', from: '미국 노래 〈메리의 어린 양〉', beats: 4, bpm: 104, note: '코드 두 개로 치는 첫 곡이에요.',
     bars: ['C | E4 D4 C4 D4', 'C | E4 E4 E4 2', 'G7 | D4 D4 D4 2', 'C | E4 E4 E4 2', 'C | E4 D4 C4 D4', 'C | E4 E4 E4 2', 'G7 | D4 D4 E4 D4', 'C | C4 4'] },
-  { id: 'clementine', title: '클레멘타인', from: '미국 민요', beats: 3, bpm: 100, note: '세 박자 노래예요. F와 C7, 두 코드로 쳐요.',
+  { id: 'clementine', title: '클레멘타인', from: '미국 민요', beats: 3, bpm: 100, note: '세 박자 곡이에요. F와 C7, 두 코드로 쳐요.',
     pickup: 'F4 .5 F4 .5',
     bars: ['F | F4 C4 A4 .5 A4 .5', 'F | A4 F4 F4 .5 A4 .5', 'F | C5 C5 Bb4 .5 A4 .5', 'C7 | G4 2 G4 .5 A4 .5', 'C7 | Bb4 Bb4 A4 .5 G4 .5', 'F | A4 F4 F4 .5 A4 .5', 'C7 | G4 C4 E4 .5 G4 .5', 'F | F4 2'] },
   { id: 'jingle', title: '징글벨', from: '피어폰트', beats: 4, bpm: 112, note: '후렴만 쳐요. F에서 C로 돌아오는 자리를 먼저 연습해 두면 편해요.',
@@ -36,7 +36,7 @@ export const SONGS = [
   { id: 'arirang', title: '아리랑', from: '우리나라 민요', beats: 3, bpm: 88, note: '세 박자로 옮긴 악보예요. 원래 장단은 세마치예요.',
     bars: ['G | D4 1.5 E4 .5 D4 .5 E4 .5', 'G | G4 1.5 A4 .5 G4 .5 A4 .5', 'Em | B4 A4 .5 B4 .5 G4 .5 E4 .5', 'D7 | D4 1.5 E4 .5 D4 .5 E4 .5', 'G | G4 1.5 A4 .5 G4 .5 A4 .5', 'Em | B4 .5 A4 .5 G4 .5 E4 .5 D4 .5 E4 .5', 'C | G4 1.5 A4 .5 G4', 'G | G4 2 r',
       'G | D5 2 D5', 'G D7 | D5 B4 A4', 'Em | B4 A4 .5 B4 .5 G4 .5 E4 .5', 'D7 | D4 1.5 E4 .5 D4 .5 E4 .5', 'G | G4 1.5 A4 .5 G4 .5 A4 .5', 'Em | B4 .5 A4 .5 G4 .5 E4 .5 D4 .5 E4 .5', 'C | G4 1.5 A4 .5 G4', 'G | G4 2 r'] },
-  { id: 'aloha', title: '알로하 오에', from: '하와이 노래, 릴리우오칼라니', beats: 4, bpm: 72, note: '우쿨렐레의 고향 하와이 노래예요. 후렴만 쳐요.',
+  { id: 'aloha', title: '알로하 오에', from: '하와이 노래, 릴리우오칼라니', beats: 4, bpm: 72, note: '우쿨렐레의 고향 하와이의 곡이에요. 후렴만 쳐요.',
     pickup: 'D4 .5',
     bars: ['C | E4 G4 C5 1.5 E4 .5', 'G | D4 G4 B4 1.5 G4 .5', 'D7 | F#4 .75 E4 .25 F#4 .5 G4 .5 A4 .5 A4 .5 C5 .5 C5 .5', 'G | B4 2 G4 1.5 D4 .5', 'C | E4 G4 C5 1.5 E4 .5', 'G | D4 .5 D4 .5 G4 .5 G4 .5 B4 1.5 G4 .5', 'D7 | F#4 1.5 G4 .5 B4 .5 A4 F#4 .5', 'G | G4 3 r .5'] },
 ];

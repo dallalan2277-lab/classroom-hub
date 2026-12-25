@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 export function createControls(cam, dom, onChange) {
   const target = new THREE.Vector3();
-  const c = { target, minDistance: 0.08, maxDistance: 1.4, touchBoost: 1.2, damping: 0.14 };
+  const c = { target, minDistance: 0.08, maxDistance: 1.4, touchBoost: 1.2, damping: 0.14, spun: 0, scaled: 0 };      // spun·scaled: 학생이 손으로 돌리고 키운 양(안내가 본다)
   const pointers = new Map();
   let mode = 0; // 0 없음, 1 회전, 2 이동, 3 두 손가락(확대+이동)
   let px = 0, py = 0, pd = 0, velYaw = 0, velPitch = 0, velZoom = 1;
@@ -60,14 +60,14 @@ export function createControls(cam, dom, onChange) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (mode === 3 && pointers.size >= 2) {
       const p = pair();
-      addPan(p.x - px, p.y - py); velZoom *= pd / p.d;
+      addPan(p.x - px, p.y - py); velZoom *= pd / p.d; c.scaled += Math.abs(Math.log(pd / p.d));
       px = p.x; py = p.y; pd = p.d;
     } else if (pointers.size === 1) {
       const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
       if (mode === 2) addPan(dx, dy);
       else {
         const s = 2 * Math.PI * (e.pointerType === 'touch' ? c.touchBoost : 1) / Math.max(1, dom.clientHeight);
-        velYaw -= dx * s; velPitch -= dy * s;
+        velYaw -= dx * s; velPitch -= dy * s; c.spun += Math.hypot(dx, dy);
       }
     }
     onChange();
@@ -79,7 +79,7 @@ export function createControls(cam, dom, onChange) {
   };
   c.wheel = (e) => {
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    velZoom *= 0.95 ** (-Math.max(-300, Math.min(300, dy)) / 100);
+    velZoom *= 0.95 ** (-Math.max(-300, Math.min(300, dy)) / 100); c.scaled += Math.abs(dy) / 1000;
     onChange();
   };
   c.nudge = (yaw, pitch, zoom = 1) => { velYaw += yaw; velPitch += pitch; velZoom *= zoom; onChange(); };

@@ -1,5 +1,5 @@
 // 곡 하나: 악보를 따라 반주하거나 멜로디를 친다. 멜로디는 한 음씩 기다려 주는 방법도 있다.
-import { h, icon, button, link, text, put, show, choice, toggle, josa, toTop } from './dom.js';
+import { h, icon, button, text, put, show, choice, toggle, josa, toTop } from './dom.js';
 import { SONGS, readSong } from '../data/songs.js';
 import { STRINGS, FINGERS, chordOf } from '../data/music.js';
 import { solName } from '../sound/judge.js';
@@ -28,13 +28,19 @@ export default function create(app) {
   const wait = button('한 음씩 따라 치기', { ic: 'mic', onclick: () => startStep() });
   const hearIt = button('들어 보기', { ic: 'sound', hidden: true, onclick: () => { const n = song.notes[step]; if (mic.on) mic.deafen(1.3); stage.note(n.si, n.fret, 0.75); } });
   const pass = button('넘어가기', { ic: 'right', hidden: true, onclick: () => advance(false) });
+  // 끝까지 친 뒤에 바로 이어서 할 것 하나
+  let moreDo = null; const more = button('', { ic: 'redo', hidden: true, onclick: () => { moreDo?.(); app.save(); away = 0; begin(); } });
+  function offer() {
+    const x = st.speed === 'slow' ? ['원래 빠르기로 다시', () => { st.speed = 'full'; speed.set('full'); }] : role === 'chord' && st.density === 'one' ? ['박마다 쳐 보기', () => { st.density = 'beat'; dens.set('beat'); }] : null;
+    show(more, !!x); if (x) { more.set(x[0]); moreDo = x[1]; }
+  }
   const roles = choice('내가 칠 것', [['chord', '코드로 반주'], ['tune', '멜로디']], role, (v) => { role = v; stop(); paint(); }, { hideLegend: true });
-  const speed = choice('빠르기', [['slow', '느리게'], ['full', '노래 빠르기']], st.speed, (v) => { st.speed = v; app.save(); clock.setBpm(bpm()); });
-  const dens = choice('치는 횟수', [['one', '첫 박과 바뀔 때'], ['beat', '박마다'], ['du', '쿵 쿵짝']], st.density, (v) => { st.density = v; app.save(); if (clock.on) { stop(); begin(); } });
-  const guide = toggle('', true, (v) => { st.guide = v; app.save(); }), tick = toggle('박자 소리', false, (v) => { st.tick = v; app.save(); }), again = toggle('이 줄만 되풀이', false, (v) => { loop = v; if (clock.on) { if (v && nowBar >= 0) from = nowBar; stop(); begin(); } else if (step < 0) { shown = ''; rest(); } });
+  const speed = choice('빠르기', [['slow', '느리게'], ['full', '원래 빠르기']], st.speed, (v) => { st.speed = v; app.save(); clock.setBpm(bpm()); show(more, false); });
+  const dens = choice('치는 횟수', [['one', '첫 박과 바뀔 때'], ['beat', '박마다'], ['du', '쿵 쿵짝']], st.density, (v) => { st.density = v; app.save(); if (clock.on) { stop(); begin(); } else if (step < 0) { show(more, false); rest(); } });
+  const guide = toggle('', true, (v) => { st.guide = v; app.save(); }), tick = toggle('박자 소리', false, (v) => { st.tick = v; app.save(); }), again = toggle('이 부분만 되풀이', false, (v) => { loop = v; if (clock.on) { if (v && nowBar >= 0) from = nowBar; stop(); begin(); } else if (step < 0) { shown = ''; rest(); } });
   const sheet = h('ol', { class: 'sheet', 'aria-label': '악보. 마디를 누르면 거기부터 시작해요' });
-  const rh = h('a', { class: 'btn plain', href: '#rhythm', onclick: () => { app.session = { title: song.title, chords: song.flat.slice(0, 8).map((c) => c.id), pat: song.beats === 3 ? 'waltz' : 'four', bars: 1, back: `#song/${song.id}` }; } }, icon('right'), h('span', {}, '이 곡 코드로 리듬 연습'));
-  const el = h('section', { 'aria-label': '곡 연습' }, h('div', { class: 'song-head' }, title, chords), meta, roles, h('div', { class: 'beat-top' }, h('div', { class: 'beat-head' }, big, after, go), say, h('div', { class: 'acts step-acts' }, wait, hearIt, pass)), now, sheet, h('div', { class: 'cols' }, h('div', {}, speed), h('div', {}, dens, h('div', { class: 'switches' }, guide, tick, again))), h('div', { class: 'acts end' }, rh));
+  const rh = h('a', { class: 'btn plain', href: '#rhythm', onclick: () => { app.session = { title: song.title, chords: song.flat.slice(0, 8).map((c) => c.id), pat: song.beats === 3 ? 'waltz' : 'four', bars: 1, back: `#song/${song.id}` }; } }, icon('right'), h('span', {}, '이 코드로 리듬 연습'));
+  const el = h('section', { 'aria-label': '곡 연습' }, h('div', { class: 'song-head' }, title, chords), meta, roles, h('div', { class: 'beat-top' }, h('div', { class: 'beat-head' }, big, after, go), say, h('div', { class: 'acts step-acts' }, more, wait, hearIt, pass)), now, sheet, h('p', { class: 'why sheet-note' }, '작은 칸은 멜로디예요. 마디를 누르면 거기부터 시작해요.'), h('div', { class: 'cols' }, h('div', {}, speed), h('div', {}, dens, h('div', { class: 'switches' }, guide, tick, again))), h('div', { class: 'acts end' }, rh));
 
   const bpm = () => Math.round(song.bpm * (st.speed === 'slow' ? 0.65 : 1));
   const chordAt = (b) => { const bar = song.bars[Math.max(0, Math.min(song.bars.length - 1, Math.floor(b / song.beats)))]; return bar.chords.reduce((x, c) => (c.t <= b + 1e-6 ? c : x), bar.chords[0]); };
@@ -69,22 +75,29 @@ export default function create(app) {
 
   function paint() {
     text(title, song.title); text(meta, song.note);
-    put(chords, song.chords.map((id) => link(chordOf(id).name, `#check/${encodeURIComponent(id)}`, { cls: 'chord-pick small', 'aria-label': `${id} 코드 소리 확인하기` })));
+    // 이 곡에 나오는 코드: 누르면 그 자리에서 손 모양과 소리를 보여 준다
+    put(chords, song.chords.map((id) => h('button', { type: 'button', class: 'chord-pick small', 'aria-label': `${id} 코드 손 모양과 소리`, onclick: () => peek(chordOf(id)) }, chordOf(id).name)));
     show(dens, role === 'chord'); show(wait, role === 'tune' && step < 0);
     guide.lastChild.textContent = role === 'chord' ? '멜로디 소리' : '코드 소리'; guide.set(st.guide); tick.set(st.tick);
     el.dataset.role = role; mark(); rest();
   }
+  // 코드 하나만 가까이 보기. 시작하거나 마디를 고르면 원래 모습으로 돌아간다
+  let peeked = false;
+  function peek(c) {
+    if (clock.on || step >= 0) return; peeked = true; shown = ''; stage.setHands({ left: true, right: false }); stage.setView('front'); stage.setChord(c); stage.setNext(null); stage.strum(c);
+    text(big, c.name); text(after, ''); text(say, '손 모양을 가까이 봐요. 시작을 누르면 악보로 돌아가요.');
+  }
   function rest() {
-    part = span();
+    peeked = false; part = span();
     const c = chordAt(from * song.beats);
-    if (role === 'chord') { show2(c); stage.setChord(chordOf(c.id)); stage.setHands({ left: true, right: true }); stage.setView('both'); text(say, '화면 줄이나 내 우쿨렐레로 함께 쳐요.'); } else { const n = song.notes.find((x) => x.t >= from * song.beats - (from ? 0 : song.pick)); showNote(n); stage.setHands({ left: true, right: false }); stage.setView('front'); text(say, '손이 짚는 자리를 보며 한 줄씩 튕겨요.'); }
+    if (role === 'chord') { show2(c); stage.setChord(chordOf(c.id)); stage.setHands({ left: true, right: true }); stage.setView('both'); text(say, { one: '시작하면 코드가 적힌 곳에서 한 번씩 내려쳐요.', beat: '시작하면 박마다 한 번씩 내려쳐요.', du: '시작하면 쿵 쿵짝 리듬으로 쳐요.' }[st.density]); } else { const n = song.notes.find((x) => x.t >= from * song.beats - (from ? 0 : song.pick)); showNote(n); stage.setHands({ left: true, right: false }); stage.setView('front'); text(say, '손이 짚는 자리를 보며 한 줄씩 튕겨요.'); }
   }
   function show2(c) { const k = `c${c.id}@${c.t}`; if (k === shown) return; shown = k; text(big, chordOf(c.id).name); const n = nextChord(c); text(after, n ? `다음 ${chordOf(n.id).name}` : ''); stage.setNext(null); }
   function showNote(n) { if (!n) return; const k = `n${n.t}`; if (k === shown) return; shown = k; text(big, solName(n.midi)); text(after, n.fret ? `${STRINGS[n.si].ko} 줄 ${n.fret}프렛` : `${STRINGS[n.si].ko} 줄 안 눌러요`); stage.setChord(notePose(n), Math.max(90, Math.min(260, n.len * 60000 / bpm() * 0.5))); }
 
   async function begin() {
-    endStep(); const me = ++turn; sound.unlock();
-    if (!sound.ready) { text(say, '소리를 불러오는 중이에요.'); if (!(await sound.load())) { text(say, '소리 파일을 못 읽었어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; } if (me !== turn) return; }
+    endStep(); show(more, false); const me = ++turn; sound.unlock();
+    if (!sound.ready) { text(say, '소리를 불러오는 중이에요.'); const ok = await sound.load(); if (me !== turn) return; if (!ok) { text(say, '소리 파일을 못 읽었어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; } }
     part = span(); nowBar = -1;
     const B = song.beats, [a, b] = part, L0 = a * B, L1 = b * B, len = L1 - L0;
     const pick = a === 0 ? song.pick : 0, start = L0 - (pick ? 2 * B : B), first = L0 - pick;
@@ -96,6 +109,7 @@ export default function create(app) {
     ev.sort((x, y) => x.b - y.b || (x.note ? 1 : -1));
     const count = []; for (let t = start; t < L0; t += 0.5) count.push({ b: t, slot: { down: t % 1 === 0, len: 0.5, beat: ((t % B) + B) % B }, count: t < first });
     if (role === 'chord') { stage.setHands({ left: true, right: true }); } else stage.setHands({ left: true, right: false });
+    if (peeked) { peeked = false; stage.setView(role === 'chord' ? 'both' : 'front'); }
     stage.setMode({ play: true, turn: false, tools: false }); shown = '';
     const wrap = (t) => (loop && t >= L0 ? L0 + (t - L0) % len : t);
     let lastCell = null, lastCount = '', lastNote = null;
@@ -116,7 +130,7 @@ export default function create(app) {
         if (t >= L0) { if (lastCell !== i) { cells[lastCell]?.classList.remove('is-now'); cells[i].classList.add('is-now'); lastCell = nowBar = i; reveal(cells[i]); } cells[i].firstChild.lastChild.style.transform = `translateX(${((p - i * B) / B * 100).toFixed(1)}%)`; }
         if (role === 'chord') { const c = chordAt(Math.max(L0, p)); show2(c); stage.setChord(chordOf(c.id), 220); } else { let n = null, q = p + 0.12; if (loop && q >= L1) q -= len; for (const x of song.notes) { if (x.t <= q) n = x; else break; } if (n && n.t >= first - 1e-6) { showNote(n); if (n !== lastNote) { lastNote?.el?.classList.remove('is-now'); n.el?.classList.add('is-now'); lastNote = n; } } }
       },
-      end() { finish(); text(say, st.speed === 'slow' ? '끝까지 왔어요. 이번에는 노래 빠르기로 해 봐요.' : role === 'chord' && st.density === 'one' ? '끝까지 왔어요. 치는 횟수를 늘려 봐요.' : '끝까지 왔어요.'); },
+      end() { finish(); offer(); text(say, st.speed === 'slow' ? '끝까지 왔어요. 이번에는 원래 빠르기로 해 봐요.' : role === 'chord' && st.density === 'one' ? '끝까지 왔어요. 치는 횟수를 늘려 봐요.' : '끝까지 왔어요.'); },
     });
     function play(e, t) {
       const q = 60 / clock.bpm;
@@ -137,7 +151,7 @@ export default function create(app) {
   // 첫 박은 조금 세게, 사이 음은 조금 여리게. 같은 음이 이어져도 기계처럼 들리지 않는다
   function accent(n) { const x = ((n.t % song.beats) + song.beats) % song.beats; return (x < 1e-6 ? 1 : Number.isInteger(x) ? 0.9 : 0.8) * (0.96 + Math.random() * 0.08); }
   function finish() { stage.clear(); go.set('시작', 'play'); el.classList.remove('is-playing'); stage.setMode({ play: true, turn: true, tools: false }); [pickCell, ...cells].forEach((c) => c?.classList.remove('is-now')); song.notes.forEach((n) => n.el?.classList.remove('is-now')); shown = ''; show(wait, role === 'tune'); }
-  function stop() { turn++; const was = step >= 0; endStep(); if (!clock.on) { if (was) rest(); return; } clock.stop(); sound.hush(0.05); finish(); rest(); }
+  function stop() { turn++; show(more, false); const was = step >= 0; endStep(); if (!clock.on) { if (was) rest(); return; } clock.stop(); sound.hush(0.05); finish(); rest(); }
 
   // ── 한 음씩: 맞는 음이 날 때까지 기다린다 ──
   const reader = createNoteReader(({ midi, clear }) => {

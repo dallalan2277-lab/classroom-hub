@@ -15,6 +15,7 @@ import rhythm from './ui/rhythm.js';
 import songs from './ui/songs.js';
 import song from './ui/song.js';
 import video from './ui/video.js';
+import { createGuide } from './ui/guide.js';
 
 const root = document.getElementById('app');
 const listeners = new Set();
@@ -23,13 +24,14 @@ const app = { data, save, sound, session: null, onSound: (f) => { listeners.add(
 app.loadVideos = async () => { if (!globalThis.UKE_VIDEOS) await loadScript('videos.js'); return globalThis.UKE_VIDEOS; };
 app.mic = createListener(sound);
 app.clock = createClock(sound);
+app.openGuide = (from) => guide.open(from);
 app.stage = createStageView(app);
 
 // ── 화면 틀 ──
 const TABS = [['tune', '조율'], ['chord', '코드'], ['rhythm', '리듬'], ['songs', '곡']];
 const OWNER = { tune: 'tune', chord: 'chord', check: 'chord', change: 'chord', rhythm: 'rhythm', songs: 'songs', song: 'songs', video: 'songs' };
 // 리듬 탭을 누르면 곡에서 넘어온 연습을 끝내고 내 설정으로 연다
-const tabs = TABS.map(([id, label]) => h('a', { class: 'tab', href: `#${id}`, onclick: () => { if (id !== 'rhythm' || !app.session) return; app.session = null; if (app.screenId === id) { app.screen.stop(); app.screen.enter([]); paintTop(id); } } }, label));
+const tabs = TABS.map(([id, label]) => h('a', { class: 'tab', href: `#${id}`, onclick: () => { app.from = null; if (id !== 'rhythm' || !app.session) return; app.session = null; if (app.screenId === id) { app.screen.stop(); app.screen.enter([]); paintTop(id); } } }, label));
 const back = h('button', { type: 'button', class: 'btn plain back', hidden: true, onclick: () => app.go(app.screen.back?.() || '#chord') }, icon('back'), h('span', {}, ''));
 const brand = h('a', { class: 'brand', href: '#chord' }, '우쿨렐레');
 const chip = h('span', { class: 'chip-slot' });
@@ -39,6 +41,7 @@ const nav = h('nav', { class: 'nav', 'aria-label': '화면 고르기' }, tabs);
 const top = h('header', { class: 'top' }, brand, back, h('span', { class: 'top-gap' }), chip, full, qr);
 const panel = h('main', { class: 'panel', id: 'panel', tabindex: '-1' });
 put(root, top, app.stage.el, panel, nav);
+const guide = createGuide(app, { host: root, panel });
 if (document.fullscreenEnabled && matchMedia('(min-width: 700px)').matches) show(full, true);
 document.addEventListener('fullscreenchange', () => text(full, document.fullscreenElement ? '작게 보기' : '전체 화면'));
 
@@ -56,7 +59,7 @@ app.go = (hash, { replace } = {}) => {
 };
 function route() {
   const { id, args } = read();
-  if (app.screen && app.screenId === id && app.screen.update) { app.screen.update(args); app.args = args.join(); paintTop(id); return; }
+  if (app.screen && app.screenId === id && app.screen.update) { app.screen.update(args); paintTop(id); return; }
   leave();
   if (!made[id]) { made[id] = make[id](app); made[id].el.classList.add('screen', `is-${id}`); panel.append(made[id].el); }
   app.screenId = id; app.screen = made[id];
@@ -65,14 +68,14 @@ function route() {
   app.stage.setMode({});
   app.stage.setNext(null);
   app.screen.enter(args);
-  panel.scrollTop = !args.length || args.join() === app.screen.keepArgs ? app.screen.keepScroll || 0 : 0;     // 다른 조건으로 다시 온 목록은 처음부터
-  app.args = args.join();
+  panel.scrollTop = args.length ? 0 : app.screen.keepScroll || 0;     // 다른 조건으로 다시 온 목록은 처음부터
   paintTop(id);
   if (root.classList.contains('is-on')) panel.focus({ preventScroll: true });       // 새 화면의 처음부터 읽고 누를 수 있게
+  guide.maybe();
 }
 function leave() {
-  if (!app.screen) return;
-  app.screen.keepScroll = app.screen.remember ? panel.scrollTop : 0; app.screen.keepArgs = app.args;
+  if (!app.screen) return; guide.close();
+  app.screen.keepScroll = app.screen.remember ? panel.scrollTop : 0;
   app.mic.close(); app.screen.leave?.();                             // 화면이 스스로 멈춘 뒤에 남은 것을 끈다(단추 글자가 '멈추기'로 남지 않게)
   app.mic.handlers.pitch = app.mic.handlers.onset = app.mic.handlers.level = app.mic.handlers.stop = null;
   app.clock.stop(); app.stage.clear(); sound.hush();
@@ -100,11 +103,12 @@ function pause() { app.mic.close(); app.screen?.stop?.(); app.clock.stop(); app.
 document.addEventListener('classroom:away', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (sound.ctx) app.stage.raw?.draw(); });
 document.addEventListener('classroom:switch', () => { wipe(); });
-globalThis.Classroom?.ready?.then(() => { const c = document.querySelector('.cr-chip'); if (c) chip.append(c); });
+globalThis.Classroom?.ready?.then(() => { const c = document.querySelector('.cr-chip'); if (c) chip.append(c); app.signed = true; guide.maybe(); });
+if (!globalThis.Classroom) app.signed = true;
 
 if (!location.hash || location.hash === '#') history.replaceState(null, '', `#chord/${encodeURIComponent(hasChord(data.chord) ? data.chord : 'C')}`);
 route();
 root.classList.add('is-on');
 // 악기를 먼저 그리고, 소리 파일은 그다음에 미리 풀어 둔다
-app.stage.boot().finally(() => sound.load());
+app.stage.boot().finally(() => { sound.load(); guide.maybe(); });
 globalThis.UkeApp = app;

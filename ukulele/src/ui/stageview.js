@@ -18,7 +18,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createStageView(app, { file = 'stage.js', wait: waiting = '우쿨렐레를 꺼내는 중', view = 'front' } = {}) {
   const { sound } = app;
-  let st = null, dead = false, chord = chordOf('C'), playable = true, turnable = true, turned = false, base = view, missed = [];
+  let st = null, dead = false, chord = chordOf('C'), playable = true, turnable = true, turned = false, quiet = false, base = view, missed = [], moved = [0, 0], guided = false, tooled = true;
   const want = { next: null, hands: { left: true, right: false }, labels: { fingers: true, names: true, frets: true }, guide: null, peg: 'side', active: true, see: false };
 
   const tags = () => ({ ...want.labels, fingers: want.labels.fingers && !want.hide });
@@ -31,31 +31,35 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
   const viewButtons = VIEW_NAMES.map(([v, label]) => h('button', { type: 'button', class: 'menu-item', onclick: () => { data.view = v; save(); api.setView(v); openMenu(false, true); } }, h('span', { class: 'menu-mark' }, icon('check')), label));
   const see = toggle('손 비춰 보기', false, (on) => { want.see = on; st?.setSeeThrough(on); });
   const nums = toggle('손가락 번호', true, (on) => { want.labels.fingers = on; st?.setLabels(tags()); });
-  const menu = h('div', { class: 'menu', id: 'viewMenu', hidden: true }, viewButtons, h('div', { class: 'menu-more' }, see, nums, h('p', { class: 'menu-note' }, '줄 바깥을 끌면 돌아가고, 두 손가락으로 벌리면 커져요.')));
+  // 안내는 내용 자리를 덮으므로 소리를 듣거나 세는 중일 수 있는 다른 화면에서는 권하지 않는다
+  const again = app.openGuide && h('button', { type: 'button', class: 'menu-again', onclick: () => { openMenu(false, true); app.openGuide(eye); } }, '처음 안내 다시 보기');
+  const menu = h('div', { class: 'menu', id: 'viewMenu', hidden: true }, viewButtons, h('div', { class: 'menu-more' }, see, nums, h('p', { class: 'menu-note' }, '줄 바깥을 끌면 돌아가고, 두 손가락으로 벌리면 커져요.'), again));
   const flat = h('div', { class: 'flat', hidden: true });
   const el = h('section', { class: 'stage', 'aria-label': '우쿨렐레' }, box, flat, wait, h('div', { class: 'stage-tools' }, eye, home, hint, menu));
 
-  const hinting = (on) => { show(hint, on); el.classList.toggle('is-hinting', on); };
+  const hinting = (on) => { on &&= !guided || quiet; show(hint, on); el.classList.toggle('is-hinting', on); };
   function openMenu(on, back) {
-    show(menu, on); eye.setAttribute('aria-expanded', String(on));
+    if (again) show(again, app.screenId === 'chord'); show(menu, on); eye.setAttribute('aria-expanded', String(on));
     VIEW_NAMES.forEach(([v], i) => viewButtons[i].setAttribute('aria-pressed', String(v === base)));
     if (!on && back) eye.focus();
   }
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !eye.contains(e.target)) openMenu(false); });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') openMenu(false, true); });
 
+  // 소리가 아직 준비되지 않았을 때 누른 것은 잠깐만 기억했다가 이어서 울린다. 화면을 옮기면(clear) 잊는다: 나중에 엉뚱한 화면에서 울리지 않게
+  let missedT = 0;
+  const later = (list, ms) => { missed = list; clearTimeout(missedT); missedT = setTimeout(() => { missed = []; }, ms); };
   // 화면 줄을 건드렸을 때: 소리와 줄 떨림을 같은 순간에
   function onPluck(si, gain, dir) {
     const fret = chord ? chord.frets[si] ?? 0 : 0;
     sound.unlock();
     if (sound.running && sound.ready) sound.pluck(si, fret, gain, 0, SOLO);
-    else { missed.push([si, fret, gain]); if (missed.length > 8) missed.shift(); setTimeout(() => { missed = []; }, 1500); }   // 첫 손길: 소리가 허락되는 순간 이어서 울린다
+    else later([...missed, [si, fret, gain]].slice(-8), 1500);   // 첫 손길: 소리가 허락되는 순간 이어서 울린다
     st?.pluck(si, fret, gain);
     if (!data.plucked) { data.plucked = true; save(); if (!quiet) hinting(false); }
-    app.screen?.onPluck?.(si, gain, dir);
+    app.screen?.onPluck?.(si, gain, dir); api.onPlucked?.();
   }
   // 소리 파일을 못 받으면 악기 옆에 말로 알린다. 다시 누르면 unlock이 새로 받아 온다
-  let quiet = false;
   app.onSound(() => {
     if (sound.failed !== quiet) {
       quiet = sound.failed;
@@ -74,6 +78,7 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
         stringColors: STRINGS.map((s) => s.color), stringNames: STRINGS, ground: getComputedStyle(document.documentElement).getPropertyValue('--ground').trim() || '#bcdcf2', shadowColor: '#1b3a52',
         clock: lag, onPluck, still: () => reduce.matches, playable: () => playable, canTurn: () => turnable, chord, chords: CHORDS, view: base,
         onTurned: (on) => { turned = on; show(home, on && turnable); },
+        onMoved: (t, z) => { moved = [t, z]; api.onMoved?.(t, z); },
         onLost: (on) => { show(wait, on); if (on) text(wait, '화면을 다시 그리는 중'); },
       });
       if (!st) throw new Error('이 기기는 3D를 못 그려요');
@@ -101,6 +106,9 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
     setChord(c, dur) { if (!c || c === chord) return; chord = c; st?.setChord(c, dur); drawFlat(); },
     setView(v, o) { base = v; st?.setView(v, o); show(home, false); if (!quiet && !hint.hidden && v !== 'front') hinting(false); },
     get view() { return base; },
+    // 처음 안내(guide.js)가 쓰는 것: 시범, 학생이 움직인 양, 안내하는 동안 다른 안내와 '보기' 접기
+    demo(kind, tick) { st?.demo(kind, tick); }, get moved() { return moved; },
+    guiding(on) { guided = on; show(eye, !on && tooled && !dead); if (on) { openMenu(false); if (!quiet) hinting(false); } else if (!data.plucked && base === 'front') hinting(true); },
     setNext(c) { if (want.next === c) return; want.next = c; st?.setNext(c); },
     setHands(o) { Object.assign(want.hands, o); st?.setHands(want.hands); },
     // 화면 사정으로 잠깐 숨길 때(학생이 고른 '손가락 번호'는 그대로 둔다)
@@ -111,16 +119,16 @@ export function createStageView(app, { file = 'stage.js', wait: waiting = '우�
     pluck(si, fret, gain, when) { st?.pluck(si, fret, gain, when); },
     mute(si, when) { st?.mute(si, when); },
     swing(...a) { st?.strumSlot(...a); },
-    clear() { st?.clearQueue(); },
+    clear() { missed = []; st?.clearQueue(); },
     setActive(on) { want.active = on; show(el, on); st?.setActive(on); },
     // 줄을 만질 수 있는지, 돌려 볼 수 있는지, 보기 메뉴를 보일지
-    setMode({ play = true, turn = true, tools = true }) { playable = play; turnable = turn; show(eye, tools && !dead); if (!tools) openMenu(false); if (!turn && turned) api.setView(base); },     // 치는 동안에는 돌려 둔 악기를 제자리로
+    setMode({ play = true, turn = true, tools = true }) { playable = play; turnable = turn; tooled = tools; show(eye, tools && !dead && !guided); if (!tools) openMenu(false); if (!turn && turned) api.setView(base); },     // 치는 동안에는 돌려 둔 악기를 제자리로
     // 코드 한 번 치기: 소리 + 줄 떨림
     strum(c = chord, o = {}) {
-      if (!sound.running || !sound.ready) { sound.unlock(); missed = c.frets.map((f, i) => [i, f, 0.7]); return; }
+      if (!sound.running || !sound.ready) { sound.unlock(); later(c.frets.map((f, i) => [i, f, 0.7]), 4000); return; }
       sound.strum(c.frets, { gain: 0.72, spread: 0.02, ...o, onString: (si, t, g) => st?.pluck(si, c.frets[si], g, t) });
     },
-    note(si, fret, gain = 0.75, when = 0) { if (!sound.running || !sound.ready) { sound.unlock(); missed = [[si, fret, gain]]; return; } sound.pluck(si, fret, gain, when, SOLO); st?.pluck(si, fret, gain, when || null); },
+    note(si, fret, gain = 0.75, when = 0) { if (!sound.running || !sound.ready) { sound.unlock(); later([[si, fret, gain]], 4000); return; } sound.pluck(si, fret, gain, when, SOLO); st?.pluck(si, fret, gain, when || null); },
   };
   return api;
 }
