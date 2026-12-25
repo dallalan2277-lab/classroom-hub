@@ -2,6 +2,7 @@
 export const LAYERS = ['drum', 'bass', 'chord', 'mel'];
 const PRE = .15, FADE = .03;
 let ctx = null, out = null, limiter = null, pans = null, base = 'snd/';
+/* 소리를 새로 포장해 공개할 때마다 올린다. 브라우저에 남은 옛 소리와 새 소리 목록이 섞이면 길이가 어긋난다 */ export const SND_V = 2;
 const cache = new Map(), waiting = new Map(), CAP = 110e6;
 export const setPans = (j, b) => { pans = j; if (b) base = b; };
 export const info = (id, tag = 'ari') => pans?.[id]?.[tag];
@@ -22,7 +23,7 @@ function keep(k, b) { cache.delete(k); cache.set(k, b); let sum = 0; for (const 
 const inUse = new Map(), hold = (k, n) => { const v = (inUse.get(k) || 0) + n; if (v > 0) inUse.set(k, v); else inUse.delete(k); };
 export function sample(name) {
   if (cache.has(name)) return Promise.resolve(keep(name, cache.get(name))); if (waiting.has(name)) return waiting.get(name);
-  const p = fetch(base + name + '.m4a').then((r) => { if (!r.ok) throw new Error('소리 파일 ' + r.status); return r.arrayBuffer(); }).then((a) => new Promise((ok, no) => ac().decodeAudioData(a, ok, no))).then((b) => keep(name, b)).finally(() => waiting.delete(name));
+  const p = fetch(base + name + '.m4a?v=' + SND_V).then((r) => { if (!r.ok) throw new Error('소리 파일 ' + r.status); return r.arrayBuffer(); }).then((a) => new Promise((ok, no) => ac().decodeAudioData(a, ok, no))).then((b) => keep(name, b)).finally(() => waiting.delete(name));
   waiting.set(name, p); return p;
 }
 const nm = (id, tag, key) => `${id}-${tag}-${key}`;

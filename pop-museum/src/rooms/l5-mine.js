@@ -1,4 +1,4 @@
-/* 나의 판. 아홉 시대의 연주자를 네 자리에 모은다. mix 벌은 모두 108 BPM 여덟 마디라 서로 바꿔 끼워도 박이 맞는다.
+/* 나의 판. 열한 시대의 연주자를 네 자리에 모은다. mix 벌은 모두 108 BPM 여덟 마디라 서로 바꿔 끼워도 박이 맞는다.
    학생의 판은 LOOK.mine이라는 이름의 포스터가 된다: 연주자마다 제 시대의 잉크로, 고른 시대의 종이에 겹쳐 찍힌다 */
 import { h, wait, josa, shuffled } from '../util.js';
 import { LAYERS, info, sample, now, wake } from '../sound.js';
@@ -46,7 +46,7 @@ export function want(cx) {
   return h('div.wt', {}, one(0, '누가 들을까요?', '예: 시험을 마친 내 친구', '이/가'), one(1, '어디서 들을까요?', '예: 집에 가는 버스', '에서'), one(2, '어떤 노래였으면 하나요?', '예: 어깨가 가벼워지는', '노래'));
 }
 
-/* ── 2. 짜기 ── 자리 넷 × 시대 아홉을 한 장에. 누르면 다음 박에서 그 사람이 들어오고, 들어오는 순간 포스터에 찍힌다 */
+/* ── 2. 짜기 ── 자리 넷 × 시대 열하나를 한 장에. 누르면 다음 박에서 그 사람이 들어오고, 들어오는 순간 포스터에 찍힌다 */
 function stamp(b, src, ink) { const cv = b.firstChild; plate(src).then((i) => { const draw = () => { const w = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); if (!w || !H) return; cv.width = w * d; cv.height = H * d; const g = cv.getContext('2d'), s = Math.min(cv.width / i.width, cv.height / i.height); g.imageSmoothingQuality = 'high'; g.drawImage(i, (cv.width - i.width * s) / 2, cv.height - i.height * s, i.width * s, i.height * s); g.globalCompositeOperation = 'source-in'; g.fillStyle = ink; g.fillRect(0, 0, cv.width, cv.height); }; new ResizeObserver(draw).observe(cv); draw(); }, () => b.classList.add('none')); }
 export function board(cx) {
   const D = cx.deck, S = cx.stage, go = { ...mine() }, at = { ...go }; let paper = go.paper, busy = false, want = D.turn; const say = h('p.bd-say', { role: 'status' }), rows = {};
@@ -71,7 +71,7 @@ export function board(cx) {
   const move = (e, k, i) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); rows[k].b[(i + d + ERA.length) % ERA.length].focus(); } };
   for (const k of LAYERS) { const n = h('span.bd-n', {}, h('b', {}, NAME[k]), h('small')), b = ERA.map((e, i) => { const L = LOOK[e.id], ok = ready(e.id, k), x = h('button.bd-s', { type: 'button', disabled: !ok, 'aria-label': `${e.y}년 ${NAME[k]}${ok ? '' : ', 아직 없음'}`, style: { '--p': L.stock, '--d': L.dark }, on: { click: () => choose(k, e.id), keydown: (ev) => move(ev, k, i) } }, h('canvas', { 'aria-hidden': 'true' }), h('b', { 'aria-hidden': 'true' }, String(e.y))); stamp(x, L.art[k], onStock(L.ink[k], L.stock)); return x; }); rows[k] = { n, b, el: h('div.bd-r', { role: 'group', 'aria-label': NAME[k] }, n, b) }; }
   const M = mate(), miss = M ? LAYERS.filter((k) => M.s[k] && M.g[k] !== M.s[k] && M.s[k] === go[k]) : []; cx.sat = LAYERS.filter((k) => go[k]).length > 1 && eras().length > 1; queueMicrotask(face);
-  return [h('p.bd-w', {}, miss.length ? `짝이 다른 시대로 들은 사람: ${miss.map((k) => `${NAME[k]}(${yr(M.g[k])}으로 들음)`).join(', ')}. 그대로 둘지 바꿀지 정하세요.` : wantSay() ? `‘${wantSay()}’에 어울리게 골라 보세요.` : '누구를 먼저 부르고 싶나요?'), h('div.bd-x', { tabindex: '-1' }, h('div.bd', {}, h('div.bd-r.bd-y', { 'aria-hidden': 'true' }, h('span'), ERA.map((e) => h('span', {}, String(e.y)))), LAYERS.map((k) => rows[k].el))), h('p.bd-more', {}, '표를 옆으로 밀면 2023년까지 있습니다.'), say];
+  return [h('p.bd-w', {}, miss.length ? `짝이 다른 시대로 들은 사람: ${miss.map((k) => `${NAME[k]}(${yr(M.g[k])}으로 들음)`).join(', ')}. 그대로 둘지 바꿀지 정하세요.` : wantSay() ? `‘${wantSay()}’에 어울리게 골라 보세요.` : '누구를 먼저 부르고 싶나요?'), h('div.bd-x', { tabindex: '-1' }, h('div.bd', { style: { '--n': String(ERA.length) } }, h('div.bd-r.bd-y', { 'aria-hidden': 'true' }, h('span'), ERA.map((e) => h('span', {}, String(e.y)))), LAYERS.map((k) => rows[k].el))), h('p.bd-more', {}, '표를 옆으로 밀면 2023년까지 있습니다.'), say];
 }
 /* 포스터 아래: 듣기와 종이 고르기. 종이는 지금 앉아 있는 사람들의 시대에서만 고른다 */
 export function tray(cx) {
@@ -82,7 +82,8 @@ export function tray(cx) {
 
 /* ── 3. 짝이 맞히기 ── 화면 전체의 색이 뒤집히는 두 번이 화면을 건네고 돌려받는 순간이다 */
 LOOK.dusk = { ...BLANK, stock: '#141B3C', dark: '#EAF0F4', ink: { drum: '#EAF0F4', bass: '#EAF0F4', chord: '#EAF0F4', mel: '#EAF0F4' } };
-const G = [['p30', 'p36', 'p55'], ['p80', 'p87', 'p92'], ['p08', 'p13', 'p22']];
+/* 보기 셋은 이른 때, 가운데, 가까운 때에서 하나씩 나온다 */
+const G = [['p30', 'p36', 'p55'], ['p71', 'p74', 'p80', 'p87'], ['p92', 'p08', 'p13', 'p22']];
 function mate() { const v = obj(store.pick('my-mate')); return v.s && v.g ? v : null; }
 export const mateSay = () => { const M = mate(); if (!M) return ''; const ks = LAYERS.filter((k) => M.s[k]); return `${ks.length}명 가운데 ${ks.filter((k) => M.g[k] === M.s[k]).length}명 맞힘. ` + ks.map((k) => `${NAME[k]} ${yr(M.s[k])}${M.g[k] === M.s[k] ? '' : `(짝은 ${yr(M.g[k])}으로 들음)`}`).join(', '); };
 export const fixSay = () => { const M = mate(), m = mine(); if (!M) return ''; const d = LAYERS.filter((k) => (M.s[k] || null) !== m[k]); return d.length ? d.map((k) => `${NAME[k]} ${yr(M.s[k])} → ${yr(m[k])}`).join(', ') : '그대로 둠'; };

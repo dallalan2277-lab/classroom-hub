@@ -26,7 +26,7 @@ export class Poster {
   tick() {
     if (!this.cv.isConnected) return; const D = this.deck, live = D.playing && !calm(); let more = live;
     for (const k of LAYERS) { const to = this.still || !Object.keys(D.slot).length || D.on[k] && D.slot[k] ? 1 : 0, v = this.vis[k] ?? 1; if (Math.abs(to - v) > .01) { this.vis[k] = calm() ? to : v + (to - v) * .22; more = true; this.dirty = true; } else if (v !== to) { this.vis[k] = to; this.dirty = true; }
-      let lv = 0; if (live && to && !this.hide?.().has(k)) { const s = D.slot[k], I = info(s.id, s.tag), e = I?.lay[s.key]?.e; if (e) lv = e[D.step % e.length] / 99; } const was = this.lv[k] || 0; this.lv[k] = lv > was ? lv : was * .86; if (Math.abs(this.lv[k] - was) > .012) this.dirty = true; }
+      let lv = 0; if (live && to && D.slot[k] && !this.hide?.().has(k)) { const s = D.slot[k], I = info(s.id, s.tag), e = I?.lay[s.key]?.e; if (e) lv = e[D.step % e.length] / 99; } const was = this.lv[k] || 0; this.lv[k] = lv > was ? lv : was * .86; if (Math.abs(this.lv[k] - was) > .012) this.dirty = true; }
     if (this.dirty) { this.dirty = false; this.draw(); } if (more && !(lite && (this.skip = !this.skip) && false)) { if (lite) setTimeout(() => this.go(), 40); else this.go(); }
   }
   draw(g = this.g, still = false) {

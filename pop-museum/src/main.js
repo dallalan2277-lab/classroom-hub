@@ -1,5 +1,5 @@
 import { h, lite, josa } from './util.js';
-import { setPans } from './sound.js';
+import { setPans, SND_V } from './sound.js';
 import { Stage } from './room.js';
 import { hasDeep, openDeep, closeDeep } from './deep.js';
 import { openCredits } from './credits.js';
@@ -46,7 +46,7 @@ function home() {
 }
 async function boot() {
   app.stage = new Stage(app); $('#stage').replaceWith(app.stage.el); app.stage.el.hidden = true;
-  const pans = (n) => fetch('snd/pans.json?v=' + (window.PAN_V || 1)).then((r) => { if (!r.ok) throw new Error('소리 목록 ' + r.status); return r.json(); }).then((j) => { setPans(j); app.pans = true; if (/^#[\w-]+\/\d/.test(location.hash)) app.route(); }, (e) => { if (n) return new Promise((f) => setTimeout(f, 1500)).then(() => pans(n - 1)); throw e; });
+  const pans = (n) => fetch('snd/pans.json?v=' + (window.PAN_V || SND_V)).then((r) => { if (!r.ok) throw new Error('소리 목록 ' + r.status); return r.json(); }).then((j) => { setPans(j); app.pans = true; if (/^#[\w-]+\/\d/.test(location.hash)) app.route(); }, (e) => { if (n) return new Promise((f) => setTimeout(f, 1500)).then(() => pans(n - 1)); throw e; });
   $('#next').addEventListener('click', app.next); $('#prev').addEventListener('click', app.prev); $('#map').addEventListener('click', app.home); $('#ruler').addEventListener('click', app.home); addEventListener('hashchange', app.route);
   const qr = location.hash.length > 1 && performance.getEntriesByType?.('navigation')[0]?.type === 'navigate'; let inside = false; /* 본인 확인을 마쳤나 */
   const more = $('#more'), list = $('#menu'); list.addEventListener('click', () => { list.hidden = true; more.setAttribute('aria-expanded', 'false'); }); more.addEventListener('click', () => { list.hidden = !list.hidden; more.setAttribute('aria-expanded', String(!list.hidden)); }); document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) { list.hidden = true; more.setAttribute('aria-expanded', 'false'); } });
