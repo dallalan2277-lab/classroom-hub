@@ -824,7 +824,7 @@
     else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = tabs.length - 1;
     if (n !== null) { e.preventDefault(); e.stopPropagation(); selectTab(tabs[n], true); }
   });
-  document.addEventListener('classroom:away', stopVideos);
+  document.addEventListener('classroom:away', function () { stopVideos(); });
   view.addEventListener('toggle', function (e) {
     var d = e.target;
     if (d && d.tagName === 'DETAILS' && !d.open) stopVideos(d);

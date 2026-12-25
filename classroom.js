@@ -11,7 +11,7 @@
  *
  * 하는 일
  *  1) 처음 들어오면 학년·반·번호(골라서 → 학번 10712 모양)와 이름을 받아요.
- *     같은 기기에서 다시 열면 그대로 이어 가되, 날짜가 바뀌었거나 40분 넘게 쓰지 않았으면 "○○○ 학생 맞나요?"를 물어요
+ *     같은 기기에서 다시 열면 그대로 이어 가되, 날짜가 바뀌었거나 5분 넘게 화면이 꺼지거나 가려져 있었으면 "○○○ 학생 맞나요?"를 물어요
  *     (공용 태블릿을 다른 학생이 이어 쓰는 경우 대비). 날짜가 바뀐 경우에는 오늘 시작으로 다시 알려요.
  *  2) 다른 탭·앱으로 가거나 창 밖을 3초 넘게 누르면 '자리 비움'을 허브로 보내고, 돌아오면 경고를 보여 줘요.
  *     학습지 화면으로 돌아와 창을 누르거나 만지면 '복귀'는 저절로 보내요(경고 창 버튼을 안 눌러도 돼요).
@@ -102,7 +102,69 @@
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && typeof saved === 'object') for (var k in S) if (k in saved) S[k] = saved[k]; } catch (e) {}
   if (!Array.isArray(S.queue)) S.queue = [];
   if (!S.big || typeof S.big !== 'object') S.big = {};
-  function save() { S.seenAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // 같은 학습지를 탭 두 개로 열어 둘 수 있어요. 저장하기 전에, 다른 탭에서 학생이 바뀌지 않았는지 봐요.
+  // tracking: 본인 확인을 마치고 기록하는 중, gone: 다른 탭에서 학생이 바뀌어 이 탭은 덮어 둠, okAt: 본인 확인을 마친 때
+  // stuckSid: 저장이 막힌 기기에 그대로 남아 있는 옛 기록의 이름표(이것은 학생이 바뀐 것이 아니에요)
+  // hidAt: 화면이 꺼지거나 가려진 때(다시 보여 본인 확인을 따지고 나면 0), tickAt: 1초마다 도는 것이 마지막으로 돈 때
+  // asking: 떠 있는 본인 확인 창 {veil, at: 띄운 때, live: 앞 학생이 쓰던 화면 위에 띄웠는지}
+  var tracking = false, gone = false, asking = null, okAt = 0, stuckSid = null, hidAt = document.hidden ? Date.now() : 0, tickAt = Date.now();
+  function stored() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+  function differs(o) { return !!o && (o.sid || '') !== S.sid && (o.sid || '') !== stuckSid; }
+  // own: 학번을 새로 정할 때만 참. 그 밖에는 다른 탭에서 바뀐 학생을 덮어쓰지 않아요.
+  function save(own) {
+    var o = stored();
+    if (gone || !own && differs(o)) return;
+    // 화면이 꺼져 있는 동안의 저장은 꺼진 때로 적어요. 본인 확인을 기다리는 동안에는 그대로 둬요(다시 열어도 또 물어보게).
+    if (tracking) S.seenAt = lastAt(o);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); stuckSid = null; return; } catch (e) { stuckSid = (o && o.sid) || ''; }
+    // 자리가 꽉 찬 기기: 학생을 바꿨는데 앞 학생이 그대로 남으면 안 되니, 비우고 다시 적어 봐요.
+    if (own) try { localStorage.removeItem(KEY); stuckSid = ''; localStorage.setItem(KEY, JSON.stringify(S)); stuckSid = null; } catch (e) {}
+  }
+  // 같은 학생이 다른 탭에서 마지막으로 쓴 때
+  function sameSeen(o) { var t = o && o.sid === S.sid && Number(o.seenAt) || 0; return t <= Date.now() + 60000 ? t : 0; }
+  // 이 화면이 마지막으로 켜져 있던 때. 1초마다 돌던 것이 오래 멈췄으면 화면을 켠 채 기기가 잠들었던 거예요.
+  function aliveAt() { return hidAt || (Date.now() - tickAt >= IDLE_ASK ? tickAt : Date.now()); }
+  function lastAt(o) { return Math.max(aliveAt(), okAt <= Date.now() ? okAt : 0, sameSeen(o)); }
+  // 화면이 꺼지거나 가려진 채 오래 지났나요? 작은 창이나 초점만 잃은 것은 화면을 쓰는 중일 수 있어 세지 않아요.
+  // 꺼진 때가 미래이면(기기 시계가 뒤로 맞춰짐) 얼마나 지났는지 알 수 없어 물어봐요.
+  function longGone() {
+    var at = aliveAt(), now = Date.now();
+    return at > now + 60000 || now - at >= IDLE_ASK && now - lastAt(stored()) >= IDLE_ASK;
+  }
+  // 화면이 보일 때마다: 오래 꺼져 있었으면 앞 학생 화면을 쓰기 전에 먼저 물어요. 물었으면 참.
+  function wake() {
+    if (document.hidden) return false;
+    var late = tracking && longGone() && !moved() && longGone();
+    hidAt = 0; tickAt = Date.now();
+    if (late) askAgain();
+    return late;
+  }
+  // 다른 탭에서 새 수업을 시작했으면(같은 학생) 그 기록을 이어받고, 학생이 바뀌었으면 이 탭을 덮어요. 덮었으면 참.
+  // force: 본인 확인 창이 떠 있는 동안에도 봐요.
+  function moved(force) {
+    if (gone || !tracking && !force) return gone;
+    var o = stored();
+    if (!differs(o)) {
+      // 같은 학생이 다른 탭에서 나가거나 돌아왔거나 제출했으면 이어받아요(자리 비움·제출을 빠뜨리거나 두 번 세지 않게).
+      if (o && o.sid === S.sid) {
+        if (Number(o.away) > S.away || Number(o.away) === S.away && S.awayAt && !o.awayAt) { S.away = Number(o.away); S.awayAt = Number(o.awayAt) || 0; S.awayWhy = o.awayWhy || ''; renderChip(); }
+        if (Number(o.attempt) > S.attempt) { S.attempt = Number(o.attempt); S.submitted = !!o.submitted; }
+      }
+      return false;
+    }
+    if (o.num && o.num === S.num && o.name === S.name) { for (var k in S) if (k in o) S[k] = o[k]; renderChip(); return false; }
+    gone = true; tracking = false;
+    // 덮인 화면의 학습지가 앞 학생의 글을 새 학생 기록에 되쓰지 못하게, 다시 열 때까지 저장을 끊어요.
+    try { Storage.prototype.setItem = Storage.prototype.removeItem = Storage.prototype.clear = function () {}; } catch (e) {}
+    if (asking) { asking.veil.remove(); asking = null; }
+    closeWarn(); closeOpen(); goneDialog();
+    return true;
+  }
+  window.addEventListener('storage', function () {
+    // 나란히 연 다른 창에서 이 창으로 옮겨 왔으면, 누르지 않아도 돌아온 거예요.
+    var was = S.awayAt;
+    if (asking) recheck(); else if (!moved() && !was && S.awayAt) setTimeout(backIfFocused, 700);
+  });
   // 본인 확인 창에 답하기 전에는 저장하지 않아요(답 없이 새로고침해도 다시 물어보게).
   window.addEventListener('pagehide', function () { if (tracking) save(); });
 
@@ -190,8 +252,9 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   // 다른 학생으로 바꿔요. 학습지는 'classroom:switch' 신호를 받아 자기 기록을 지워요.
   function switchStudent() {
+    if (moved(true)) return;
     try { document.dispatchEvent(new CustomEvent('classroom:switch')); } catch (e) {}
-    S.num = ''; S.name = ''; S.sid = ''; S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.attempt = 0; S.submitted = false; save(); location.reload();
+    S.num = ''; S.name = ''; S.sid = ''; S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.attempt = 0; S.submitted = false; save(true); location.reload();
   }
   var chip;
   function renderChip() {
@@ -261,7 +324,7 @@
       if (miss) { err.textContent = (miss === sg ? '학년을' : miss === sc ? '반을' : '번호를') + ' 골라 주세요.'; miss.focus(); return; }
       if (!name) { err.textContent = '이름을 써 주세요.'; i2.focus(); return; }
       S.num = num; S.name = name; S.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-      S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.attempt = 0; S.submitted = false; S.startAt = Date.now(); save();
+      S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.attempt = 0; S.submitted = false; S.startAt = Date.now(); save(true);
       veil.remove(); done();
     });
     veil.appendChild(card); document.body.appendChild(veil);
@@ -269,7 +332,8 @@
   }
 
   // 저장된 학생으로 다시 열 때 본인인지 확인해요. yes(isNewDay) / no → 다른 학생으로 바꾸기
-  var IDLE_ASK = 40 * 60000;
+  // 쉬는 시간이 10분이라, 그 뒤에 켠 다음 반 학생에게도 묻도록 5분으로 둬요.
+  var IDLE_ASK = 5 * 60000;
   function dayOf(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function needConfirm() {
     var last = S.seenAt || S.startAt || 0;
@@ -278,7 +342,8 @@
     // 기기 시계가 뒤로 바뀌어 저장 시각이 미래인 경우도 물어봐요.
     return {ask: newDay || now - last >= IDLE_ASK || last > now + 60000, newDay: newDay || last > now + 60000};
   }
-  function confirmDialog(done) {
+  // live: 앞 학생이 쓰던 화면 위에 그대로 띄우는 것(처음 열 때는 아니에요)
+  function confirmDialog(done, live) {
     var veil = el('div', 'cr-veil'), card = el('div', 'cr-card');
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'crTitle');
     var h = el('h2', null, TITLE || '학습지'); h.id = 'crTitle'; card.appendChild(h);
@@ -288,16 +353,52 @@
     card.appendChild(who);
     var yes = el('button', null, '네, 저예요'); yes.type = 'button';
     var no = el('button', 'cr-sub', '아니에요 (다른 학생으로 시작)'); no.type = 'button';
-    yes.addEventListener('click', function () { veil.remove(); done(); });
-    no.addEventListener('click', function () { switchStudent(); });
+    // 창이 뜨는 순간 화면을 누르고 있던 손가락이 단추까지 누르지 않게, 뜬 지 0.5초가 지나 새로 누른 것만 받아요(자판은 detail이 0).
+    var born = performance.now(), fresh = false;
+    function ripe() { return performance.now() - born >= 500; }
+    (window.PointerEvent ? ['pointerdown'] : ['touchstart', 'mousedown']).forEach(function (t) { veil.addEventListener(t, function () { fresh = ripe(); }, true); });
+    function real(e) { return ripe() && (fresh || !e.detail); }
+    yes.addEventListener('click', function (e) { if (real(e)) { veil.remove(); done(); } });
+    no.addEventListener('click', function (e) { if (real(e)) switchStudent(); });
     card.appendChild(yes); card.appendChild(no);
     veil.appendChild(card); document.body.appendChild(veil);
+    asking = {veil: veil, at: Math.max(Date.now(), Number((stored() || {}).seenAt) || 0), live: !!live};
     setTimeout(function () { yes.focus(); }, 50);
+  }
+
+  // 덮어 두었다가 오래 지나 돌아왔으면 그 자리에서 본인 확인부터 해요. 다시 열지 않으니 인터넷이 아직 안 붙었어도 되고, 쓰던 글도 남아요.
+  function askAgain() {
+    if (!tracking) return;
+    tracking = false; closeWarn(); closeOpen(); leaveFull(); confirmDialog(confirmed, true);
+  }
+  // 본인 확인 창이 떠 있는 사이 다른 탭에서 바뀐 것을 따라가요: 학생이 바뀌었으면 이 탭을 덮고,
+  // 같은 학생이 다른 탭에서 방금 맞다고 했으면 또 묻지 않고 창을 거둬요(이 화면이 보일 때만).
+  function recheck() {
+    if (!asking || moved(true) || document.hidden) return;
+    var t = sameSeen(stored());
+    if (t > asking.at && Date.now() - t < IDLE_ASK) { asking.veil.remove(); confirmed(); }
+  }
+  // 영상이 전체 화면인 채로 덮었다 켜면 본인 확인 창이 그 뒤에 가려져서, 전체 화면부터 끝내요.
+  function leaveFull() {
+    var x = document.exitFullscreen || document.webkitExitFullscreen;
+    try { var p = isFull() && x && x.call(document); if (p && p.then) p.then(null, function () {}); } catch (e) {}
+  }
+  // 학습지가 띄운 창(<dialog>)은 언제나 맨 위에 보여서, 닫아야 본인 확인 창이 가려지지 않아요.
+  function closeOpen() { var d = document.querySelectorAll('dialog[open]'); for (var i = 0; i < d.length; i++) try { d[i].close(); } catch (e) {} }
+  function goneDialog() {
+    var veil = el('div', 'cr-veil'), card = el('div', 'cr-card');
+    card.setAttribute('role', 'alertdialog'); card.setAttribute('aria-modal', 'true');
+    card.appendChild(el('h2', null, '다른 창에서 학생이 바뀌었어요'));
+    card.appendChild(el('p', null, '이 창은 앞 학생의 화면이에요. 닫거나 새로 열어 주세요.'));
+    var btn = el('button', null, '새로 열기'); btn.type = 'button';
+    btn.addEventListener('click', function () { location.reload(); });
+    card.appendChild(btn); veil.appendChild(card); document.body.appendChild(veil);
   }
 
   // ---- 자리 비움 감지 -------------------------------------------------------
   // S.awayAt: 자리를 비운 시각(아직 복귀를 보내지 않았으면 0이 아님). 복귀를 보내야 다음 자리 비움을 새로 세요.
-  var warn = null, warnClosedAt = 0, blurTimer = null, tracking = false;
+  var warn = null, warnClosedAt = 0, blurTimer = null;
+  function closeWarn() { if (warn) { warn.veil.remove(); warn = null; } }
   function warnText() {
     return '지금까지 자리 비움 ' + S.away + '회가 기록되었어요' + (ONLINE ? ' (선생님께 전송됨)' : '') +
       '. 학습을 마칠 때까지 이 화면에 머물러 주세요.';
@@ -315,7 +416,7 @@
     setTimeout(function () { btn.focus(); }, 50);
   }
   function markAway(reason) {
-    if (!tracking || S.awayAt) return;
+    if (moved() || !tracking || S.awayAt) return;
     S.away++; S.awayAt = Date.now(); S.awayWhy = reason; save(); renderChip();
     try { document.dispatchEvent(new CustomEvent('classroom:away', {detail: {away: S.away}})); } catch (e) {}
     send('away', {reason: reason}, true);
@@ -324,13 +425,14 @@
   // 학습지로 돌아왔어요: 복귀를 보내요(경고 창은 학생이 닫을 때까지 남겨 둬요).
   // 창이 작아서 생긴 자리 비움은 창이 다시 커져야 복귀예요(작은 창을 만지는 것만으로는 아니에요).
   function markBack() {
-    if (!tracking || !S.awayAt) return;
+    if (wake() || moved() || !tracking || !S.awayAt) return;
     if (isSmall()) {
       // 최근 앱 화면을 거쳐 분할로 들어오면 먼저 '숨김' 이탈이 생겨요. 창이 작은 채로 돌아왔으면 복귀가 아니라
       // 같은 자리 비움을 '작은 창'으로 바꿔 알려요(횟수는 늘리지 않아요).
       if (S.awayWhy !== 'small') { S.awayWhy = 'small'; save(); send('away', {reason: 'small'}); }
       return;
     }
+    smallDone = false; // 이 창이 작지 않으니, 다시 작아지면 새로 세요.
     var sec = Math.max(0, Math.round((Date.now() - S.awayAt) / 1000));
     S.awayAt = 0; S.awayWhy = ''; save();
     send('back', {seconds: sec});
@@ -342,6 +444,8 @@
   // 키보드는 창 크기(innerHeight)를 줄이지 않고, 주소창이 숨거나 나타나는 차이는 85% 정도라 걸리지 않아요.
   // 창이 작은 채로 경고 창을 닫으면 WARN_AGAIN 뒤에 경고 창을 다시 띄워요(횟수는 늘리지 않아요).
   var SMALL_RATIO = 0.65, SMALL_WAIT = 5000, WARN_AGAIN = 30000, smallSince = 0;
+  // smallDone: 이 창이 작아서 생긴 자리 비움을 이미 셌어요. 다시 커질 때까지 또 세지 않아요(창 둘을 나란히 열어도 되풀이해 세지 않게).
+  var smallDone = S.awayWhy === 'small';
   // 방향은 창 모양이 아니라 기기 화면 방향으로 봐요(위아래 분할 창은 가로로 넓적해서 창 모양으로는 헷갈려요).
   function orient() {
     var t = screen.orientation && screen.orientation.type;
@@ -357,38 +461,48 @@
     var big = Number(S.big[orient()]) || 0, now = area();
     return big > 0 && now > 0 && now < big * SMALL_RATIO;
   }
+  function tick() {
+    wake();
+    // 화면을 보고만 있어도 쓰는 중이에요. 1분마다 적어 둬야, 탭이 갑자기 닫혔다 열리거나 다른 탭으로 옮겨 가도 다시 묻지 않아요.
+    if (tracking && !document.hidden && Date.now() - S.seenAt >= 60000 && !moved()) save();
+    sizeCheck();
+  }
   function sizeCheck() {
     // 숨김·전체 화면 영상·글자 입력(키보드) 중에는 재지 않아요.
     if (!tracking || document.hidden || isFull() || typing()) { smallSince = 0; return; }
     var o = orient(), now = area();
     if (now > (Number(S.big[o]) || 0)) { S.big[o] = now; save(); }
     if (!isSmall()) {
+      // 이 창이 작아서 생긴 자리 비움만 끝내요(나란히 연 다른 창의 것은 그 창이 커질 때 끝나요).
       smallSince = 0;
-      if (S.awayAt && S.awayWhy === 'small') markBack();
+      if (smallDone && S.awayAt && S.awayWhy === 'small') markBack();
+      smallDone = false;
       return;
     }
     if (S.awayAt && S.awayWhy === 'small') {
+      smallDone = true;
       if (!warn && Date.now() - warnClosedAt >= WARN_AGAIN) showWarn();
       return;
     }
     if (!smallSince) smallSince = Date.now();
-    else if (Date.now() - smallSince >= SMALL_WAIT && !S.awayAt) markAway('small');
+    else if (!smallDone && Date.now() - smallSince >= SMALL_WAIT && !S.awayAt) { smallDone = true; markAway('small'); }
   }
   window.addEventListener('resize', function () { setTimeout(sizeCheck, 300); });
-  setInterval(sizeCheck, 1000);
+  setInterval(tick, 1000);
   // 화면이 보이고 이 창에 초점이 있으면 돌아온 거예요. (화면 나누기로 옆 앱에 초점이 있으면 아직 아니에요.)
   function backIfFocused() { if (!document.hidden && document.hasFocus()) markBack(); }
   // 새로고침·페이지 닫기는 자리 비움으로 세지 않아요.
   var leaving = false;
-  window.addEventListener('pagehide', function () { leaving = true; });
+  window.addEventListener('pagehide', function () { leaving = true; hidAt = hidAt || Date.now(); });
   window.addEventListener('beforeunload', function () { leaving = true; });
   window.addEventListener('pageshow', function (e) {
     leaving = false;
-    // 뒤로 가기로 예전 화면이 그대로 돌아왔는데 오래 지났으면 처음부터 다시 열어 본인 확인을 해요.
-    if (e && e.persisted && tracking && needConfirm().ask) location.reload();
+    // 뒤로 가기로 예전 화면이 그대로 돌아왔는데 오래 지났으면 본인 확인을 해요.
+    if (e && e.persisted) { recheck(); wake(); }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (!leaving) markAway('hidden'); return; }
+    if (document.hidden) { hidAt = hidAt || Date.now(); if (!leaving) markAway('hidden'); return; }
+    recheck(); if (wake()) return;
     backIfFocused(); setTimeout(backIfFocused, 700);
   });
   window.addEventListener('blur', function () {
@@ -416,8 +530,9 @@
     get away() { return S.away; },
     switchStudent: switchStudent,
     submit: function (result) {
-      result = result || {};
-      if (!S.num || !tracking && !TEACHER) return Promise.resolve({ok: false, error: '학번과 이름을 먼저 확인해 주세요.'});
+      result = result || {}; moved(!!asking);
+      // 본인 확인을 기다리는 사이 학습지가 스스로 내는 것(수행평가 자동 제출)은 아직 앞 학생의 답이라 그 학생 이름으로 받아요.
+      if (!S.num || !tracking && !(asking && asking.live) && !TEACHER) return Promise.resolve({ok: false, error: '학번과 이름을 먼저 확인해 주세요.'});
       var answers = {};
       Object.keys(result.answers || {}).slice(0, 200).forEach(function (k) { answers[String(k).slice(0, 40)] = String(result.answers[k] == null ? '' : result.answers[k]).slice(0, 2000); });
       var data = {
@@ -444,7 +559,9 @@
   window.Classroom = api;
 
   function begin(isNew) {
-    tracking = true; renderChip();
+    // 이 화면이 뜨는 사이 다른 탭에서 바뀐 것이 있으면 먼저 맞춰요.
+    if (isNew) smallDone = false; else if (moved(true)) return;
+    tracking = true; okAt = tickAt = Date.now(); if (!document.hidden) hidAt = 0; save(); renderChip();
     if (isNew) send('start');
     else {
       // 자리를 비운 채 새로고침했다면, 돌아온 것으로 알려요.
@@ -452,6 +569,19 @@
       flush();
     }
     resolveReady({num: S.num, name: S.name});
+  }
+  // '네, 저예요'를 누른 뒤
+  function confirmed() {
+    var sid = S.sid;
+    asking = null;
+    if (moved(true)) return; // 창을 띄워 둔 사이 다른 탭에서 바뀐 것이 있으면 먼저 맞춰요.
+    tracking = true;
+    // 창을 띄운 채 자정을 넘겼을 수 있어 누를 때 다시 따져요.
+    if (S.sid !== sid || !needConfirm().newDay) { begin(false); return; }
+    // 다른 날: 새 수업으로 시작해요(자리 비움 횟수는 새로 세고, 현황판 '오늘'에 다시 나타나요). 어제 남은 자리 비움은 버려요.
+    S.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.startAt = Date.now(); save(true);
+    begin(true);
   }
   function boot() {
     if (TEACHER) {
@@ -462,16 +592,7 @@
       return;
     }
     if (S.num && S.name && S.sid) {
-      var c = needConfirm();
-      if (!c.ask) begin(false);
-      else confirmDialog(function () {
-        // 창을 띄운 채 자정을 넘겼을 수 있어 누를 때 다시 따져요.
-        if (!c.newDay && !needConfirm().newDay) { begin(false); return; }
-        // 다른 날: 새 수업으로 시작해요(자리 비움 횟수는 새로 세고, 현황판 '오늘'에 다시 나타나요). 어제 남은 자리 비움은 버려요.
-        S.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-        S.away = 0; S.awayAt = 0; S.awayWhy = ''; S.startAt = Date.now(); save();
-        begin(true);
-      });
+      if (needConfirm().ask) confirmDialog(confirmed); else begin(false);
     }
     else loginDialog(function () { begin(true); });
   }

@@ -744,7 +744,7 @@
     }
   });
 
-  document.addEventListener('classroom:away', stopVideos);
+  document.addEventListener('classroom:away', function () { stopVideos(); });
   view.addEventListener('toggle', function (e) {
     var d = e.target;
     if (d.tagName !== 'DETAILS' || d.open) return;
