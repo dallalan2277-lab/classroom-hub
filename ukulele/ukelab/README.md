@@ -1,6 +1,6 @@
 # 우쿨랩(UkeLab) 공개용 — 배포 안내
 
-누구나 가입 없이 쓰는 공개용 우쿨렐레 연습 화면. 수업용(`https://dallalan2277-lab.github.io/classroom-hub/ukulele/`)과 **같은 원본(`ukulele/src/`)** 으로 묶고, Cloudflare Pages에 올린다.
+누구나 가입 없이 쓰는 공개용 우쿨렐레 연습 화면: **https://uke-lab.pages.dev/** (2026-12-25 첫 배포). 수업용(`https://dallalan2277-lab.github.io/classroom-hub/ukulele/`)과 **같은 원본(`ukulele/src/`)** 으로 묶고, Cloudflare Pages에 올린다.
 
 ## 1. 한눈에 보기
 
@@ -36,7 +36,7 @@ ukulele/src/ (공통 원본)
 
    `npm ci`는 처음 한 번만. `build`는 수업용 파일, `build:public`은 공개용 `dist/`를 만들고 검사한다.
 3. 커밋하고 `main`에 푸시한다. **수업용 묶음(`index.html` 등)도 함께 커밋해야 한다.** 빠뜨리면 공개용 배포가 "수업용 파일이 src/보다 예전 것이에요"라며 멈춘다(두 판이 어긋나지 않게 일부러 그렇게 했다).
-4. 1~3분 뒤 확인한다(커밋을 적으면 그 커밋이 올라올 때까지 기다린다):
+4. 1분쯤 뒤 확인한다(커밋을 적으면 그 커밋이 올라올 때까지 기다린다):
 
    ```powershell
    node ukelab/live.cjs https://uke-lab.pages.dev/ <커밋 앞 12자>
@@ -46,11 +46,11 @@ ukulele/src/ (공통 원본)
 
 ## 3. Cloudflare Pages 설정값
 
-들어가는 길: Cloudflare 대시보드 → **Workers & Pages** → **Create application** → 화면 **맨 아래**의 Pages 링크(`Get started` 또는 `Continue to Pages`) → **Import an existing Git repository** → GitHub 승인 → 저장소 고르기 → **Begin setup**. 맨 아래 링크가 아니라 첫 화면에서 저장소를 고르면 Workers로 만들어져 아래 값이 맞지 않는다. 표의 마지막 두 줄(`Settings →`)은 프로젝트가 만들어진 뒤에 넣는다.
+들어가는 길: Cloudflare 대시보드 → **Workers & Pages** → **Create application** → 화면 **맨 아래**의 Pages 링크(`Get started` 또는 `Continue to Pages`) → **Import an existing Git repository** → GitHub 승인 → 저장소 고르기 → **Begin setup**. GitHub 승인은 화면이 둘이다: 먼저 **Authorize**, 돌아와서 **Connect GitHub**를 다시 누르면 **Install & Authorize**. 둘째 화면은 처음에 `All repositories`가 골라져 있으니 꼭 **Only select repositories**로 바꾼다. 맨 아래 링크가 아니라 첫 화면에서 저장소를 고르면 Workers로 만들어져 아래 값이 맞지 않는다. 표의 마지막 두 줄(`Settings →`)은 프로젝트가 만들어진 뒤에 넣는다.
 
 | 칸 | 값 |
 |---|---|
-| Project name | `uke-lab` (주소가 됨. 만든 뒤에는 못 바꿈) |
+| Project name | `uke-lab` (주소가 됨. 만든 뒤 Settings의 Rename은 대시보드 안의 이름만 바꾸고 주소는 그대로다) |
 | Git repository | `classroom-hub` (GitHub 앱 권한은 **Only select repositories**로 이 저장소만) |
 | Production branch | `main` |
 | Framework preset | None |
@@ -58,7 +58,7 @@ ukulele/src/ (공통 원본)
 | Build output directory | `ukulele/dist` |
 | Root directory | 비움 |
 | Environment variables | 없음(비밀값을 쓰지 않는다) |
-| Settings → Build → Branch control → Preview branch | None |
+| Settings → Build → Branch control | None (Disable automatic branch deployments), 운영 브랜치 자동 배포는 켬 |
 | Settings → Build → Build watch paths | Include `ukulele/*`, `qr-dock.js` / Exclude 비움 |
 
 - 감시 경로 덕분에 다른 학습지만 고친 푸시는 공개용을 다시 묶지 않는다(무료 빌드 횟수를 아낀다).
@@ -81,7 +81,7 @@ ukulele/src/ (공통 원본)
 | 항목 | 무료 한도 | 지금 |
 |---|---|---|
 | 방문·전송량 | 정적 파일은 한도 없음(망에 큰 부담을 주면 잠시 제한할 수 있다는 약관은 있음) | 처음 여는 사람 한 명이 약 1.5MB |
-| 빌드 | 한 달 500번, 한 번에 하나, 20분 안 | 한 번에 1분 안팎(예상) |
+| 빌드 | 한 달 500번, 한 번에 하나, 20분 안 | 한 번에 30초 |
 | 파일 수·크기 | 2만 개, 하나에 25MiB | 42개, 가장 큰 것 2MB |
 | 프로젝트 | 계정에 100개 | 1개 |
 
