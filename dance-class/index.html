@@ -2080,9 +2080,11 @@ function watchArt(view){
   arts.forEach(e=>artObserver.observe(e));
  }
  artTimer=setTimeout(()=>{
-  let n=0,t0=0;
+  let n=0,t0=0,prev=0;
   const tick=t=>{
    if(!arts[0].isConnected||document.hidden||arts.every(e=>e.classList.contains('art-off')))return;
+   if(prev&&t-prev>700)return; // 다른 탭에 다녀온 시간은 재지 않음
+   prev=t;
    if(!t0)t0=t;else n++;
    if(t-t0<1500)requestAnimationFrame(tick);
    else if(n/(t-t0)*1000<24)document.documentElement.classList.add('art-slow');

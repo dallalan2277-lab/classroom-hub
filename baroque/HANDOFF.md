@@ -14,6 +14,7 @@
 ## 2. 현재 상태
 
 - PC: JWK, 브랜치 `main`. 2026-12-24 판과 2026-12-25 고침 모두 커밋·푸시함. 첫 화면 카드와 현황판 목록에는 없음(주소로만 엶).
+- 2026-12-25 성능 점검: 장을 넘길 때 배열 안에 든 실 묶음(Batch)의 GPU 버퍼가 남아 한 바퀴마다 4개씩 쌓이던 것을 고침. 장면이 바뀌면 `L.VA`를 모두 지우고, 다시 그릴 때 새로 만든다(`src/main.js`의 `set scene`). 브랜치 `claude/project-thread-o9iwce`에만 있고 `main`에는 아직 없음.
 - 묶기: `node build.mjs`(esbuild, `npm install` 한 번) → `app.js`. **`app.js`는 직접 고치지 않는다.** 화면 문구를 고치면 글꼴도 다시 만든다: `python fonts/build.py`(fonttools 필요, 원본 글꼴은 저장소 밖), 빠진 글자는 `python fonts/build.py --check`.
 - 제작 도구(음 자료 만들기, 녹음 시험, 화면 찍기)와 원본 글꼴·내려받은 악보는 저장소 밖 `~/Documents/BlenderAI/baroque/`(이 PC에만 있음). `src/data/*.js`는 그 도구가 만든 파일이다.
 - 파일: 단계 이동·화면 틀 `src/main.js`, 실 그리기 `src/loom.js`·`src/scenes.js`, 붙들기와 문제 틀 `src/act.js`, 연주 `src/perform.js`·`src/clip.js`(유튜브)·`src/sound.js`(녹음한 음), 장마다의 내용과 수업 메모 `src/ch/*.js`(차례는 `src/chapters.js`), 배운 말 `src/words.js`, 제출·인쇄 `src/submit.js`.
