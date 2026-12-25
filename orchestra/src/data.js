@@ -31,7 +31,7 @@ export const INST = {
   xylophone:  { f: 'perc', ko: '실로폰', en: 'Xylophone', cel: 27, caz: -20, at: [[6.55, -52]], y: 0.47, s: 1, r: [0, 30, 0] },
   castanets:  { f: 'perc', ko: '캐스터네츠', en: 'Castanets', at: [[7.3, -30]], y: 1.5, s: 1.9, r: [10, 14, 0] },
   tamtam:     { f: 'perc', ko: '공(탐탐)', short: '탐탐', en: 'Tam-tam', at: [[7.6, 31]], y: 0.8, s: 1, r: [0, -24, 0] },
-  whip:       { f: 'perc', ko: '채찍(휩)', short: '채찍', en: 'Whip', at: [[7.6, 42]], y: 1.4, s: 1.4, r: [0, -20, 10] },
+  whip:       { f: 'perc', ko: '클래퍼', short: '클래퍼', en: 'Clapper (Whip)', at: [[7.6, 42]], y: 1.4, s: 1.4, r: [0, -20, 10] },
 };
 export const IDS = Object.keys(INST);
 // 같은 무리 안에서도 악기마다 조금씩 다른 빛깔(높고 밝은 악기는 옅게, 낮은 악기는 깊게). 다섯 이하가 따로 울릴 때만 쓰고, 여섯부터는 악기군 빛으로 모여 합이 정확히 흰빛이 돼요. 타악기는 모두 악기군의 파랑.
