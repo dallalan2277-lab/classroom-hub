@@ -7,13 +7,14 @@ import { $, $$, esc, ko, josa, store, Labels, still } from './ui.js';
 import { STATIONS } from './stations.js';
 import { retry } from './kit.js';
 import { SOLO, CREDITS } from './solo.js';
+import { Playground } from './play.js';
 
 const TEACH = !!(window.Classroom && window.Classroom.teacher), Q = new URLSearchParams(location.search), ROOT = document.documentElement, GUARD = 350;
 class App {
   constructor() {
     this.D = store.load(); this.T = TEACH; this.S = new Sound('assets/'); this.off = []; this.lv = {}; this.el = $('#sheet'); this.st = 0; this.step = 0; this.gen = 0; this.lw = []; this.sq = [];
     try { const Z = sessionStorage; if (Z.orchestra_gl === 'starting') Z.orchestra_crash = +(Z.orchestra_crash || 0) + 1; if (!Q.has('tier')) this.crash = +(Z.orchestra_crash || 0); Z.orchestra_gl = 'starting'; addEventListener('pagehide', () => { if (Z.orchestra_gl === 'starting') Z.orchestra_gl = 'left'; }); } catch (e) { /* */ }
-    this.W = new World($('#gl'), 'assets/', this.crash || 0); this.S.lite = this.W.tier === 0; this.W.setWaves(WAVE); this.L = new Labels($('#labels'), this.W); this.L.onset = () => this.tint(); store.on = () => this.tint(); this.W.setHouse(0); this.W.house = 0; this.skin(true); this.bind(); this.pump();
+    this.W = new World($('#gl'), 'assets/', this.crash || 0); this.S.lite = this.W.tier === 0; this.W.setWaves(WAVE); this.L = new Labels($('#labels'), this.W); this.L.onset = () => this.tint(); store.on = () => this.tint(); this.W.setHouse(0); this.W.house = 0; this.skin(true); this.play = new Playground(this); this.bind(); this.pump();
   }
   // ---- 화면 상태. 글자색은 누를 때가 아니라 3D의 밝기가 정말 절반을 넘는 순간에 바꿔요
   house(v) { this.W.setHouse(v); }
@@ -38,6 +39,8 @@ class App {
   hit(q, fn) { $(q).onclick = (e) => { if (performance.now() - (this[q + 'At'] || 0) <= GUARD) return; const key = e.detail === 0 && document.activeElement === $(q), old = key && new Set($$('.opt', this.el)); fn(); /* 키보드로 눌러 새 보기가 나오면 그 첫 보기로 */ if (key) this.later(160, () => { if (document.activeElement !== $(q)) return; const o = $$('.opt', this.el).find((b) => !old.has(b) && !b.disabled && b.offsetParent); o && o.focus({ preventScroll: true }); }); }; }
   main(label, fn, on = true) { this.btn('#btDo', label, on); this.doFn = fn; }
   skip(label, fn) { this.btn('#btSkip', label); this.skFn = fn; }
+  // 첫 화면에서는 자유 연주 단추가 아래로 내려와 크게 보이고, 나머지 화면에서는 머리줄에 있어요(같은 단추)
+  home(on) { const b = $('#btPlay'), h = $('#hud'); if (on === (b.parentNode === h)) return; const f = document.activeElement === b; if (on) h.insertBefore(b, $('#btDo')); else $('.tools').prepend(b); document.body.toggleAttribute('data-home', on); if (f) b.focus({ preventScroll: true }); }
   // 아래 막대 바로 위의 한 줄 알림(글자 단추 두 개까지). 단추를 누르거나 장을 떠나면 사라져요
   strip(t, acts = []) {
     const s = $('#strip'), had = s.contains(document.activeElement); s.textContent = ''; this.sq0 = false;
@@ -60,18 +63,20 @@ class App {
   leave() { this.gen++; this.oncut = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.map = null; this.W.only = null; this.W.setGhost(0); this.S.stopAll(); this.W.closeClose(); this.L.set([]); this.W.setLevels({}); this.lv = {}; this.skip(); this.strip(); }
   go(s, k = 0, { silent } = {}) {
     s = Math.max(0, Math.min(STATIONS.length - 1, s)); this.leave(); this.reals(); const b = $('#boot'); if (b) b.remove(); if (s || k) this.back = null; this.st = s; this.step = Math.max(0, Math.min(this.count(s) - 1, k)); const X = STATIONS[s], n = this.part(s, this.step); if (!this.back) this.D.at = [this.st, this.step]; this.D.seen[X.id] = Math.max(this.D.seen[X.id] || 0, this.step + 1); store.save();
-    $('#stNo').textContent = s + 1; $('#stName').innerHTML = `<span class="nm">${X.name}</span>${n ? `<span class="sp">${n}</span>` : ''}`; $('#btPrev').hidden = !s && !this.step; this['#btPrevAt'] = performance.now(); this.fam(X.f); this.where(''); this.main(''); try { history.replaceState(null, '', `#${X.id}${this.step ? '-' + (this.step + 1) : ''}`); } catch (e) { /* */ }
-    if (this.lighter && !silent) { location.reload(); return; } // 느린 기기: 장을 넘길 때 가벼운 화면으로 다시 열어요(주소와 기록에 자리가 남아 있어요)
+    $('#stNo').textContent = s + 1; $('#stName').innerHTML = `<span class="nm">${X.name}</span>${n ? `<span class="sp">${n}</span>` : ''}`; $('#btPrev').hidden = !s && !this.step; this['#btPrevAt'] = performance.now(); this.fam(X.f); this.where(''); this.main(''); this.addr();
+    if (this.lighter && !silent && !this.play.on) { location.reload(); return; } // 느린 기기: 장을 넘길 때 가벼운 화면으로 다시 열어요(주소와 기록에 자리가 남아 있어요)
     if (!silent) this.say(`${s + 1}. ${X.name}${n ? ', ' + n : ''}.`); X.steps[this.step](this);
     if (!silent) { const h = !n && $('h1,h2', this.el), t = h ? h.innerText.replace(/\s+/g, ' ').trim() : ''; if (t && t !== X.name) this.say(`${t}.`); this.el.focus({ preventScroll: true }); }
   }
+  // 주소 끝에 지금 자리를 적어요(자유 연주 중에는 그대로 둬요)
+  addr() { if (!this.play.on) try { history.replaceState(null, '', `#${STATIONS[this.st].id}${this.step ? '-' + (this.step + 1) : ''}`); } catch (e) { /* */ } }
   next() { if (this.step + 1 < this.count(this.st)) this.go(this.st, this.step + 1); else this.go(this.st + 1); }
   prev() { if (this.step) this.go(this.st, this.step - 1); else if (this.st) this.go(this.st - 1, this.count(this.st - 1) - 1); }
   // 화면이 가려지거나 전화가 와서 소리가 끊기면 소리·빛·영상을 함께 멈추고, 그 장도 처음 상태로 맞춰요
-  cut(own) { this.cg = (this.cg || 0) + 1; this.S.stopAll(.03); this.lv = {}; this.W.setLevels({}); this.W.setGhost(0); /* 페이지 소리만 끊긴 것(영상이 소리를 가져간 때)이면 영상은 그대로 둬요 */ if (own !== 'audio' || document.hidden) this.tb && this.tb.pause(); this.oncut && this.oncut(); }
+  cut(own) { this.cg = (this.cg || 0) + 1; this.S.stopAll(.03); this.lv = {}; this.W.setLevels({}); this.W.setGhost(0); /* 페이지 소리만 끊긴 것(영상이 소리를 가져간 때)이면 영상은 그대로 둬요 */ if (own !== 'audio' || document.hidden) this.tb && this.tb.pause(); this.oncut && this.oncut(); if (this.play.on) this.play.cut(); }
   // ---- 소리 크기 → 빛·물결 (매 화면)
   pump() {
-    const f = (n) => { requestAnimationFrame(f); if (document.hidden) return; if (this.S.on && (this.S.v.size || this.live)) { this.S.levels(this.lv); this.live = this.S.v.size > 0; if (this.map) this.map(this.lv); else { const o = {}; for (const k in this.lv) if (INST[k]) { o[k] = this.lv[k]; if (this.lv[k] > .02) { const p = this.W.anchor(k); if (p) this.S.place(k, (p.x / innerWidth - .5) * 1.5, 1); } } this.W.setLevels(o); } } if (this.W.liveWave && !still) this.ripple(n); if (this.tick) this.tick(); }; requestAnimationFrame(f);
+    const f = (n) => { requestAnimationFrame(f); if (document.hidden || this.play.on) return; if (this.S.on && (this.S.v.size || this.live)) { this.S.levels(this.lv); this.live = this.S.v.size > 0; if (this.map) this.map(this.lv); else { const o = {}; for (const k in this.lv) if (INST[k]) { o[k] = this.lv[k]; if (this.lv[k] > .02) { const p = this.W.anchor(k); if (p) this.S.place(k, (p.x / innerWidth - .5) * 1.5, 1); } } this.W.setLevels(o); } } if (this.W.liveWave && !still) this.ripple(n); if (this.tick) this.tick(); }; requestAnimationFrame(f);
   }
   // 지금 울리는 소리의 한 주기가 그대로 바닥 물결이 돼요(1초에 스무 번쯤, 큰 소리 셋까지). 멈추면 재 둔 평균으로
   ripple(n) { if (n - (this.rt || 0) < (this.S.lite ? 120 : 47)) return; this.rt = n; const on = this.S.on ? this.S.loud(this.S.lite ? 1 : 3) : []; if (!on.length && !this.lw.length) return; on.forEach((i) => { const w = this.S.wave(i); if (w) this.W.liveWave(i, w); }); this.lw.forEach((i) => { if (!on.includes(i)) this.W.liveWave(i, null); }); this.lw = on; }
@@ -87,13 +92,15 @@ class App {
   setBoard(on) { const b = $('#btBoard'); ROOT.toggleAttribute('data-board', on); b.classList.toggle('on', on); b.textContent = on ? '수업 모드 끄기' : '수업 모드'; if (on && ROOT.requestFullscreen) ROOT.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (!$('#index').hidden) { this.index(true); b.focus(); } setTimeout(() => { this.onboard && this.onboard(); this.relay(); }, 60); }
   bind() {
     this.hit('#btDo', () => this.doFn && this.doFn()); this.hit('#btSkip', () => this.skFn && this.skFn()); this.hit('#btPrev', () => this.prev()); $('#btMute').onclick = () => { this.S.unlock(); this.mute(!this.S.muted); };
-    $('#btBoard').onclick = () => this.setBoard(!this.board); $('#btPrint').onclick = () => window.print(); $('#btQR').onclick = () => window.QrDock && window.QrDock.toggle(); $('#btIndex').onclick = () => this.index(true);
+    $('#btBoard').onclick = () => this.setBoard(!this.board); $('#btPrint').onclick = () => window.print(); $('#btQR').onclick = () => window.QrDock && window.QrDock.toggle(); $('#btIndex').onclick = () => this.index(true); $('#btPlay').onclick = () => { this.S.unlock(); this.play.open(); };
+    // 기기의 뒤로·앞으로 가기로도 자유 연주를 드나들어요
+    addEventListener('popstate', () => { const on = location.hash === '#play'; if (on && !this.play.on) { this.play.open({ push: false }); this.play.pushed = true; } else if (!on && this.play.on) this.play.close({ back: false }); });
     let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => this.relay(), 160); });
-    addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const q = $('#qdPop'); if (q && !q.hidden) return; if (!$('#index').hidden) this.index(false); else if ($('#strip').childElementCount) this.strip(); else if (this.cur && this.skFn) this.skFn(); }, true);
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape' || this.play.on) return; const q = $('#qdPop'); if (q && !q.hidden) return; if (!$('#index').hidden) this.index(false); else if ($('#strip').childElementCount) this.strip(); else if (this.cur && this.skFn) this.skFn(); }, true);
     document.addEventListener('classroom:away', () => this.cut()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.cut(); }); this.S.addEventListener('halt', () => this.cut('audio')); this.S.addEventListener('change', () => this.hush());
     // 끊긴 소리는 다음에 화면을 만지거나 키를 누를 때 되살려요
     const wake = () => { const C = this.S.ctx; if (C && C.state !== 'running') this.S.unlock(); }; ['pointerup', 'touchend', 'keydown'].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
-    document.addEventListener('classroom:switch', () => { store.wipe(); this.D = store.d; this.back = null; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
+    document.addEventListener('classroom:switch', () => { store.wipe(); this.D = store.d; this.back = null; this.play.wipe(); try { if (!this.play.on) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
     this.W.addEventListener('house', (e) => this.skin(!!e.detail)); this.W.addEventListener('drawn', () => this.skin(this.W.house < .5));
     this.W.addEventListener('tap', (e) => this.tap && this.tap(e.detail.id)); this.W.addEventListener('lost', () => this.lost()); this.W.addEventListener('heavy', (e) => this.heavy(e.detail)); this.W.addEventListener('back', () => { clearTimeout(this.lt); if (this.told) { this.told = false; this.where(''); } });
     if (window.ResizeObserver) new ResizeObserver(() => this.bar()).observe($('#hud')); const chip = () => { const c = $('body > .cr-chip'); if (c) $('.ext').append(c); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
@@ -114,10 +121,10 @@ class App {
   index(open, { back = true } = {}) {
     const box = $('#index'), b = $('#btIndex'), ext = $('.ext'); $('.tools').append(ext); ['#stage', '#labels', '#top', '#sheet', '#strip', '#hud', '#title'].forEach((q) => { const e = $(q); if (e) e.inert = open; }); b.setAttribute('aria-expanded', open); if (!open) { box.hidden = true; box.innerHTML = ''; if (back) b.focus(); return; }
     const woke = (l) => { const I = IDS.filter((i) => ['wood', 'strings'].includes(INST[i].f) === (l === 1)); return `${I.filter((i) => this.D.awake[i]).length} / ${I.length}`; }, L = STATIONS.some((s) => s.lesson) ? [1, 2] : [0], row = (s, i) => { const me = i === this.st, n = this.count(i), d = (s.done && s.done(this)) || (this.D.seen[s.id] ? '봤어요' : ''); return `<li${s.f ? ` data-f="${s.f}"` : ''}${me ? ' class="me"' : ''}><button type="button" class="ib" data-i="${i}"${me ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${s.name}</span><i>${d}</i></button>${n > 1 && s.names ? `<div class="ik">${s.names.slice(0, n).map((t, k) => `<button type="button" data-i="${i}" data-k="${k}"${me && k === this.step ? ' aria-current="step"' : ''}>${t}</button>`).join('')}</div>` : ''}</li>`; };
-    box.innerHTML = `<button type="button" class="x tx">닫기</button><div class="il">${L.map((l) => `<section>${l ? `<h2>${l}차시 <small>깨운 악기 ${woke(l)}</small></h2>` : ''}<ol>${STATIONS.map((s, i) => (!l || (s.lesson || 1) === l ? row(s, i) : '')).join('')}</ol></section>`).join('')}</div><div class="it">${this.T || this.board ? '<button type="button" class="in" aria-live="polite">다음 반 준비하기</button>' : ''}</div><details class="more cred"><summary>소리와 영상의 출처</summary>${CREDITS.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}${Object.keys(SOLO).length ? `<p><b>진짜 연주</b> ${IDS.filter((i) => SOLO[i]).map((i) => `${ko(i)}: ${esc(SOLO[i].t)}, ${esc(SOLO[i].by)}${SOLO[i].arr ? `, 화성 ${esc(SOLO[i].arr)}` : ''} (${/* 학생이 누르면 자리 비움이 되므로 선생님에게만 링크로 */ this.T || this.board ? `<a href="${SOLO[i].url}" target="_blank" rel="noopener">원본</a>, <a href="${SOLO[i].lurl}" target="_blank" rel="noopener">${esc(SOLO[i].lic)}</a>` : esc(SOLO[i].lic)})`).join(' · ')}. 일부를 잘라 소리를 다듬었어요. CC BY-SA 녹음을 자른 소리 파일은 같은 조건으로 나눠요. 원본 주소는 ${this.T || this.board ? '<a href="assets/a/CREDITS.txt" target="_blank" rel="noopener">출처 파일</a>' : '출처 파일(assets/a/CREDITS.txt)'}에 모두 적어 두었어요.</p>` : ''}</details>`; $('.it', box).append(ext); box.hidden = false; box.scrollTop = 0;
-    $('.x', box).onclick = () => this.index(false); $$('li button', box).forEach((x) => { x.onclick = () => { this.index(false, { back: false }); this.S.unlock(); this.go(+x.dataset.i, +(x.dataset.k || 0)); }; });
+    box.innerHTML = `<button type="button" class="x tx">닫기</button><div class="il">${L.map((l) => `<section>${l ? `<h2>${l}차시 <small>깨운 악기 ${woke(l)}</small></h2>` : ''}<ol>${STATIONS.map((s, i) => (!l || (s.lesson || 1) === l ? row(s, i) : '')).join('')}</ol></section>`).join('')}</div><button type="button" class="ip"><b>내가 연주하기</b><span>모든 악기를 지금 바로 마음껏 연주할 수 있어요</span></button><div class="it">${this.T || this.board ? '<button type="button" class="in" aria-live="polite">다음 반 준비하기</button>' : ''}</div><details class="more cred"><summary>소리와 영상의 출처</summary>${CREDITS.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}${Object.keys(SOLO).length ? `<p><b>진짜 연주</b> ${IDS.filter((i) => SOLO[i]).map((i) => `${ko(i)}: ${esc(SOLO[i].t)}, ${esc(SOLO[i].by)}${SOLO[i].arr ? `, 화성 ${esc(SOLO[i].arr)}` : ''} (${/* 학생이 누르면 자리 비움이 되므로 선생님에게만 링크로 */ this.T || this.board ? `<a href="${SOLO[i].url}" target="_blank" rel="noopener">원본</a>, <a href="${SOLO[i].lurl}" target="_blank" rel="noopener">${esc(SOLO[i].lic)}</a>` : esc(SOLO[i].lic)})`).join(' · ')}. 일부를 잘라 소리를 다듬었어요. CC BY-SA 녹음을 자른 소리 파일은 같은 조건으로 나눠요. 원본 주소는 ${this.T || this.board ? '<a href="assets/a/CREDITS.txt" target="_blank" rel="noopener">출처 파일</a>' : '출처 파일(assets/a/CREDITS.txt)'}에 모두 적어 두었어요.</p>` : ''}</details>`; $('.it', box).append(ext); box.hidden = false; box.scrollTop = 0;
+    $('.x', box).onclick = () => this.index(false); $('.ip', box).onclick = () => { this.index(false, { back: false }); this.S.unlock(); this.play.open(); }; $$('li button', box).forEach((x) => { x.onclick = () => { this.index(false, { back: false }); this.S.unlock(); this.go(+x.dataset.i, +(x.dataset.k || 0)); }; });
     // 칠판을 다음 반에게: 두 번 눌러야 기록을 지우고 모두 석고로
-    const nx = $('.in', box); if (nx) { let sure = 0; nx.onclick = () => { if (!sure) { nx.textContent = '한 번 더 누르면 기록을 지우고 모두 하얀 석고로 돌아가요'; nx.classList.add('sure'); sure = performance.now(); setTimeout(() => { if (nx.isConnected && sure) { sure = 0; nx.classList.remove('sure'); nx.textContent = '다음 반 준비하기'; } }, 7000); return; } if (performance.now() - sure < GUARD) return; sure = 0; store.wipe(); this.D = store.d; this.back = null; this.reals(true); this.index(false, { back: false }); this.go(0, 0); }; }
+    const nx = $('.in', box); if (nx) { let sure = 0; nx.onclick = () => { if (!sure) { nx.textContent = '한 번 더 누르면 기록을 지우고 모두 하얀 석고로 돌아가요'; nx.classList.add('sure'); sure = performance.now(); setTimeout(() => { if (nx.isConnected && sure) { sure = 0; nx.classList.remove('sure'); nx.textContent = '다음 반 준비하기'; } }, 7000); return; } if (performance.now() - sure < GUARD) return; sure = 0; store.wipe(); this.play.wipe(); this.D = store.d; this.back = null; this.reals(true); this.index(false, { back: false }); this.go(0, 0); }; }
     $('.x', box).focus();
   }
   print() {
@@ -125,15 +132,15 @@ class App {
     $('#print').innerHTML = `<h1>오케스트라는 무슨 색일까</h1><p>브리튼 〈청소년을 위한 관현악 입문〉 · ${s ? esc(s.num + ' ' + s.name) : '학번 __________ 이름 __________'}</p><table><tr><th>악기군</th><th>소리만 듣고 알아맞힌 악기</th><th>아직 모르는 악기</th></tr>${Object.keys(FAMILY).map((f) => `<tr><td>${FAMILY[f].name}</td><td>${IDS.filter((i) => INST[i].f === f && d.awake[i]).map(ko).join(', ') || '-'}</td><td>${IDS.filter((i) => INST[i].f === f && !d.awake[i]).map(ko).join(', ') || '-'}</td></tr>`).join('')}</table><p><b>다시 들어야 할 악기</b> ${again.join(', ') || (Object.keys(E).length ? '없어요' : '아직 귀로 깨우기를 하지 않았어요')}</p><p><b>가장 마음에 남은 음색</b> ${esc(d.note.pick ? ko(d.note.pick) : '')} ${esc(d.note.words.join(', '))}</p><p><b>지금 생각하는 오케스트라의 색</b></p><p class="wr">${esc(d.note.why)}</p>`;
   }
   // 첫 화면에서 아직 누르기 전일 때만 아래 줄에 알려 줘요
-  progress(p) { this.loaded = p; if (!this.st && !this.step && !$('#btDo').hidden) this.put(p < 1 ? `악기를 자리에 놓는 중이에요 · ${Math.round(p * IDS.length)} / ${IDS.length}` : this.wt, false); this.onload && this.onload(p); }
+  progress(p) { this.loaded = p; this.play.grow(); if (!this.st && !this.step && !$('#btDo').hidden) this.put(p < 1 ? `악기를 자리에 놓는 중이에요 · ${Math.round(p * IDS.length)} / ${IDS.length}` : this.wt, false); this.onload && this.onload(p); }
   async start() {
-    const h = location.hash.slice(1).split('?')[0].split('-'); let at = STATIONS.findIndex((s) => s.id === h[0]), k = +h[1] - 1 || 0; if (at < 0) { at = 0; k = 0; } this.reals(true); const o = this.D.at; this.back = !at && !k && (o[0] || o[1]) && STATIONS[o[0]] ? o.slice() : null; this.go(at, k, { silent: true });
-    if (!at && !k) await this.S.preload(); // 첫 소리를 먼저, 악기 모형은 그다음
+    const h = location.hash.slice(1).split('?')[0].split('-'); let at = STATIONS.findIndex((s) => s.id === h[0]), k = +h[1] - 1 || 0; const o = this.D.at, free = h[0] === 'play'; if (free && STATIONS[o[0]]) { at = o[0]; k = o[1] || 0; } if (at < 0) { at = 0; k = 0; } this.reals(true); this.back = !at && !k && (o[0] || o[1]) && STATIONS[o[0]] ? o.slice() : null; this.go(at, k, { silent: true }); if (free) this.play.open({ push: false }); // 주소로 바로 들어온 자유 연주
+    if (!at && !k && !free) await this.S.preload(); // 첫 소리를 먼저, 악기 모형은 그다음
     this.progress(0); try { await this.W.loadStage((p) => this.progress(p)); } catch (e) { console.warn(e); this.progress(1); this.strip('악기 모형을 불러오지 못했어요. 인터넷을 확인해 주세요.', [['다시 불러오기', () => location.reload()]]); return; }
     this.ready = true; try { sessionStorage.orchestra_gl = 'ok'; } catch (e) { /* */ } this.progress(1); this.fit && this.fit(); this.W.dirty = 3; if (!this.W.flat && !Q.has('tier')) setTimeout(() => { this.W.last = performance.now(); this.W.guard = true; }, 1000); if (Q.has('lab')) document.title = 'ready';
   }
 }
 const A = window.A = new App();
 document.body.classList.toggle('still', still);
-(window.Classroom && window.Classroom.ready ? Promise.race([window.Classroom.ready, new Promise((r) => { if (Q.has('lab')) r(); })]) : Promise.resolve()).then(() => A.go(A.st, A.step, { silent: true })).catch(() => {});
+(window.Classroom && window.Classroom.ready ? Promise.race([window.Classroom.ready, new Promise((r) => { if (Q.has('lab')) r(); })]) : Promise.resolve()).then(() => { if (A.play.on) A.late = true; else A.go(A.st, A.step, { silent: true }); }).catch(() => {}); // 자유 연주 중이면 나올 때 다시 그려요
 A.start();

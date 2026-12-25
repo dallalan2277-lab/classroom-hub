@@ -104,14 +104,15 @@ export class Tube {
     if (o.cover && !ios) { box.innerHTML = `<button type="button" class="cov" style="background-image:url(${o.cover})"><span>연주 켜기</span></button>`; $('.cov', box).onclick = () => { this.open(this.t, true); this.f.focus({ preventScroll: true }); }; } else this.open(this.t);
   }
   open(start, play) {
+    this.hold = 0;
     const { id, title = '연주 영상' } = this.o, end = this.end, onState = this.onState, box = this.box, o = encodeURIComponent(location.origin); box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1${play ? '&autoplay=1' : ''}&playsinline=1&rel=0&cc_load_policy=0&start=${Math.floor(start)}${end ? `&end=${Math.ceil(end) + 1}` : ''}&origin=${o}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; this.f = $('iframe', box);
-    this.h = (e) => { if (!this.f || e.source !== this.f.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!d || typeof d !== 'object') return; const i = d.info; if (d.event === 'onReady') { this.ready = true; if (this.m) this.mute(true); } if (i && typeof i === 'object') { if (typeof i.playerState === 'number' && i.playerState !== this.st) { this.st = i.playerState; onState && onState(this.st); } if (typeof i.currentTime === 'number') { this.t = i.currentTime; this.at = performance.now(); if (this.end && this.t >= this.end && this.t < this.end + 2 && this.st === 1) this.cmd('pauseVideo'); /* 되감아 다시 봐도 또 멈춰요. 일부러 2초 넘게 지나간 뒤는 그대로 둬요 */ this.onTime && this.onTime(this.t, this.st); } } };
+    this.h = (e) => { if (!this.f || e.source !== this.f.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; } if (!d || typeof d !== 'object') return; const i = d.info; if (d.event === 'onReady') { this.ready = true; if (this.m) this.mute(true); } if (i && typeof i === 'object') { if (typeof i.playerState === 'number' && i.playerState !== this.st) { this.st = i.playerState; if (this.st === 1 && performance.now() < (this.hold || 0)) { this.hold = 0; this.cmd('pauseVideo'); } onState && onState(this.st); } if (typeof i.currentTime === 'number') { this.t = i.currentTime; this.at = performance.now(); if (this.end && this.t >= this.end && this.t < this.end + 2 && this.st === 1) this.cmd('pauseVideo'); /* 되감아 다시 봐도 또 멈춰요. 일부러 2초 넘게 지나간 뒤는 그대로 둬요 */ this.onTime && this.onTime(this.t, this.st); } } };
     addEventListener('message', this.h); this.f.addEventListener('load', () => { let n = 0; clearInterval(this.k); this.k = setInterval(() => { this.post({ event: 'listening', id: 1, channel: 'widget' }); if (++n > 8 || this.ready) clearInterval(this.k); }, 300); });
   }
   post(o) { try { this.f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch (e) { /* */ } }
   cmd(f, ...a) { this.post({ event: 'command', func: f, args: a }); }
-  seek(t, end) { this.end = end || 0; if (!this.f) { this.t = t; if (this.box) this.open(t, true); return; } this.cmd('seekTo', t, true); this.cmd('playVideo'); }
-  pause() { this.cmd('pauseVideo'); }
+  seek(t, end) { this.end = end || 0; this.hold = 0; if (!this.f) { this.t = t; if (this.box) this.open(t, true); return; } this.cmd('seekTo', t, true); this.cmd('playVideo'); }
+  pause() { if (this.f && !this.ready) this.hold = performance.now() + 8000; this.cmd('pauseVideo'); } // 아직 준비 전이면 늦게 켜질 때 멈춰요
   mute(m) { this.m = !!m; this.cmd(m ? 'mute' : 'unMute'); }
   kill() { clearInterval(this.k); if (this.h) removeEventListener('message', this.h); if (this.f) this.f.remove(); this.f = this.box = null; }
 }

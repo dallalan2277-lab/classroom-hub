@@ -24,6 +24,8 @@ export class Sound extends EventTarget {
   get on() { return !!this.ctx && this.ctx.state === 'running'; }
   mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1.15, this.ctx.currentTime, .03); }
   url(kind, id, n = '') { return `${this.base}a/${kind}${CODE[id]}${n}.m4a?v=5`; } // 소리 파일을 바꾸면 숫자를 올려요(예전에 받아 둔 소리와 섞이지 않게)
+  // 자유 연주에 들어갈 때: 풀어 둔 소리를 비워 자리를 내주고(shut), 그동안 학습 쪽 소리는 켜지지 않아요
+  flush() { this.buf.clear(); this.order = []; }
   async load(kind, id, n = '') {
     if (!this.ctx) await this.unlock(); const k = kind + id + n; let b = this.buf.get(k); if (b) { this.order = this.order.filter((x) => x !== k); this.order.push(k); return b; }
     b = (async () => { const r = await fetch(this.url(kind, id, n)); if (!r.ok) throw new Error('소리 파일 ' + r.status); const a = await r.arrayBuffer(), D = this.low && kind === 'b' && !HIGH.has(id) ? (this.oc = this.oc || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)) : this.ctx; return await new Promise((ok, no) => { const p = D.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })();
@@ -38,6 +40,7 @@ export class Sound extends EventTarget {
   // 두 채널 파일은 채널마다 3dB 작게 담겨 있어서, 울림으로 보내는 몫과 빛의 크기를 그만큼 되돌려요
   feed(v, b) { v.st = b.numberOfChannels > 1 ? Math.SQRT2 : 1; v.w.gain.value = v.st; }
   async loop(kind, id, { g = 1, fade = .07, only = false } = {}) {
+    if (this.shut) return null;
     const ep = this.ep; await this.unlock(); const k = kind + id; const tok = this.tok = (this.tok || 0) + 1; const cur = this.v.get(k); if (cur && !cur.dead) { if (only) this.hush(k, fade); this.ramp(cur, g, fade); return cur; }
     const b = await this.load(kind, id); if (this.ep !== ep || (only && this.tok !== tok)) return null; const again = this.v.get(k); if (again && !again.dead) { this.ramp(again, g, fade); return again; }
     const first = ![...this.v.values()].some((v) => v.loop && !v.dead) ? .05 : 0; if (first) this.start(); const C = this.ctx, v = this.node(id, k), s = C.createBufferSource(); s.buffer = b; this.feed(v, b); s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOP; s.connect(v.g); const at = Math.max(C.currentTime + .012, this.t0), off = (((at - this.t0) % LOOP) + LOOP) % LOOP; s.start(at - first, PAD + off - first); /* 조용하다가 시작할 때는 조금 먼저 틀어서, 켜지는 동안 첫 타격이 묻히지 않게 */ v.s = s; v.loop = true; v.kind = kind; this.v.set(k, v); if (only) this.hush(k, fade); this.ramp(v, g, first ? .035 : fade, at - first); this.dispatchEvent(new CustomEvent('change')); return v;
@@ -54,7 +57,7 @@ export class Sound extends EventTarget {
   has(kind, id) { const v = this.v.get(kind + id); return !!v && !v.dead; }
   // ---- 한 번만 울리는 소리(귀 연습 구절)
   async clip(id, n, { g = 1, key, stop = true, kind = 'p', at } = {}) {
-    const ep = this.ep; await this.unlock(); const tok = this.tok = (this.tok || 0) + 1; const b = await this.load(kind, id, n); if (this.ep !== ep || (stop && this.tok !== tok)) return null; if (stop) for (const k of [...this.v.keys()]) this.kill(k, .06);
+    if (this.shut) return null; const ep = this.ep; await this.unlock(); const tok = this.tok = (this.tok || 0) + 1; const b = await this.load(kind, id, n); if (this.ep !== ep || (stop && this.tok !== tok)) return null; if (stop) for (const k of [...this.v.keys()]) this.kill(k, .06);
     const C = this.ctx, v = this.node(id, kind + id + n), s = C.createBufferSource(); s.buffer = b; this.feed(v, b); s.connect(v.g); v.g.gain.value = g; v.s = s; v.as = key; const k = kind + id + n; this.v.set(k, v); v.t0 = Math.max(at || 0, C.currentTime + .02); s.start(v.t0); /* at: 여럿을 같은 순간에 켤 때 */ this.dispatchEvent(new CustomEvent('change'));
     v.done = new Promise((ok) => { s.onended = () => { for (const [q, x] of this.v) if (x === v) this.v.delete(q); try { v.g.disconnect(); v.w.disconnect(); v.p && v.p.disconnect(); } catch (e) { /* */ } this.dispatchEvent(new CustomEvent('change')); ok(!v.dead); }; }); return v;
   }
@@ -65,6 +68,7 @@ export class Sound extends EventTarget {
   // 첫 화면에서는 누르기 전에 이 네 파일부터 받아 둬요(악기 모형은 그다음). 다 왔거나 12초가 지나면 풀려요
   preload() { this.pre = [0, 1, 2, 3].map((j) => this.file(j).catch(() => null)); return Promise.race([Promise.all(this.pre), new Promise((r) => setTimeout(r, 12000))]); }
   async intro() {
+    if (this.shut) return null;
     const ep = this.ep; await this.unlock(); const C = this.ctx, B = await Promise.all([0, 1, 2, 3].map(async (j) => { const p0 = this.pre && await this.pre[j], a = p0 ? p0.slice(0) : await this.file(j); return await new Promise((ok, no) => { const p = C.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); }); })); if (this.ep !== ep) return null; const at = C.currentTime + .1; let last;
     B.forEach((b, j) => { const v = this.node('F' + j, 'i' + j), s = C.createBufferSource(); s.buffer = b; s.connect(v.g); v.g.gain.value = 1; v.s = s; this.v.set('i' + j, v); s.start(at); s.onended = () => { this.v.delete('i' + j); }; last = v; }); this.dispatchEvent(new CustomEvent('change')); return { time: () => C.currentTime - at, dur: last.s.buffer.duration };
   }
