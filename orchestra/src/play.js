@@ -11,15 +11,17 @@ import { WAVE } from './sound.js';
 import { $, $$, ko, josa, waveSVG, still } from './ui.js';
 
 const KEY = 'orchestra-play', HOLD = ['#labels', '#top', '#sheet', '#strip', '#hud', '#title', '#index'], KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Enter'], MOST = 4, GUARD = 350;
+// 처음 온 기기는 현악기 넷의 화음으로 시작해요(12-25 선생님). 한 줄만 눌러도 바이올린이 멜로디를, 나머지가 어울리는 음을 맡아요
+const START = { ids: ['violin', 'viola', 'cello', 'bass'], chord: true };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), D = Math.PI / 180, FAMS = ['wood', 'strings', 'brass', 'perc'];
 const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 export class Playground {
   constructor(A) { this.A = A; this.on = false; this.view = 'play'; this.lv = {}; this.P = new Map(); this.woke = {}; this.told = {}; this.lost = new Set(); this.read(); }
   // ---- 기기에 남기는 것은 마지막에 고른 악기와 켜 둔 설정뿐이에요
-  read() { let j = null; try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* */ } j = j && typeof j === 'object' ? j : {}; const ids = Array.isArray(j.ids) ? j.ids.filter((i) => INST[i]).slice(0, MOST) : []; this.s = { ids: ids.length ? ids : ['cello'], chord: !!j.chord, pizz: !!j.pizz, half: !!j.half }; }
+  read() { let j = null; try { j = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* */ } j = j && typeof j === 'object' ? j : {}; const ids = Array.isArray(j.ids) ? j.ids.filter((i) => INST[i]).slice(0, MOST) : []; this.s = { ids: ids.length ? ids : START.ids.slice(), chord: ids.length ? !!j.chord : START.chord, pizz: !!j.pizz, half: !!j.half }; }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch (e) { /* */ } }
-  wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* */ } this.read(); this.woke = {}; this.told = {}; if (this.loops) { this.loops.clear(); this.loops.log = []; } if (this.W) IDS.forEach((i) => this.W.setReal(i, 0, true)); this.many = false; if (this.hand) { this.hand.style = 'same'; this.hand.pizz = false; } if (this.on) { this.release(); this.go('play'); this.cast(this.s.ids); } }
+  wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* */ } this.read(); this.woke = {}; this.told = {}; if (this.loops) { this.loops.clear(); this.loops.log = []; } if (this.W) IDS.forEach((i) => this.W.setReal(i, 0, true)); this.many = false; if (this.hand) { this.hand.style = this.s.chord ? 'chord' : 'same'; this.hand.pizz = false; } if (this.on) { this.release(); this.go('play'); this.cast(this.s.ids); } }
 
   // ---- 드나들기
   open({ push = true } = {}) {
@@ -32,7 +34,7 @@ export class Playground {
     if (back) { if (this.pushed) { try { history.back(); } catch (e) { /* */ } } else A.addr(); } this.pushed = false; const b = this.from; (b && b.isConnected && b.offsetParent ? b : A.el).focus({ preventScroll: true }); A.bar();
   }
   // 소리 켜기: 손가락을 떼는 순간(누르는 순간에는 브라우저가 막아요)에도 다시 불려요
-  async wake() { const ok = await this.A.S.unlock(); if (!this.on) return; if (ok) { this.loops.resume(); this.s.ids.forEach((i) => this.fetch(i)); } this.bar(); }
+  async wake() { const ok = await this.A.S.unlock(); if (!this.on) return; if (ok) { this.loops.resume(); this.pull(); } this.bar(); }
   // 자리 비움·전화·화면 가림: 모두 놓고 멈춰요. 되풀이는 지우지 않고 기다려요
   cut() { this.release(); this.loops.pause(); this.band.silence(.03); this.bar(); }
 
@@ -59,7 +61,9 @@ export class Playground {
   get reel() { return this.at0 && this.at0 !== 'me' && this.loops.L.includes(this.at0) ? this.at0 : null; } // 악기 고르기에서 보고 있는 되풀이
 
   // ---- 연주할 악기 정하기
-  cast(ids) { this.release(); this.s.ids = ids.slice(0, MOST); this.save(); this.hand.set(this.s.ids); this.el.dataset.f = INST[this.lead].f; if (this.key !== this.lead) { this.key = this.lead; this.wi = null; } this.start(); this.s.ids.forEach((i) => this.fetch(i)); this.opts(); this.lay(); this.stand(); this.bar(); }
+  cast(ids) { this.release(); this.s.ids = ids.slice(0, MOST); this.save(); this.hand.set(this.s.ids); this.el.dataset.f = INST[this.lead].f; if (this.key !== this.lead) { this.key = this.lead; this.wi = null; } this.start(); this.pull(); this.opts(); this.lay(); this.stand(); this.bar(); }
+  // 느린 인터넷에서도 첫 소리가 빨리 나게, 멜로디를 이끄는 악기부터 받고 나머지는 뒤이어 받아요
+  async pull() { await this.fetch(this.lead); if (this.on) this.s.ids.forEach((i) => this.fetch(i)); }
   async fetch(id) { if (!this.A.S.on || this.band.ready(id)) return; this.lost.delete(id); this.bar(); try { await this.band.load(id); if (this.on && this.hand.T.size) this.hand.arrange(this.band.now); } catch (e) { this.lost.add(id); if (this.on) this.note(`${ko(id)} 소리를 가져오지 못했어요. 인터넷을 확인해 주세요.`, 6000); } if (this.on) this.bar(); }
   // 줄에 놓을 음의 처음 자리
   start(shift) { const id = this.hand.lead; if (!id) { this.list = []; this.n = 0; return; } const L = this.list = scale(id, this.s.half), w = innerWidth * (this.hand.beat.length && !this.port ? .74 : 1), n = this.n = Math.min(L.length, w < 480 ? 8 : w < 720 ? 10 : w < 960 ? 12 : 15), keep = this.wm, i0 = L.findIndex((m) => m >= SPAN[id][2]); let i; if (shift != null) i = shift; else if (this.wi == null || keep == null) i = n >= 15 && !this.s.half ? i0 - 7 : i0; else { i = L.findIndex((m) => m >= keep); if (i < 0) i = L.length; } this.wi = clamp(i, 0, L.length - n); this.wm = L[this.wi]; }
@@ -89,11 +93,13 @@ export class Playground {
   stand(now) {
     const W = this.W; if (!W || !Object.keys(W.items).length) return; const ids = this.s.ids.filter((i) => W.items[i]), n = ids.length, back = W.tier > 0; if (this.view === 'crew') { this.region(); return; } if (!n) { IDS.forEach((i) => W.setShow(i, back ? 1 : 0)); return; } // 세울 악기를 아직 못 읽었으면 다음에
     for (const it of W.pick) if (it.line && !ids.includes(it.id)) { it.line = it.lc = null; W.show[it.id] = 0; } IDS.forEach((i) => W.setShow(i, back || ids.includes(i) ? 1 : 0)); const E = new THREE.Euler(), L = ids.map((id) => { const it = W.items[id], I = it.I, t = TILT[id], r = t && n < 3 ? [t[0], t[1], n === 1 && !this.port ? t[2] : t[2] * .8] : I.lr || [0, I.r[1] * .5, 0], q = new THREE.Quaternion().setFromEuler(E.set(r[0] * D, r[1] * D, r[2] * D)); let x = 0, X = 0, y = 0, Y = 0; for (const p of it.ex) { const v = p.clone().applyQuaternion(q); x = Math.min(x, v.x); X = Math.max(X, v.x); y = Math.min(y, v.y); Y = Math.max(Y, v.y); } const w = X - x, h = Y - y, s = Math.pow(1 / Math.max(h, w * .62), n > 1 ? .8 : 1); return { it, r, s, w: w * s, h: h * s, lo: -y * s, cx: (X + x) / 2 * s }; });
-    const BIG = 1.7, Z = 3.4; L.forEach((o) => { for (const k of ['s', 'w', 'h', 'lo', 'cx']) o[k] *= BIG; }); const gap = n > 1 ? .26 : 0, Wd = L.reduce((a, o) => a + o.w, 0) + gap * (n - 1), Hh = Math.max(...L.map((o) => o.h)); let x = -Wd / 2; L.forEach((o) => { const seen = o.it.line; W.put(o.it, { x: x + o.w / 2 - o.cx, y: o.lo + .05, z: Z, s: o.s, r: o.r, h: o.h, w: o.w }, now || !seen); if (!seen && W.mix > .5) W.show[o.it.id] = 0; x += o.w + gap; }); W.foc = null; W.lineIds = null; W.mixT = 1; if (now || this.first) { W.mix = 1; } W.moving = 1; this.span = [Wd, Hh]; this.region(now || this.first); this.first = false; this.openLead();
+    const BIG = 1.7, Z = 3.4; L.forEach((o) => { for (const k of ['s', 'w', 'h', 'lo', 'cx']) o[k] *= BIG; }); const Hh = Math.max(...L.map((o) => o.h)), sum = L.reduce((a, o) => a + o.w, 0), room = this.port && this.box ? this.room() : 0; /* 세로 화면은 악기가 작으니 너비만큼 벌려야 이름이 제 악기 아래에 놓여요 */ const gap = n > 1 ? room ? clamp((innerWidth * .74 * Hh / (room[1] * .92) - sum) / (n - 1), .26, 1.6) : .26 : 0, Wd = sum + gap * (n - 1); let x = -Wd / 2; L.forEach((o) => { const seen = o.it.line; W.put(o.it, { x: x + o.w / 2 - o.cx, y: o.lo + .05, z: Z, s: o.s, r: o.r, h: o.h, w: o.w }, now || !seen); if (!seen && W.mix > .5) W.show[o.it.id] = 0; x += o.w + gap; }); W.foc = null; W.lineIds = null; W.mixT = 1; if (now || this.first) { W.mix = 1; } W.moving = 1; this.span = [Wd, Hh]; this.region(now || this.first); this.first = false; this.openLead();
   }
+  // 3D가 보이는 칸: [위 끝, 높이]
+  room() { const h = innerHeight, t = this.port || this.view === 'crew' ? $('.ph', this.el).offsetHeight * (this.port ? .8 : .5) + (this.port && this.view === 'play' && this.loops.L.length ? 48 : 0) : 8, y0 = this.floor - (this.view === 'crew' ? 0 : h < 560 && !this.port ? 28 : 50); return [t, y0 - t]; }
   // 3D가 보이는 칸(머리줄과 줄 사이)에 카메라를 맞춰요
   region(now) {
-    const W = this.W; if (!W || !this.box) return; const h = innerHeight, w = innerWidth, t = this.port || this.view === 'crew' ? $('.ph', this.el).offsetHeight * (this.port ? .8 : .5) + (this.port && this.view === 'play' && this.loops.L.length ? 48 : 0) : 8, y0 = this.floor - (this.view === 'crew' ? 0 : h < 560 && !this.port ? 28 : 50); const fy = clamp((y0 - t) / h, .1, 1); W.setOffset(0, 1 - (t + y0) / h); // 악기 이름이 놓일 자리는 비워 둬요
+    const W = this.W; if (!W || !this.box) return; const h = innerHeight, [t, H] = this.room(), y0 = t + H; const fy = clamp(H / h, .1, 1); W.setOffset(0, 1 - (t + y0) / h); // 악기 이름이 놓일 자리는 비워 둬요
     if (this.view === 'crew') { W.frameBox(this.port ? 9.8 : 11, 3.2, [0, .55, -2.7], { fx: .96, fy: fy * .92, el: this.port ? 30 : 24, now }); return; } if (!this.span) return; const [a, b] = this.span, p = this.port; W.frameBox(a, b, [0, b / 2 + .02, 3.4], { fx: this.s.ids.length > 1 || p ? .8 : .5, fy: fy * .92, az: -7, el: 8, now, depth: .3 });
   }
   // 무대가 끝나는 높이(세로 화면에서는 고르는 단추 줄 위까지)
@@ -167,7 +173,7 @@ export class Playground {
     const k = performance.now() - (this.hitT || -1e9), roll = lv > .2 && this.P.size && k > 260 ? .5 + .5 * Math.sin(performance.now() / 26) : 0, x = k < 260 ? Math.exp(-k / 70) : roll; for (const q of mv) if (/beater|clap|cymbal|jingles/.test(q)) o[q] = x; if (x > .01) this.W.dirty = 2;
   }
   // 악기 이름은 악기 발치에, 그 악기의 파형 밑줄과 함께
-  names() { const N = $('.pnm', this.el), ids = this.view === 'play' ? this.s.ids : [], k = ids.join(); if (N.dataset.k !== k) { N.dataset.k = k; N.innerHTML = ids.map((i) => `<span data-f="${INST[i].f}"><b>${ko(i)}</b>${waveSVG(i, 64, 14)}</span>`).join(''); this.nw = null; } const E = [...N.children]; if (!E.length) return; if (!this.nw) this.nw = E.map((e) => e.offsetWidth); const y = this.fy0 - N.getBoundingClientRect().top; const X = ids.map((i) => { const p = this.W.items[i] && this.W.foot(i); return p ? p.x : null; }); const O = $('.pop', this.el), top = y + N.getBoundingClientRect().top - E[0].offsetHeight - 6, or = O.childElementCount ? O.getBoundingClientRect() : null, R = or && !this.port && or.bottom > top ? or.left : innerWidth, G = [], w = this.nw; let last = 0, end = R - 8; X.forEach((x, j) => { if (x == null) return; G[j] = Math.max(x, last + w[j] / 2 + 8); last = G[j] + w[j] / 2; }); for (let j = X.length - 1; j >= 0; j--) if (X[j] != null) { G[j] = Math.max(w[j] / 2 + 4, Math.min(G[j], end - w[j] / 2)); end = G[j] - w[j] / 2 - 8; } E.forEach((e, j) => { if (X[j] == null) { e.style.visibility = 'hidden'; return; } const x = G[j]; e.style.visibility = ''; e.style.transform = `translate(${(x - this.nw[j] / 2).toFixed(1)}px,${(y - E[0].offsetHeight - 6).toFixed(1)}px)`; e.classList.toggle('on', (this.lv[ids[j]] || 0) > .06); }); }
+  names() { const N = $('.pnm', this.el), ids = this.view === 'play' ? this.s.ids : [], k = ids.join(); if (N.dataset.k !== k) { N.dataset.k = k; N.innerHTML = ids.map((i) => `<span data-f="${INST[i].f}"><b>${ko(i)}</b>${waveSVG(i, 64, 14)}</span>`).join(''); this.nw = null; } const E = [...N.children]; if (!E.length) return; if (!this.nw) this.nw = E.map((e) => e.offsetWidth); const y = this.fy0 - N.getBoundingClientRect().top; const X = ids.map((i) => { const p = this.W.items[i] && this.W.foot(i); return p ? p.x : null; }); const O = $('.pop', this.el), top = y + N.getBoundingClientRect().top - E[0].offsetHeight - 6, or = O.childElementCount ? O.getBoundingClientRect() : null, R = or && !this.port && or.bottom > top ? or.left : innerWidth, G = [], w = this.nw; let last = 0, end = R - 8; X.forEach((x, j) => { if (x == null) return; G[j] = Math.max(x, last + w[j] / 2 + 8); last = G[j] + w[j] / 2; }); for (let j = X.length - 1; j >= 0; j--) if (X[j] != null) { G[j] = Math.max(w[j] / 2 + 4, Math.min(G[j], end - w[j] / 2)); end = G[j] - w[j] / 2 - 8; } { const J = X.map((x, j) => j).filter((j) => X[j] != null), a = J[0], z = J[J.length - 1]; if (J.length > 1) { const s = clamp(J.reduce((q, j) => q + X[j] - G[j], 0) / J.length, 4 - G[a] + w[a] / 2, Math.max(4 - G[a] + w[a] / 2, R - 8 - G[z] - w[z] / 2)); J.forEach((j) => { G[j] += s; }); } } /* 밀린 만큼 고르게 나눠 가운데로 */ E.forEach((e, j) => { if (X[j] == null) { e.style.visibility = 'hidden'; return; } const x = G[j]; e.style.visibility = ''; e.style.transform = `translate(${(x - this.nw[j] / 2).toFixed(1)}px,${(y - E[0].offsetHeight - 6).toFixed(1)}px)`; e.classList.toggle('on', (this.lv[ids[j]] || 0) > .06); }); }
 
   // ---- 고르는 단추
   opts() {
