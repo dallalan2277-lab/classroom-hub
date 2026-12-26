@@ -9,11 +9,16 @@ const text = (f) => body[f].toString('utf8');
 const page = (f) => body[f] && text(f);
 
 // 1. 정해 둔 파일만 나간다
-const KNOWN = [/^(index|404|tuner\/index|info\/index)\.html$/, /^(_headers|licenses\.txt|version\.txt)$/, /^(icon|icon-180)\.png$/, /^og\.jpg$/, /^assets\/(stage|videos|head|qrcode)\.[0-9a-f]{8}\.js$/, /^assets\/fonts\.[0-9a-f]{8}\/(bagel|sign|wanted)\.woff2$/, /^assets\/rec\.[0-9a-f]{8}\/([gcea]\d|chuck|tap)\.mp3$/];
+const KNOWN = [/^(index|404|tuner\/index|info\/index)\.html$/, /^(_headers|licenses\.txt|version\.txt)$/, /^(icon|icon-180)\.png$/, /^og\.jpg$/, /^assets\/(stage|videos|head|qrcode)\.[0-9a-f]{8}\.js$/, /^assets\/film(-s)?\.[0-9a-f]{8}\.(mp4|jpg)$/, /^assets\/fonts\.[0-9a-f]{8}\/(bagel|sign|wanted)\.woff2$/, /^assets\/rec\.[0-9a-f]{8}\/([gcea]\d|chuck|tap)\.mp3$/];
 for (const f of files) if (!KNOWN.some((re) => re.test(f))) no(`모르는 파일이 들어 있어요: ${f}`);
 for (const re of KNOWN) if (!files.some((f) => re.test(f))) no(`있어야 할 파일이 없어요: ${re}`);
 // 404.html이 없으면 Cloudflare가 없는 주소에 첫 화면을 200으로 내보내고, /assets/에서는 그것을 1년 동안 기억한다
-for (const f of ['index.html', '404.html', 'tuner/index.html', 'info/index.html', '_headers', 'licenses.txt', 'version.txt', 'icon.png', 'icon-180.png', 'og.jpg', 'assets/stage.', 'assets/head.', 'assets/videos.', 'assets/qrcode.']) if (!files.some((x) => x === f || (f.endsWith('.') && x.startsWith(f)))) no(`있어야 할 파일이 없어요: ${f}`);
+for (const f of ['index.html', '404.html', 'tuner/index.html', 'info/index.html', '_headers', 'licenses.txt', 'version.txt', 'icon.png', 'icon-180.png', 'og.jpg', 'assets/stage.', 'assets/head.', 'assets/videos.', 'assets/qrcode.', 'assets/film.', 'assets/film-s.']) if (!files.some((x) => x === f || (f.endsWith('.') && x.startsWith(f)))) no(`있어야 할 파일이 없어요: ${f}`);
+// 소개 영상: 네 파일이 다 있고, 휴대폰으로 받을 만한 크기이고, 앞머리(moov)가 먼저 온다
+for (const [n, max] of [['film', 5e6], ['film-s', 3e6]]) {
+  const v = files.find((x) => x.startsWith(`assets/${n}.`) && x.endsWith('.mp4')), j = files.find((x) => x.startsWith(`assets/${n}.`) && x.endsWith('.jpg'));
+  if (!v || !j) no(`소개 영상 파일이 없어요: ${n}`); else if (body[v].length > max || body[j].length > 2e5 || body[v].indexOf('moov') > body[v].indexOf('mdat')) no(`소개 영상이 너무 크거나 앞머리가 뒤에 있어요: ${v}`);
+}
 
 // 2. 수업 관리(로그인·자리 비움·제출·현황판)와 개인 주소의 흔적이 없다
 const NEVER = [/script\.google|macros\/s\/|googleusercontent/i, /classroom/i, /data-(ws|hub)\b/, /HUB_URL|\bhub=/, /dallalan/i, /github\.io/i, /자리 ?비움|학번|현황판|이탈|로그인|제출/, /sendBeacon|XMLHttpRequest|WebSocket|EventSource/, /google-?analytics|gtag\(|googletagmanager|cloudflareinsights/i, /[\w.+-]+@(?:(?:gmail|naver|daum|hanmail|kakao)\.\w+|[\w.-]+\.kr\b)/i, /[A-Z]:[\\/]Users[\\/]/i, /sourceMappingURL/, /student-qr/];

@@ -147,3 +147,53 @@
   .mel-note, .skey, .share-qr svg, .act-qr svg { forced-color-adjust: none; }
   .btn, .opt-in, .chord-pick, .share-card { border: 1px solid; } .opt input:checked + .opt-in, [aria-pressed="true"], .tab[aria-current] { outline: 3px solid Highlight; }
 }
+
+/* ── 소개 영상 ── */
+/* 입구. 넓은 화면: 무대 오른쪽 아래의 빈 종이에 놓인 한 장면. 좁은 화면: 위 줄의 단추 */
+.film-print { display: none; position: absolute; z-index: 2; right: max(32px, calc((100% - 1600px) / 2)); bottom: 24px; width: clamp(148px, 15vw, 248px); border-radius: var(--r); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, transform .3s var(--out); touch-action: none; }
+.film-print img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.film-tag { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; padding: 0 12px 0 9px; border-radius: 999px; background: var(--ground); font: 700 15px/30px var(--sans); }
+.film-tag .ic { width: 16px; height: 16px; } .film-tag i { display: none; font-style: normal; font-weight: 600; color: var(--soft); }
+@media (min-width: 1360px) { .film-tag { font-size: 16px; line-height: 34px; } .film-tag i { display: inline; } }
+.film-print:active { transform: scale(.97); }
+@media (hover: hover) { .film-print:hover .film-tag { background: var(--light); } .film-print:hover { transform: scale(1.03); } }
+#app:not([data-screen="home"]) .film-top { display: none; }
+.top .film-top { min-height: 44px; padding-inline: 12px 14px; gap: 5px; font-size: 16px; } .film-top .ic { width: 18px; height: 18px; }
+@media (min-width: 1024px) and (min-height: 521px) { .film-print { display: block; } .stage[data-act="play"] .film-print.is-in { opacity: 1; visibility: visible; } .film-top { display: none; } }
+/* 손목의 오른쪽 끝은 무대 가운데에서 무대 높이의 0.73배쯤 떨어져 있다. 화면이 높을수록 손이 커지므로 그 바깥의 빈 종이에만 놓고, 자리가 모자란 네모난 창에서는 위 줄의 단추로 바꾼다 */
+@media (min-width: 1024px) and (min-height: 521px) and (orientation: landscape) { .film-print { --room: calc(50% - .73 * var(--stage) - 24px); right: clamp(32px, calc(var(--room) - 248px), max(32px, calc((100% - 1600px) / 2))); width: min(clamp(148px, 15vw, 248px), calc(var(--room) - 32px)); } }
+@media (min-width: 1024px) and (min-height: 521px) and (orientation: landscape) and (max-aspect-ratio: 13/10) { .film-print { display: none; } .film-top { display: inline-flex; } }
+@media (max-width: 600px) and (max-height: 520px) and (orientation: landscape) { .film-top { display: none; } }
+/* 영상: 창이 아니라 종이 전체. 영상의 바탕도 같은 하늘색이라 테두리가 없다. 조작은 영상을 가리지 않게 아래(눕힌 휴대폰은 오른쪽)에 둔다 */
+.film { --bar: 88px; --w: min(100vw, calc((100 * var(--vh) - var(--bar)) * 16 / 9)); position: fixed; inset: 0; z-index: 20; display: grid; align-content: center; justify-items: center; overflow: hidden; background: var(--ground); outline: 0; }
+.film-view { position: relative; width: var(--w); height: calc(var(--w) * 9 / 16); cursor: pointer; }
+.film-still, .film-video, .film-veil { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; } .film-video { opacity: 0; } .is-on .film-video { opacity: 1; } .is-on .film-still { visibility: hidden; }
+/* 가장자리: 무대처럼 종이색으로 풀린다. 화면 끝에 닿은 쪽은 풀지 않고(--t 위, --b 아래, --s 왼쪽, --e 오른쪽이 0), 바짝 당긴 첫 장면에서는 더 넓게(is-near) */
+.film-view::before, .film-view::after { --no: rgb(188 220 242 / 0); content: ''; position: absolute; z-index: 1; inset: -1px; pointer-events: none; }
+.film-view::before { background: linear-gradient(0deg, var(--ground), var(--no) calc(var(--b, 0) * 1.8%)), linear-gradient(90deg, var(--ground), var(--no) calc(var(--s, 0) * 1.6%), var(--no) calc(100% - var(--e, 0) * 1.6%), var(--ground)); }
+.film-view::after { background: linear-gradient(var(--ground), var(--no) calc(var(--t, 0) * 15%), var(--no) calc(100% - var(--b, 0) * 9%), var(--ground)), linear-gradient(90deg, var(--ground), var(--no) calc(var(--s, 0) * 5%), var(--no) calc(100% - var(--e, 0) * 5%), var(--ground)); opacity: 0; transition: opacity .45s; } .is-near.film-view::after { opacity: 1; }
+.film-veil { top: 62%; height: 38%; background: var(--ground); opacity: 0; }
+.film-say { position: absolute; z-index: 2; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border-radius: 20px; background: var(--ground); font-size: 16px; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; word-break: keep-all; font-variant-numeric: tabular-nums; }
+.film-bar { display: flex; justify-content: center; align-items: center; gap: 10px; height: var(--bar); padding-inline: 12px; } .film-bar .btn { min-height: 48px; font-size: 17px; white-space: nowrap; } .film-hold { min-width: 146px; } .film-loud { min-width: 130px; }
+@media (min-width: 1200px) and (min-height: 700px) { .film-bar .btn { min-height: 54px; font-size: 20px; } .film-hold { min-width: 168px; } .film-loud { min-width: 150px; } .film-say { font-size: 20px; } }
+.film-turn { display: none; font-size: 15px; font-weight: 600; color: var(--soft); }
+/* 처음 온 사람이 고르는 자리: 첫 장면이 멈춰 있고, 글과 단추는 첫 화면의 글과 같은 줄에 선다(글자 크기도 첫 화면의 것을 그대로 쓴다) */
+.film-hi { display: none; } .film-hem { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.film.is-ask { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); align-content: stretch; }
+.is-ask .film-view { width: 100%; height: 100%; } .is-ask .film-still { object-position: 82% 50%; opacity: 0; transition: opacity .4s; } .is-ask .film-still.is-here { opacity: 1; }
+.is-ask .film-bar, .is-ask .film-turn { display: none; }
+.is-ask .film-hi { display: block; box-sizing: border-box; max-height: calc(100 * var(--vh)); overflow: hidden auto; width: 100%; max-width: calc(1080px + 2 * var(--pad)); padding: 8px max(var(--pad), env(safe-area-inset-right)) calc(max(24px, 4 * var(--vh)) + env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left)); }
+.film-hi .home-what { word-break: keep-all; } .home-what span { display: inline-block; margin-right: .3em; }      /* 좁으면 문장마다 한 줄 */
+  .film-hi .home-acts { flex-wrap: wrap; margin-top: 16px; }
+@media (max-width: 599px) and (orientation: portrait) { .film-hi .home-acts .btn { flex: 1 1 0; min-width: max-content; min-height: 54px; } }
+.film.is-out { pointer-events: none; } .is-out .film-bar, .is-out .film-turn { visibility: hidden; }
+.is-out .film-view { transform-origin: 0 0; } .film.is-ink { mix-blend-mode: multiply; } .film.is-ink::after { content: ''; position: absolute; z-index: 3; inset: 0; background: rgb(70 38 16); mix-blend-mode: color-dodge; }      /* 하늘색을 색마다 나누어 흰색으로 만들고, 그것을 화면에 곱한다: 바탕은 사라지고 글자는 제 색 그대로 남는다 */
+@media (max-width: 599px) and (orientation: portrait) { .film-turn { display: block; } }
+@media (max-width: 420px) { .film-bar { gap: 8px; } .film-bar .btn { padding-inline: 12px; gap: 5px; font-size: 16px; } .film-hold { min-width: 126px; } .film-loud { min-width: 108px; } }
+@media (max-width: 340px) { .film-bar .btn .ic { display: none; } .film-hold { min-width: 100px; } .film-loud { min-width: 84px; } }
+@media (max-height: 520px) and (orientation: landscape) { .film.is-ask { grid-template: minmax(0, 1fr) / 46% minmax(0, 1fr); align-items: center; } .is-ask .film-hi { padding-block: 8px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .film { --side: 116px; --w: min(calc(100vw - var(--side) - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(100 * var(--vh) * 16 / 9)); grid-template-columns: auto var(--side); justify-content: center; align-items: center; }
+  .film-bar { flex-direction: column; height: auto; padding: 0 0 0 10px; } .film-bar .btn { width: 100%; min-width: 0; min-height: 46px; padding-inline: 6px; font-size: 16px; } .film-bar .ic { display: none; }
+}
+@media (forced-colors: active) { .film-print img, .film-video, .film-still { forced-color-adjust: none; } .film-tag { border: 1px solid; } }

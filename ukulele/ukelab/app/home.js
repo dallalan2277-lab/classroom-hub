@@ -5,6 +5,8 @@ import { STRINGS, FIRST, chordOf } from '../../src/data/music.js';
 import { SONGS, readSong } from '../../src/data/songs.js';
 import { patternOf, slotsOf } from '../../src/data/patterns.js';
 import { qrOf } from './share.js';
+import { createFilm } from './film.js';
+import { fresh, save } from '../../src/store.js';
 
 const BEATS = 16, GAP = 110, ALL = [0, 1, 2, 3];                                   // 노래 한 소절 열여섯 박, 음과 음 사이의 가장 짧은 틈(ms)
 const NAME = { 60: '도', 62: '레', 64: '미', 65: '파', 67: '솔', 69: '라' }, HIGH = { 60: 0, 62: 1, 64: 2, 65: 3, 67: 4, 69: 5 };
@@ -15,7 +17,12 @@ export function createHome(app) {
   const { data, stage, sound, clock } = app, calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)');
   const tune = readSong(SONGS.find((s) => s.id === 'twinkle')), notes = tune.notes.filter((n) => n.t < BEATS), flat = tune.bars.flatMap((b) => b.chords);
   const chordAt = (t) => chordOf(flat.filter((c) => c.t <= t + 1e-6).pop().id);
-  let on = false, act = '', step = 0, timers = [], late = false;
+  let on = false, act = '', step = 0, timers = [], late = false, greet = fresh && !app.screen;      // 처음 온 사람이 첫 화면으로 들어왔을 때만 묻는다. 곡이나 코드 주소로 온 사람은 그 화면부터 시작한다
+  // 소개 영상: 넓은 화면에서는 무대 구석의 빈 종이에 한 장면이 놓이고, 좁은 화면에서는 위 줄에 단추가 있다. 악기가 뜬 뒤에 장면을 받는다
+  const film = createFilm(app, { before() { hush(); stopSweep(); rest(); forget(); held = null; pts.clear(); press = null; }, after() { if (!on || act !== 'play') return; if (step >= notes.length) { if (again.hidden) finish(); } else if (step) wait(); else if (app.stageReady && !touched) later(sweep, 500); } });
+  const scenePic = h('img', { alt: '', loading: 'lazy', width: '480', height: '270', onload: () => print.classList.add('is-in') }), print = h('button', { type: 'button', class: 'film-print', 'aria-label': '소개 영상 보기, 15초', onclick: film.open }, scenePic, h('span', { class: 'film-tag' }, icon('play'), '소개 영상', h('i', {}, '15초')));
+  const scenic = () => { if (!scenePic.getAttribute('src')) scenePic.src = globalThis.UKE_FILES['film-s.jpg']; };      // 곡이나 코드 주소로 들어왔다가 첫 화면에 온 사람에게도 놓인다
+  stage.el.append(print); document.querySelector('.top .full').before(button('소개 영상', { ic: 'play', cls: 'film-top', 'aria-label': '소개 영상 보기, 15초', onclick: film.open }));
   const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
   const forget = () => { timers.forEach(clearTimeout); timers = []; };
   const panel = () => document.getElementById('panel');
@@ -136,7 +143,7 @@ export function createHome(app) {
   stage.el.append(finger);
   let sweeping = null, tries = 0;
   function sweep(once) {
-    if (act !== 'play' || calm.matches || pts.size || sweeping || step >= notes.length || document.hidden || (!once && (touched || tries++ >= 4))) return;
+    if (act !== 'play' || film.on || calm.matches || pts.size || sweeping || step >= notes.length || document.hidden || (!once && (touched || tries++ >= 4))) return;
     const p = stage.raw?.across?.(); if (!p) return;
     const [a, b] = p, dot = finger.firstChild; show(finger, true);
     const at = (t) => `translate(-50%, -50%) translate(${a.x + (b.x - a.x) * t}px, ${a.y + (b.y - a.y) * t}px)`;
@@ -157,9 +164,10 @@ export function createHome(app) {
   const still = () => { cancelAnimationFrame(gliding); gliding = 0; };
   stage.el.addEventListener('wheel', (e) => { if (on && !e.ctrlKey) glide(e.deltaY * (e.deltaMode ? 32 : 1)); }, { passive: true });
   stage.el.addEventListener('pointerdown', (e) => {
-    if (!on || e.button !== 0 || !(stage.dead ? !e.target.closest('button') : e.target.closest('canvas'))) return;
+    const pic = e.pointerType !== 'mouse' && e.target.closest('.film-print');      // 소개 영상 장면에서 시작한 밀기도 화면을 넘긴다. 톡 치면 영상만 열리고 음은 치지 않는다(n: -1)
+    if (!on || e.button !== 0 || !(pic || (stage.dead ? !e.target.closest('button') : e.target.closest('canvas')))) return;
     if (!pts.size) cur = null; pts.add(e.pointerId); still(); stopSweep(); if (pts.size > 1) return;      // 화면을 넘기는 것은 먼저 닿은 손가락 하나만
-    const r = stage.el.getBoundingClientRect(); press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), n: plucks, v: 0 };
+    const r = stage.el.getBoundingClientRect(); press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), n: pic ? -1 : plucks, v: 0 };
     if (e.pointerType !== 'mouse' && !stage.raw?.reach(e.clientX - r.x, e.clientY - r.y, e.pointerType)) press.pan = e.clientY;
   }, true);
   stage.el.addEventListener('pointermove', (e) => {
@@ -233,7 +241,7 @@ export function createHome(app) {
     part('chord', '이제 왼손도 내가 잡아요', '어느 손가락으로 어디를 누르는지 돌려 보며 그대로 따라 해요.', h('div', { class: 'chords', role: 'group', 'aria-label': '코드 듣기' }, picks), learn, hear),
     part('rhythm', '오른손으로 박자를 쳐요', '〈작은 별〉에 ‘쿵 쿵짝’을 붙이면 이렇게 들려요.', score, beat, link('리듬 배우기', '#rhythm', { cls: 'plain', ic: 'right' })),
     part('songs', '두 손으로 곡을 쳐요', '할 줄 아는 코드를 고르면 칠 수 있는 곡이 나와요.', [known, list], link('곡 모두 보기', '#songs')),
-    part('class', '수업에서도 바로 열어요', '곡이나 코드 화면에서 ‘공유’를 누르면 그 화면의 QR이 나와요. 학생은 그 화면부터 시작해요. 이름도 가입도 묻지 않고, 마이크 소리는 기기 밖으로 나가지 않아요.', qr, button('QR과 주소 보기', { onclick: (e) => app.share('home', e.currentTarget) })));
+    part('class', '수업에서도 바로 열어요', '곡이나 코드 화면에서 ‘공유’를 누르면 그 화면의 QR이 나와요. 학생은 그 화면부터 시작해요. 이름도 가입도 묻지 않고, 마이크 소리는 기기 밖으로 나가지 않아요.', qr, button('QR과 주소 보기', { onclick: (e) => app.share('home', e.currentTarget) }), button('소개 영상 보기', { ic: 'play', cls: 'plain', onclick: film.open })));
   const parts = [...el.querySelectorAll('.act')];
 
   // ── 지금 읽는 자리에 맞춰 악기가 자세를 바꾼다 ──
@@ -266,17 +274,17 @@ export function createHome(app) {
     el, title: () => '첫 화면', remember: true, stop: hush, first, onPluck, still,
     boost: () => (act === 'play' ? 0.55 : undefined),
     enter() {
-      on = true; act = ''; tries = 0; pts.clear(); press = null; cur = null; stage.setActive(true); stage.setMode({ play: true, turn: false, tools: false });
+      on = true; act = ''; tries = 0; if (app.stageReady) scenic(); pts.clear(); press = null; cur = null; stage.setActive(true); stage.setMode({ play: true, turn: false, tools: false });
       if (step >= notes.length || !step) reset(); else resume();
       queueMicrotask(() => {                                                       // 보던 자리로 되돌린 다음에 본다
-        if (!on) return; if (spot) { panel().scrollTop = spot; spot = 0; } scene(where());
+        if (!on) return; if (spot) { panel().scrollTop = spot; spot = 0; } scene(where()); if (greet) { greet = false; film.ask(() => { data.met = true; save(); }); }
         left?.focus({ preventScroll: true }); left = null;                         // 자판으로 다니던 사람은 떠났던 단추에서 잇는다
       });
       panel().addEventListener('scroll', watch, { passive: true }); addEventListener('resize', watch);
     },
-    ready() { if (!on) return; if (stage.dead) { show(hit, true); if (step < notes.length) text(title, '누르면 노래가 돼요'); } words(); if (act === 'play' && !touched) later(sweep, 900); },
+    ready() { if (!on) return; scenic(); if (stage.dead) { show(hit, true); if (step < notes.length) text(title, '누르면 노래가 돼요'); } words(); if (act === 'play' && !touched) later(sweep, 900); },
     leave() {
-      on = false; left = el.contains(document.activeElement) ? document.activeElement : null; panel().removeEventListener('scroll', watch); removeEventListener('resize', watch); clearTimeout(look); still(); hush(); stopSweep(); rest(); forget(); held = null; clearTimeout(slowly); if (act === 'tune') stage.setChord(chordOf('C')); act = '';
+      film.close(); on = false; left = el.contains(document.activeElement) ? document.activeElement : null; panel().removeEventListener('scroll', watch); removeEventListener('resize', watch); clearTimeout(look); still(); hush(); stopSweep(); rest(); forget(); held = null; clearTimeout(slowly); if (act === 'tune') stage.setChord(chordOf('C')); act = '';
       delete stage.el.dataset.act; stage.guide(null); stage.setHands({ left: true, right: false }); stage.setLabels({ fingers: true, names: true, frets: true });
     },
   };

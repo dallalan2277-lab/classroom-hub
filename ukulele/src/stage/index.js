@@ -229,7 +229,7 @@ export async function create(el, opt) {
   }
   //#public
   // 종이에 인쇄된 이름. 악기와 손의 그림자가 글자 위로 떨어진다. 첫 화면을 떠나면 0.2초에 걸쳐 옅어진다(seen 1 → 0)
-  let word = null, seen = opt.view === 'home' ? 1 : 0;
+  let word = null, print = null, blank = false, inked = 1, seen = opt.view === 'home' ? 1 : 0;
   if (opt.word) {
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 400;
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -245,17 +245,18 @@ export async function create(el, opt) {
   const homeOf = () => (W < 700 ? (W / H < 1.25 ? HOME.tall : HOME.small) : W / H < 2 ? HOME.mid : HOME.wide);
   function lay() {
     if (!word || !W || !H) return;
-    word.visible = seen > 0; word.material.opacity = seen; strings.setPixel(FOV, H, viewName.startsWith('both') || viewName === 'strip' ? 2.6 : 1.4 + 1.2 * seen);
+    word.visible = seen * inked > 0; word.material.opacity = seen * inked; strings.setPixel(FOV, H, viewName.startsWith('both') || viewName === 'strip' ? 2.6 : 1.4 + 1.2 * seen);
     if (viewName !== 'home') return;
     // 화면의 두 점을 종이 면에 쏘아 이름의 자리와 기울기를 정한다. 그래서 크기가 달라도 글자가 늘 반듯하다
     const g = goal('home'), v = VIEWS.home, wide = v === HOME.wide, left = wide ? Math.max(32, (W - 1080) / 2) : Math.max(16, v.ink[0] * W), wpx = v.ink[2] * (wide ? H : W), y = v.ink[1] * H;
     const eye = g.at.clone().add(V(0, 0, g.d).applyQuaternion(g.q)), t = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const ray = (px) => { const d = V((px / W * 2 - 1) * t * W / H, (1 - y / H * 2) * t, -1).applyQuaternion(g.q); return eye.clone().addScaledVector(d, (-0.0885 - eye.z) / d.z); };
     const a = ray(left), b = ray(left + wpx);
-    word.position.copy(a).lerp(b, 0.5); word.scale.setScalar(a.distanceTo(b)); word.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+    print = { x: left, y, w: wpx }; word.position.copy(a).lerp(b, 0.5); word.scale.setScalar(a.distanceTo(b)); word.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
   }
   function fade(dt) {
-    const want = viewName === 'home' ? 1 : 0; if (!word || seen === want) return false;
+    const want = viewName === 'home' ? 1 : 0; if (!word || (seen === want && inked === (blank ? 0 : 1))) return false;
+    if (!blank) inked = Math.min(1, inked + dt / 0.3);
     seen = opt.still?.() ? want : want ? Math.min(1, seen + dt / 0.35) : Math.max(0, seen - dt / 0.2); lay(); return true;
   }
   //#end
@@ -594,6 +595,7 @@ export async function create(el, opt) {
     // 첫 화면의 쓸기 시범이 지나갈 길(네 줄을 가로지르는 두 끝, 화면 좌표)과 쓸기로 받을 자리인지
     across: () => { const x = W < 700 ? -0.150 : STRUM_X, at = (i) => { labelPos.set(x, stringY(i, x), stringZ(x)); const o = {}; toScreen(labelPos, o); return o; }; return [at(0), at(3)]; },
     reach: (x, y, type) => reach({ x, y }, type),
+    mark: () => (viewName === 'home' && seen === 1 && !viewAnim ? print : null), blank(on) { blank = on; if (on) { inked = 0; lay(); draw(); } else wake(); },      // 인쇄된 이름의 왼쪽 끝·가운데 높이·너비(화면 좌표). 소개 영상의 끝 이름이 여기로 내려앉는 동안 비워 둔다(blank)
     //#end
     nudge: (yaw, pitch, zoom) => controls.nudge(yaw, pitch, zoom),
     draw, setTier,

@@ -115,6 +115,8 @@ async function buildPublic() {
   const files = Object.fromEntries(await Promise.all(jobs.map(async ([name, entry, banner, more]) => [path.basename(name), asset(path.basename(name), notice(banner) + await bundle(entry, more))])));
   const rec = folder('rec', pick('rec', '.mp3')), fonts = folder('fonts', pick('ukelab/fonts', '.woff2'));      // 공개용 글꼴은 첫 화면 문구까지 담아 따로 둔다
   files['qrcode.js'] = asset('qrcode.js', await bundle('../ukelab/app/qrcode.js'));
+  // 소개 영상: 큰 화면용과 휴대폰용(-s), 첫 장면과 무대에 놓이는 작은 장면(-s). ukelab/film의 다른 파일(원본)은 나가지 않는다
+  const film = ['film.mp4', 'film-s.mp4', 'film.jpg', 'film-s.jpg']; for (const n of film) files[n] = asset(n, fs.readFileSync(path.join(own, 'film', n)));
   // 이름표(.cr-chip)는 classroom.js가 만드는 것이라 공개용 모양에서 뺀다
   const css = (withoutChip(await compileCss()) + (await esbuild.transform(read(path.join(own, 'extra.css')), { loader: 'css', minify: true, charset: 'utf8' })).code).replace(/url\("?fonts\//g, (m) => m.replace('fonts/', fonts));
 
@@ -135,7 +137,7 @@ async function buildPublic() {
     const all = head(html, about); write(to, all); return all;
   };
   const made = [
-    await page('page.html', 'index.html', 'main.js', ['stage.js', 'videos.js', 'qrcode.js'], site.home, { '<!--HOST-->\n': '', '<!--QR-->\n': '' }),
+    await page('page.html', 'index.html', 'main.js', ['stage.js', 'videos.js', 'qrcode.js', ...film], site.home, { '<!--HOST-->\n': '', '<!--QR-->\n': '' }),
     await page('tuner.html', 'tuner/index.html', 'tuner/main.js', ['head.js', 'qrcode.js'], site.tuner, { '<!--QR-->\n': '' }),
   ];
 

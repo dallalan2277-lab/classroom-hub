@@ -17,6 +17,10 @@
 5. QR 그림 만들기: qrcode-generator, © 2009 Kazuhiko Arase — MIT (공유 창에서 QR을 그릴 때 쓴다. 아래 전문)
 6. 글꼴: Bagel Fat One, Wanted Sans, Noto Sans Symbols — SIL Open Font License 1.1 (아래 전문)
 7. 우쿨렐레 3D 모형은 이 화면을 위해 직접 만들었고, 나무결 그림은 이미지 생성 AI로 만들었다.
+8. 소개 영상 (assets/film.…): 화면과 음악은 우쿨랩을 위해 직접 만들었다. 음악은 〈작은 별〉(18세기 프랑스 민요)을 새로 편곡해
+   실제 악기 녹음으로 놓은 것이다. 우쿨렐레 소리는 1번과 같고, 낮은 소리는 Karoryfer Samples "Meatbass"
+   (https://github.com/sfzinstruments/karoryfer.meatbass), 북은 Versilian Studios "VCSL"
+   (https://github.com/sgossner/VCSL) — 모두 CC0 1.0
 
 유튜브 영상은 이 사이트에 저장하지 않고 유튜브의 재생 화면으로 보여 준다. 영상의 권리는 올린 이에게 있다.
 
