@@ -9,6 +9,11 @@ const get = async (at, more) => {      // 연결이 잠깐 끊긴 것과 진짜 
 };
 const inBatches = async (list, f, size = 8) => { for (let i = 0; i < list.length; i += size) await Promise.all(list.slice(i, i + size).map(f)); };
 
+// 방문 집계를 켜면 Cloudflare가 배포할 때 화면마다 집계 코드를 넣는다. 그것만 떼고 견주고, 몇 화면에 들어 있는지 센다
+const COUNT = /(?:<!-- Cloudflare Pages Analytics -->)?<script\b[^>]*\bsrc=["']https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js["'][^>]*><\/script>(?:<!-- Cloudflare Pages Analytics -->)?/g;
+let pages = 0, counted = 0;
+const uncount = (f, b) => { if (!f.endsWith('.html')) return b; pages++; const t = b.toString('utf8'), u = t.replace(COUNT, ''); if (u === t) return b; counted++; return Buffer.from(u); };
+
 (async () => {
   const live = async () => (await get(`version.txt?t=${Date.now()}`)).body.toString().trim();
   let v = await live();
@@ -23,7 +28,7 @@ const inBatches = async (list, f, size = 8) => { for (let i = 0; i < list.length
     if (f === '404.html') return;
     const at = `/${f.replace(/index\.html$/, '')}`, r = await get(at); places.add((r.h.get('cf-ray') || '').split('-')[1] || '?');
     if (r.status !== 200) return (r.status === 404 ? differs : no)(`${at}: ${r.status} ${r.why || ''}`);
-    if (!r.body.equals(fs.readFileSync(path.join(dist, f)))) differs(`${at}: 내용이 dist/와 달라요(${r.body.length}바이트)`);
+    if (!uncount(f, r.body).equals(fs.readFileSync(path.join(dist, f)))) differs(`${at}: 내용이 dist/와 달라요(${r.body.length}바이트)`);
     const keep = r.h.get('cache-control') || '';
     if (f.startsWith('assets/') !== /immutable/.test(keep)) no(`${at}: 보관 규칙이 달라요(${keep})`);
   });
@@ -38,5 +43,5 @@ const inBatches = async (list, f, size = 8) => { for (let i = 0; i < list.length
   const mine = fs.readFileSync(path.join(dist, 'version.txt'), 'utf8').trim(), other = off.length && mine.slice(0, 7) !== v.slice(0, 7);
   if (!other) bad.push(...off); else if (!want) no(`dist/는 다른 커밋(${mine})으로 묶은 것이라 견줄 수 없어요. ${v.slice(0, 12)}를 받아 npm run build:public 한 뒤 다시 해 주세요`);
   if (bad.length) { console.error(`${base} ✗ ${bad.length}건 (버전 ${v})\n- ${bad.join('\n- ')}`); process.exit(1); }
-  console.log(`${base} ✓ ${other ? `기다린 커밋이 올라가 있음(dist/는 다른 커밋 ${mine}의 것이라 파일 견주기는 건너뜀)` : `파일 ${files.length - 1}개가 dist/와 같음`}, 버전 ${v}, 응답한 곳 ${[...places].join('·')}`);
+  console.log(`${base} ✓ ${other ? `기다린 커밋이 올라가 있음(dist/는 다른 커밋 ${mine}의 것이라 파일 견주기는 건너뜀)` : `파일 ${files.length - 1}개가 dist/와 같음`}, 버전 ${v}, 응답한 곳 ${[...places].join('·')}, 방문 집계 ${counted ? `켜짐(화면 ${pages}개 중 ${counted}개)` : '꺼짐'}`);
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

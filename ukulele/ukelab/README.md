@@ -7,7 +7,7 @@
 ```
 ukulele/src/ (공통 원본)
    ├─ node build.cjs            → ukulele/index.html, tuner/ …   → GitHub Pages(수업용: 로그인·자리 비움·허브)
-   └─ npm run build:public      → ukulele/dist/ (저장소에 안 올림) → Cloudflare Pages(공개용: 기록 없음, 전송은 의견 보내기만)
+   └─ npm run build:public      → ukulele/dist/ (저장소에 안 올림) → Cloudflare Pages(공개용: 연습 기록 없음, 전송은 의견 보내기와 방문 집계만)
 ```
 
 - `main`에 푸시하면 두 곳이 함께 새 판이 된다. 수업용은 GitHub Pages가 묶어 둔 파일을 그대로 내고, 공개용은 Cloudflare가 저장소를 받아 그 자리에서 묶는다.
@@ -74,7 +74,8 @@ ukulele/src/ (공통 원본)
 
 - 감시 경로 덕분에 다른 학습지만 고친 푸시는 공개용을 다시 묶지 않는다(무료 빌드 횟수를 아낀다).
 - `functions/` 폴더나 `_worker.js`를 넣지 않는다. 넣으면 정적 요청 무제한이 아니라 하루 10만 번 한도로 바뀐다.
-- Web Analytics는 끈 채로 둔다(안내 페이지에 '기록하지 않는다'고 적었다).
+- **방문 집계(Web Analytics)**: 켜기는 `uke-lab` → **Metrics** → Web Analytics의 **Enable**. 켠 뒤의 **다음 배포**부터 Cloudflare가 화면에 집계 코드를 넣는다(저장소에는 코드도 토큰도 없다). 숫자는 대시보드의 **Web Analytics** → `uke-lab`. '방문'은 다른 사이트나 주소로 들어온 횟수이지 사람 수가 아니다. '페이지 조회'는 화면을 옮길 때마다 늘 수 있고, 주소의 `#` 뒤(코드·곡)는 가지 않는다. 켜기 전의 방문은 알 수 없다.
+  - 집계 주소 두 개는 `_headers`에 열어 두었고 `check.cjs`가 그 둘뿐인지 본다. 켜졌는지는 `live.cjs`의 마지막 줄 '방문 집계'로 안다. 그만두려면 대시보드에서 끄고, `_headers`·`check.cjs`·`info.html`의 집계 이야기도 뺀다.
 - 새 프로젝트는 대시보드에서 만든다. Git 연결로 만든 프로젝트와 직접 올리기(Direct Upload)는 서로 바꿀 수 없다.
 
 ## 4. 되돌리기(롤백)

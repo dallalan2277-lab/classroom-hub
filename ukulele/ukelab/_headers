@@ -1,7 +1,8 @@
 # 우쿨랩의 보안·보관 규칙(Cloudflare Pages가 읽는다). script-src의 빈자리는 build.cjs가 화면 코드의 지문으로 채운다.
-# connect-src: 화면이 자료를 주고받을 수 있는 곳. 우쿨랩 자신과 '의견 보내기'의 구글 폼 하나뿐이라, 다른 곳으로는 아무것도 보낼 수 없다.
+# connect-src: 화면이 자료를 주고받을 수 있는 곳. 우쿨랩 자신, '의견 보내기'의 구글 폼, Cloudflare 방문 집계(Web Analytics)뿐이라, 다른 곳으로는 아무것도 보낼 수 없다.
+# script-src의 beacon.min.js: 방문 집계 코드. 저장소에는 없고, 대시보드에서 집계를 켜면 Cloudflare가 배포할 때 화면에 넣는다.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' blob: {SCRIPTS}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://docs.google.com/forms/d/e/1FAIpQLSf07_5FLrLFPxVUX9WXDc8O0X-5hgqAgqwGP_tSBBcKiPeNvA/formResponse; frame-src https://www.youtube-nocookie.com https://www.youtube.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob: https://static.cloudflareinsights.com/beacon.min.js {SCRIPTS}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; media-src 'self' data: blob:; connect-src 'self' data: blob: https://docs.google.com/forms/d/e/1FAIpQLSf07_5FLrLFPxVUX9WXDc8O0X-5hgqAgqwGP_tSBBcKiPeNvA/formResponse https://cloudflareinsights.com/cdn-cgi/rum; frame-src https://www.youtube-nocookie.com https://www.youtube.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
