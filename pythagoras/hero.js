@@ -1,5 +1,6 @@
 // 시작 화면 그림 카메라: 넓은 화면은 띠 그림을 천천히 훑고, 좁은 화면은 세 사람을 차례로 비춰요.
 // 단계 단추에 손가락·마우스·키보드가 닿으면 그 단계의 사람에게 다가가요. 움직임 줄이기 설정이면 멈춰 있어요.
+// 1초에 24장도 못 그리는 기기에서는 천천히 훑는 움직임만 빼고, 단추에 닿을 때 다가가는 것은 그대로 해요.
 (() => {
   const hero = document.getElementById('hero'), img = document.getElementById('heroImg');
   if (!hero || !img) return;
@@ -10,6 +11,7 @@
   const TOUR = 5200;                                     // 좁은 화면에서 한 사람을 비추는 시간(ms)
   const mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   let W = 0, H = 0, bh = 0, bw = 0, focus = -1, tourI = 0, tourAt = 0, raf = 0, last = 0, on = false, vis = false;
+  let slow = false, sum = 0, n = 0, nap = 0;             // 느린 기기인지, 최근 그리는 시간, 다음 사람으로 넘어갈 알람
   const cam = {x: .5, y: .5, s: 1.22};
 
   function measure() {
@@ -32,6 +34,7 @@
       return {x: FIG[tourI][0], y: .5, s: 1.0, k: 1.7};
     }
     if (still) return {x: .5, y: .5, s: 1.0, k: 99};
+    if (slow) return {x: .5, y: .5, s: 1.08, k: 1.7};
     const room = Math.max(0, 1 - W / (bw * 1.08));       // 화면 밖으로 남는 폭 안에서만 움직여요
     return {x: .5 + .46 * room * Math.sin(t / 42000 * 2 * Math.PI), y: .5, s: 1.08 + .035 * Math.sin(t / 27000 * 2 * Math.PI), k: 1.1};
   }
@@ -47,11 +50,14 @@
   }
   function frame(t) {
     raf = 0; if (!on) return;
-    const dt = Math.min(.1, last ? (t - last) / 1000 : 0); last = t;
+    const gap = last ? t - last : 0, dt = Math.min(.1, gap / 1000); last = t;
+    if (!slow && gap && gap < 1000) { sum += gap; if (++n >= 48) { slow = sum / n > 42; sum = n = 0; } }
     const g = target(t), a = mq.matches ? 1 : 1 - Math.exp(-dt * g.k);
     cam.x += (g.x - cam.x) * a; cam.y += (g.y - cam.y) * a; cam.s += (g.s - cam.s) * a;
     draw(); mark();
-    if (!mq.matches || Math.abs(g.x - cam.x) + Math.abs(g.s - cam.s) > .0005) raf = requestAnimationFrame(frame);
+    const drift = !mq.matches && !slow && focus < 0 && !narrow();   // 넓은 화면에서 천천히 훑는 중
+    if (drift || Math.abs(g.x - cam.x) + Math.abs(g.y - cam.y) + Math.abs(g.s - cam.s) > .0005) raf = requestAnimationFrame(frame);
+    else if (narrow() && !mq.matches && focus < 0) { clearTimeout(nap); nap = setTimeout(wake, Math.max(50, TOUR - (t - tourAt) + 20)); }  // 다음 사람 차례까지 쉬어요
   }
   function wake() { if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function start() {
@@ -60,7 +66,7 @@
     if (mq.matches) { cam.s = 1; cam.x = narrow() ? FIG[tourI][0] : .5; }
     wake();
   }
-  function stop() { on = false; focus = -1; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function stop() { on = false; focus = -1; if (raf) cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); }
 
   btns.forEach((b, i) => {
     const enter = () => { focus = i; wake(); };
