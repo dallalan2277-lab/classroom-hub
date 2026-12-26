@@ -7,7 +7,7 @@
 ```
 ukulele/src/ (공통 원본)
    ├─ node build.cjs            → ukulele/index.html, tuner/ …   → GitHub Pages(수업용: 로그인·자리 비움·허브)
-   └─ npm run build:public      → ukulele/dist/ (저장소에 안 올림) → Cloudflare Pages(공개용: 기록·전송 없음)
+   └─ npm run build:public      → ukulele/dist/ (저장소에 안 올림) → Cloudflare Pages(공개용: 기록 없음, 전송은 의견 보내기만)
 ```
 
 - `main`에 푸시하면 두 곳이 함께 새 판이 된다. 수업용은 GitHub Pages가 묶어 둔 파일을 그대로 내고, 공개용은 Cloudflare가 저장소를 받아 그 자리에서 묶는다.
@@ -20,6 +20,7 @@ ukulele/src/ (공통 원본)
 |---|---|
 | `site.cjs` | 공개 주소와, 탭·검색·메신저 미리보기에 나오는 제목과 소개 |
 | `app/home.js` | 공개용 첫 화면(줄을 쓸면 〈작은 별〉이 한 음씩) |
+| `app/feedback.js` | 의견 보내기. 만든 사람의 구글 폼으로 보낸다. 폼을 바꾸면 이 파일의 주소·칸 번호와 `_headers`의 주소를 함께 바꾼다 |
 | `app/share.js` · `app/qrcode.js` | 공유 창과 QR 만들기. QR은 지금 열린 주소로 그 기기에서 만든다 |
 | `app/film.js` | 15초 소개 영상. 처음 온 사람에게 '영상 보기'와 '바로 시작하기' 가운데 한 번 고르게 한다(다시 보려면 브라우저에서 이 사이트의 저장 자료를 지운다). 누르기 전에는 영상을 받지 않는다. 누르면 통째로 받아 기기 안에서 튼다(Cloudflare Pages는 파일을 토막 내어 주지 못해, 주소를 바로 틀면 사파리에서 막힐 수 있다) |
 | `film/` | 소개 영상 네 파일: `film.mp4`(1080p, 큰 화면) · `film-s.mp4`(720p, 휴대폰·느린 망) · `film.jpg`(첫 장면) · `film-s.jpg`(첫 화면 구석에 놓이는 장면). 이름이 `ukelab-15s`로 시작하는 큰 원본은 만든 PC에만 있고 저장소에 안 올린다. 다시 뽑을 때: H.264 High 60fps·yuv420p·bt709·faststart, 큰 것 crf 26에 `-level:v 4.2`·`ref=4`(옛 태블릿도 풀게), 작은 것 crf 25 |

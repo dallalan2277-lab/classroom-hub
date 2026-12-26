@@ -21,6 +21,7 @@ import { infoLink } from './ui/info.js';
 //#public
 import { createHome } from '../ukelab/app/home.js';
 import { createShare } from '../ukelab/app/share.js';
+import { createFoot } from '../ukelab/app/feedback.js';
 import { SONGS } from './data/songs.js';
 //#end
 
@@ -62,7 +63,7 @@ document.addEventListener('fullscreenchange', () => text(full, document.fullscre
 
 const make = { tune, chord, check, change, rhythm, songs, song, video };
 //#public
-make.home = createHome; app.share = createShare(app);
+make.home = createHome; app.share = createShare(app); app.info = createFoot(app);
 // 이 화면의 온전한 주소. '코드' 탭으로 돌아오면 주소가 #chord뿐이라, 그대로 나누면 받은 사람에게 다른 코드가 열린다
 app.here = () => (/^#(chord|check)$/.test(location.hash) ? `${location.hash}/${encodeURIComponent(data.chord)}` : location.hash);
 sound.hold = () => app.screenId === 'home' && !app.stageReady;

@@ -9,6 +9,7 @@ import tune from '../ui/tune.js';
 import { infoLink } from '../ui/info.js';
 //#public
 import { createShare } from '../../ukelab/app/share.js';
+import { createFoot } from '../../ukelab/app/feedback.js';
 //#end
 
 const root = document.getElementById('app'), listeners = new Set();
@@ -26,6 +27,9 @@ top.firstChild.replaceWith(h('a', { class: 'brand', href: '/' }, '우쿨랩 조�
 //#end
 put(root, top, app.stage.el, h('main', { class: 'panel', id: 'panel', tabindex: '-1' }, app.screen.el));
 if (!inClassroom) document.getElementById('panel').append(infoLink());
+//#public
+document.querySelector('.info-link').replaceWith(createFoot(app));
+//#end
 root.dataset.screen = 'tune'; root.dataset.solo = '';
 
 for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => { if (!sound.running) sound.unlock(); }, { capture: true, passive: true });

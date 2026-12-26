@@ -29,7 +29,7 @@ for (const f of files) { const t = text(f); for (const re of NEVER) { const m = 
 for (const f of files) if (/\bcr-(chip|teacher)\b/.test(text(f))) no(`${f}에 수업용 이름표 모양이 남아 있어요`);
 
 // 3. 바깥 주소는 아는 곳뿐이다(보안 규칙에 적힌 주소와 //로 시작하는 주소도 본다)
-const HOSTS = new Set(['www.youtube-nocookie.com', 'www.youtube.com', 'i.ytimg.com', 'www.w3.org', 'discourse.threejs.org', 'policies.google.com', 'www.cloudflare.com', new URL(process.env.UKELAB_URL || require('./site.cjs').url).host]);
+const HOSTS = new Set(['www.youtube-nocookie.com', 'www.youtube.com', 'i.ytimg.com', 'www.w3.org', 'discourse.threejs.org', 'policies.google.com', 'www.cloudflare.com', 'docs.google.com', new URL(process.env.UKELAB_URL || require('./site.cjs').url).host]);
 for (const f of files) if (/\.(html|js|svg)$|^_headers$/.test(f)) for (const [, a, b] of text(f).matchAll(/https?:\/\/([\w.-]+)|\b(?:src|href|action)=["']?\/\/([\w.-]+)/g)) if (!HOSTS.has(a || b)) no(`${f}에 모르는 바깥 주소: ${a || b}`);
 
 // 4. 화면이 부르는 파일이 모두 있고, 이름의 지문이 내용과 맞는다
@@ -57,7 +57,7 @@ const have = new Set(fs.readFileSync(path.join(__dirname, 'fonts/chars.txt'), 'u
 for (const f of files) if (/\.html$|\/videos\./.test(f)) for (const ch of text(f).match(/[가-힣]/g) || []) if (!have.has(ch)) lack.add(ch);
 if (lack.size) no(`글꼴에 없는 글자가 있어요: ${[...lack].join('')} — python fonts/build.py --public을 돌려 주세요`);
 
-// 5. 보안 규칙: 화면 안의 코드마다 지문이 있고, 자료를 보낼 수 있는 곳은 자기 자신뿐이다
+// 5. 보안 규칙: 화면 안의 코드마다 지문이 있고, 자료를 보낼 수 있는 곳은 자기 자신과 '의견 보내기' 폼 하나뿐이다
 const headers = page('_headers') || '', csp = (headers.match(/Content-Security-Policy: (.*)/) || [])[1] || '';
 for (const f of ['index.html', 'tuner/index.html']) {
   const t = page(f) || '', all = [...t.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
@@ -67,7 +67,9 @@ for (const f of ['index.html', 'tuner/index.html']) {
     if (src ? !src.startsWith('/assets/') : !csp.includes(`'sha256-${crypto.createHash('sha256').update(js).digest('base64')}'`)) no(`${f}: 보안 규칙에 없는 코드 ${src || js.slice(0, 40)}`);
   }
 }
-if (!/connect-src 'self' data: blob:;/.test(csp)) no('connect-src가 자기 자신만이 아니에요');
+const FORM = (fs.readFileSync(path.join(__dirname, 'app/feedback.js'), 'utf8').match(/https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse/) || [])[0];
+if (!FORM || !csp.includes(`; connect-src 'self' data: blob: ${FORM};`)) no("connect-src가 자기 자신과 '의견 보내기' 폼 하나만이 아니에요");
+for (const f of files) for (const [u] of text(f).matchAll(/https?:\/\/docs\.google\.com[\w./-]*/g)) if (u !== FORM) no(`${f}에 '의견 보내기' 폼이 아닌 구글 문서 주소: ${u}`);
 if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) no('script-src가 느슨해요');
 // 하나라도 풀리면 자료가 나갈 길이 생기거나, 마이크·유튜브가 막힌다
 for (const w of ["default-src 'none';", "form-action 'none';", "base-uri 'none';", 'microphone=(self)', 'Referrer-Policy: strict-origin-when-cross-origin', '/assets/*\n  Cache-Control: public, max-age=31536000, immutable']) if (!headers.includes(w)) no(`_headers에 "${w.split('\n').pop().trim()}"가 없어요`);
