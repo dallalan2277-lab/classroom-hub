@@ -1,0 +1,128 @@
+{
+  "title": "바로크 음악 디지털 지식 아카이브 (정본 데이터베이스)",
+  "subtitle": "순간에서 까닭으로 · 시대·사회·인물·양식·소리가 유기적으로 연결된 교육·연구 플랫폼",
+  "version": "1.0.0",
+  "built_at": "2026-12-27",
+  "language": "ko",
+  "architecture_note": "이 디렉터리(data/archive/)는 웹 UI 표현 계층과 완전히 분리된 원천 정본 데이터다. 향후 학습지, 수업 설계 도구, AI 에이전트가 그대로 소비할 수 있다.",
+  "curriculum_alignment": {
+    "official_source": "교육부 고시 제2022-33호 [별책 12] 음악과 교육과정",
+    "source_id": "src:MOE-2022-33",
+    "domain": "중학교 음악과 감상 영역",
+    "core_ideas": [
+      "음악은 고유한 방식과 원리에 따라 인간의 느낌, 정서, 경험, 생각 등을 청각적 형태로 구현한 것이다.",
+      "음악적 수용과 반응은 인간의 감수성과 사회·문화적 배경 등에 따라 다양하게 나타난다.",
+      "인간은 생활 속에서 다양한 음악 경험을 통해 미적 가치와 의미를 발견하고 공감한다."
+    ],
+    "standards": [
+      {
+        "code": "[9음02-01]",
+        "text": "음악을 듣고 다양한 음악 요소에 집중하여 분석한다.",
+        "baroque_focus": "통주저음, 대위법(푸가·캐논), 독주와 합주의 대비, 리토르넬로, 반복저음, 장식음을 귀로 구별"
+      },
+      {
+        "code": "[9음02-02]",
+        "text": "다양한 시대와 문화권의 음악을 듣고 음악적 특징과 음악의 구성을 파악한다.",
+        "baroque_focus": "성악·기악 장르 형식, 르네상스·바로크·고전주의 7축 청각 비교"
+      },
+      {
+        "code": "[9음02-03]",
+        "text": "다양한 시대·사회·문화권의 음악을 듣고 음악의 배경과 역할을 비교한다.",
+        "baroque_focus": "궁정·교회·보육원·유료 극장·예약 출판 등 후원 체계와 음악의 사회적 역할 비교"
+      }
+    ]
+  },
+  "depth_and_audience": {
+    "depth": [
+      {
+        "id": "essential",
+        "label": "중학생 필수",
+        "description": "처음 만나는 학생이 반드시 붙잡아야 할 핵심 뼈대"
+      },
+      {
+        "id": "supporting",
+        "label": "이해 보충",
+        "description": "배경·일화·시각/청각 연결로 이해를 넓히는 층위"
+      },
+      {
+        "id": "advanced",
+        "label": "심화 탐구",
+        "description": "음악학적 구조·판본·사료 원문까지 탐구하는 심화 층위"
+      }
+    ],
+    "audience": [
+      {
+        "id": "student",
+        "label": "학생 탐색",
+        "description": "중학생이 스스로 읽고 들으며 탐구할 수 있는 설명"
+      },
+      {
+        "id": "teacher",
+        "label": "교사용 전문",
+        "description": "수업 설계 포인트, 학술 논쟁, 오개념 지도, 1차 사료 주의점"
+      }
+    ]
+  },
+  "verification_levels": [
+    {
+      "id": "L1_reachable",
+      "label": "1단계 · 주소 응답",
+      "description": "HTTP 200 또는 oEmbed 200 응답 확인"
+    },
+    {
+      "id": "L2_identity_checked",
+      "label": "2단계 · 대상 대조",
+      "description": "작품명·연주자·박물관 소장품 일치 및 권리 표지 확인"
+    },
+    {
+      "id": "L3_claim_supported",
+      "label": "3단계 · 본문 뒷받침",
+      "description": "본문·악보·논문에서 주장을 직접 뒷받침하는 구체 위치(쪽·절·마디) 대조 완료"
+    },
+    {
+      "id": "L4_ear_verified",
+      "label": "4단계 · 귀로 확인",
+      "description": "사람이 실제 소리를 듣고 초 단위 구간을 승인(현재 미완료·대기 중)"
+    }
+  ],
+  "stats": {
+    "narratives": 12,
+    "events": 53,
+    "places": 18,
+    "stays": 28,
+    "people": 34,
+    "composers": 16,
+    "relations": 45,
+    "claims": 25,
+    "concepts": 19,
+    "genres": 13,
+    "instruments": 13,
+    "works": 31,
+    "recordings": 50,
+    "scores": 30,
+    "cues": 36,
+    "sync_maps": 4,
+    "arts": 9,
+    "primary_sources": 10,
+    "anecdotes": 13,
+    "misconceptions": 16,
+    "sources": 289
+  },
+  "changelog": [
+    {
+      "date": "2026-12-27",
+      "actor": "역사·문화·인물 및 음악학·감상 병렬 연구팀",
+      "summary": "역사·문화·인물(출처 146건, 연표 53건, 작곡가 12인) 및 음악 특징·작품·감상(출처 128건, 19곡, 감상 링크 56건) 독립 조사와 상호 교차 감사 완료."
+    },
+    {
+      "date": "2026-12-27",
+      "actor": "레퍼런스 UX 및 데이터 무결성 검토",
+      "summary": "Classical Compass·node.music·Dezrann·Chronas 등 실브라우저 레퍼런스 감사, 박물관 소장품·영상 권리 대조, 관계·근거·청취 큐 모델 및 자동 검증 규칙 정비."
+    },
+    {
+      "date": "2026-12-27",
+      "actor": "총괄 편집자 통합·교정",
+      "summary": "교차 감사 오류 교정(BWV 1007 페달, 수상음악 7/17 행사일, 메시아 작곡일, 오르페오 3막 카론테, T33/T38/T40 분리), 보강 12곡(BWV 1068·847·244·1067·525·582·593 등) 및 메트로폴리탄 CC0 악기 9점·바흐 생전 명성 오개념 편입, 정본 24파일 구축 및 자동 검증 통과."
+    }
+  ]
+}

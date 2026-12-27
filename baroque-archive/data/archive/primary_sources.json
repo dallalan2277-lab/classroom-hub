@@ -1,0 +1,180 @@
+[
+  {
+    "id": "ps:PS1",
+    "legacy_id": "PS1",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1600,
+    "author": "조반니 마리아 아르투시 Giovanni Maria Artusi",
+    "title": "L’Artusi, overo Delle imperfettioni della moderna musica",
+    "location": "영어 번역 발췌, 대화 속 Vario, 교재 1쪽",
+    "excerpt": "I do not like castles in the clouds",
+    "korean_gloss": "나는 구름 위에 지은 성을 좋아하지 않는다.",
+    "interpretation": "이성적으로 납득할 토대 없는 새로움을 경계한다. 예시의 준비되지 않은 7도와 가사 생략을 함께 살핀다.",
+    "verification": "이탈리아어 자필본 미대조. 대화 속 인물의 대사다.",
+    "source_ids": [
+      "src:DIS"
+    ]
+  },
+  {
+    "id": "ps:PS2",
+    "legacy_id": "PS2",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1605,
+    "author": "클라우디오 몬테베르디 Claudio Monteverdi",
+    "title": "Il quinto libro de madrigali, 서문",
+    "location": "이탈리아어, 현대 연구의 재인용",
+    "excerpt": "non faccio le mie cose a caso",
+    "korean_gloss": "나는 아무렇게나 작품을 만들지 않는다.",
+    "interpretation": "금기 위반이 실수라는 비난에 선택의 근거가 있음을 내세운다.",
+    "verification": "두 연구가 같은 원전을 인용한다. 1607년 해설의 문구를 붙이지 않는다.",
+    "source_ids": [
+      "src:IT",
+      "src:MON",
+      "src:DIS"
+    ]
+  },
+  {
+    "id": "ps:PS3",
+    "legacy_id": "PS3",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1607,
+    "author": "줄리오 체사레 몬테베르디 Giulio Cesare Monteverdi",
+    "title": "Scherzi musicali 부록 Dichiaratione",
+    "location": "교재 영어 번역, 2쪽",
+    "excerpt": "the text be the patron of the harmony",
+    "korean_gloss": "가사가 화음의 주인이 되도록 한다.",
+    "interpretation": "형의 목표를 가사, 화음, 리듬의 우선순위로 해명한다. 옛 다성부 작법도 용도에 따라 존속했다.",
+    "verification": "동생의 해설이다. 현대의 장단조 화성학 의미만 투사하지 않는다.",
+    "source_ids": [
+      "src:DIS",
+      "src:MON"
+    ]
+  },
+  {
+    "id": "ps:PS4",
+    "legacy_id": "PS4",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1649,
+    "author": "르네 데카르트 René Descartes",
+    "title": "Les Passions de l’âme",
+    "location": "프랑스어 현대 철자 전사, 제2부 제69항",
+    "excerpt": "l’admiration, l’amour, la haine, le désir, la joie et la tristesse",
+    "korean_gloss": "경이, 사랑, 미움, 욕망, 기쁨, 슬픔.",
+    "interpretation": "기본 정념이 다른 많은 감정으로 조합·분화된다고 본다. admiration은 여기서 뜻밖의 대상에 느끼는 놀라움에 가깝다.",
+    "verification": "문장 중 목록만 발췌했다. 작곡법 지시문이 아니다.",
+    "source_ids": [
+      "src:PASS"
+    ]
+  },
+  {
+    "id": "ps:PS5",
+    "legacy_id": "PS5",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1706,
+    "author": "아른슈타트 교회 행정기구 · 바흐의 답변 기록",
+    "title": "1705년 뤼베크 여행에 관한 문답",
+    "location": "독일어 간접화법 전사",
+    "excerpt": "Er sey zu Lübeck geweßen umb daselbst ein und anderes in seiner Kunst zu begreifen",
+    "korean_gloss": "자기 기술에서 이것저것 배우려고 뤼베크에 있었다고 했다.",
+    "interpretation": "허락된 몇 주와 실제 수개월의 부재 사이에서 고용 규율과 현장 학습 욕구가 충돌했다.",
+    "verification": "문답이 입증하는 것은 방문과 해명이다. 도보에 관한 문구는 별도 추도문에서 읽는다.",
+    "source_ids": [
+      "src:LUB",
+      "src:B1"
+    ]
+  },
+  {
+    "id": "ps:PS6",
+    "legacy_id": "PS6",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1723,
+    "author": "라이프치히 시의회 · 아브라함 크리스토프 플라츠 Abraham Christoph Platz",
+    "title": "4월 9일 칸토르 인선 회의",
+    "location": "독일어, 박물관 전사 인용",
+    "excerpt": "da man nun die besten nicht bekommen könne, müße man mittlere nehmen.",
+    "korean_gloss": "최상급 인물들을 데려올 수 없으니 중간 정도의 인물들을 택해야 한다는 말이었다.",
+    "interpretation": "복수형 mittlere의 대상이 명시되지 않는다. 박물관은 음악은 보통이어도 유능한 교사를 내세우려던 발언으로 해석한다. 22일 바흐는 만장일치로 선출됐다.",
+    "verification": "원회의록 이미지 미대조. 박물관 색인본과 Bach-Jahrbuch 인쇄면 53의 전사에 nun과 철자 차이가 있다. 따옴표 안에 바흐·텔레만·그라우프너의 이름을 넣지 않는다. (전사본 차이 보존: 바흐 연감 인쇄면 53쪽/PDF 57쪽에는 'nun'이 없고 박물관 발췌와 bach.de 어순에 미세한 차이가 있으며, 원회의록은 미대조 상태다.)",
+    "source_ids": [
+      "src:PLATZ",
+      "src:COUNCIL",
+      "src:PAD"
+    ]
+  },
+  {
+    "id": "ps:PS7",
+    "legacy_id": "PS7",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1739,
+    "author": "요한 마테존 Johann Mattheson",
+    "title": "Der vollkommene Capellmeister",
+    "location": "독일어, 제1부 3장 §56 발췌",
+    "excerpt": "durch weite und erweiterte Intervalle",
+    "korean_gloss": "넓고 더 벌어지는 음정을 통해.",
+    "interpretation": "기쁨을 몸속 기운이 퍼지는 일로 상상하고 음정의 벌어짐에 연결했다. 이어지는 슬픔 설명과 방향이 다르다.",
+    "verification": "당시 생리학을 사용한 수사적 조언이다. 특정 음정이 감정을 자동으로 결정한다고 보지 않는다.",
+    "source_ids": [
+      "src:AFF"
+    ]
+  },
+  {
+    "id": "ps:PS8",
+    "legacy_id": "PS8",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1739,
+    "author": "샤를 드 브로스 Charles de Brosses",
+    "title": "Lettres familières d’Italie, 8월 29일 블랑세에게",
+    "location": "프랑스어, 샤틀레 극장 자료 중 편지 발췌",
+    "excerpt": "Celui des quatre hôpitaux où je vais le plus souvent et où je m’amuse le mieux, c’est l’hôpital de la Piété",
+    "korean_gloss": "네 구호기관 중 가장 자주 가고 가장 즐겁게 듣는 곳은 피에타다.",
+    "interpretation": "여러 악기를 능숙하게 다루는 여성들의 합주와 여행자의 취향을 보여 준다.",
+    "verification": "1995년 편집본을 인용한 자료다. hôpital은 여기서 자선·양육을 겸한 기관이다. 이 문장으로 연주곡이나 지휘자를 특정할 수 없다.",
+    "source_ids": [
+      "src:PIE"
+    ]
+  },
+  {
+    "id": "ps:PS9",
+    "legacy_id": "PS9",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1754,
+    "author": "카를 필리프 에마누엘 바흐·요한 프리드리히 아그리콜라",
+    "title": "바흐 추도문 Nekrolog",
+    "location": "독일어, 후대 재인용",
+    "excerpt": "und zwar zu Fusse, eine Reise nach Lübek antrat",
+    "korean_gloss": "그것도 걸어서 뤼베크로 여행을 떠났다.",
+    "interpretation": "학습을 위해 걸어갔다는 말에는 기록상 근거가 있다.",
+    "verification": "1705년과 시간차가 있다. 모든 구간을 걸었다는 일지나 정확한 거리 표시는 아니다.",
+    "source_ids": [
+      "src:WALK",
+      "src:LUB"
+    ]
+  },
+  {
+    "id": "ps:PS10",
+    "legacy_id": "PS10",
+    "level": "teacher",
+    "statement_type": "historical_fact",
+    "year": 1770,
+    "author": "찰스 버니 Charles Burney",
+    "title": "The Present State of Music in France and Italy",
+    "location": "영어, 1773년 교정 제2판 베네치아 145쪽, 8월 4일 방문",
+    "excerpt": "the performers, both vocal and instrumental, are all girls",
+    "korean_gloss": "노래하는 이도 악기를 연주하는 이도 모두 여성들이다.",
+    "interpretation": "성악과 기악 양쪽에 걸친 연주 집단을 관찰했다. 이어 오르간과 현악·관악을 열거한다.",
+    "verification": "여행자의 girls라는 표현을 모든 단원의 나이를 입증하는 말로 읽지 않는다. 비발디 사망 후의 관찰이다. 310쪽 나폴리 기록과 구별한다.",
+    "source_ids": [
+      "src:TOUR",
+      "src:CONS"
+    ]
+  }
+]

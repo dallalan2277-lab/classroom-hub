@@ -1,0 +1,283 @@
+[
+  {
+    "id": "art:AR1",
+    "legacy_id": "AR1",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "카라바조의 명암과 협주",
+    "artwork_year": "약 1595년 (메트로폴리탄 소장 《음악가들》)",
+    "music_year": "1725년 출판 (비발디 《사계》 중 봄)",
+    "actual_plate_title": "카라바조 《음악가들》(The Musicians, 약 1595, Met CC0 — 《성 마태오의 소명》과 별개 소장품)",
+    "visual": "미켈란젤로 메리시 다 카라바조(Michelangelo Merisi da Caravaggio)의 《성 마태오의 소명》(Vocazione di san Matteo)에서는 옆에서 들어오는 빛과 손짓이 한 순간으로 눈을 이끈다.",
+    "shared_feature": "명암법(chiaroscuro)은 밝고 어두운 면으로 입체와 초점을 만든다. 테네브리즘(tenebrism)은 특히 짙은 어둠 속에 대상을 극적으로 드러낸다.",
+    "music": "협주곡의 '독주와 합주의 교대(concertato)'를 핵심 짝으로 견준다. 바로크 음악에 크레셴도가 전혀 없었다는 오해를 피하기 위해 셈여림 단순화 대신 편성 대비에 집중한다.",
+    "actual_path": "직접 만남·영향 기록 없음. 카라바조(그림 약 1595년)와 비발디 《봄》(1725년 출판)은 120년 넘게 떨어져 있으며, 강한 명암 대비와 독주·합주 교대라는 구조적 유비로 견준다.",
+    "limits": "독주와 합주의 차이는 인원·음색의 차이일 수도 있다. 모두 일률적으로 세졌다 약해진다고 설명하지 않는다.",
+    "music_cue_id": "cue-spring-tutti",
+    "image": {
+      "id": "AIMG6",
+      "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-687-001.jpg",
+      "caption": "같은 화가의 《음악가들》이다. 현악기·악보와 인물 밀집을 볼 수 있는 별도 사례로, 《성 마태오의 소명》 도판이 아니다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:TEN",
+      "src:DYN",
+      "src:MUS",
+      "src:SEAS",
+      "src:META6",
+      "src:IMG6",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR2",
+    "legacy_id": "AR2",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "베르니니의 동작과 모방",
+    "artwork_year": "18세기 동판화 (피라네시, 산 피에트로 대성당 외부)",
+    "music_year": "1722년 (바흐 《평균율》 1권 푸가)",
+    "actual_plate_title": "조반니 바티스타 피라네시 〈산 피에트로 대성당과 광장 전망〉(Met CC0 — 베르니니 조각 사진이 아닌 광장·외부 동판화)",
+    "visual": "잔 로렌초 베르니니(Gian Lorenzo Bernini)의 《다비드》(David)는 돌을 던지기 직전 몸이 비틀린다. 《성녀 테레사의 황홀》(Estasi di Santa Teresa)에서는 빛, 조각, 관람자처럼 보이는 가문 인물과 경당이 함께 작동한다.",
+    "shared_feature": "보는 사람이 조각 밖에 있는 상대나 다음 움직임을 상상하도록 만든다.",
+    "music": "막연한 역동성 대신 앞 주제가 끝나기 전에 다음 주제가 겹쳐 들어오는 푸가의 스트레토(stretto)와 모방 전개로 짝지어 듣는다.",
+    "actual_path": "직접 영향 기록 없음. 로마 건축·조각의 동세(베르니니)와 18세기 독일 오르간·건반 푸가의 성부 중첩(스트레토)은 서로 다른 시대·매체의 구조적 비교다.",
+    "limits": "조각은 관람자가 돌아볼 수 있고 음악의 모방은 방금 들은 소리를 기억해야 알아차린다. 두 작곡가가 이 조각을 본 증거로 쓰지 않는다.",
+    "music_cue_id": "cue-bwv847-s2",
+    "image": {
+      "id": "AIMG9",
+      "url": "https://images.metmuseum.org/CRDImages/dp/original/DP828216.jpg",
+      "caption": "피라네시가 본 성 베드로 대성당 외부다. 베르니니가 다룬 도시 공간을 보여 주는 배경 자료이며 두 조각의 사진은 아니다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:DAV",
+      "src:TER",
+      "src:BER",
+      "src:ROME",
+      "src:WTC",
+      "src:STRO",
+      "src:TEAR",
+      "src:META9",
+      "src:IMG9",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR3",
+    "legacy_id": "AR3",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "접근과 의례의 규모",
+    "artwork_year": "17~18세기 베르사유 의례 도상 (Met CC0)",
+    "music_year": "1670~1742년 (프랑스 서곡 · 《메시아》 합창 비교)",
+    "actual_plate_title": "베르사유 궁정 의례 관련 판화 (Met CC0)",
+    "visual": "베르사유 궁전(Château de Versailles)의 정원 축선과 성 베드로 광장(Piazza San Pietro)의 열주는 사람의 위치와 이동을 조직한다.",
+    "shared_feature": "많은 사람의 집중을 모으는 건축과 의례의 연결이다.",
+    "music": "프랑스 서곡의 느린 점리듬과 빠른 모방은 대조적인 움직임을 질서 있게 묶는다. 헨델의 오라토리오는 합창이 함께 발음할 때 집단의 존재감을 만든다.",
+    "actual_path": "직접 연결 있음. 루이 14세의 베르사유 의례 공간(1682)과 륄리의 프랑스 서곡·궁정 음악은 같은 왕실 통치 체제 안에서 함께 기획되었다.",
+    "limits": "궁전·광장·런던 극장은 권력과 비용의 주체가 다르다. 같은 규모의 악단을 전제하지 않는다.",
+    "music_cue_id": "cue-bwv1067-dotted",
+    "image": {
+      "id": "AIMG8",
+      "url": "https://images.metmuseum.org/CRDImages/dp/original/DP-35515-001.jpg",
+      "caption": "아당 페렐의 1680년대 정원 쪽 궁전 판화. 중앙축, 건물의 긴 면, 사람의 크기를 비교할 수 있다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:DAY",
+      "src:VERS",
+      "src:ROME",
+      "src:COURT",
+      "src:TEL",
+      "src:HALL",
+      "src:META8",
+      "src:IMG8",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR4",
+    "legacy_id": "AR4",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "눈속임과 메아리",
+    "artwork_year": "17~18세기 고대 로마 건축 복원 판화 (Met CC0)",
+    "music_year": "1610년 (몬테베르디 《성모 마리아의 저녁기도》) · 1727년 (《마태 수난곡》 이중 합창)",
+    "actual_plate_title": "고대 로마 건축 복원 판화 (Met CC0 — 안드레아 포초의 실제 천장화 사진과 구별)",
+    "visual": "안드레아 포초(Andrea Pozzo)의 산티냐치오 성당 천장화 《성 이냐시오의 영광》(Gloria di Sant’Ignazio)은 실제 건축이 위로 이어지는 듯 보인다.",
+    "shared_feature": "트롱프뢰유(trompe-l’œil)와 건축 원근 눈속임(quadratura)은 특정 관찰점에서 표면의 한계를 넘어선 공간을 상상하게 한다.",
+    "music": "몬테베르디 ‘Audi caelum’은 선창의 끝부분만 멀리서 메아리처럼 이어받아 새 말처럼 만들고 여섯 성부로 넓힌다. 가브리엘리는 여러 합창군의 위치와 응답을 썼다.",
+    "actual_path": "직접 영향 기록 없음. 건축 원근법의 공간 확장과 베네치아 다합창·작곡된 메아리('Audi caelum' 등)는 감각적 공간 연출이라는 공통 관심사로 비교한다.",
+    "limits": "반복은 작곡된 응답일 수 있다. 잔향과 악보에 적힌 두 번째 성부, 녹음 위치를 서로 구별한다.",
+    "music_cue_id": "cue-bwv244-dialogue",
+    "image": {
+      "id": "AIMG11",
+      "url": "https://images.metmuseum.org/CRDImages/dp/original/DP800332.jpg",
+      "caption": "얀 후레의 고대 로마 복원 지도다. 1704년 이전 사람이 상상한 고대 도시를 보여 준다. 천장화나 당시 교회 배치도가 아니다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:POZ",
+      "src:VES",
+      "src:GAB",
+      "src:META11",
+      "src:IMG11",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR5",
+    "legacy_id": "AR5",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "작은 방에 들어온 세계",
+    "artwork_year": "17세기 네덜란드 실내화 (Met CC0)",
+    "music_year": "1651~1722년 (실내 독창 칸타타·건반 모음곡)",
+    "actual_plate_title": "17세기 네덜란드 가정 실내 음악 장면 회화 (Met CC0)",
+    "visual": "요하네스 페르메이르(Johannes Vermeer)의 《류트를 든 젊은 여인》(Young Woman with a Lute)에서는 악기를 맞추는 사람 뒤에 지도가 걸려 있다.",
+    "shared_feature": "실내와 바깥의 교역 세계를 한 장면에서 함께 생각하게 한다.",
+    "music": "텔레만의 모음곡과 스트로치의 실내 독창은 악보를 통해 작곡가가 없는 방에서도 연주될 수 있었다.",
+    "actual_path": "직접 만남 없음. 다만 네덜란드 공화국의 상업·악보 인쇄망(암스테르담 로제 출판사)이 독일 궁정과 바흐를 잇는 실제 통로였다(네덜란드 바흐 협회 해설 참조).",
+    "limits": "조용한 실내를 ‘개신교의 내면성’만으로 해석하면 상업·소비·가사 노동이 사라진다. 이 그림 속 악보가 특정 작곡가 작품인지는 미확인이다.",
+    "music_cue_id": "cue-bwv1068-walk",
+    "image": {
+      "id": "AIMG5",
+      "url": "https://images.metmuseum.org/CRDImages/ep/original/DP354965.jpg",
+      "caption": "작품 자체. 실내악의 가능성을 보여 주지만 녹음이나 프로그램처럼 연주곡을 증언하지는 않는다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:TRADE",
+      "src:WIC",
+      "src:GLOBAL",
+      "src:TEL",
+      "src:STRO",
+      "src:META5",
+      "src:IMG5",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR6",
+    "legacy_id": "AR6",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "한 얼굴과 여러 목소리",
+    "artwork_year": "17세기 렘브란트 초상화 (Met CC0)",
+    "music_year": "1727년 (바흐 《마태 수난곡》)",
+    "actual_plate_title": "렘브란트 초상화 소장품 (Met CC0)",
+    "visual": "렘브란트 판 레인(Rembrandt van Rijn)의 1660년 《자화상》(Self-Portrait)은 얼굴과 그늘의 관계로 시선을 붙잡는다.",
+    "shared_feature": "표정의 해석에는 관람자의 시간이 필요하다.",
+    "music": "《마태 수난곡》에서는 성서 화자·배역·코랄의 관점이 교대한다. 한 장면을 안팎의 여러 목소리로 성찰하게 하는 방식과 비교할 수 있다.",
+    "actual_path": "직접 만남 기록 없음. 렘브란트는 라이프치히에, 바흐는 암스테르담에 간 적이 없다. 북유럽 프로테스탄트 문화권의 내면적 빛·어둠과 다성부 성찰의 구조적 대비다.",
+    "limits": "네덜란드 공화국과 작센 루터교 도시의 제도 및 시대가 다르다. 한 종파의 고유한 음향을 입증하는 짝이 아니다.",
+    "music_cue_id": "cue-bwv244-dialogue",
+    "image": {
+      "id": "AIMG7",
+      "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-16323-001.jpg",
+      "caption": "렘브란트의 실제 자화상이며 바흐의 모습과 구분한다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:GLOBAL",
+      "src:MAT",
+      "src:TRADE",
+      "src:META7",
+      "src:IMG7",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR7",
+    "legacy_id": "AR7",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "시와 연극, 춤이 만든 인물",
+    "artwork_year": "17세기 이탈리아 발레 무대 판화 (Met CC0)",
+    "music_year": "1607~1686년 (《오르페오》 · 《서민 귀족》 · 《아르미드》)",
+    "actual_plate_title": "17세기 이탈리아 궁정 발레 무대 도상 판화 (Met CC0 — 륄리 《아르미드》 실제 무대 스케치와 구별)",
+    "visual": "타소(Torquato Tasso)의 문학에서 키노의 프랑스어 대본을 거쳐 륄리의 《아르미드》로 변하는 동안 이야기의 초점이 바뀌었다.",
+    "shared_feature": "시에서는 문장을 다시 읽을 수 있지만 극에서는 몸의 망설임과 말의 길이가 장면을 붙든다.",
+    "music": "아르미드의 2막 독백은 결단이 지연되는 시간을 들려 준다. 몰리에르와 륄리의 별도 협업에서는 희극의 사건과 춤을 연결했다.",
+    "actual_path": "제도적 연결 있음. 17세기 궁정 발레와 오페라 극장에서 시인·안무가·무대 미술가·작곡가가 하나의 총체 공연을 공동 제작했다.",
+    "limits": "총체적 연출이라는 비교를 위해 19세기의 Gesamtkunstwerk 개념을 당대 고유 용어처럼 붙이지 않는다.",
+    "music_cue_id": "cue-orfeo-act3-stanzas",
+    "image": {
+      "id": "AIMG12",
+      "url": "https://images.metmuseum.org/CRDImages/dp/original/DP874849.jpg",
+      "caption": "17세기 이탈리아 익명의 발레 관련 도상이다. 《아르미드》나 루이 14세의 공연 기록으로 표기하지 않는다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:ARM",
+      "src:COURT",
+      "src:BIO",
+      "src:META12",
+      "src:IMG12",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR8",
+    "legacy_id": "AR8",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "항구와 가려진 무대",
+    "artwork_year": "18세기 베네치아 항구·운하 판화 (Met CC0)",
+    "music_year": "1637~1725년 (베네치아 오페라·스트로치·비발디)",
+    "actual_plate_title": "베네치아 항구와 도시 전망 판화 (Met CC0)",
+    "visual": "17세기 중엽 베네치아의 전경에서는 물길과 밀집한 건물이 하나의 도시를 이룬다.",
+    "shared_feature": "같은 도시에 국정 의례, 입장권, 자선기관이라는 다른 음악 경제가 있었다.",
+    "music": "산 마르코의 다합창, 극장의 독창, 피에타의 기악 합주가 각기 다른 사람을 앞으로 불러낸다.",
+    "actual_path": "같은 도시 공간 공유. 베네치아의 해상 무역·공화국 축제는 산 마르코 대성당, 산 카시아노 유료 극장, 피에타 보육원 여성 악단을 떠받친 경제 토대였다.",
+    "limits": "중엽의 도시 전경은 후대 비발디가 연주한 날짜와 장소, 여성 연주자의 실명을 입증하지 않는다.",
+    "music_cue_id": "cue-spring-birds",
+    "image": {
+      "id": "AIMG10",
+      "url": "https://images.metmuseum.org/CRDImages/dp/original/DP828280.jpg",
+      "caption": "17세기 중엽 네덜란드 익명 작가의 베네치아 전경이다.",
+      "license": "CC0 1.0"
+    },
+    "source_ids": [
+      "src:MAR",
+      "src:CHAP",
+      "src:CASS",
+      "src:PIE",
+      "src:VIO",
+      "src:META10",
+      "src:IMG10",
+      "src:OA"
+    ]
+  },
+  {
+    "id": "art:AR9",
+    "legacy_id": "AR9",
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation",
+    "title": "초상과 음악가의 직업",
+    "artwork_year": "1746 / 1748년 (엘리아스 고틀로프 하우스만)",
+    "music_year": "1747년 (6성 카논 BWV 1076 · 비교: 파헬벨 캐논·바흐 푸가)",
+    "actual_plate_title": "엘리아스 고틀로프 하우스만 〈요한 제바스티안 바흐 초상〉(Wikimedia Commons Public Domain, 손에 든 악보는 6성 카논 BWV 1076)",
+    "visual": "엘리아스 고틀로프 하우스만(Elias Gottlob Haussmann)이 그린 바흐는 악보를 들고 있다.",
+    "shared_feature": "음악가가 세상에 보여 주려 한 직업적 정체성을 생각하게 한다.",
+    "music": "초상화 속 6성 카논(BWV 1076)이 상징하는 학구적 대위법 자의식을, 아카이브 수록 파헬벨 캐논(엄격 모방) 및 바흐 푸가(자유 전개)와 비교해 듣는다.",
+    "actual_path": "직접 사료 연결 있음. 1746/1748년 하우스만이 그린 초상 속 바흐가 손에 든 악보는 라이프치히 음악학회 가입 제출작인 6성 수수께끼 카논(BWV 1076)이다.",
+    "limits": "이 초상이 들고 있는 악보를 BWV 846이나 BWV 244의 악보로 소개하지 않는다. 초상만으로 성격도 확정할 수 없다.",
+    "music_cue_id": "cue-bwv578-exposition",
+    "image": {
+      "id": "AIMG0",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Johann_Sebastian_Bach.jpg",
+      "caption": "Commons 공개 파일. 사진이 아니라 회화이며 후대의 바흐 이미지 형성도 고려한다.",
+      "license": "Public domain"
+    },
+    "source_ids": [
+      "src:WTC",
+      "src:MAT",
+      "src:RE",
+      "src:META0",
+      "src:IMG0"
+    ]
+  }
+]

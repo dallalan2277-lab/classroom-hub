@@ -1,0 +1,346 @@
+[
+  {
+    "id": "misc:B-MISC01",
+    "legacy_id": "B-MISC01",
+    "myth": "평균율이라는 표제가 오늘의 12평균율을 증명한다.",
+    "correction": "모든 조로 연주할 수 있다는 목표와 실제 음정 배분은 별개다. 베르크마이스터의 특정 안으로도 확정할 수 없다.",
+    "evidence": "같은 전주곡의 악기별 음색 차이는 조율법의 증거가 아니다.",
+    "claim_id": "claim-wtc-temperament",
+    "related_concept_ids": [
+      "concept:temperament"
+    ],
+    "related_work_ids": [
+      "work:B-W08"
+    ],
+    "source_ids": [
+      "src:B-S-i16",
+      "src:B-S-tune",
+      "src:B-S-k6"
+    ],
+    "level": "teacher",
+    "statement_type": "debated_view"
+  },
+  {
+    "id": "misc:B-MISC02",
+    "legacy_id": "B-MISC02",
+    "myth": "바로크에는 점점 크게 또는 작게가 없었다.",
+    "correction": "계단식 대비와 한 지속음을 부풀렸다 줄이는 관습이 공존했다.",
+    "evidence": "〈봄〉의 합주 메아리와 노래 한 음의 메사 디 보체는 변화의 시간 단위가 다르다.",
+    "claim_id": "claim-baroque-dynamics",
+    "related_concept_ids": [
+      "concept:dynamics"
+    ],
+    "related_work_ids": [
+      "work:B-W05"
+    ],
+    "source_ids": [
+      "src:B-S-p5",
+      "src:B-S-k5"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC03",
+    "legacy_id": "B-MISC03",
+    "myth": "바로크는 모두 복잡한 다성 음악이다.",
+    "correction": "반주 있는 독창과 화성적인 합창, 모방도 쓰였다.",
+    "evidence": "오르페오의 독백과 할렐루야의 일제 발음, 작은 푸가의 순차 진입을 나누어 듣는다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:texture"
+    ],
+    "related_work_ids": [
+      "work:B-W01",
+      "work:B-W09",
+      "work:B-W13"
+    ],
+    "source_ids": [
+      "src:B-S-j1",
+      "src:B-S-j2",
+      "src:B-S-b2"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC04",
+    "legacy_id": "B-MISC04",
+    "myth": "트리오 소나타는 꼭 세 명이 연주한다.",
+    "correction": "셋은 독립 성부 수다. 저음과 화음을 나눠 맡으면 네 명도 가능하다.",
+    "evidence": "높은 두 선과 낮은 한 선이 들리는지 먼저 본다. 건반을 더해도 별도의 네 번째 기보 성부가 생기지는 않는다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:continuo"
+    ],
+    "related_work_ids": [
+      "work:B-W04"
+    ],
+    "source_ids": [
+      "src:B-S-z7",
+      "src:B-S-m8",
+      "src:B-S-a4"
+    ],
+    "level": "supporting",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC05",
+    "legacy_id": "B-MISC05",
+    "myth": "하프시코드는 셈여림이 고장 난 옛 피아노다.",
+    "correction": "현을 뜯는 장치와 치는 장치는 표현하는 방식이 다르다.",
+    "evidence": "같은 전주곡의 음 끝, 겹침, 타건별 세기를 비교한다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:hip"
+    ],
+    "related_work_ids": [
+      "work:B-W08"
+    ],
+    "source_ids": [
+      "src:B-S-k8",
+      "src:B-S-v21",
+      "src:WTC",
+      "src:B-S-h14"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC06",
+    "legacy_id": "B-MISC06",
+    "myth": "푸가는 끝까지 같은 선을 따라가는 캐논이다.",
+    "correction": "푸가의 주제 진입 사이에는 자유로운 진행이 가능하다. 캐논은 모방 규칙이 지속된다.",
+    "evidence": "파헬벨의 위 세 줄, 작은 푸가의 첫 진입 뒤 성부를 각각 좇는다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:fugue"
+    ],
+    "related_work_ids": [
+      "work:B-W03",
+      "work:B-W09"
+    ],
+    "source_ids": [
+      "src:B-S-p3",
+      "src:B-S-i9",
+      "src:B-S-b2"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC07",
+    "legacy_id": "B-MISC07",
+    "myth": "오라토리오는 종교 오페라이므로 반드시 의상과 연기가 있다.",
+    "correction": "보통 연기 없이 독창과 합창으로 전한다. 현대 연출이 무대화할 수도 있다.",
+    "evidence": "《메시아》의 합창이 어떻게 극적 효과를 내는지 소리만으로 설명할 수 있다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:texture"
+    ],
+    "related_work_ids": [
+      "work:B-W13"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-h1",
+      "src:B-S-j1"
+    ],
+    "level": "supporting",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC08",
+    "legacy_id": "B-MISC08",
+    "myth": "1750년에 음악 양식이 일제히 바뀌었다.",
+    "correction": "바흐의 사망 연도는 편리한 시대 구분이다. 지역과 장르마다 새 양식과 옛 양식이 겹쳤다.",
+    "evidence": "바로크 합창에도 선율과 반주가 있고 고전주의 음악에도 모방이 있을 수 있다.",
+    "claim_id": "claim-baroque-1750-boundary",
+    "related_concept_ids": [
+      "concept:texture"
+    ],
+    "related_work_ids": [
+      "work:B-W13",
+      "work:B-W19"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-j9"
+    ],
+    "level": "supporting",
+    "statement_type": "scholarly_interpretation"
+  },
+  {
+    "id": "misc:B-MISC09",
+    "legacy_id": "B-MISC09",
+    "myth": "통주저음은 같은 음을 계속 연주한다.",
+    "correction": "반주 역할을 유지해도 저음의 음높이와 리듬은 움직인다.",
+    "evidence": "퍼셀의 반복저음 한 주기 안에서도 낮은 음은 여럿이다. 화음을 채우는 방식도 바뀔 수 있다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:ground"
+    ],
+    "related_work_ids": [
+      "work:B-W02"
+    ],
+    "source_ids": [
+      "src:DID",
+      "src:B-S-v24",
+      "src:B-S-h15"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC10",
+    "legacy_id": "B-MISC10",
+    "myth": "BWV 565는 목록 번호가 있으므로 바흐 작곡이 확정됐다.",
+    "correction": "자필 악보가 전하지 않고 작곡가를 두고 이견이 있다. 다른 작곡가도 확정되지 않았다.",
+    "evidence": "첫머리의 극적인 소리는 알아듣기 쉬워도 저자 감정의 결정적 증거는 아니다.",
+    "claim_id": "claim-bwv565-attribution",
+    "related_concept_ids": [
+      "concept:fugue"
+    ],
+    "related_work_ids": [
+      "work:B-W10"
+    ],
+    "source_ids": [
+      "src:B-S-b1",
+      "src:B-S-n2"
+    ],
+    "level": "teacher",
+    "statement_type": "debated_view"
+  },
+  {
+    "id": "misc:B-MISC11",
+    "legacy_id": "B-MISC11",
+    "myth": "당시 현악기의 소리와 연주법은 오늘날과 같았다.",
+    "correction": "현·활·자세와 장식 관습은 달랐고 시대 안에서도 다양했다.",
+    "evidence": "비교 시연에서 소리의 출발과 끝을 함께 본다. 녹음만으로 현의 재질을 단정하지 않는다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:hip"
+    ],
+    "related_work_ids": [
+      "work:B-W11"
+    ],
+    "source_ids": [
+      "src:B-S-q3",
+      "src:B-S-v23",
+      "src:B-S-i15"
+    ],
+    "level": "supporting",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC12",
+    "legacy_id": "B-MISC12",
+    "myth": "오페라와 협주곡은 처음부터 대형 현대식 공연장용이었다.",
+    "correction": "궁정 행사, 극장, 실내와 교회 등 서로 다른 연주 환경이 있었다.",
+    "evidence": "만토바의 궁정극과 코렐리의 축일 협주곡에서 말 전달과 악기군의 역할을 비교한다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:concertato"
+    ],
+    "related_work_ids": [
+      "work:B-W01",
+      "work:B-W04"
+    ],
+    "source_ids": [
+      "src:B-S-d4",
+      "src:B-S-j2",
+      "src:MUS"
+    ],
+    "level": "supporting",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC13",
+    "legacy_id": "B-MISC13",
+    "myth": "바로크의 표준음은 어디서나 라 415 Hz였다.",
+    "correction": "지역·기능에 따라 달랐다. 415 Hz는 오늘날 널리 쓰는 선택이다.",
+    "evidence": "녹음 음높이가 다르면 옛 악기 여부보다 공연의 조율 기록부터 확인한다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:hip"
+    ],
+    "related_work_ids": [
+      "work:B-W07"
+    ],
+    "source_ids": [
+      "src:B-S-i15",
+      "src:B-S-a7"
+    ],
+    "level": "advanced",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC14",
+    "legacy_id": "B-MISC14",
+    "myth": "사계 소네트는 비발디가 직접 썼음이 확실하다.",
+    "correction": "악보와 시의 대응은 구체적이다. 시의 저자를 비발디로 보는 견해는 확정되지 않았다.",
+    "evidence": "개 짖는 비올라의 지시와 시인 이름을 뒷받침할 증거는 구별한다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:rhetoric"
+    ],
+    "related_work_ids": [
+      "work:B-W05",
+      "work:B-W06"
+    ],
+    "source_ids": [
+      "src:B-S-d5",
+      "src:B-S-p5",
+      "src:B-S-a8"
+    ],
+    "level": "teacher",
+    "statement_type": "debated_view"
+  },
+  {
+    "id": "misc:B-MISC15",
+    "legacy_id": "B-MISC15",
+    "myth": "사계는 합주가 많으니 합주협주곡이다.",
+    "correction": "각 협주곡의 주도적인 독주 파트는 바이올린 하나다. 작은 독주군과 큰 그룹이 맞서는 코렐리와 구별한다.",
+    "evidence": "악보의 독주 파트와 제1악장에서 중심이 되는 연주자를 함께 본다.",
+    "claim_id": null,
+    "related_concept_ids": [
+      "concept:concertato"
+    ],
+    "related_work_ids": [
+      "work:B-W04",
+      "work:B-W05"
+    ],
+    "source_ids": [
+      "src:B-S-d4",
+      "src:B-S-p4",
+      "src:B-S-p5",
+      "src:B-S-j1"
+    ],
+    "level": "essential",
+    "statement_type": "historical_fact"
+  },
+  {
+    "id": "misc:B-MISC16",
+    "legacy_id": "B-MISC16",
+    "myth": "요한 제바스티안 바흐는 살아생전부터 유럽에서 가장 유명하고 인기 있는 작곡가였다.",
+    "correction": "바흐는 생전에 뛰어난 오르간 명인이자 깊은 대위법 장인으로 존경받았으나, 유럽 전역의 대중적 명성과 출판 인기에서는 텔레만과 헨델이 훨씬 앞서 있었다. 1722~1723년 라이프치히 토마스교회 칸토르 선발에서도 텔레만과 그라우프너가 앞선 후보였다.",
+    "evidence": "라이프치히 시의회 채용 회의록(1723)과 텔레만의 《식탁 음악》 국제 예약자 명단(185명/206부), 그리고 1829년 멘델스존의 《마태 수난곡》 재연 이후 본격화된 바흐 재조명 역사가 이를 뒷받침한다.",
+    "related_concept_ids": [
+      "concept:counterpoint",
+      "concept:fugue"
+    ],
+    "related_work_ids": [
+      "work:bwv244",
+      "work:telemann-d18"
+    ],
+    "source_ids": [
+      "src:COUNCIL",
+      "src:PAD",
+      "src:RISM-TELEMANN",
+      "src:RE"
+    ],
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "claim_id": "claim-bach-leipzig-mittlere"
+  }
+]

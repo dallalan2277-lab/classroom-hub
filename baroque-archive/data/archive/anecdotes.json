@@ -1,0 +1,253 @@
+[
+  {
+    "id": "anec:AN-MONTE",
+    "legacy_id": "AN-MONTE",
+    "composer_id": "person:monteverdi",
+    "level": "supporting",
+    "claim": "비판의 표적이 된 《Cruda Amarilli》를 1605년 새 책 첫머리에 실었다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "작품집 배치와 서문은 확인된다. 상대를 조롱하려 했다는 속마음은 확인할 수 없다.",
+    "teaching_point": "‘가사가 화음의 주인’이라는 상세한 설명을 1605년 작곡가의 직접 발언으로 합치지 않는다.",
+    "source_ids": [
+      "src:BIO",
+      "src:DIS",
+      "src:IT",
+      "src:MON",
+      "src:MAR",
+      "src:ORF",
+      "src:ORAT",
+      "src:OP"
+    ]
+  },
+  {
+    "id": "anec:AN-LULLY",
+    "legacy_id": "AN-LULLY",
+    "composer_id": "person:lully",
+    "level": "supporting",
+    "claim": "가느다란 현대식 지휘봉에 찔렸고 춤을 위해 다리 절단을 거부하다 사망했다는 이야기.",
+    "rating": "partially_embellished",
+    "statement_type": "debated_view",
+    "assessment": "《Te Deum》의 박을 짚던 지팡이로 발을 다치고 상처가 악화돼 숨진 핵심은 전해진다. 절단 거부의 동기까지 확정하지 않는다.",
+    "teaching_point": "당시 박을 표시하는 여러 방식의 하나다. 모든 합주에 이런 지휘자가 있었다고 일반화하지 않는다.",
+    "source_ids": [
+      "src:COURT",
+      "src:CANE",
+      "src:ARM",
+      "src:DAY",
+      "src:BIO",
+      "src:TEL"
+    ]
+  },
+  {
+    "id": "anec:AN-CORELLI",
+    "legacy_id": "AN-CORELLI",
+    "composer_id": "person:corelli",
+    "level": "supporting",
+    "claim": "작품 6은 작곡가가 사망한 다음 해인 1714년에 출판됐다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "작품이 연주되고 다듬어지던 시간과 출판 시기가 달랐다.",
+    "teaching_point": "합주협주곡 전체를 혼자 발명했다는 설명보다 공연과 출판이 모델을 넓혔다고 설명한다.",
+    "source_ids": [
+      "src:BIO",
+      "src:CORE",
+      "src:GRO",
+      "src:HCORE"
+    ]
+  },
+  {
+    "id": "anec:AN-PURCELL",
+    "legacy_id": "AN-PURCELL",
+    "composer_id": "person:purcell",
+    "level": "supporting",
+    "claim": "스승 블로가 제자에게 사원 오르간 자리를 내주고 제자가 먼저 죽자 그 자리에 복귀했다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "웨스트민스터 사원이 1679년 사임과 1695년 복귀를 기록한다.",
+    "teaching_point": "첼시 학교 공연과 원래의 작곡 목적은 구별한다. 생년은 통용되는 1659년이며 정확한 생일은 여기서 확정하지 않는다.",
+    "source_ids": [
+      "src:PUR",
+      "src:BLOW",
+      "src:BIO",
+      "src:DID",
+      "src:DIDDATE"
+    ]
+  },
+  {
+    "id": "anec:AN-VIVALDI",
+    "legacy_id": "AN-VIVALDI",
+    "composer_id": "person:vivaldi",
+    "level": "supporting",
+    "claim": "피에타의 소녀들이 모두 고아였고 비발디가 늘 지휘했다는 이야기.",
+    "rating": "partially_embellished",
+    "statement_type": "debated_view",
+    "assessment": "1703년 교사 임명과 여성 연주단은 확인된다. 입소 배경과 나이, 연주 선발은 다양했고 근무도 간헐적이었다.",
+    "teaching_point": "드 브로스가 좋아한 기관과 특정 날의 지휘자는 다른 문제다. 《사계》 전곡의 피에타 초연·소네트 자작도 단정하지 않는다.",
+    "source_ids": [
+      "src:VIO",
+      "src:BIO",
+      "src:SEAS",
+      "src:SON",
+      "src:PIE",
+      "src:TOUR",
+      "src:ORG"
+    ]
+  },
+  {
+    "id": "anec:AN-JSB",
+    "legacy_id": "AN-JSB",
+    "composer_id": "person:bach-js",
+    "level": "supporting",
+    "claim": "1705년 북스테후데를 들으러 뤼베크에 전 구간을 혼자 걸어갔다는 이야기.",
+    "rating": "partially_embellished",
+    "statement_type": "debated_view",
+    "assessment": "1706년 문답은 방문과 장기 부재를 뒷받침한다. 1754년 추도문에 도보 언급이 있으나 완주 경로·동행·정확한 거리는 확인되지 않는다.",
+    "teaching_point": "도보 전승에는 근거가 있다. 1829년이라는 연도 역시 이전 백여 년 동안 아무도 바흐를 몰랐다는 증거가 아니다.",
+    "source_ids": [
+      "src:B1",
+      "src:B2",
+      "src:LUB",
+      "src:WALK",
+      "src:PLATZ",
+      "src:COUNCIL",
+      "src:PAD",
+      "src:ORG",
+      "src:BR",
+      "src:MAT",
+      "src:CHOR",
+      "src:RE",
+      "src:WTC"
+    ]
+  },
+  {
+    "id": "anec:AN-HANDEL",
+    "legacy_id": "AN-HANDEL",
+    "composer_id": "person:handel",
+    "level": "supporting",
+    "claim": "《수상음악》을 몰래 들려줘 자신을 미워하던 국왕과 처음 화해했다.",
+    "rating": "later_legend",
+    "statement_type": "scholarly_interpretation",
+    "assessment": "1717년 7월 17일 왕실 뱃놀이와 음악은 확인된다. 국왕은 그 전부터 연금을 이어 주고 있었다. 극적인 용서 장면은 신뢰하기 어렵다.",
+    "teaching_point": "행사의 기록과 작곡 동기의 전설을 나눠야 한다. 영어 오라토리오와 이탈리아 오페라는 여러 해 병행됐다.",
+    "source_ids": [
+      "src:HAND",
+      "src:WATER",
+      "src:THAMES",
+      "src:RIN",
+      "src:GAY",
+      "src:EST",
+      "src:LAST",
+      "src:MESS",
+      "src:HALL",
+      "src:TEL",
+      "src:HCORE"
+    ]
+  },
+  {
+    "id": "anec:AN-STROZZI",
+    "legacy_id": "AN-STROZZI",
+    "composer_id": "person:strozzi",
+    "level": "supporting",
+    "claim": "첫 출판에서 여성으로 작품을 내놓는 불안을 헌정 글로 표현했다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "미국 의회도서관이 헌정문을 번역해 소개한다. 후원자를 향한 겸양의 수사도 고려해야 한다.",
+    "teaching_point": "헌정문·가사의 화자에서 실제 성격이나 사생활을 단정하지 않는다. 전해지는 추정 초상도 주의한다.",
+    "source_ids": [
+      "src:STRO",
+      "src:BIZ",
+      "src:OP1",
+      "src:TEAR"
+    ]
+  },
+  {
+    "id": "anec:AN-RAMEAU",
+    "legacy_id": "AN-RAMEAU",
+    "composer_id": "person:rameau",
+    "level": "supporting",
+    "claim": "오페라로 크게 주목받기 11년 앞서 화성 저술을 냈다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "1722년 저술과 1733년 공연은 별개다. 이듬해 비평에서 ‘바로크’가 부정적으로 등장했다.",
+    "teaching_point": "조성을 발명한 사람으로 부르지 않는다. 실제 저음과 이론적으로 상정한 근음은 다를 수 있다.",
+    "source_ids": [
+      "src:RAM",
+      "src:THEORY",
+      "src:BASS",
+      "src:ERA",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "anec:AN-TELEMANN",
+    "legacy_id": "AN-TELEMANN",
+    "composer_id": "person:telemann",
+    "level": "supporting",
+    "claim": "《식탁 음악》의 출판 예약 명단에 헨델이 있다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "구매자 명단을 분석한 해설과 후대 작품의 차용 사례가 함께 남아 있다.",
+    "teaching_point": "라이프치히의 영입 순서나 판매 기록을 작곡 실력의 영구 순위로 바꾸지 않는다.",
+    "source_ids": [
+      "src:BIO",
+      "src:PLATZ",
+      "src:TEL",
+      "src:TELR",
+      "src:CPE"
+    ]
+  },
+  {
+    "id": "anec:AN-SCHUETZ",
+    "legacy_id": "AN-SCHUETZ",
+    "composer_id": "person:schuetz",
+    "level": "supporting",
+    "claim": "법학을 시작했다가 이듬해 영주의 지원으로 베네치아에서 작곡을 공부했다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "1608년 마르부르크 법학과 1609년 베네치아 수학이 연결된다.",
+    "teaching_point": "‘전쟁 때문에 작은 음악만 남았다’는 설명은 1648년 합창곡집과 맞지 않는다.",
+    "source_ids": [
+      "src:SCH",
+      "src:SMALL",
+      "src:CHOIR",
+      "src:IM",
+      "src:SWV",
+      "src:GAB",
+      "src:WEST"
+    ]
+  },
+  {
+    "id": "anec:AN-CPEB",
+    "legacy_id": "AN-CPEB",
+    "composer_id": "person:bach-cpe",
+    "level": "supporting",
+    "claim": "함부르크에 뽑힌 해와 실제 이주한 해가 다르다.",
+    "rating": "verified_fact",
+    "statement_type": "historical_fact",
+    "assessment": "1767년 지원·선정 뒤 1768년 이주했다. 이전 고용주의 사정과 겨울도 영향을 주었다.",
+    "teaching_point": "갈랑 양식의 명료함과 다감 양식의 급변은 서로 다른 기준이다. 두 양식을 1750년 전후로 갈라놓지 않는다.",
+    "source_ids": [
+      "src:CPE",
+      "src:SENS",
+      "src:PERIOD",
+      "src:SUR"
+    ]
+  },
+  {
+    "id": "anec:AN-PLATZ",
+    "legacy_id": "AN-PLATZ",
+    "composer_id": "person:bach-js",
+    "level": "teacher",
+    "claim": "라이프치히 시의회가 바흐를 평범한 삼류 음악가로 공식 평가했다.",
+    "rating": "partially_embellished",
+    "statement_type": "debated_view",
+    "assessment": "플라츠 의원 한 사람의 1723년 4월 9일 발언이 있었다. 악장과 교사를 겸하는 자리의 우선순위를 토론하던 중 나온 복수형 표현으로, 바흐를 지목하지 않는다.",
+    "teaching_point": "관계자의 발언, 해석, 공식 선출 결과를 세 층으로 나눈다.",
+    "source_ids": [
+      "src:PLATZ",
+      "src:COUNCIL",
+      "src:PAD"
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Baroque Music Digital Knowledge Archive Canonical Schema",
+  "version": "1.0.0",
+  "files": {
+    "meta.json": "Archive metadata, 2022 curriculum standards, verification level definitions, changelog, stats",
+    "narratives.json": "Array<Narrative> (id: narr:*, 5-step steps[] with per-step source_ids & gap_note, links[], levels, not_shown)",
+    "events.json": "Array<Event> (id: event:T*, dates[], place_id, evidence_for_step[], optional occasion, NO causal_chain)",
+    "places.json": "Array<Place> (id: place:*, lat/lon, polity_then, confession, patronage[], not_shown)",
+    "stays.json": "Array<Stay> (person_id, place_id, from, to, kind: residence|trip, role, patronage_type, inferred)",
+    "people.json": "Array<Person> (id: person:*|org:*, role_group, birth/death, levels, portrait, NO internal edges)",
+    "relations.json": "Array<Relation> (id: rel-*, from, to, type in ARROW|CONCEPT|NO_ARROW, certainty A-D, evidence[{role,locator}], limits, order)",
+    "claims.json": "Array<Claim> (id: claim-*, claim_status, certainty, agreed, views[] >= 2 for debated_view, what_would_settle, used_by)",
+    "concepts.json": "Array<Concept> (id: concept:*, levels, related_work_ids, related_cue_ids, NO internal edges)",
+    "genres.json": "Array<Genre> (id: genre:*, members[] >= 1 strictly separated from compare_with[])",
+    "instruments.json": "Array<Instrument> (id: inst:*, levels, verified Met CC0 plate, featured_work_ids vs comparison_work_ids)",
+    "works.json": "Array<Work> (id: work:*, composer{person_id,attribution,claim_id}, dates[], versions[], parts[], legacy vs compare_today)",
+    "recordings.json": "Array<Recording> (id: rec-*, delivery: youtube|file, rights_basis: embed_only|performer, verification_level)",
+    "scores.json": "Array<Score> (id: score-*, IMSLP / Wikimedia / OpenWTC public score references)",
+    "cues.json": "Array<Cue> (id: cue-*, work_id, score_pos, listen_for, term, concept_ids)",
+    "sync.json": "Array<SyncMap> (recording_id, unit: measure|quarter, timing_status, verified_by, points[])",
+    "arts.json": "Array<ArtComparison> (id: art:AR*, actual_plate_title, actual_path, limits, music_cue_id, verified CC0 image)",
+    "primary_sources.json": "Array<PrimarySource> (id: ps:PS*, excerpt, korean_gloss, interpretation, verification)",
+    "anecdotes.json": "Array<Anecdote> (id: anec:*, claim, rating, assessment, teaching_point)",
+    "comparisons.json": "{ era_comparisons: Array<EraCriterion>, concept_comparisons: Array<ConceptPair> }",
+    "misconceptions.json": "Array<Misconception> (id: misc:*, myth, correction, evidence, claim_id)",
+    "tours.json": "Array<Tour> (landing_questions, moonshot_investigation, guided_tour)",
+    "sources.json": "Array<Source> (id: src:*, aliases[], url, verified_http_status, verification_level, access_status, replaced_by)"
+  }
+}

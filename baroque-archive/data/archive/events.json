@@ -1,0 +1,2031 @@
+[
+  {
+    "id": "event:T01",
+    "legacy_id": "T01",
+    "year": 1581,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1581,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "피렌체",
+    "place_id": "place:florence",
+    "category": "사상",
+    "title": "빈첸초 갈릴레이의 음악 대화편",
+    "levels": {
+      "essential": "고대의 노래와 당대 음악을 비교했다.",
+      "supporting": "류트 연주자 빈첸초는 과학자 갈릴레오의 아버지다.",
+      "advanced": "말의 힘을 살릴 노래를 찾는 논의가 귀족 모임의 고대극 관심과 만났다.",
+      "teacher": "『Dialogo della musica antica et della moderna』는 오페라 공연 기록과 구별한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "style",
+        "why": "1581년 피렌체의 '빈첸초 갈릴레이의 음악 대화편' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:FLO",
+      "src:CAM",
+      "src:GAL"
+    ]
+  },
+  {
+    "id": "event:T02",
+    "legacy_id": "T02",
+    "year": 1597,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1597,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "종교·출판",
+    "title": "가브리엘리 《Sacrae symphoniae》",
+    "levels": {
+      "essential": "서로 다른 소리 무리가 주고받을 수 있었다.",
+      "supporting": "성악과 금관 등의 악기가 서로의 색을 바꾼다.",
+      "advanced": "합류 직전 여백과 합류 뒤 밀도 차가 공간을 느끼게 한다.",
+      "teacher": "1615년의 사후 곡집과 구별한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N2",
+        "step": "work",
+        "why": "1597년 베네치아의 '가브리엘리 《Sacrae symphoniae》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:GAB",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T03",
+    "legacy_id": "T03",
+    "year": 1598,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1598,
+        "end": null,
+        "precision": "circa"
+      }
+    ],
+    "region": "피렌체",
+    "place_id": "place:florence",
+    "category": "오페라",
+    "title": "《다프네》의 초기 공연 무렵",
+    "levels": {
+      "essential": "야코포 페리(Jacopo Peri) 일행이 극의 대사를 노래로 실험했다.",
+      "supporting": "시인 리누치니와 후원자 코르시도 참여했다.",
+      "advanced": "말과 선율 사이의 독창이 여러 등장인물의 대화로 이어졌다.",
+      "teacher": "1597/98 무렵을 대표하는 정렬 연도다. 악보가 일부만 남아 완전한 초연 소리는 미확인이다."
+    },
+    "statement_type": "debated_view",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "work",
+        "why": "1598년 피렌체의 '《다프네》의 초기 공연 무렵' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PER",
+      "src:OP",
+      "src:CAM"
+    ]
+  },
+  {
+    "id": "event:T04",
+    "legacy_id": "T04",
+    "year": 1600,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1600,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "피렌체",
+    "place_id": "place:florence",
+    "category": "오페라",
+    "title": "페리 《에우리디체》",
+    "levels": {
+      "essential": "궁정 혼인 축제에 고대 이야기를 노래극으로 올렸다.",
+      "supporting": "신화 속 오르페우스가 저승으로 내려간다.",
+      "advanced": "말의 속도에 맞춘 선율과 지속하는 저음의 결합이 극의 길이를 감당했다.",
+      "teacher": "현존 초기작이라는 말과 최초 발명자를 구분한다. 카치니의 동명 작품이 있다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "work",
+        "why": "1600년 피렌체의 '페리 《에우리디체》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PER",
+      "src:OP"
+    ]
+  },
+  {
+    "id": "event:T05",
+    "legacy_id": "T05",
+    "year": 1600,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1600,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "이탈리아",
+    "place_id": "place:venice",
+    "category": "논쟁",
+    "title": "아르투시의 비판",
+    "levels": {
+      "essential": "가사를 빼고 들여다본 음 사이의 충돌이 논쟁이 됐다.",
+      "supporting": "대화에 등장한 바리오가 규칙의 근거를 묻는다.",
+      "advanced": "미리 준비되지 않은 불협화음을 독립된 진행으로 볼지 가사와 한 덩어리로 볼지가 갈렸다.",
+      "teacher": "본문에서 공격 대상을 이름으로 직접 지목한 것처럼 인용하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "style",
+        "why": "1600년 이탈리아의 '아르투시의 비판' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:DIS",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T06",
+    "legacy_id": "T06",
+    "year": 1605,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1605,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "이탈리아",
+    "place_id": "place:venice",
+    "category": "논쟁·인쇄",
+    "title": "몬테베르디 마드리갈 제5권",
+    "levels": {
+      "essential": "비판받은 《냉혹한 아마릴리》를 첫 곡으로 실었다.",
+      "supporting": "짧은 서문에서 자신의 선택이 우연이 아니라고 밝혔다.",
+      "advanced": "대위법의 기준과 가사가 요구하는 표현이 다를 수 있음을 제2작법으로 변호했다.",
+      "teacher": "가사가 주인이라는 유명한 해설은 1607년 동생의 글과 나눈다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "style",
+        "why": "1605년 이탈리아의 '몬테베르디 마드리갈 제5권' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:DIS",
+      "src:IT",
+      "src:MON"
+    ]
+  },
+  {
+    "id": "event:T07",
+    "legacy_id": "T07",
+    "year": 1607,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1607,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "만토바",
+    "place_id": "place:mantua",
+    "category": "오페라",
+    "title": "《오르페오》 공연",
+    "levels": {
+      "essential": "한 사람의 호소에 서로 다른 악기가 응답한다.",
+      "supporting": "오르페오가 3막에서 카론테를 설득하려고 화려하게 노래하지만 동의를 얻지 못하는 장면으로 극적 독창의 힘을 보여 준다.",
+      "advanced": "말하듯 흐르는 독창과 장식이 많은 독창의 대비가 인물의 설득을 드러낸다.",
+      "teacher": "최초의 오페라로 부르면 이전 피렌체 실험이 지워진다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N1",
+        "step": "work",
+        "why": "1607년 만토바의 '《오르페오》 공연' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "만토바 공작 빈첸초 곤차가(Vincenzo Gonzaga) 궁정",
+      "audience": "궁정 귀족과 인문주의 학술 모임 '아카데미아 델리 인바기티' 회원",
+      "setting": "1607년 2월 24일 만토바 두칼레 궁전의 실내 방",
+      "forces": "독창·합창과 현·관·발현·건반 약 40여 악기군(장면별 음색 분배)",
+      "had_to_do": "말의 억양과 극적 절망을 선율과 악기 색채로 설득력 있게 전달해야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "초연 당시 사용된 궁전 방의 정확한 위치와 음향 조건은 확정되지 않았다"
+    },
+    "source_ids": [
+      "src:ORF",
+      "src:OP",
+      "src:BIO",
+      "src:ORAT"
+    ]
+  },
+  {
+    "id": "event:T08",
+    "legacy_id": "T08",
+    "year": 1609,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1609,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "인물 이동",
+    "title": "쉬츠의 베네치아 수학",
+    "levels": {
+      "essential": "독일어권 음악가가 이탈리아에 가서 배웠다.",
+      "supporting": "헤센카셀의 모리츠가 공부를 도왔다.",
+      "advanced": "가브리엘리에게 배운 음향 집단의 대비가 훗날 독일어 성악의 한 자원이 됐다.",
+      "teacher": "두 차례 이탈리아 체류를 한 번으로 합치지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N2",
+        "step": "environment",
+        "why": "1609년 베네치아의 '쉬츠의 베네치아 수학' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:SCH",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T09",
+    "legacy_id": "T09",
+    "year": 1610,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1610,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "이탈리아",
+    "place_id": "place:venice",
+    "category": "종교·출판",
+    "title": "몬테베르디의 저녁기도 출판",
+    "levels": {
+      "essential": "교회 음악에도 작은 독창과 큰 합창이 함께 있었다.",
+      "supporting": "성모 저녁기도(Vespro)의 일부에서 먼 응답처럼 소리가 되돌아온다.",
+      "advanced": "독창 협주와 전통 성가의 결합은 옛 문체의 지속을 보여 준다.",
+      "teacher": "산 마르코 부임 뒤의 위촉작으로 소급하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N2",
+        "step": "work",
+        "why": "1610년 이탈리아의 '몬테베르디의 저녁기도 출판' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:BIO",
+      "src:MAR",
+      "src:MUS",
+      "src:VES"
+    ]
+  },
+  {
+    "id": "event:T10",
+    "legacy_id": "T10",
+    "year": 1613,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1613,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "고용",
+    "title": "산 마르코의 악장",
+    "levels": {
+      "essential": "몬테베르디가 성당의 음악을 맡았다.",
+      "supporting": "악장(maestro di cappella)은 작곡 외에 연주 집단을 이끌었다.",
+      "advanced": "도시의 정기 의식이 극음악과 별도의 지속적 일터를 제공했다.",
+      "teacher": "이 시점의 산 마르코는 도제의 예배당이었다. 후대의 주교좌 지위를 소급하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N2",
+        "step": "demand",
+        "why": "1613년 베네치아의 '산 마르코의 악장' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:MAR",
+      "src:BIO",
+      "src:CHAP"
+    ]
+  },
+  {
+    "id": "event:T11",
+    "legacy_id": "T11",
+    "year": 1618,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1618,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "보헤미아·독일어권",
+    "place_id": "place:dresden",
+    "category": "전쟁",
+    "title": "30년 전쟁 시작",
+    "levels": {
+      "essential": "종교와 왕조·영토 문제가 얽힌 전쟁이 시작됐다.",
+      "supporting": "출발점은 보헤미아의 반란이었다.",
+      "advanced": "전쟁이 길어지며 큰 악단 유지가 힘든 곳에서 소수 성부의 레퍼토리가 유용해졌다.",
+      "teacher": "이탈리아 소편성 협주 전통은 이미 있었다. 전쟁을 기법의 발명 원인으로 삼지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "environment",
+        "why": "1618년 보헤미아·독일어권의 '30년 전쟁 시작' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:WEST",
+      "src:SMALL",
+      "src:SCH"
+    ]
+  },
+  {
+    "id": "event:T12",
+    "legacy_id": "T12",
+    "year": 1619,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1619,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "중부 유럽",
+    "place_id": "place:vienna",
+    "category": "과학",
+    "title": "케플러 《세계의 조화》",
+    "levels": {
+      "essential": "천체 운동과 음악적 비례를 함께 생각했다.",
+      "supporting": "《Harmonices mundi》의 조화는 실제 합창 소리가 아니다.",
+      "advanced": "수로 질서를 설명하려는 관심을 후대 화성 체계화와 비교할 수 있다.",
+      "teacher": "비교는 시대적 관심의 유사성에 한정한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N8",
+        "step": "environment",
+        "why": "1619년 중부 유럽의 '케플러 《세계의 조화》' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:KEP"
+    ]
+  },
+  {
+    "id": "event:T13",
+    "legacy_id": "T13",
+    "year": 1636,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1636,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "독일어권",
+    "place_id": "place:dresden",
+    "category": "종교·출판",
+    "title": "쉬츠의 《작은 종교 협주곡》 제1부",
+    "levels": {
+      "essential": "큰 합창단 없이도 성서의 말을 극적으로 들려줬다.",
+      "supporting": "첫 곡 SWV 282는 도움을 구하는 짧은 기도다.",
+      "advanced": "응답하는 대편성 대신 말과 저음의 거리로 긴박함을 만든다.",
+      "teacher": "1639년 제2부와 구분한다. 곡집 전체가 독창곡만으로 된 것은 아니다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "work",
+        "why": "1636년 독일어권의 '쉬츠의 《작은 종교 협주곡》 제1부' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:SMALL",
+      "src:CHOIR",
+      "src:SWV",
+      "src:IM"
+    ]
+  },
+  {
+    "id": "event:T14",
+    "legacy_id": "T14",
+    "year": 1637,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1637,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "공연 시장",
+    "title": "산 카시아노 극장의 유료 오페라",
+    "levels": {
+      "essential": "표를 산 관객을 상대로 오페라를 공연했다.",
+      "supporting": "《안드로메다》가 이 전환의 표지다.",
+      "advanced": "극장주·흥행주·가수와 관객이 제작비와 흥행 위험을 나누는 구조가 커졌다.",
+      "teacher": "최초라는 말은 근대적 상업 오페라 극장의 통상적 이정표에 한정한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "demand",
+        "why": "1637년 베네치아의 '산 카시아노 극장의 유료 오페라' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "트론(Tron) 가문 소유 극장과 입장권·박스석을 구매한 관객",
+      "audience": "귀족 박스석 보유자와 입장료를 낸 베네치아 시민·방문객",
+      "setting": "1637년 카니발 시즌 베네치아 산 카시아노 극장",
+      "forces": "궁정 축제보다 기동성 있는 극장 오케스트라와 전문 성악가",
+      "had_to_do": "일회성 왕실 의례가 아니라 반복 관람과 흥행으로 비용을 회수해야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "초연작 《안드로메다》의 총보는 전해지지 않는다"
+    },
+    "source_ids": [
+      "src:CASS",
+      "src:PAY",
+      "src:BOX"
+    ]
+  },
+  {
+    "id": "event:T15",
+    "legacy_id": "T15",
+    "year": 1644,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1644,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "인쇄·여성",
+    "title": "바르바라 스트로치 첫 마드리갈집",
+    "levels": {
+      "essential": "여성 성악가가 자신의 이름으로 작품집을 냈다.",
+      "supporting": "첫 권의 시와 음악에서 줄리오와 바르바라의 역할이 다르다.",
+      "advanced": "아카데미의 평판·헌정·출판이 함께 작곡가의 공적 이름을 만들었다.",
+      "teacher": "최초의 여성 작곡가나 최초의 출판 여성으로 부르지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N7",
+        "step": "environment",
+        "why": "1644년 베네치아의 '바르바라 스트로치 첫 마드리갈집' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:STRO",
+      "src:OP1",
+      "src:BIZ"
+    ]
+  },
+  {
+    "id": "event:T16",
+    "legacy_id": "T16",
+    "year": 1648,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1648,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "중부 유럽",
+    "place_id": "place:vienna",
+    "category": "조약·종교",
+    "title": "전쟁 종결과 쉬츠의 《Geistliche Chor-Music》",
+    "levels": {
+      "essential": "긴 전쟁이 끝나는 해에 여러 성부의 합창곡집도 나왔다.",
+      "supporting": "여러 선율이 말의 첫머리를 시차를 두고 부른다.",
+      "advanced": "작은 협주곡을 내던 음악가가 복잡한 성부 교육도 중시했다.",
+      "teacher": "같은 해의 사실 두 가지다. 조약 체결을 곡집 출판의 직접 원인으로 삼지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "environment",
+        "why": "1648년 중부 유럽의 '전쟁 종결과 쉬츠의 《Geistliche Chor-Music》' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:WEST",
+      "src:CHOIR",
+      "src:SCH"
+    ]
+  },
+  {
+    "id": "event:T17",
+    "legacy_id": "T17",
+    "year": 1649,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1649,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "프랑스어권",
+    "place_id": "place:paris",
+    "category": "철학",
+    "title": "데카르트 《정념론》",
+    "levels": {
+      "essential": "놀람·사랑·미움·욕망·기쁨·슬픔을 기본 정념으로 꼽았다.",
+      "supporting": "몸의 반응도 설명의 한 부분이었다.",
+      "advanced": "감정을 구별하여 이름 붙이는 관점을 마테존의 작곡 처방과 비교한다.",
+      "teacher": "제69항은 여섯 선법 또는 조성을 지정하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N8",
+        "step": "environment",
+        "why": "1649년 프랑스어권의 '데카르트 《정념론》' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PASS",
+      "src:AFF"
+    ]
+  },
+  {
+    "id": "event:T18",
+    "legacy_id": "T18",
+    "year": 1653,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1653,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "파리",
+    "place_id": "place:paris",
+    "category": "궁정",
+    "title": "《밤의 왕실 발레》",
+    "levels": {
+      "essential": "어린 루이 14세와 륄리가 같은 발레에 출연했다.",
+      "supporting": "춤 잘 추는 군주가 직접 관객 앞에 섰다.",
+      "advanced": "왕권은 대형과 시간에 맞춘 신체 동작으로도 연출됐다.",
+      "teacher": "뒤에 들어선 베르사유 상주 궁정의 공연으로 바꾸지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "demand",
+        "why": "1653년 파리의 '《밤의 왕실 발레》' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "프랑스 왕실(부르봉 궁정)",
+      "audience": "파리 프티 부르봉 궁전에 모인 궁정 귀족과 외교 사절",
+      "setting": "1653년 2월 23일 밤부터 새벽까지 이어진 궁정 발레 무대",
+      "forces": "왕실 현악단과 무용수(14세 루이 14세가 태양신 아폴론 역 직접 출연)",
+      "had_to_do": "프롱드의 난 직후 어린 국왕의 태양 같은 질서와 권위를 시각·청각으로 각인해야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "당일 공연의 정확한 전체 상연 시간과 즉흥 장식 세부 내역은 미상이다"
+    },
+    "source_ids": [
+      "src:COURT"
+    ]
+  },
+  {
+    "id": "event:T19",
+    "legacy_id": "T19",
+    "year": 1659,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1659,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "성악·출판",
+    "title": "스트로치 《Diporti di Euterpe》",
+    "levels": {
+      "essential": "한 사람의 목소리만으로 극적 장면을 만든 곡집이다.",
+      "supporting": "작품 7의 《Lagrime mie》에서 눈물과 숨이 소재가 된다.",
+      "advanced": "부드러운 지속과 말의 끊김을 바꾸며 극장 밖에서 한 인물의 고뇌를 펼쳤다.",
+      "teacher": "가사의 화자를 곧바로 작곡가의 자전적 고백으로 읽지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N7",
+        "step": "work",
+        "why": "1659년 베네치아의 '스트로치 《Diporti di Euterpe》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:STRO",
+      "src:TEAR",
+      "src:BIZ"
+    ]
+  },
+  {
+    "id": "event:T20",
+    "legacy_id": "T20",
+    "year": 1668,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1668,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "빈",
+    "place_id": "place:vienna",
+    "category": "왕조·극장",
+    "title": "체스티 《황금 사과》",
+    "levels": {
+      "essential": "왕실 결혼을 둘러싼 축제에서 신화 오페라가 공연됐다.",
+      "supporting": "대규모 무대 전환도 볼거리였다.",
+      "advanced": "합스부르크의 축제에서 음악과 장치가 왕조를 보이는 수단이 됐다.",
+      "teacher": "혼인 시점과 실제 오페라 공연 시점을 구분한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "environment",
+        "why": "1668년 빈의 '체스티 《황금 사과》' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:VIE"
+    ]
+  },
+  {
+    "id": "event:T21",
+    "legacy_id": "T21",
+    "year": 1672,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1672,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "파리",
+    "place_id": "place:paris",
+    "category": "특권",
+    "title": "륄리가 음악극 특권을 얻다",
+    "levels": {
+      "essential": "누가 큰 음악극을 올릴 수 있는지를 왕이 정했다.",
+      "supporting": "몰리에르와의 협력도 이 무렵 갈라졌다.",
+      "advanced": "공연권 집중으로 춤·합창·프랑스어 낭송을 결합한 지속적인 제작이 가능해졌다.",
+      "teacher": "기관의 최초 창설과 륄리의 인수 시점을 구분한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "demand",
+        "why": "1672년 파리의 '륄리가 음악극 특권을 얻다' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:COURT",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T22",
+    "legacy_id": "T22",
+    "year": 1678,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1678,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "함부르크",
+    "place_id": "place:hamburg",
+    "category": "공연 시장",
+    "title": "시민 오페라 극장 개장",
+    "levels": {
+      "essential": "항구도시의 시민도 오페라 극장을 운영했다.",
+      "supporting": "독일어권에서도 궁정 밖 음악극의 기반이 생겼다.",
+      "advanced": "정기적인 신작 수요와 극장 일자리가 헨델 같은 젊은 음악가를 끌어들였다.",
+      "teacher": "도시의 모든 공연이 상업화됐다고 확대하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "demand",
+        "why": "1678년 함부르크의 '시민 오페라 극장 개장' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:HAM",
+      "src:HAND"
+    ]
+  },
+  {
+    "id": "event:T23",
+    "legacy_id": "T23",
+    "year": 1682,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1682,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베르사유",
+    "place_id": "place:versailles",
+    "category": "궁정",
+    "title": "왕실 통치 중심의 이동",
+    "levels": {
+      "essential": "왕과 궁정이 베르사유에 자리를 잡았다.",
+      "supporting": "아침부터 저녁까지 접근 순서와 행사가 정해졌다.",
+      "advanced": "반복되는 예식은 시간과 몸짓을 함께 맞추는 음악 노동을 요구했다.",
+      "teacher": "륄리의 춤·음악 활동은 이보다 앞서 있었다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "demand",
+        "why": "1682년 베르사유의 '왕실 통치 중심의 이동' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:VERS",
+      "src:DAY",
+      "src:COURT"
+    ]
+  },
+  {
+    "id": "event:T24",
+    "legacy_id": "T24",
+    "year": 1686,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1686,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "파리",
+    "place_id": "place:paris",
+    "category": "오페라",
+    "title": "륄리·키노 《아르미드》",
+    "levels": {
+      "essential": "복수하려는 인물이 망설이는 순간을 목소리로 드러낸다.",
+      "supporting": "2막 5장에서 행동이 멈추고 생각이 바뀐다.",
+      "advanced": "타소의 문학을 바탕으로 말의 강세와 장면 전환이 긴장을 조직한다.",
+      "teacher": "이탈리아식 아리아 도식만으로 장면을 자르지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "work",
+        "why": "1686년 파리의 '륄리·키노 《아르미드》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:ARM",
+      "src:COURT"
+    ]
+  },
+  {
+    "id": "event:T25",
+    "legacy_id": "T25",
+    "year": 1689,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1689,
+        "end": null,
+        "precision": "circa"
+      }
+    ],
+    "region": "런던 첼시",
+    "place_id": "place:london",
+    "category": "오페라",
+    "title": "《디도와 에네아스》 학교 공연으로 알려진 무렵",
+    "levels": {
+      "essential": "사랑과 이별을 노래하는 영어 오페라가 학교와도 연결됐다.",
+      "supporting": "마지막 탄식에는 낮아지는 반복 저음이 있다.",
+      "advanced": "그라운드 베이스(ground bass)의 규칙적 회귀와 말의 불규칙한 호흡이 대조된다.",
+      "teacher": "1689년은 통용되는 표지다. 작곡일이나 절대적 초연 연도를 확정하지 않는다."
+    },
+    "statement_type": "debated_view",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "work",
+        "why": "1689년 런던 첼시의 '《디도와 에네아스》 학교 공연으로 알려진 무렵' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:DID",
+      "src:DIDDATE",
+      "src:PUR"
+    ]
+  },
+  {
+    "id": "event:T26",
+    "legacy_id": "T26",
+    "year": 1703,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1703,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "교육·고용",
+    "title": "피에타의 비발디",
+    "levels": {
+      "essential": "비발디가 피에타의 바이올린 교사가 됐다.",
+      "supporting": "버려진 아이 등을 돌보는 기관 안에 전문적으로 훈련한 여성 연주자들이 있었다.",
+      "advanced": "연주단의 기량과 지속적인 교육이 독주와 합주를 조합하는 실험 환경이 됐다.",
+      "teacher": "사제 서품과 교사 부임은 별개다. 근무는 평생 연속되지 않았다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N6",
+        "step": "demand",
+        "why": "1703년 베네치아의 '피에타의 비발디' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:VIO",
+      "src:BIO",
+      "src:PIE"
+    ]
+  },
+  {
+    "id": "event:T27",
+    "legacy_id": "T27",
+    "year": 1705,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1705,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "아른슈타트·뤼베크",
+    "place_id": "place:arnstadt",
+    "category": "학습",
+    "title": "바흐가 북쪽의 북스테후데를 찾아가다",
+    "levels": {
+      "essential": "악보만으로 알기 어려운 연주를 직접 들으러 갔다.",
+      "supporting": "휴가를 크게 넘긴 일을 이듬해 해명했다.",
+      "advanced": "기관의 복무 규율과 음악가가 원한 현장 학습이 충돌했다.",
+      "teacher": "도보 전승은 추도문에 있다. 전 구간 경로와 거리의 일별 기록은 미확인이다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "environment",
+        "why": "1705년 아른슈타트·뤼베크의 '바흐가 북쪽의 북스테후데를 찾아가다' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:B1",
+      "src:LUB",
+      "src:WALK"
+    ]
+  },
+  {
+    "id": "event:T28",
+    "legacy_id": "T28",
+    "year": 1711,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1711,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "오페라",
+    "title": "헨델 《리날도》",
+    "levels": {
+      "essential": "이탈리아어 오페라와 무대 볼거리가 런던 관객을 만났다.",
+      "supporting": "새를 무대에 풀어놓은 효과가 언론의 풍자 대상이 됐다.",
+      "advanced": "성악의 기량과 시각적 효과가 함께 흥행 자원이 됐다.",
+      "teacher": "런던의 첫 이탈리아어 오페라 전체와 헨델의 런던 신작을 구별한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "work",
+        "why": "1711년 런던의 '헨델 《리날도》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "런던 퀸즈 극장(헤이마켓) 흥행 사업자와 유료 관객",
+      "audience": "이탈리아 오페라를 보러 온 런던 귀족과 중상류층 관객",
+      "setting": "1711년 2월 24일 런던 헤이마켓 극장(1막에 살아 있는 참새를 날린 무대 장치 포함)",
+      "forces": "이탈리아 성악 스타(카스트라토 니콜리니 등)와 런던 극장 관현악단",
+      "had_to_do": "화려한 무대 스펙터클과 기억에 남는 아리아로 낯선 영국 시장을 단숨에 사로잡아야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "초연 당시 성악가들이 다 카포 아리아 A'에서 넣은 즉흥 장식의 실제 음표는 남지 않았다"
+    },
+    "source_ids": [
+      "src:RIN",
+      "src:HAND"
+    ]
+  },
+  {
+    "id": "event:T29",
+    "legacy_id": "T29",
+    "year": 1711,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1711,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "암스테르담",
+    "place_id": "place:amsterdam",
+    "category": "출판",
+    "title": "비발디 《조화의 영감》 작품 3",
+    "levels": {
+      "essential": "베네치아의 협주곡이 북유럽에서 인쇄됐다.",
+      "supporting": "작품 3 제8번은 바흐의 BWV 593과 연결된다.",
+      "advanced": "악보의 이동은 독주군과 합주의 역할을 여러 오르간 건반으로 옮길 수 있게 했다.",
+      "teacher": "개별 악보를 누가 언제 전달했는지는 별도 문제다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N7",
+        "step": "environment",
+        "why": "1711년 암스테르담의 '비발디 《조화의 영감》 작품 3' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:VIO",
+      "src:ORG"
+    ]
+  },
+  {
+    "id": "event:T30",
+    "legacy_id": "T30",
+    "year": 1714,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1714,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "암스테르담",
+    "place_id": "place:amsterdam",
+    "category": "출판",
+    "title": "코렐리 작품 6의 사후 출판",
+    "levels": {
+      "essential": "작은 현악기 무리와 큰 합주가 번갈아 나선다.",
+      "supporting": "작곡가가 세상을 떠난 뒤 악보가 간행됐다.",
+      "advanced": "궁정과 귀족 저택의 합주 기술이 출판을 통해 다른 악단의 모델이 됐다.",
+      "teacher": "출판년을 수록곡 전체의 작곡년으로 바꾸지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N6",
+        "step": "environment",
+        "why": "1714년 암스테르담의 '코렐리 작품 6의 사후 출판' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:CORE",
+      "src:GRO",
+      "src:HCORE"
+    ]
+  },
+  {
+    "id": "event:T31",
+    "legacy_id": "T31",
+    "year": 1717,
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1717,
+        "end": null,
+        "iso": "1717-07-17",
+        "precision": "exact"
+      }
+    ],
+    "region": "런던 템스강",
+    "place_id": "place:london",
+    "category": "왕실·공공",
+    "title": "템스강 왕실 뱃놀이와 《수상음악》 (1717년 7월 17일)",
+    "levels": {
+      "essential": "왕실 행사가 강 위의 음악 공연이 됐다.",
+      "supporting": "관악기의 밝은 음색과 춤 리듬을 들을 수 있다.",
+      "advanced": "공공장소에서 의례의 존재감을 알리는 야외 합주의 기능이 보인다.",
+      "teacher": "실제 왕실 뱃놀이는 1717년 7월 17일이며 7월 19일은 Daily Courant 신문 보도일이다. 비용은 왕이 아니라 킬만제크 남작이 부담했다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N4",
+        "step": "environment",
+        "why": "1717년 런던 템스강의 '템스강 왕실 뱃놀이와 《수상음악》 (1717년 7월 17일)' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "하노버 출신 대신 요한 아돌프 킬만제크 남작(약 150파운드 부담 — 국왕 개인 지출이 아님)",
+      "audience": "조지 1세와 초대 귀족, 템스강에 배를 띄우고 따라온 런던 시민(왕세자 부부는 미초대)",
+      "setting": "1717년 7월 17일 저녁 8시 무렵 화이트홀에서 첼시로 거슬러 오른 왕실 뱃놀이(연주단은 별도 바지선 탑승)",
+      "forces": "트럼펫·호른·오보에·바순·현악기 등 약 50명 규모 관현악단",
+      "had_to_do": "탁 트인 강물 위 움직이는 배에서도 멀리 또렷이 울려 퍼져야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "그날 연주된 악장의 정확한 곡목 순서와 국왕의 세 차례 앙코르 대상 곡은 확정되지 않았다"
+    },
+    "source_ids": [
+      "src:WATER",
+      "src:THAMES",
+      "src:HAND",
+      "src:HANDEL-FRIENDS-1717"
+    ]
+  },
+  {
+    "id": "event:T32",
+    "legacy_id": "T32",
+    "year": 1717,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1717,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "바이마르·쾨텐",
+    "place_id": "place:weimar",
+    "category": "고용",
+    "title": "바흐의 이직과 구금",
+    "levels": {
+      "essential": "궁정 음악가는 마음대로 일터를 바꾸기 어려웠다.",
+      "supporting": "쾨텐의 레오폴트 공을 섬기기 전 바이마르에서 구금됐다.",
+      "advanced": "새 궁정의 합주 자원과 예배 관행은 기악 활동의 비중에 영향을 주었다.",
+      "teacher": "종교 한 가지로 설명하거나 쾨텐에서 성악을 전혀 쓰지 않았다고 하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N10",
+        "step": "demand",
+        "why": "1717년 바이마르·쾨텐의 '바흐의 이직과 구금' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:B2",
+      "src:BIO",
+      "src:BR"
+    ]
+  },
+  {
+    "id": "event:T33",
+    "legacy_id": "T33",
+    "year": 1719,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1719,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "투자·극장",
+    "title": "왕립음악아카데미와 헨델",
+    "levels": {
+      "essential": "후원자와 투자자가 이탈리아 오페라 회사를 뒷받침했다.",
+      "supporting": "이름에 아카데미가 들어가지만 오늘날의 음악대학과 역할이 달랐다.",
+      "advanced": "국제적인 가수 섭외와 시즌 운영이 작곡가의 업무와 결합했다.",
+      "teacher": "1719년은 왕립음악아카데미 설립 연도다. 쿠초니와 파우스티나가 맞붙은 《아드메토》 초연(1727년 1월 31일)은 후속 사례로 구분한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N11",
+        "step": "demand",
+        "why": "1719년 런던의 '왕립음악아카데미와 헨델' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:HAND",
+      "src:HERO",
+      "src:DIV",
+      "src:HHH-ADMETO"
+    ]
+  },
+  {
+    "id": "event:T34",
+    "legacy_id": "T34",
+    "year": 1721,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1721,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "함부르크",
+    "place_id": "place:hamburg",
+    "category": "도시 고용",
+    "title": "텔레만의 교회 음악 감독직",
+    "levels": {
+      "essential": "도시의 여러 교회 음악을 한 사람이 총괄했다.",
+      "supporting": "교회 의무와 출판 활동을 겸했다.",
+      "advanced": "도시 고용이 상업 활동과 병행될 수 있음을 보여 준다.",
+      "teacher": "함부르크와 라이프치히의 직무를 같은 자리로 보지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N7",
+        "step": "demand",
+        "why": "1721년 함부르크의 '텔레만의 교회 음악 감독직' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:BIO",
+      "src:TEL",
+      "src:PLATZ"
+    ]
+  },
+  {
+    "id": "event:T35",
+    "legacy_id": "T35",
+    "year": 1721,
+    "dates": [
+      {
+        "kind": "dedicated",
+        "value": 1721,
+        "end": null,
+        "iso": "1721-03-24",
+        "precision": "exact"
+      }
+    ],
+    "region": "쾨텐·브란덴부르크",
+    "place_id": "place:kothen",
+    "category": "헌정",
+    "title": "브란덴부르크 협주곡집",
+    "levels": {
+      "essential": "서로 다른 악기 조합의 협주곡 여섯 곡을 묶어 바쳤다.",
+      "supporting": "제6번은 바이올린 없이 비올라가 앞에 선다.",
+      "advanced": "독주 악기의 고정 서열을 흔들며 합주의 음색을 다시 조직했다.",
+      "teacher": "헌정 연도는 각 작품 최초 작곡일이나 수신자의 초연 증거가 아니다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N6",
+        "step": "demand",
+        "why": "1721년 쾨텐·브란덴부르크의 '브란덴부르크 협주곡집' 사건이 음악적 요구 단계를 뒷받침한다."
+      },
+      {
+        "narrative_id": "narr:bb5",
+        "step": "demand",
+        "why": "서문에 브란덴부르크 변경백에게 작품을 보내겠다고 약속한 헌정 기록이 남아 있다."
+      }
+    ],
+    "occasion": {
+      "payer": "쾨텐 레오폴트 공 궁정 급여 아래 작성해 브란덴부르크 변경백 크리스티안 루트비히에게 헌정",
+      "audience": "베를린 변경백 궁정(바흐가 1719년 방문 시 작품 송부를 약속)",
+      "setting": "1721년 3월 24일 프랑스어 헌사를 붙여 보낸 여섯 곡 정서 총보",
+      "forces": "곡마다 서로 다른 독주 편성(5번은 플루트·바이올린·하프시코드 3인 독주군)",
+      "had_to_do": "다양한 악기 조합을 다루는 작곡가의 역량을 한 권의 정서본으로 증명해야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "변경백 궁정에서 실제로 이 여섯 곡이 연주되었는지 기록은 전해지지 않는다"
+    },
+    "source_ids": [
+      "src:BR",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "event:T36",
+    "legacy_id": "T36",
+    "year": 1722,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1722,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "파리",
+    "place_id": "place:paris",
+    "category": "이론",
+    "title": "라모 《화성론》",
+    "levels": {
+      "essential": "동시에 울리는 음을 하나의 화음으로 설명하려 했다.",
+      "supporting": "같은 화음도 실제 가장 낮은 음은 바뀔 수 있다.",
+      "advanced": "기초저음은 표면에서 연주되는 저음과 화음의 근음을 구별하는 이론적 도구다.",
+      "teacher": "통주저음의 연주 관습과 기초저음의 이론을 분리한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N8",
+        "step": "style",
+        "why": "1722년 파리의 '라모 《화성론》' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:RAM",
+      "src:THEORY",
+      "src:BASS"
+    ]
+  },
+  {
+    "id": "event:T37",
+    "legacy_id": "T37",
+    "year": 1722,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1722,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "쾨텐",
+    "place_id": "place:kothen",
+    "category": "건반",
+    "title": "바흐 《평균율 클라비어곡집》 제1권",
+    "levels": {
+      "essential": "장조와 단조를 두루 거치며 전주곡과 푸가를 짝지었다.",
+      "supporting": "첫 전주곡은 펼친 화음, 이어지는 푸가는 주제가 차례로 들어온다.",
+      "advanced": "조성에 따른 방향과 성부의 독립이 한 곡집 안에서 함께 들린다.",
+      "teacher": "wohltemperiert라는 말로 현대의 수학적 12평균율 사용을 확정하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N9",
+        "step": "work",
+        "why": "1722년 쾨텐의 '바흐 《평균율 클라비어곡집》 제1권' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:WTC",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "event:T38",
+    "legacy_id": "T38",
+    "year": 1723,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1723,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "라이프치히",
+    "place_id": "place:leipzig",
+    "category": "학교·교회",
+    "title": "바흐의 칸토르 선출",
+    "levels": {
+      "essential": "시의회가 교회와 학교를 연결할 음악가를 뽑았다.",
+      "supporting": "텔레만과 그라우프너를 데려오지 못한 사정이 있었다.",
+      "advanced": "가르칠 능력과 뛰어난 음악 활동을 한 일자리에 묶은 것이 선발 논쟁을 낳았다.",
+      "teacher": "1723년은 라이프치히 토마스교회 칸토르 선출 연도다. BWV 80의 대규모 첫 합창은 1735년 무렵 개작 공연에서 추가된 후기 사례로 구별한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "demand",
+        "why": "1723년 라이프치히의 '바흐의 칸토르 선출' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PLATZ",
+      "src:COUNCIL",
+      "src:PAD",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "event:T39",
+    "legacy_id": "T39",
+    "year": 1725,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1725,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "암스테르담",
+    "place_id": "place:amsterdam",
+    "category": "출판",
+    "title": "《사계》가 작품 8에 실리다",
+    "levels": {
+      "essential": "계절의 장면을 시와 바이올린 소리로 연결했다.",
+      "supporting": "《봄》에서 합주 사이에 새소리를 연상시키는 독주가 나타난다.",
+      "advanced": "되돌아오는 부분이 틀을 만들고 다른 음색과 움직임이 풍경을 바꾼다.",
+      "teacher": "출판 이전의 작곡 시점과 시인의 신원은 별도 문제다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N6",
+        "step": "environment",
+        "why": "1725년 암스테르담의 '《사계》가 작품 8에 실리다' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:SEAS",
+      "src:SON"
+    ]
+  },
+  {
+    "id": "event:T40",
+    "legacy_id": "T40",
+    "year": 1727,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1727,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "라이프치히",
+    "place_id": "place:leipzig",
+    "category": "수난곡 · 성금요일 예배음악",
+    "title": "《마태 수난곡》 초기 연주",
+    "levels": {
+      "essential": "예수의 수난 이야기를 여러 목소리로 들려줬다.",
+      "supporting": "도입에서 두 집단의 문답 위로 더 긴 코랄이 겹친다.",
+      "advanced": "성서 이야기·동시대의 해설·익숙한 성가가 서로 다른 시간을 만든다.",
+      "teacher": "1727년 초기 연주, 1729년 재연, 1736년 정서본, 1829년 멘델스존 베를린 재연을 각각 분리해 다룬다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N3",
+        "step": "work",
+        "why": "1727년 라이프치히의 '《마태 수난곡》 초기 연주' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "라이프치히 시의회와 루터교 토마스교회 예배 예산",
+      "audience": "성금요일 오후 저녁기도에 참석한 라이프치히 회중",
+      "setting": "1727년 4월 11일(또는 1729년 재연) 토마스교회 두 오르간·두 합창단 배치",
+      "forces": "이중 합창·이중 관현악·소년 합창·독창(복음사가 등)",
+      "had_to_do": "수난 복음 낭송과 회중의 친숙한 코랄, 개인의 묵상 아리아를 하나의 예배 경험으로 엮어야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "1727년 초연 당시 각 성부 인원수와 1736년 최종 정서본과의 미세한 차이는 계속 연구 중이다"
+    },
+    "source_ids": [
+      "src:MAT",
+      "src:RE"
+    ]
+  },
+  {
+    "id": "event:T41",
+    "legacy_id": "T41",
+    "year": 1728,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1728,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "풍자극",
+    "title": "존 게이 《거지 오페라》",
+    "levels": {
+      "essential": "익숙한 노래와 영어 대사를 엮은 풍자극이 성공했다.",
+      "supporting": "도둑과 권력자의 세계를 비춰 보는 발라드 오페라였다.",
+      "advanced": "이탈리아 오페라와 다른 가격·언어·웃음의 선택지가 부각됐다.",
+      "teacher": "한 작품이 헨델의 이탈리아 오페라를 즉시 끝냈다는 설명은 연표와 어긋난다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "environment",
+        "why": "1728년 런던의 '존 게이 《거지 오페라》' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:GAY",
+      "src:HAND",
+      "src:LAST"
+    ]
+  },
+  {
+    "id": "event:T42",
+    "legacy_id": "T42",
+    "year": 1729,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1729,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "라이프치히",
+    "place_id": "place:leipzig",
+    "category": "도시 합주",
+    "title": "바흐가 콜레기움 무지쿰을 이끌다",
+    "levels": {
+      "essential": "교회 음악가가 도시의 세속 합주도 맡았다.",
+      "supporting": "학생 연주자가 중요한 몫을 했다.",
+      "advanced": "교회 밖의 연주 기회가 기악 작품의 재사용과 편곡을 도왔다.",
+      "teacher": "바흐가 이 단체를 처음 창립한 것은 아니다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N10",
+        "step": "environment",
+        "why": "1729년 라이프치히의 '바흐가 콜레기움 무지쿰을 이끌다' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:B2",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T43",
+    "legacy_id": "T43",
+    "year": 1732,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1732,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "오라토리오",
+    "title": "개정 《에스테르》의 공개 공연",
+    "levels": {
+      "essential": "헨델이 영어 종교극으로도 관객을 모았다.",
+      "supporting": "앞서 소규모로 쓴 작품을 확대했다.",
+      "advanced": "무대 동작 없이 성악과 합창이 인물과 공동체를 함께 그렸다.",
+      "teacher": "영국 오라토리오 활동은 1741년 마지막 오페라보다 일렀다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "work",
+        "why": "1732년 런던의 '개정 《에스테르》의 공개 공연' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "런던 킹즈 극장 공개 티켓 판매",
+      "audience": "사순절 기간 오페라 공연 대신 성서 음악을 보러 온 런던 대중",
+      "setting": "1732년 5월 2일 런던 킹즈 극장(주교의 성서 무대 연기 금지로 무대 장치·의상 없는 연주회 형식 채택)",
+      "forces": "성악 독창·대규모 합창·관현악과 헨델의 오르간/하프시코드 지휘",
+      "had_to_do": "무대 연기 없이도 영어 가사와 웅장한 합창의 극적 힘으로 청중을 붙들어야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "초기 공개 공연에서 합창단 정확한 인원 수는 부분 추정이다"
+    },
+    "source_ids": [
+      "src:EST",
+      "src:LAST",
+      "src:HAND"
+    ]
+  },
+  {
+    "id": "event:T44",
+    "legacy_id": "T44",
+    "year": 1733,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1733,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "함부르크",
+    "place_id": "place:hamburg",
+    "category": "예약 출판",
+    "title": "텔레만 《식탁 음악》",
+    "levels": {
+      "essential": "먼 곳의 연주자들이 미리 악보를 주문했다.",
+      "supporting": "런던의 헨델도 예약자 명단에 있다.",
+      "advanced": "여러 나라의 춤과 편성을 한 출판 기획으로 엮어 다른 음악가들의 재료가 됐다.",
+      "teacher": "예약자의 수는 전체 청중 수를 뜻하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N10",
+        "step": "demand",
+        "why": "1733년 함부르크의 '텔레만 《식탁 음악》' 사건이 음악적 요구 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "유럽 각국 예약 구매자 185명(206부 사전 주문 — 헨델 포함)",
+      "audience": "함부르크·런던·파리·독일 각지의 궁정·시민·전문 연주자 구독자",
+      "setting": "1733년 함부르크에서 세 묶음(Productions)으로 자비 동판 출판",
+      "forces": "프랑스 서곡·사중주·협주곡·트리오·독주 소나타 등 다채로운 기악 편성",
+      "had_to_do": "서로 다른 나라의 연주 환경과 취향을 한 악보집 안에서 폭넓게 충족해야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "구독자 각자가 실제로 어느 연주회에서 어느 악장을 연주했는지는 일부 사례만 전해진다"
+    },
+    "source_ids": [
+      "src:TEL",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T45",
+    "legacy_id": "T45",
+    "year": 1733,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1733,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "파리",
+    "place_id": "place:paris",
+    "category": "오페라",
+    "title": "라모 《이폴리트와 아리시》",
+    "levels": {
+      "essential": "화성 이론으로 알려진 음악가가 오페라로 주목받았다.",
+      "supporting": "프랑스식 춤과 합창에 풍부한 화성과 관현악이 더해졌다.",
+      "advanced": "기존 취향과 새 울림 사이의 긴장이 이듬해 ‘바로크’라는 비평 용례와 만난다.",
+      "teacher": "1733년 공연과 1734년 비평의 발행을 나눈다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N8",
+        "step": "work",
+        "why": "1733년 파리의 '라모 《이폴리트와 아리시》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:RAM",
+      "src:ERA",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T46",
+    "legacy_id": "T46",
+    "year": 1739,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1739,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "함부르크",
+    "place_id": "place:hamburg",
+    "category": "저술",
+    "title": "마테존 《완전한 악장》",
+    "levels": {
+      "essential": "기쁨을 넓은 음정에 빗대어 설명했다.",
+      "supporting": "몸속 기운이 펼쳐진다는 당시의 생리학을 사용했다.",
+      "advanced": "몸의 변화라는 비유를 작곡할 때 쓸 수 있는 선율 지침으로 바꾸었다.",
+      "teacher": "실제 뇌과학이나 모든 곡에 적용되는 법칙으로 제시하지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N8",
+        "step": "style",
+        "why": "1739년 함부르크의 '마테존 《완전한 악장》' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:AFF",
+      "src:PASS"
+    ]
+  },
+  {
+    "id": "event:T47",
+    "legacy_id": "T47",
+    "year": 1739,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1739,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베네치아",
+    "place_id": "place:venice",
+    "category": "목격 기록",
+    "title": "드 브로스가 본 음악 자선기관",
+    "levels": {
+      "essential": "여성 연주자들이 여러 악기를 다루었다.",
+      "supporting": "편지의 필자는 네 곳 중 피에타를 특히 좋아했다.",
+      "advanced": "자선과 훈련이 도시를 찾은 방문자의 음악 경험으로 이어졌다.",
+      "teacher": "개인 취향의 순위이며 비발디가 그날 지휘했다는 증거가 없다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N6",
+        "step": "environment",
+        "why": "1739년 베네치아의 '드 브로스가 본 음악 자선기관' 사건이 시대 환경 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PIE",
+      "src:VIO"
+    ]
+  },
+  {
+    "id": "event:T48",
+    "legacy_id": "T48",
+    "year": 1741,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1741,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "오페라",
+    "title": "《데이다미아》",
+    "levels": {
+      "essential": "헨델이 영어 오라토리오를 시작한 뒤에도 이탈리아 오페라를 썼다.",
+      "supporting": "두 장르의 시기가 겹친다.",
+      "advanced": "공연 언어와 제작 방식의 전환은 여러 시즌에 걸쳐 진행됐다.",
+      "teacher": "헨델 개인의 마지막 오페라와 장르의 종말을 구별한다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "work",
+        "why": "1741년 런던의 '《데이다미아》' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:LAST",
+      "src:EST"
+    ]
+  },
+  {
+    "id": "event:T49",
+    "legacy_id": "T49",
+    "year": 1742,
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1742,
+        "end": null,
+        "iso": "1742-04-13",
+        "precision": "exact"
+      }
+    ],
+    "region": "더블린",
+    "place_id": "place:dublin",
+    "category": "오라토리오",
+    "title": "《메시아》 첫 공연",
+    "levels": {
+      "essential": "영어 성서 구절을 독창과 합창으로 엮었다.",
+      "supporting": "런던에서 처음 들려준 것은 다음 해다.",
+      "advanced": "극장적 대비가 무대 연기 없이도 청중의 주의를 이끌었다.",
+      "teacher": "오페라처럼 일관된 배역과 줄거리를 기대하면 작품 성격을 놓친다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N5",
+        "step": "work",
+        "why": "1742년 더블린의 '《메시아》 첫 공연' 사건이 작품 사례 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": {
+      "payer": "더블린 자선 단체(채무자 구제 협회·머서 병원·자선 의무실) 및 유료 관객",
+      "audience": "약 700명 수용을 위해 여성은 후프 스커트, 남성은 검을 두고 입장해 달라고 요청받은 더블린 시민",
+      "setting": "1742년 4월 13일 더블린 피솀블 스트리트 새 음악당",
+      "forces": "더블린 두 대성당 합창단과 초청 독창자·관현악단",
+      "had_to_do": "특정 교파 설교를 넘어 영어 성서 본문과 장대한 합창으로 자선 기금과 공동체 감동을 이끌어 내야 했다",
+      "had_to_do_status": "scholarly_interpretation",
+      "unknown": "더블린 초연에서 국왕이 기립했다는 일화는 사실이 아니며(조지 2세는 런던에 있었음), 1743년 런던 공연 기립설도 후대 증언에 기댄다"
+    },
+    "source_ids": [
+      "src:HAND",
+      "src:MUS"
+    ]
+  },
+  {
+    "id": "event:T50",
+    "legacy_id": "T50",
+    "year": 1750,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1750,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "라이프치히",
+    "place_id": "place:leipzig",
+    "category": "시대 구분",
+    "title": "요한 제바스티안 바흐 사망",
+    "levels": {
+      "essential": "바로크 말기를 기억하는 대표 연도다.",
+      "supporting": "헨델과 텔레만은 그 뒤에도 활동했다.",
+      "advanced": "갈랑한 선율과 복잡한 대위법이 이미 겹치던 시대에 한 세대의 표지가 생겼다.",
+      "teacher": "사망은 사실이며 시대 경계는 후대의 선택이다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N9",
+        "step": "legacy",
+        "why": "1750년 라이프치히의 '요한 제바스티안 바흐 사망' 사건이 후대 전환 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:B2",
+      "src:PERIOD",
+      "src:BIO"
+    ]
+  },
+  {
+    "id": "event:T51",
+    "legacy_id": "T51",
+    "year": 1753,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1753,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "베를린",
+    "place_id": "place:berlin",
+    "category": "건반·출판",
+    "title": "C. P. E. 바흐의 건반 연주론 제1부",
+    "levels": {
+      "essential": "건반음악의 표현과 연주 방법을 글로 체계화했다.",
+      "supporting": "아버지 세대 이후 연주자도 장식과 말투를 배워야 했다.",
+      "advanced": "악보의 기호와 연주자가 만드는 표현 사이를 저술이 이어 줬다.",
+      "teacher": "1762년 제2부와 합쳐 전부를 1753년으로 적지 않는다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N9",
+        "step": "style",
+        "why": "1753년 베를린의 'C. P. E. 바흐의 건반 연주론 제1부' 사건이 양식·이론 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:CPE",
+      "src:SENS"
+    ]
+  },
+  {
+    "id": "event:T52",
+    "legacy_id": "T52",
+    "year": 1759,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1759,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "런던",
+    "place_id": "place:london",
+    "category": "인물·수용",
+    "title": "헨델 사망",
+    "levels": {
+      "essential": "1750년 이후에도 같은 세대의 작곡가가 활약했다.",
+      "supporting": "공연을 반복하며 《메시아》가 여러 관객을 만났다.",
+      "advanced": "계속된 재공연은 시대 경계 너머로 레퍼토리를 전했다.",
+      "teacher": "고전기로 넘어가도 모든 옛 음악이 무대에서 사라진 것은 아니다."
+    },
+    "statement_type": "historical_fact",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N9",
+        "step": "legacy",
+        "why": "1759년 런던의 '헨델 사망' 사건이 후대 전환 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:HAND",
+      "src:BIO",
+      "src:PERIOD"
+    ]
+  },
+  {
+    "id": "event:T53",
+    "legacy_id": "T53",
+    "year": 1760,
+    "dates": [
+      {
+        "kind": "event",
+        "value": 1760,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "region": "유럽 여러 도시",
+    "place_id": "place:leipzig",
+    "category": "시대 구분",
+    "title": "1760년 무렵의 양식 지형",
+    "levels": {
+      "essential": "가벼운 선율·민감한 표현·대위법이 함께 들렸다.",
+      "supporting": "텔레만과 C. P. E. 바흐의 활동 시기가 겹친다.",
+      "advanced": "정돈된 악구와 갑작스러운 중단은 고전기 작곡가가 모두 활용할 표현 자원이 됐다.",
+      "teacher": "연표 상한을 위한 단면이다. 1760년에 특정 양식이 탄생했다는 사건으로 세지 않는다."
+    },
+    "statement_type": "scholarly_interpretation",
+    "evidence_for_step": [
+      {
+        "narrative_id": "narr:N9",
+        "step": "legacy",
+        "why": "1760년 유럽 여러 도시의 '1760년 무렵의 양식 지형' 사건이 후대 전환 단계를 뒷받침한다."
+      }
+    ],
+    "occasion": null,
+    "source_ids": [
+      "src:PERIOD",
+      "src:SENS",
+      "src:CPE",
+      "src:BIO"
+    ]
+  }
+]

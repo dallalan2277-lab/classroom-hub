@@ -1,0 +1,398 @@
+[
+  {
+    "person_id": "person:monteverdi",
+    "place_id": "place:mantua",
+    "from": 1590,
+    "to": 1612,
+    "kind": "residence",
+    "role": "곤차가 궁정 현악 주자 및 궁정 악장",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:BIO",
+      "src:OP"
+    ]
+  },
+  {
+    "person_id": "person:monteverdi",
+    "place_id": "place:venice",
+    "from": 1613,
+    "to": 1643,
+    "kind": "residence",
+    "role": "산 마르코 대성당 악장 및 유료 극장 오페라 작곡",
+    "patronage_type": "church",
+    "inferred": false,
+    "source_ids": [
+      "src:MAR",
+      "src:BIO",
+      "src:CASS"
+    ]
+  },
+  {
+    "person_id": "person:lully",
+    "place_id": "place:florence",
+    "from": 1632,
+    "to": 1646,
+    "kind": "residence",
+    "role": "출생 및 유년기",
+    "patronage_type": "salon",
+    "inferred": true,
+    "source_ids": [
+      "src:COURT",
+      "src:BIO"
+    ]
+  },
+  {
+    "person_id": "person:lully",
+    "place_id": "place:paris",
+    "from": 1646,
+    "to": 1687,
+    "kind": "residence",
+    "role": "왕실 궁정 작곡가 · 왕립음악아카데미 특권 보유",
+    "patronage_type": "theatre",
+    "inferred": false,
+    "source_ids": [
+      "src:COURT",
+      "src:ARM"
+    ]
+  },
+  {
+    "person_id": "person:lully",
+    "place_id": "place:versailles",
+    "from": 1664,
+    "to": 1686,
+    "kind": "trip",
+    "role": "루이 14세 궁정 축제·발레·예배 음악 지휘",
+    "patronage_type": "court",
+    "inferred": true,
+    "source_ids": [
+      "src:COURT",
+      "src:VERS"
+    ]
+  },
+  {
+    "person_id": "person:corelli",
+    "place_id": "place:rome",
+    "from": 1675,
+    "to": 1713,
+    "kind": "residence",
+    "role": "추기경 오토보니·팜필리·크리스티나 여왕 후원 바이올린 주자·악장",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:CORE",
+      "src:GRO"
+    ]
+  },
+  {
+    "person_id": "person:purcell",
+    "place_id": "place:london",
+    "from": 1659,
+    "to": 1695,
+    "kind": "residence",
+    "role": "웨스트민스터 사원·왕실 예배당 오르간 주자 및 극장 작곡가",
+    "patronage_type": "church",
+    "inferred": false,
+    "source_ids": [
+      "src:PUR",
+      "src:BLOW",
+      "src:DID"
+    ]
+  },
+  {
+    "person_id": "person:vivaldi",
+    "place_id": "place:venice",
+    "from": 1678,
+    "to": 1740,
+    "kind": "residence",
+    "role": "오스페달레 델라 피에타 바이올린 교사·작곡가 및 오페라 흥행",
+    "patronage_type": "charity",
+    "inferred": false,
+    "source_ids": [
+      "src:VIO",
+      "src:PIE",
+      "src:BIO"
+    ]
+  },
+  {
+    "person_id": "person:vivaldi",
+    "place_id": "place:mantua",
+    "from": 1718,
+    "to": 1720,
+    "kind": "residence",
+    "role": "만토바 총독 필리프 공 궁정 악장",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:VIO",
+      "src:BIO"
+    ]
+  },
+  {
+    "person_id": "person:vivaldi",
+    "place_id": "place:vienna",
+    "from": 1740,
+    "to": 1741,
+    "kind": "residence",
+    "role": "말년 빈 이주 및 서거",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:VIO",
+      "src:BIO"
+    ]
+  },
+  {
+    "person_id": "person:bach-js",
+    "place_id": "place:arnstadt",
+    "from": 1703,
+    "to": 1707,
+    "kind": "residence",
+    "role": "아른슈타트 신교회 오르간 주자",
+    "patronage_type": "church",
+    "inferred": false,
+    "source_ids": [
+      "src:B1",
+      "src:LUB"
+    ]
+  },
+  {
+    "person_id": "person:bach-js",
+    "place_id": "place:weimar",
+    "from": 1708,
+    "to": 1717,
+    "kind": "residence",
+    "role": "작센바이마르 공작 궁정 오르간 주자·악장",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:B2",
+      "src:ORG"
+    ]
+  },
+  {
+    "person_id": "person:bach-js",
+    "place_id": "place:kothen",
+    "from": 1717,
+    "to": 1723,
+    "kind": "residence",
+    "role": "안할트쾨텐 레오폴트 공 궁정 악장",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:B2",
+      "src:B-S-b3"
+    ]
+  },
+  {
+    "person_id": "person:bach-js",
+    "place_id": "place:berlin",
+    "from": 1719,
+    "to": 1719,
+    "kind": "trip",
+    "role": "쾨텐 궁정 새 하프시코드 인수 방문",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:B-S-b3"
+    ]
+  },
+  {
+    "person_id": "person:bach-js",
+    "place_id": "place:leipzig",
+    "from": 1723,
+    "to": 1750,
+    "kind": "residence",
+    "role": "토마스교회 칸토르 · 시 음악 감독 · 콜레기움 무지쿰 지휘",
+    "patronage_type": "civic",
+    "inferred": false,
+    "source_ids": [
+      "src:B2",
+      "src:COUNCIL",
+      "src:PAD"
+    ]
+  },
+  {
+    "person_id": "person:handel",
+    "place_id": "place:hamburg",
+    "from": 1703,
+    "to": 1706,
+    "kind": "residence",
+    "role": "함부르크 시민 오페라 극장 바이올린·하프시코드 주자 및 초기 오페라 작곡",
+    "patronage_type": "theatre",
+    "inferred": false,
+    "source_ids": [
+      "src:HAND",
+      "src:HAM"
+    ]
+  },
+  {
+    "person_id": "person:handel",
+    "place_id": "place:rome",
+    "from": 1707,
+    "to": 1709,
+    "kind": "trip",
+    "role": "이탈리아 체류 및 로마 추기경 후원 칸타타·오라토리오 작곡",
+    "patronage_type": "salon",
+    "inferred": false,
+    "source_ids": [
+      "src:HAND",
+      "src:HCORE"
+    ]
+  },
+  {
+    "person_id": "person:handel",
+    "place_id": "place:london",
+    "from": 1711,
+    "to": 1759,
+    "kind": "residence",
+    "role": "왕실 연금 수령 · 왕립음악아카데미 · 독립 오페라/오라토리오 흥행",
+    "patronage_type": "theatre",
+    "inferred": false,
+    "source_ids": [
+      "src:HAND",
+      "src:RIN",
+      "src:EST"
+    ]
+  },
+  {
+    "person_id": "person:handel",
+    "place_id": "place:dublin",
+    "from": 1741,
+    "to": 1742,
+    "kind": "trip",
+    "role": "《메시아》 자선 초연 시즌",
+    "patronage_type": "charity",
+    "inferred": false,
+    "source_ids": [
+      "src:HAND",
+      "src:B-S-h1"
+    ]
+  },
+  {
+    "person_id": "person:strozzi",
+    "place_id": "place:venice",
+    "from": 1619,
+    "to": 1677,
+    "kind": "residence",
+    "role": "아카데미 가수 · 세속 성악곡집 8권 출판 작곡가",
+    "patronage_type": "press",
+    "inferred": false,
+    "source_ids": [
+      "src:STRO",
+      "src:BIZ"
+    ]
+  },
+  {
+    "person_id": "person:rameau",
+    "place_id": "place:paris",
+    "from": 1722,
+    "to": 1764,
+    "kind": "residence",
+    "role": "『화성론』 출판 · 라 푸플리니에르 후원 · 파리 오페라 극장 작곡가",
+    "patronage_type": "theatre",
+    "inferred": false,
+    "source_ids": [
+      "src:RAM",
+      "src:THEORY"
+    ]
+  },
+  {
+    "person_id": "person:telemann",
+    "place_id": "place:leipzig",
+    "from": 1701,
+    "to": 1705,
+    "kind": "residence",
+    "role": "라이프치히 대학 학생 · 콜레기움 무지쿰 창설 및 신교회 음악 감독",
+    "patronage_type": "civic",
+    "inferred": false,
+    "source_ids": [
+      "src:BIO",
+      "src:TEL"
+    ]
+  },
+  {
+    "person_id": "person:telemann",
+    "place_id": "place:hamburg",
+    "from": 1721,
+    "to": 1767,
+    "kind": "residence",
+    "role": "함부르크 5대 시립 교회 음악 감독 · 오페라 및 예약 출판 주도",
+    "patronage_type": "civic",
+    "inferred": false,
+    "source_ids": [
+      "src:TEL",
+      "src:RISM-TELEMANN"
+    ]
+  },
+  {
+    "person_id": "person:schuetz",
+    "place_id": "place:venice",
+    "from": 1609,
+    "to": 1612,
+    "kind": "trip",
+    "role": "조반니 가브리엘리 문하 작곡 유학",
+    "patronage_type": "church",
+    "inferred": false,
+    "source_ids": [
+      "src:SCH",
+      "src:BIO"
+    ]
+  },
+  {
+    "person_id": "person:schuetz",
+    "place_id": "place:dresden",
+    "from": 1615,
+    "to": 1672,
+    "kind": "residence",
+    "role": "작센 선제후 궁정 예배당 악장 (전쟁기 단속적 부재 포함)",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:SCH",
+      "src:SMALL"
+    ]
+  },
+  {
+    "person_id": "person:bach-cpe",
+    "place_id": "place:leipzig",
+    "from": 1723,
+    "to": 1734,
+    "kind": "residence",
+    "role": "부친 요한 제바스티안 바흐 문하 수학 및 대학 시절",
+    "patronage_type": "civic",
+    "inferred": false,
+    "source_ids": [
+      "src:CPE",
+      "src:SENS"
+    ]
+  },
+  {
+    "person_id": "person:bach-cpe",
+    "place_id": "place:berlin",
+    "from": 1740,
+    "to": 1768,
+    "kind": "residence",
+    "role": "프리드리히 2세 프로이센 궁정 하프시코드 주자 · 연주론 집필",
+    "patronage_type": "court",
+    "inferred": false,
+    "source_ids": [
+      "src:CPE",
+      "src:SENS"
+    ]
+  },
+  {
+    "person_id": "person:bach-cpe",
+    "place_id": "place:hamburg",
+    "from": 1768,
+    "to": 1788,
+    "kind": "residence",
+    "role": "텔레만 후임 함부르크 5대 교회 음악 감독",
+    "patronage_type": "civic",
+    "inferred": false,
+    "source_ids": [
+      "src:CPE",
+      "src:TEL"
+    ]
+  }
+]

@@ -1,0 +1,361 @@
+[
+  {
+    "id": "genre:opera",
+    "legacy_id": "B-G-opera",
+    "name": "오페라",
+    "original_term": "opera",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "노래와 악기, 연기와 무대가 이야기를 함께 이룬다.",
+      "supporting": "궁정 축제와 유료 극장이 각각 연희와 관객의 흥미를 요구했다. 서곡은 극의 문을 열고 레치타티보와 아리아는 서로 다른 속도로 이야기한다.",
+      "advanced": "17세기 초의 유동적 독창 장면과 18세기 극의 정형화된 아리아를 구분한다.",
+      "teacher": "공연 장소가 궁정에서 극장으로 한 번에 옮겨 간 것은 아니다. 같은 장르 안의 후원·흥행 구조를 따로 살핀다."
+    },
+    "members": [
+      "work:B-W01",
+      "work:orfeo-act3",
+      "work:B-W02",
+      "work:B-W15"
+    ],
+    "compare_with": [
+      "work:B-W16"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-j2",
+      "src:RIN"
+    ]
+  },
+  {
+    "id": "genre:aria",
+    "legacy_id": "B-G-aria",
+    "name": "레치타티보와 아리아",
+    "original_term": "recitativo / aria da capo",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "사건을 말하듯 잇는 대목과 한 감정에 오래 머무는 노래를 나누어 듣는다.",
+      "supporting": "장면을 이끌던 말이 멈추면 반복과 규칙적인 반주가 등장인물의 마음에 시간을 내어 준다.",
+      "advanced": "다 카포 아리아에서는 대조되는 B 뒤 처음으로 되돌아가며, 악기만 연주하는 리토르넬로가 성악을 둘러싸기도 한다.",
+      "teacher": "모든 독창곡이 다 카포는 아니다. 퍼셀의 반복저음 아리아와 헨델의 귀환 구조는 다른 층위다."
+    },
+    "members": [
+      "work:B-W01",
+      "work:orfeo-act3",
+      "work:B-W02",
+      "work:B-W15"
+    ],
+    "compare_with": [
+      "work:B-W17",
+      "work:strozzi-lagrime"
+    ],
+    "source_ids": [
+      "src:B-S-term",
+      "src:B-S-h8",
+      "src:RIN"
+    ]
+  },
+  {
+    "id": "genre:overture",
+    "legacy_id": "B-G-overture",
+    "name": "서곡",
+    "original_term": "ouverture française / sinfonia italiana",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "극이 시작되기 전 무대 분위기를 귀로 알린다.",
+      "supporting": "프랑스식은 장중한 부점에서 빠른 모방으로 넘어가며, 마지막에 첫 분위기가 되돌아오기도 한다.",
+      "advanced": "이탈리아식은 흔히 빠름–느림–빠름의 세 부분을 보인다. 독립 관현악 서곡과 교향곡의 형성을 비교하는 실마리다.",
+      "teacher": "두 유형 모두 변형이 많다. 륄리의 튀르크 행진곡은 극 중 삽입곡이다. 프랑스 서곡의 예는 바흐 관현악 모음곡 첫 악장으로 확인한다."
+    },
+    "members": [
+      "work:bwv1067",
+      "work:telemann-d18"
+    ],
+    "compare_with": [
+      "work:B-W16"
+    ],
+    "source_ids": [
+      "src:B-S-n5",
+      "src:B-S-q2",
+      "src:B-S-p16"
+    ]
+  },
+  {
+    "id": "genre:oratorio",
+    "legacy_id": "B-G-oratorio",
+    "name": "오라토리오",
+    "original_term": "oratorio",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "독창과 합창, 악기만으로도 큰 이야기를 들려준다.",
+      "supporting": "성서나 종교 소재가 많고 당대에는 보통 의상·무대 연기 없이 공연했다. 헨델은 여러 목소리가 함께 논평하는 합창에 큰 몫을 주었다.",
+      "advanced": "《메시아》는 성서 구절을 이어 붙여 예언·수난·부활 등을 묵상한다. 등장인물이 사건을 처음부터 끝까지 연기하는 줄거리형과 다르다.",
+      "teacher": "종교적 소재만으로 오페라와 가르지 않는다. 초기 지역 전통과 현대 무대화의 예외를 감안한다."
+    },
+    "members": [
+      "work:B-W13"
+    ],
+    "compare_with": [
+      "work:bwv244",
+      "work:B-W12"
+    ],
+    "source_ids": [
+      "src:B-S-h1",
+      "src:B-S-j1",
+      "src:MUS"
+    ]
+  },
+  {
+    "id": "genre:cantata",
+    "legacy_id": "B-G-cantata",
+    "name": "칸타타",
+    "original_term": "cantata da camera / Kirchenkantate",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "한 편의 시나 예배의 주제를 여러 노래와 악기가 풀이한다.",
+      "supporting": "실내에서는 한두 독창과 적은 반주로 사랑을 노래하기도 했다. 라이프치히 교회에서는 교회력과 그날의 성서 읽기가 작곡에 관여했다.",
+      "advanced": "성악과 기악, 레치타티보·아리아·코랄의 조합이 다양하다. 코랄은 교회 회중 찬송 전통과 이어진다.",
+      "teacher": "칸타타의 길이나 합창 유무는 일정하지 않다. 스트로치의 출판 장르와 바흐의 예배 기능을 구분한다."
+    },
+    "members": [
+      "work:B-W12",
+      "work:B-W17",
+      "work:strozzi-lagrime",
+      "work:schuetz-swv282"
+    ],
+    "compare_with": [
+      "work:B-W13"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-b5",
+      "src:B-S-j14",
+      "src:B-S-k4"
+    ]
+  },
+  {
+    "id": "genre:passion",
+    "legacy_id": "B-G-passion",
+    "name": "수난곡",
+    "original_term": "Passion / Passio",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "복음서에 나오는 예수의 수난과 죽음을 중심으로 노래한다.",
+      "supporting": "성주간의 전례에서 낭독하던 이야기가 독창과 합창이 나누는 극적 서술로도 발전했다.",
+      "advanced": "바흐의 수난곡에서는 복음사가의 서술, 인물의 발화, 군중 합창, 아리아와 코랄의 묵상이 시간을 달리 쓴다.",
+      "teacher": "오라토리오적 수난곡은 여러 형식 가운데 하나다. 《메시아》가 수난을 다루어도 전곡 범위가 더 넓고 BWV 140은 주일 칸타타다."
+    },
+    "members": [
+      "work:bwv244"
+    ],
+    "compare_with": [
+      "work:B-W12",
+      "work:B-W13"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-j1",
+      "src:B-S-h1",
+      "src:B-S-a1"
+    ]
+  },
+  {
+    "id": "genre:fugue",
+    "legacy_id": "B-G-fugue",
+    "name": "푸가와 인벤션",
+    "original_term": "Fuge / Inventio",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "선율이 어떻게 다시 나타나는지가 모방 음악을 듣는 열쇠다.",
+      "supporting": "바흐의 2성 인벤션은 짧은 생각을 두 손이 독립적으로 키워 가며 건반과 작곡을 배우게 한다.",
+      "advanced": "푸가는 주제·응답을 거친 뒤 조를 옮기며 여러 진입과 간주를 조직한다. 오르간에서는 발건반이 독립 성부를 더할 수 있다.",
+      "teacher": "푸가 기법은 합창·다른 악장의 일부에도 쓰인다. 인벤션 전체에 푸가 제시부를 요구하지 않는다."
+    },
+    "members": [
+      "work:bwv847",
+      "work:B-W08",
+      "work:B-W09",
+      "work:B-W10",
+      "work:bwv582"
+    ],
+    "compare_with": [
+      "work:B-W03"
+    ],
+    "source_ids": [
+      "src:B-S-j9",
+      "src:B-S-i9",
+      "src:B-S-b2",
+      "src:B-S-a2"
+    ]
+  },
+  {
+    "id": "genre:concerto",
+    "legacy_id": "B-G-concerto",
+    "name": "협주곡",
+    "original_term": "concerto grosso / solo concerto",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "큰 그룹과 대화하는 쪽이 한 명인지 작은 무리인지 듣는다.",
+      "supporting": "코렐리에서는 작은 현악군, 비발디에서는 한 바이올린, 바흐에서는 건반까지 두드러진다.",
+      "advanced": "독주협주곡에서 빠름–느림–빠름 세 악장과 빠른 악장의 리토르넬로가 흔하다. 코렐리의 여러 구획에서는 다른 구성을 만난다.",
+      "teacher": "협주 원리는 장르를 넘는다. 독주자 수나 악장 수만으로 모든 초기 작품을 분류하지 않는다."
+    },
+    "members": [
+      "work:B-W04",
+      "work:B-W05",
+      "work:B-W06",
+      "work:B-W07",
+      "work:bwv593"
+    ],
+    "compare_with": [],
+    "source_ids": [
+      "src:B-S-d4",
+      "src:B-S-b3",
+      "src:B-S-p5",
+      "src:B-S-j1"
+    ]
+  },
+  {
+    "id": "genre:suite",
+    "legacy_id": "B-G-suite",
+    "name": "모음곡",
+    "original_term": "suite / partita",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "여러 춤의 걸음과 무게를 한 묶음에서 바꿔 듣는다.",
+      "supporting": "흔한 골격은 알르망드(allemande, 보통 4박과 여린 시작), 쿠랑트(courante, 3박 계열), 사라방드(sarabande, 느린 3박과 제2박의 무게), 지그(gigue, 빠른 복합박 계열)다.",
+      "advanced": "미뉴에트(menuet, 세 박), 가보트(gavotte, 반 마디 앞선 시작), 부레(bourrée, 짧은 여린박 시작)를 더할 수 있다. 프랑스 쿠랑트와 이탈리아 코렌테의 속도·박 처리도 다르다.",
+      "teacher": "춤을 위해 연주하던 음악을 감상을 위한 양식화된 춤으로도 썼다. 바흐 첼로 1번은 전주곡과 두 미뉴에트를 포함한다. 네 춤은 모든 모음곡의 고정 순서가 아니다."
+    },
+    "members": [
+      "work:B-W11",
+      "work:B-W14",
+      "work:bwv1068-air",
+      "work:bwv1067",
+      "work:telemann-d18"
+    ],
+    "compare_with": [
+      "work:B-W16"
+    ],
+    "source_ids": [
+      "src:B-S-q5",
+      "src:B-S-b4",
+      "src:B-S-p11",
+      "src:B-S-h2"
+    ]
+  },
+  {
+    "id": "genre:sonata",
+    "legacy_id": "B-G-sonata",
+    "name": "바로크 소나타",
+    "original_term": "sonata da chiesa / da camera / a tre",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "악기들이 맡은 독립된 줄을 세면 트리오의 뜻이 보인다.",
+      "supporting": "교회 소나타에서는 느림–빠름–느림–빠름과 모방이, 실내 소나타에서는 전주곡과 춤곡 묶음이 흔하다.",
+      "advanced": "트리오 소나타는 위 두 줄과 통주저음 한 줄이다. 바이올린 두 명에 첼로와 하프시코드가 저음을 같이 맡으면 네 사람이 된다.",
+      "teacher": "성부를 두 악기에 나눌 수도 있다. 두 장르 이름으로 실제 장소를 단정하지 않는다. 훗날 소나타 형식과 구별한다. 코렐리의 협주곡은 독주군 배치 비교용이다."
+    },
+    "members": [
+      "work:bwv525",
+      "work:cpeb-wq48-2"
+    ],
+    "compare_with": [
+      "work:B-W04"
+    ],
+    "source_ids": [
+      "src:MUS",
+      "src:B-S-z7",
+      "src:B-S-m8",
+      "src:B-S-d4",
+      "src:B-S-a4"
+    ]
+  },
+  {
+    "id": "genre:prelude",
+    "legacy_id": "B-G-prelude",
+    "name": "토카타와 전주곡",
+    "original_term": "toccata / praeludium",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "연주자가 손을 풀듯 자유롭게 시작하거나 한 모양의 흐름을 길게 만든다.",
+      "supporting": "토카타는 건반을 만지는 기교와 돌발적인 멈춤을, 전주곡은 뒤따를 음악의 조성과 분위기를 드러낼 수 있다.",
+      "advanced": "같은 전주곡도 첼로와 건반에서 저음을 암시하거나 실제로 쌓는 방법이 다르다.",
+      "teacher": "즉흥처럼 들리는 효과와 실제 즉흥 작곡은 구별한다. 모든 전주곡 뒤에 푸가가 오지는 않는다."
+    },
+    "members": [
+      "work:B-W08",
+      "work:bwv847",
+      "work:B-W10",
+      "work:B-W11"
+    ],
+    "compare_with": [],
+    "source_ids": [
+      "src:B-S-b1",
+      "src:B-S-b4",
+      "src:WTC"
+    ]
+  },
+  {
+    "id": "genre:variation",
+    "legacy_id": "B-G-variation",
+    "name": "샤콘느와 파사칼리아",
+    "original_term": "chaconne / ciaccona · passacaglia",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "되풀이하는 저음이나 화성 순환 위에서 음악이 매번 다르게 흐른다.",
+      "supporting": "꾸준한 춤의 박이 낯선 변화도 익숙한 틀 안에서 들리게 한다.",
+      "advanced": "반복 주제가 위 성부로 이동하거나 음형이 꾸며져 겉으로 잘 안 들릴 수 있다. 저음의 진행과 화음의 주기를 따로 비교한다.",
+      "teacher": "지역·시대에 따라 두 이름의 경계가 겹친다. 디도와 캐논은 반복 원리의 비교 표본이며 장르 자체는 각각 아리아와 캐논이다."
+    },
+    "members": [
+      "work:bwv582"
+    ],
+    "compare_with": [
+      "work:B-W02",
+      "work:B-W03"
+    ],
+    "source_ids": [
+      "src:B-S-m10",
+      "src:B-S-q4",
+      "src:B-S-p3",
+      "src:B-S-a3"
+    ]
+  },
+  {
+    "id": "genre:ballet",
+    "legacy_id": "B-G-ballet",
+    "name": "코미디 발레",
+    "original_term": "comédie-ballet",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "대사·춤·노래·기악이 한 편의 연극을 이룬다.",
+      "supporting": "궁정 관객이 극 중 의식을 눈과 귀로 함께 알아차리게 한다.",
+      "advanced": "무대에서 행진의 박은 인물이 걷는 속도와 위엄을 조직하고 대사의 허풍을 돋보이게 한다.",
+      "teacher": "의상의 이국적 이미지와 음악이 전달하는 희극성은 프랑스 극장의 시선으로 해석한다."
+    },
+    "members": [
+      "work:B-W16"
+    ],
+    "compare_with": [
+      "work:bwv1067"
+    ],
+    "source_ids": [
+      "src:B-S-d9",
+      "src:B-S-k3",
+      "src:B-S-p16"
+    ]
+  }
+]

@@ -1,0 +1,4922 @@
+[
+  {
+    "id": "src:ERA",
+    "aliases": [
+      "ERA"
+    ],
+    "title": "More on the Baroque Period",
+    "author_or_org": "LibreTexts · Jones, Music Appreciation I",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Appreciation/Music_Appreciation_I_%28Jones%29/02%3A_Baroque/2.38%3A_More_on_the_Baroque_Period",
+    "source_type": "open_textbook",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "용어·1734년 풍자·1919년 방법론을 다룬 개방 교재. 어원 단일설은 채택하지 않음."
+  },
+  {
+    "id": "src:MUS",
+    "aliases": [
+      "MUS",
+      "B-S-bar"
+    ],
+    "title": "What is Baroque Music?",
+    "author_or_org": "Music of the Baroque",
+    "url": "https://www.baroque.org/baroque/whatis",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "음악의 효용, 음향 대비, 독창과 반주, 공연 공간. 명칭 최초 용례는 ERA와 구별."
+  },
+  {
+    "id": "src:BIO",
+    "aliases": [
+      "BIO"
+    ],
+    "title": "Major Baroque Composers",
+    "author_or_org": "Music of the Baroque",
+    "url": "https://www.baroque.org/baroque/composers",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "여러 작곡가의 고용·작품·교류 개관. 비발디 부임 연도는 VIO, 바흐 직함은 B2를 우선."
+  },
+  {
+    "id": "src:SUR",
+    "aliases": [
+      "SUR"
+    ],
+    "title": "Understanding Music: Past and Present",
+    "author_or_org": "University of North Georgia Press · N. Alan Clark 외",
+    "url": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf#page=67",
+    "source_type": "open_textbook",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "3~5장 종교개혁, 바로크와 고전기 음악, 형식. 검색으로 관련 절 확인."
+  },
+  {
+    "id": "src:COL",
+    "aliases": [
+      "COL"
+    ],
+    "title": "Summary of Western Classical Music History",
+    "author_or_org": "Columbia University",
+    "url": "https://www.columbia.edu/itc/music/ito/history/",
+    "source_type": "open_textbook",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "시대 경계, 르네상스·바로크·고전기의 문체 대비. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:OP",
+    "aliases": [
+      "OP"
+    ],
+    "title": "The Opera",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/essays/the-opera",
+    "source_type": "museum_essay",
+    "verified_http_status": 429,
+    "verification_level": "L1_reachable",
+    "access_status": "http_429",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "음악극의 기원, 국가별 발전과 성악 양식. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 429."
+  },
+  {
+    "id": "src:PAY",
+    "aliases": [
+      "PAY"
+    ],
+    "title": "Opera for a Paying Public (Italy c. 1637–c. 1700)",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/cambridge-companion-to-seventeenthcentury-opera/opera-for-a-paying-public-italy-c-1637c-1700/14208E41A8D6F019830093DD99F97299",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "공개 요약. 관객의 지불과 베네치아 오페라 생산 구조."
+  },
+  {
+    "id": "src:BOX",
+    "aliases": [
+      "BOX"
+    ],
+    "title": "What Is Opera?",
+    "author_or_org": "Tim Carter · Oxford Handbooks, CUNY 공개 발췌",
+    "url": "https://files.eportfolios.macaulay.cuny.edu/wp-content/uploads/sites/6313/2018/10/16190600/what-is-opera_carter_excerpt.pdf#page=6",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "궁정 오페라의 비용과 극장의 입장·박스석 판매. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:PER",
+    "aliases": [
+      "PER"
+    ],
+    "title": "Jacopo Peri",
+    "author_or_org": "Rice University · Galileo Project 학생 연구",
+    "url": "https://galileo.library.rice.edu/lib/student_work/florence96/peri.html",
+    "source_type": "university_project",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "코르시·페리 협력 및 초기 오페라 보충. OP와 대조."
+  },
+  {
+    "id": "src:FLO",
+    "aliases": [
+      "FLO"
+    ],
+    "title": "Dialogue on Ancient and Modern Music",
+    "author_or_org": "Vincenzo Galilei · Claude V. Palisca 번역, Yale University Press",
+    "url": "https://yalebooks.yale.edu/book/9780300090451/dialogue-on-ancient-and-modern-music/",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1581년 대화편 맥락과 고대 음악론. 출판사 소개."
+  },
+  {
+    "id": "src:CAM",
+    "aliases": [
+      "CAM"
+    ],
+    "title": "Vincenzo Galilei",
+    "author_or_org": "Rice University · Galileo Project 학생 연구",
+    "url": "https://galileo.library.rice.edu/lib/student_work/florence96/vincenzo.html",
+    "source_type": "university_project",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바르디 모임과 류트 연주자. FLO와 함께 사용."
+  },
+  {
+    "id": "src:DIS",
+    "aliases": [
+      "DIS"
+    ],
+    "title": "In Their Own Words 28 · Artusi–Monteverdi",
+    "author_or_org": "Giovanni Maria Artusi 외 · Wright/Simms, Cengage",
+    "url": "https://www.cengage.com/music/book_content/049557273X_wrightSimms/assets/ITOW/7273X_28_%20ITOW_Artusi-Monteverdi.pdf#page=3",
+    "source_type": "primary_translation",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1~3쪽 발췌 영어 번역. 1600년 인물 대사, 1605년 대응 설명과 1607년 동생의 해명 구별."
+  },
+  {
+    "id": "src:MON",
+    "aliases": [
+      "MON"
+    ],
+    "title": "Monteverdi and the Marvellous · Introduction",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://assets.cambridge.org/97810093/55353/excerpt/9781009355353_excerpt.pdf#page=3",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "서문 발언의 이탈리아어 재인용 및 단순한 가사 지상주의에 대한 비판."
+  },
+  {
+    "id": "src:COURT",
+    "aliases": [
+      "COURT"
+    ],
+    "title": "Lully 1632–1687",
+    "author_or_org": "Château de Versailles",
+    "url": "https://www.chateauversailles.fr/decouvrir/histoire/grands-personnages/lully",
+    "source_type": "museum_essay",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1653년 무용, 1661년 직책, 1672년 특권과 지팡이 일화."
+  },
+  {
+    "id": "src:CANE",
+    "aliases": [
+      "CANE"
+    ],
+    "title": "That Jealous Demon, My Wretched Health · Appendix: Accidental and/or Violent Deaths",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/that-jealous-demon-my-wretched-health/appendix-accidental-andor-violent-deaths/74CB253EEE06D19896D8CCE39014CFF5",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "륄리 사고와 지휘 관행에 관한 공개 부분. 사인 세부 재구성 보류."
+  },
+  {
+    "id": "src:DAY",
+    "aliases": [
+      "DAY"
+    ],
+    "title": "A day in the life of Louis XIV",
+    "author_or_org": "Palace of Versailles",
+    "url": "https://en.chateauversailles.fr/discover/history/key-dates/day-life-louis-xiv",
+    "source_type": "museum_essay",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "궁정 생활의 반복·의례와 예배·저녁 오락."
+  },
+  {
+    "id": "src:CORE",
+    "aliases": [
+      "CORE"
+    ],
+    "title": "Corelli: Concerti Grossi Op 6",
+    "author_or_org": "Hyperion Records",
+    "url": "https://www.hyperion-records.co.uk/dc.asp?dc=D_CDA66741%2F2",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "후원, 로마의 합주와 판본, 합주협주곡 전통."
+  },
+  {
+    "id": "src:GRO",
+    "aliases": [
+      "GRO"
+    ],
+    "title": "Concerto Grosso, Op. 6 No. 4",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/concerto-grosso-op-6-no-4",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "코렐리 편성·악장·출판 비교."
+  },
+  {
+    "id": "src:PUR",
+    "aliases": [
+      "PUR"
+    ],
+    "title": "Henry Purcell & family",
+    "author_or_org": "Westminster Abbey",
+    "url": "https://www.westminster-abbey.org/abbey-commemorations/commemorations/henry-purcell-family",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오르간 직책과 매장, 기념물."
+  },
+  {
+    "id": "src:DID",
+    "aliases": [
+      "DID",
+      "B-S-h5"
+    ],
+    "title": "Dido and Aeneas Synopsis and Notes",
+    "author_or_org": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/21m-011-introduction-to-western-music-fall-2024/pages/week-5-dido-and-aeneas-synopsis-and-notes/",
+    "source_type": "open_textbook",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "퍼셀의 극 구조와 감상 근거."
+  },
+  {
+    "id": "src:DIDDATE",
+    "aliases": [
+      "DIDDATE"
+    ],
+    "title": "The cultural politics of Dido and Aeneas",
+    "author_or_org": "Cambridge Opera Journal",
+    "url": "https://www.cambridge.org/core/journals/cambridge-opera-journal/article/abs/cultural-politics-of-dido-and-aeneas/005F3DD4ABAA63529A5579871AF44292",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첼시 공연, 정치적 해석과 연대 논의. 공개 초록·주석만."
+  },
+  {
+    "id": "src:VIO",
+    "aliases": [
+      "VIO"
+    ],
+    "title": "Violin Concerto in E major, Op. 3, No. 12",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/violin-concerto-in-e-major-op-3-no-12",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1703년 피에타 바이올린 교사, 협주곡과 출판."
+  },
+  {
+    "id": "src:SEAS",
+    "aliases": [
+      "SEAS"
+    ],
+    "title": "The Four Seasons",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/the-four-seasons",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품 8, 시와 소리 묘사 및 연대. 소네트 저자 확정 근거로 사용하지 않음."
+  },
+  {
+    "id": "src:PIE",
+    "aliases": [
+      "PIE"
+    ],
+    "title": "Splendeurs vénitiennes · 1739년 8월 29일 서한 발췌",
+    "author_or_org": "Charles de Brosses · Théâtre du Châtelet 재수록",
+    "url": "https://www.chatelet.com/app/uploads/2020/12/Splendeurs_venitiennes.pdf#page=3",
+    "source_type": "primary_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "편지의 인쇄 발췌. 1995년 Hubert Juin 편집본을 인용한 공연 자료."
+  },
+  {
+    "id": "src:TOUR",
+    "aliases": [
+      "TOUR"
+    ],
+    "title": "The Present State of Music in France and Italy, 2nd ed. (1773), p. 145",
+    "author_or_org": "Charles Burney · Society for Eighteenth-Century Music",
+    "url": "https://www.secm.org/texts/secmtexts.php?pid=145&tid=1",
+    "source_type": "primary_transcription",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "베네치아 8월 4일 기록. 디지털 전사에서 악센트 표기가 깨진 단어 제외."
+  },
+  {
+    "id": "src:STRO",
+    "aliases": [
+      "STRO"
+    ],
+    "title": "Barbara Strozzi at 400",
+    "author_or_org": "Library of Congress, Music Division",
+    "url": "https://blogs.loc.gov/music/2019/09/barbara-strozzi-at-400/",
+    "source_type": "library_essay",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "출판, 창작 주체와 여성 음악가의 제약."
+  },
+  {
+    "id": "src:TEAR",
+    "aliases": [
+      "TEAR"
+    ],
+    "title": "Lagrime mie · Lamento",
+    "author_or_org": "Barbara Strozzi 웹 작품목록",
+    "url": "https://barbarastrozzi.com/piece/lamento-2/",
+    "source_type": "work_catalog",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품·이탈리아어 시와 번역 대조. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:RAM",
+    "aliases": [
+      "RAM"
+    ],
+    "title": "Jean-Philippe Rameau",
+    "author_or_org": "Opéra national de Paris",
+    "url": "https://www.operadeparis.fr/artistes/jean-philippe-rameau",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "생애·화성론·오페라 진출 연대."
+  },
+  {
+    "id": "src:SCH",
+    "aliases": [
+      "SCH"
+    ],
+    "title": "Heinrich Schütz",
+    "author_or_org": "Carus-Verlag",
+    "url": "https://www.carus-verlag.com/personen/heinrich-schuetz/",
+    "source_type": "publisher_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "후원, 독일과 베네치아 왕래, 작품 개관."
+  },
+  {
+    "id": "src:SMALL",
+    "aliases": [
+      "SMALL"
+    ],
+    "title": "Heinrich Schütz: Kleine geistliche Konzerte I, Vol. 7",
+    "author_or_org": "Carus-Verlag",
+    "url": "https://www.carus-verlag.com/musiknoten-und-aufnahmen/heinrich-schuetz-kleine-geistliche-konzerte-i-complete-recording-vol-7-8325400.html",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "수록 SWV 번호와 전시 소편성 출판 서문에 대한 소개. 세션 매개변수 제외."
+  },
+  {
+    "id": "src:CHOIR",
+    "aliases": [
+      "CHOIR"
+    ],
+    "title": "Through the year with Schütz",
+    "author_or_org": "Carus-Verlag",
+    "url": "https://blog.carus-verlag.com/en/personalities/through-the-year-with-schuetz/",
+    "source_type": "publisher_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1636·39년 작품과 1648년 합창곡집의 대비."
+  },
+  {
+    "id": "src:TEL",
+    "aliases": [
+      "TEL"
+    ],
+    "title": "Telemann: Musique de Table",
+    "author_or_org": "Hyperion Records",
+    "url": "https://www.hyperion-records.co.uk/dc.asp?dc=D_CDH55278",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "예약 구매, 이탈리아·프랑스 등의 양식 혼합, 헨델의 수용."
+  },
+  {
+    "id": "src:B1",
+    "aliases": [
+      "B1"
+    ],
+    "title": "Het leven van Bach · deel 1",
+    "author_or_org": "Nederlandse Bachvereniging",
+    "url": "https://www.bachvereniging.nl/het-leven-van-bach",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "초기 활동·뤼베크 학습 여행."
+  },
+  {
+    "id": "src:B2",
+    "aliases": [
+      "B2"
+    ],
+    "title": "Het leven van Bach · vervolg",
+    "author_or_org": "Nederlandse Bachvereniging",
+    "url": "https://www.bachvereniging.nl/het-leven-van-bach-vervolg",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바이마르·쾨텐·라이프치히, 1717년 구금과 대학생 악단."
+  },
+  {
+    "id": "src:LUB",
+    "aliases": [
+      "LUB"
+    ],
+    "title": "Arnstadt",
+    "author_or_org": "bach.de",
+    "url": "https://www.bach.de/leben/arnstadt.html",
+    "source_type": "primary_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1706년 문답 전사 발췌. 원본 영인으로 보지 않음."
+  },
+  {
+    "id": "src:ORG",
+    "aliases": [
+      "ORG"
+    ],
+    "title": "Concerto in A minor BWV 593",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-593",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "비발디 협주곡의 오르간 편곡. 악보 전달 경위는 추정."
+  },
+  {
+    "id": "src:BR",
+    "aliases": [
+      "BR"
+    ],
+    "title": "Brandenburg Concerto No. 6 BWV 1051",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1051",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "비올라·감바 중심 편성, 헌정 맥락."
+  },
+  {
+    "id": "src:PLATZ",
+    "aliases": [
+      "PLATZ"
+    ],
+    "title": "Bach – Prolog: Eine Wahl mit Hindernissen",
+    "author_or_org": "Bach-Museum Leipzig · Bach-Archiv",
+    "url": "https://www.bachmuseumleipzig.de/sites/default/files/files/2024_2_Prolog.pdf#page=2",
+    "source_type": "primary_excerpt",
+    "verified_http_status": 404,
+    "verification_level": "L1_reachable",
+    "access_status": "404_not_found",
+    "replaced_by": "src:COUNCIL",
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1723년 4월 9일 발언 인용·학교 교사파 해석 및 22일 만장일치 선출. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 404. 이 경로는 현재 직접 열리지 않음."
+  },
+  {
+    "id": "src:COUNCIL",
+    "aliases": [
+      "COUNCIL"
+    ],
+    "title": "Die Wahl Joh. Seb. Bachs zum Kantor der Thomasschule",
+    "author_or_org": "Bach-Jahrbuch · publia",
+    "url": "https://bjb.publia.org/bjb/issue/download/77/66#page=57",
+    "source_type": "historical_study",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "인쇄면 53쪽. 플라츠 발언의 옛 전사와 직무 분리 문맥. 박물관 설명과 대조."
+  },
+  {
+    "id": "src:MAT",
+    "aliases": [
+      "MAT"
+    ],
+    "title": "St Matthew Passion BWV 244",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-244",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "서로 다른 합창 집단, 1727·1729년 연주 및 1736년 필사본."
+  },
+  {
+    "id": "src:RE",
+    "aliases": [
+      "RE"
+    ],
+    "title": "Felix Mendelssohn: Reviving the Works of J.S. Bach",
+    "author_or_org": "Library of Congress",
+    "url": "https://www.loc.gov/collections/felix-mendelssohn/articles-and-essays/felix-mendelssohn-reviving-the-works-of-bach/",
+    "source_type": "library_essay",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1829년 베를린 연주와 재평가. 이전 전승 소멸을 의미하지 않음. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:CHOR",
+    "aliases": [
+      "CHOR"
+    ],
+    "title": "Ein feste Burg ist unser Gott BWV 80",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-80",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "종교개혁 기념, 코랄의 성부 이동과 기악부."
+  },
+  {
+    "id": "src:CPE",
+    "aliases": [
+      "CPE"
+    ],
+    "title": "Chronology",
+    "author_or_org": "C. P. E. Bach: The Complete Works · Packard Humanities Institute",
+    "url": "https://www.cpebach.org/timeline/chronology",
+    "source_type": "critical_edition",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바흐 일가 연표, 건반 저술 및 함부르크 승계."
+  },
+  {
+    "id": "src:HAND",
+    "aliases": [
+      "HAND"
+    ],
+    "title": "Learn About Handel",
+    "author_or_org": "Handel Hendrix House",
+    "url": "https://handelhendrix.org/discover/learn-about-handel",
+    "source_type": "museum_essay",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "후원, 런던 왕립음악아카데미, 오라토리오와 더블린 공연."
+  },
+  {
+    "id": "src:WATER",
+    "aliases": [
+      "WATER"
+    ],
+    "title": "1000 Years of Classical Music · Handel Water Music",
+    "author_or_org": "ABC Classic",
+    "url": "https://www.abc.net.au/listen/classic/read-and-watch/listening-guide/1000-years-of-classical-music-handel-water-music/10700060",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1717년 보도와 후대 화해설 구분."
+  },
+  {
+    "id": "src:THAMES",
+    "aliases": [
+      "THAMES"
+    ],
+    "title": "Water Music – Suite No. 1 in F",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/water-music-suite-no-1-in-f",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "수상행사 날짜와 편성, 작품 순서에 대한 주의."
+  },
+  {
+    "id": "src:GAY",
+    "aliases": [
+      "GAY"
+    ],
+    "title": "The Beggar’s Opera · A case study",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/cambridge-history-of-british-theatre/beggars-opera-a-case-study/97B4CB0E52C1A2BC3954EF6B857EB065",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "흥행과 발라드 오페라. 공개 부분."
+  },
+  {
+    "id": "src:CAST",
+    "aliases": [
+      "CAST"
+    ],
+    "title": "Giulio Cesare · Educator Guide, High-Pitched Heroes",
+    "author_or_org": "Metropolitan Opera",
+    "url": "https://www.metopera.org/globalassets/discover/education/educator-guides/giulio-cesare/giuliocesare.12-13.guide.pdf#page=10",
+    "source_type": "institutional_reference",
+    "verified_http_status": 404,
+    "verification_level": "L1_reachable",
+    "access_status": "404_not_found",
+    "replaced_by": "src:SFOPERA-COUNTERTENOR",
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "카스트라토 배역과 오페라 세리아 관습. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 404. 이 경로는 현재 직접 열리지 않음."
+  },
+  {
+    "id": "src:HERO",
+    "aliases": [
+      "HERO"
+    ],
+    "title": "Scipione HWV 20",
+    "author_or_org": "Handel Hendrix House",
+    "url": "https://handelhendrix.org/discover/learn-about-handel/opera-synopses/scipione-hwv-20",
+    "source_type": "museum_essay",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "가수 섭외·배역 조정과 런던 무대."
+  },
+  {
+    "id": "src:IT",
+    "aliases": [
+      "IT"
+    ],
+    "title": "Polifonie VIII, 2–3 (2008)",
+    "author_or_org": "Polifonie · Fabrizio Bigotti",
+    "url": "https://www.polifoniejournal.it/wp-content/uploads/2020/08/2008_VIII_2-3.pdf#page=199",
+    "source_type": "primary_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "PDF 199 부근. 몬테베르디 서문 이탈리아어 재인용."
+  },
+  {
+    "id": "src:CASS",
+    "aliases": [
+      "CASS"
+    ],
+    "title": "The Birth of the Italian Opera House",
+    "author_or_org": "Teatro San Cassiano 1637 복원 프로젝트",
+    "url": "https://www.teatrosancassiano.it/en/news/the-birth-of-the-italian-opera-house",
+    "source_type": "institutional_reference",
+    "verified_http_status": 401,
+    "verification_level": "L1_reachable",
+    "access_status": "http_401",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1637년 극장과 그 이전 활동. 기념일과 개막일 구분. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 401."
+  },
+  {
+    "id": "src:GAB",
+    "aliases": [
+      "GAB"
+    ],
+    "title": "American Brass Quintet · Faculty Recital, 14 Feb 2018",
+    "author_or_org": "The Juilliard School",
+    "url": "https://www.juilliard.edu/sites/default/files/Juilliard_FacultyRecital_AmericanBrassQuintet_Program_2-14-18_FIN.pdf#page=10",
+    "source_type": "programme_note",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "가브리엘리의 다합창과 혼합 편성. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:TOWN",
+    "aliases": [
+      "TOWN"
+    ],
+    "title": "9780521783002 · waits and Stadtpfeifer",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://assets.cambridge.org/97805217/83002/excerpt/9780521783002_excerpt.pdf#page=5",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 악사와 도제의 직능 집단 전통."
+  },
+  {
+    "id": "src:PAD",
+    "aliases": [
+      "PAD"
+    ],
+    "title": "Leipzig",
+    "author_or_org": "bach.de",
+    "url": "https://bach.de/leben/leipzig.html",
+    "source_type": "historical_study",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "플라츠 발언의 대상에 대한 해석."
+  },
+  {
+    "id": "src:WALK",
+    "aliases": [
+      "WALK"
+    ],
+    "title": "Buxtehude · 뤼베크 여행과 바흐 추도문",
+    "author_or_org": "Klaus Jürgen Thies · BMU Thüringen",
+    "url": "https://th.bmu-musik.de/fileadmin/user_upload/th%C3%BCringen_-_buxtehude.pdf#page=1",
+    "source_type": "primary_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "‘zu Fusse’ 재인용. 문답 자료와 시점 구별."
+  },
+  {
+    "id": "src:TELR",
+    "aliases": [
+      "TELR"
+    ],
+    "title": "250. Todestag · Telemann war zu seiner Zeit der modischste Komponist",
+    "author_or_org": "Deutschlandfunk · Dorothee Oberlinger",
+    "url": "https://www.deutschlandfunk.de/250-todestag-telemann-war-zu-seiner-zeit-der-modischste-100.html",
+    "source_type": "interview",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "당대 명성과 19세기 이후 수용 변화에 대한 연주자 견해."
+  },
+  {
+    "id": "src:EST",
+    "aliases": [
+      "EST"
+    ],
+    "title": "Before the Baton · Handel and the Direction of His Oratorios",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/before-the-baton/accompanied-all-along-on-the-organ-by-his-own-inimitable-hand-handel-and-the-direction-of-his-oratorios/A2B7626C0B49B720198B7F1A1F846ADA",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1732년 개정 에스테르 런던 공연. 초록."
+  },
+  {
+    "id": "src:LAST",
+    "aliases": [
+      "LAST"
+    ],
+    "title": "Deidamia HWV 42",
+    "author_or_org": "Handel Hendrix House",
+    "url": "https://handelhendrix.org/discover/learn-about-handel/opera-synopses/deidamia-hwv-42",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "헨델의 마지막 이탈리아 오페라 1741년 상연."
+  },
+  {
+    "id": "src:DIV",
+    "aliases": [
+      "DIV"
+    ],
+    "title": "The ‘rival queans’ and the play of identity in Handel's Admeto",
+    "author_or_org": "Cambridge Opera Journal",
+    "url": "https://www.cambridge.org/core/journals/cambridge-opera-journal/article/abs/rival-queans-and-the-play-of-identity-in-handels-admeto/D9FDA55FAA1DF7A712D2EBDF8A504223",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1727년 가수의 경쟁 이미지와 극 구성. 초록."
+  },
+  {
+    "id": "src:NAP",
+    "aliases": [
+      "NAP"
+    ],
+    "title": "Naples during the Seventeenth and Eighteenth Centuries",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/benigno-zerafa-17261804-and-the-neapolitan-galant-style/naples-during-the-seventeenth-and-eighteenth-centuries/9DAB0B6212E9F421248F61279E80729E",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "나폴리의 음악 교육과 갈랑 문체 배경. 공개 부분."
+  },
+  {
+    "id": "src:CONS",
+    "aliases": [
+      "CONS"
+    ],
+    "title": "The Present State of Music in France and Italy, 1773, p. 310",
+    "author_or_org": "Charles Burney · Society for Eighteenth-Century Music",
+    "url": "https://secm.org/texts/secmtexts.php?pid=310&tid=1",
+    "source_type": "primary_transcription",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "나폴리 교육기관 명칭. 1770년의 관찰."
+  },
+  {
+    "id": "src:VIE",
+    "aliases": [
+      "VIE"
+    ],
+    "title": "Party-time: The marriage of Leopold I and Margarita of Spain | Die Welt der Habsburger",
+    "author_or_org": "Die Welt der Habsburger",
+    "url": "https://www.habsburger.net/en/chapter/party-time-marriage-leopold-i-and-margarita-spain",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "합스부르크 왕조의 결혼 축제와 오페라."
+  },
+  {
+    "id": "src:PERIOD",
+    "aliases": [
+      "PERIOD"
+    ],
+    "title": "THE EIGHTEENTH CENTURY AS A MUSIC-HISTORICAL PERIOD?",
+    "author_or_org": "Eighteenth-Century Music · Cambridge University Press",
+    "url": "https://www.cambridge.org/core/journals/eighteenth-century-music/article/abs/eighteenth-century-as-a-musichistorical-period/70C786C898BB05855D2AFD02CBE8469C",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "18세기 음악사 시대 구분의 대안. 초록."
+  },
+  {
+    "id": "src:SENS",
+    "aliases": [
+      "SENS"
+    ],
+    "title": "Bach (CPE): Keyboard Sonatas, Vol. 1 - CDA67786 - Carl Philipp Emanuel Bach (1714-1788) - Hyperion Records - MP3 and Lossless downloads",
+    "author_or_org": "Hyperion Records",
+    "url": "https://www.hyperion-records.co.uk/dc.asp?dc=D_CDA67786",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "다감 양식과 건반곡의 성격 전환."
+  },
+  {
+    "id": "src:WOL",
+    "aliases": [
+      "WOL"
+    ],
+    "title": "III. Die Analyse · Wölfflin und Barock",
+    "author_or_org": "Heidelberg University Publishing",
+    "url": "https://heiup.uni-heidelberg.de/catalog/view/627/1014/90524#page=24",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "뵐플린 1888년의 양식 설명."
+  },
+  {
+    "id": "src:WEST",
+    "aliases": [
+      "WEST"
+    ],
+    "title": "German Histories in the Age of Reformations · The Thirty Years War",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/german-histories-in-the-age-of-reformations-14001650/thirty-years-war/046175AF1B80F6C44DA893A6E91FC184",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "보헤미아에서 발화한 전쟁과 정치·종교 관계. 공개 요약."
+  },
+  {
+    "id": "src:TRENT",
+    "aliases": [
+      "TRENT"
+    ],
+    "title": "Smarthistory – The sacred baroque in the Catholic world",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/reframing-art-history/sacred-baroque-catholic-world/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "가톨릭 개혁과 시각 문화. 음악 기법의 법령 근거로 쓰지 않음. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:VERS",
+    "aliases": [
+      "VERS"
+    ],
+    "title": "Versailles, “capital” of the kingdom, 1682 | Château de Versailles",
+    "author_or_org": "Palace of Versailles",
+    "url": "https://en.chateauversailles.fr/discover/history/key-dates/versailles-capital-kingdom-1682",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "왕실과 궁정의 집결 배경."
+  },
+  {
+    "id": "src:TRADE",
+    "aliases": [
+      "TRADE"
+    ],
+    "title": "Colonial Trade - Rijksmuseum",
+    "author_or_org": "Rijksmuseum",
+    "url": "https://www.rijksmuseum.nl/en/collection/node/Colonial-Trade--cdb1c6c24821429e98dca0e4264e9172",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "동인도 무역과 지배 관계."
+  },
+  {
+    "id": "src:WIC",
+    "aliases": [
+      "WIC"
+    ],
+    "title": "The Dutch West India Company (WIC) - Rijksmuseum",
+    "author_or_org": "Rijksmuseum",
+    "url": "https://www.rijksmuseum.nl/en/collection/node/The-Dutch-West-India-Company-WIC--6ce37825be4846f6bb3e683aea272840",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "대서양의 노예무역과 서인도회사."
+  },
+  {
+    "id": "src:COLB",
+    "aliases": [
+      "COLB"
+    ],
+    "title": "The changing face of Colbertism",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/french-economy-in-the-twentieth-century/changing-face-of-colbertism/B5D51A58904F768CCD55BA20106DDFBA",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "콜베르주의의 배경. 공개 요약."
+  },
+  {
+    "id": "src:KEP",
+    "aliases": [
+      "KEP"
+    ],
+    "title": "Johannes Kepler",
+    "author_or_org": "Stanford Encyclopedia of Philosophy",
+    "url": "https://plato.stanford.edu/entries/kepler/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "우주의 수학적 조화와 1619년 저술."
+  },
+  {
+    "id": "src:GAL",
+    "aliases": [
+      "GAL"
+    ],
+    "title": "Galileo Galilei",
+    "author_or_org": "Stanford Encyclopedia of Philosophy",
+    "url": "https://plato.stanford.edu/entries/galileo/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "빈첸초와 갈릴레오, 수학과 관측의 관계."
+  },
+  {
+    "id": "src:PASS",
+    "aliases": [
+      "PASS"
+    ],
+    "title": "Les Passions de l’âme · Seconde partie, art. 69",
+    "author_or_org": "René Descartes · Wikisource",
+    "url": "https://fr.wikisource.org/wiki/Les_Passions_de_l%E2%80%99%C3%A2me/Seconde_partie",
+    "source_type": "primary_transcription",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1649년 저술의 현대 철자 전사."
+  },
+  {
+    "id": "src:AFF",
+    "aliases": [
+      "AFF"
+    ],
+    "title": "Der vollkommene Capellmeister, I.3, §§56–57",
+    "author_or_org": "Johann Mattheson · KölnKlavier",
+    "url": "https://www.koelnklavier.de/quellen/matth-1739/kap1-03.html",
+    "source_type": "primary_transcription",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "당시 생리학과 선율을 연결한 1739년 저술 발췌."
+  },
+  {
+    "id": "src:ROME",
+    "aliases": [
+      "ROME"
+    ],
+    "title": "Baroque Rome - The Metropolitan Museum of Art",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/essays/baroque-rome",
+    "source_type": "institutional_reference",
+    "verified_http_status": 429,
+    "verification_level": "L1_reachable",
+    "access_status": "http_429",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "교황 후원, 성 베드로 광장과 도시 공간. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 429."
+  },
+  {
+    "id": "src:BER",
+    "aliases": [
+      "BER"
+    ],
+    "title": "Gian Lorenzo Bernini (1598–1680) - The Metropolitan Museum of Art",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/essays/gian-lorenzo-bernini-1598-1680",
+    "source_type": "institutional_reference",
+    "verified_http_status": 429,
+    "verification_level": "L1_reachable",
+    "access_status": "http_429",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "교황·귀족 후원과 건축 및 조각. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 429."
+  },
+  {
+    "id": "src:DAV",
+    "aliases": [
+      "DAV"
+    ],
+    "title": "Smarthistory – Gian Lorenzo Bernini, David",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/bernini-david-2/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "몸의 회전과 관람자의 위치. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:TER",
+    "aliases": [
+      "TER"
+    ],
+    "title": "Smarthistory – Gian Lorenzo Bernini, Ecstasy of Saint Teresa",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/bernini-ecstasy-of-st-teresa/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "코르나로 경당의 건축·빛·관람 구조. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:TEN",
+    "aliases": [
+      "TEN"
+    ],
+    "title": "Smarthistory – Caravaggio, Calling of Saint Matthew",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/caravaggio-calling-of-st-matthew/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "측광과 제스처, 이야기의 포착. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:POZ",
+    "aliases": [
+      "POZ"
+    ],
+    "title": "Smarthistory – Andrea Pozzo, Glorification of Saint Ignatius",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/fra-andrea-pozzo-glorification-of-saint-ignatius/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "천장화의 원근과 관찰점. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:GLOBAL",
+    "aliases": [
+      "GLOBAL"
+    ],
+    "title": "Smarthistory – The global Baroque, an introduction",
+    "author_or_org": "Smarthistory",
+    "url": "https://smarthistory.org/global-baroque-introduction/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "유럽 밖 전파와 현지 변용. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:DYN",
+    "aliases": [
+      "DYN"
+    ],
+    "title": "Discovering music through listening · Week 4, 1.3",
+    "author_or_org": "The Open University · OpenLearn",
+    "url": "https://www.open.edu/openlearn/mod/oucontent/view.php?id=102597&section=1.3",
+    "source_type": "open_textbook",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "급격한 강약과 점진적 강약의 구분. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:OA",
+    "aliases": [
+      "OA"
+    ],
+    "title": "Open Access",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/hubs/open-access",
+    "source_type": "rights_policy",
+    "verified_http_status": 429,
+    "verification_level": "L1_reachable",
+    "access_status": "http_429",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "퍼블릭 도메인 작품 이미지의 CC0 공개 범위. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 429."
+  },
+  {
+    "id": "src:CUR",
+    "aliases": [
+      "CUR"
+    ],
+    "title": "교육부 고시 제2022-33호 초·중등학교 교육과정",
+    "author_or_org": "교육부 · 경상남도교육청 게시",
+    "url": "https://www.gne.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=1602970&q_bbsSn=1464",
+    "source_type": "government",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "음악과는 별책 12. 특정 곡목을 의무로 간주하지 않음."
+  },
+  {
+    "id": "src:EDU",
+    "aliases": [
+      "EDU"
+    ],
+    "title": "한국과 일본의 중학교 음악과 교육과정 비교·분석",
+    "author_or_org": "성신여자대학교 학위논문 저장소",
+    "url": "https://repository.sungshin.ac.kr/bitstream/2025.oak/6987/2/%ED%95%9C%EA%B5%AD%EA%B3%BC%20%EC%9D%BC%EB%B3%B8%EC%9D%98%20%EC%A4%91%ED%95%99%EA%B5%90%20%EC%9D%8C%EC%95%85%EA%B3%BC%20%EA%B5%90%EC%9C%A1%EA%B3%BC%EC%A0%95%20%EB%B9%84%EA%B5%90%E2%B8%B1%EB%B6%84%EC%84%9D.pdf#page=37",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "표 7 등 중학교 감상 내용 체계 재수록."
+  },
+  {
+    "id": "src:TEXT",
+    "aliases": [
+      "TEXT"
+    ],
+    "title": "ICT 학습자료를 활용한 음악 감상지도 연구",
+    "author_or_org": "제주대학교 학위논문 저장소",
+    "url": "https://oak.jejunu.ac.kr/bitstream/2020.oak/14874/2/ICT%20%ED%95%99%EC%8A%B5%EC%9E%90%EB%A3%8C%EB%A5%BC%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EC%9D%8C%EC%95%85%20%EA%B0%90%EC%83%81%EC%A7%80%EB%8F%84%20%EC%97%B0%EA%B5%AC.pdf#page=34",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": null,
+    "verification_level": "L1_reachable",
+    "access_status": "http_None",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "표 4, 이전 중학교 1학년 음악 교과서 9종 사례. 작품 분류는 전문 자료를 우선. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET SSLError."
+  },
+  {
+    "id": "src:BOOK",
+    "aliases": [
+      "BOOK"
+    ],
+    "title": "2007 개정 교육과정에 의한 중학교 1, 2, 3학년 음악교과서 감상영역 분석",
+    "author_or_org": "RISS · 한국교육학술정보원",
+    "url": "https://www.riss.kr/search/detail/DetailView.do?control_no=21461f414debe85fffe0bdc3ef48d419&keyword=&p_mat_type=be54d9b8bc7cdb09",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "과거 판본의 바흐 수록 사례. 현행 판본 전수 자료 아님."
+  },
+  {
+    "id": "src:VOICE",
+    "aliases": [
+      "VOICE"
+    ],
+    "title": "Castrati",
+    "author_or_org": "Metropolitan Opera",
+    "url": "https://www.metopera.org/discover/education/educator-guides/agrippina/castrati/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L1_reachable",
+    "access_status": "queue_wait_screen",
+    "replaced_by": "src:SFOPERA-COUNTERTENOR",
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "카스트라토의 역사적 신체 개입과 오늘의 다른 배역 관행."
+  },
+  {
+    "id": "src:ARM",
+    "aliases": [
+      "ARM"
+    ],
+    "title": "Lully and Quinault’s Armide (1686) · Act II scene 5",
+    "author_or_org": "Cambridge Opera Journal",
+    "url": "https://www.cambridge.org/core/journals/cambridge-opera-journal/article/abs/o-strange-transformation-the-monologue-from-act-ii-scene-5-of-lully-and-quinaults-armide-1686-and-the-retelling-of-tasso-in-france/6EC3AD5344A1788A88CC5F33772E3677",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "대본의 문학적 원천과 2막 5장. 초록."
+  },
+  {
+    "id": "src:SON",
+    "aliases": [
+      "SON"
+    ],
+    "title": "The Four Seasons · Furuya",
+    "author_or_org": "Library of Congress · National Recording Preservation Board",
+    "url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/The-Four-Seasons_Furuya.pdf#page=9",
+    "source_type": "library_essay",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작자 미상 소네트와 비발디 저작 가설."
+  },
+  {
+    "id": "src:WTC",
+    "aliases": [
+      "WTC",
+      "B-S-temp"
+    ],
+    "title": "The Well-Tempered Clavier I No. 1 BWV 846",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-846",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "전주곡과 푸가의 짜임 비교."
+  },
+  {
+    "id": "src:BASS",
+    "aliases": [
+      "BASS"
+    ],
+    "title": "Score Notation · Fundamental Bass",
+    "author_or_org": "University of Illinois · Heinrich Taube 강의 자료",
+    "url": "https://taube.web.illinois.edu/mus105/lectures/Score%20Notation.pdf#page=21",
+    "source_type": "open_textbook",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "근음과 실제 저음 구별."
+  },
+  {
+    "id": "src:SER",
+    "aliases": [
+      "SER"
+    ],
+    "title": "Reform: the reintegration of elements",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/opera/reform-the-reintegration-of-elements/DC712E45871DF83DDADA6A043E35BA50",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오페라 세리아 관습과 개혁. 초록."
+  },
+  {
+    "id": "src:BIZ",
+    "aliases": [
+      "BIZ"
+    ],
+    "title": "Roberta Mameli, Margret Koell, Michele Pasotti · Program",
+    "author_or_org": "Pierre Boulez Saal",
+    "url": "https://www.boulezsaal.de/en/event/roberta-mameli-margrett-koell-michele-pasotti-400056/program",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "스트로치의 수업 및 아카데미 활동."
+  },
+  {
+    "id": "src:OP1",
+    "aliases": [
+      "OP1"
+    ],
+    "title": "Opus 1",
+    "author_or_org": "Barbara Strozzi 웹 작품목록",
+    "url": "https://barbarastrozzi.com/texts-translations/opus-1/",
+    "source_type": "work_catalog",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첫 작품집 서지. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 403."
+  },
+  {
+    "id": "src:ORF",
+    "aliases": [
+      "ORF"
+    ],
+    "title": "L’armonia sonora: Continuo Orchestration in Monteverdi’s Orfeo",
+    "author_or_org": "Stephen Stubbs · San José State University 공개본",
+    "url": "https://www.sjsu.edu/people/gordon.haramaki/courses/performance/s1/Stubbs_continuo_orchestration.pdf#page=9",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 404,
+    "verification_level": "L1_reachable",
+    "access_status": "404_not_found",
+    "replaced_by": "src:BEAT-ORFEO",
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오르페오 3막 악기 배치. 웹 색인 또는 공개 발췌로 내용 확인. 직접 GET 404. 이 경로는 현재 직접 열리지 않음."
+  },
+  {
+    "id": "src:MAR",
+    "aliases": [
+      "MAR"
+    ],
+    "title": "The Venetian sacred music",
+    "author_or_org": "The Cambridge Companion to Monteverdi",
+    "url": "https://www.cambridge.org/core/books/abs/cambridge-companion-to-monteverdi/venetian-sacred-music/19303849157D951CB5AC1598F758DB61",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "산 마르코 1613년 임명. 공개 요약."
+  },
+  {
+    "id": "src:HAM",
+    "aliases": [
+      "HAM"
+    ],
+    "title": "9780521353540 · Hamburg civic opera",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://assets.cambridge.org/97805213/53540/excerpt/9780521353540_excerpt.pdf#page=4",
+    "source_type": "scholarly_excerpt",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1678년 함부르크 시민 오페라."
+  },
+  {
+    "id": "src:HCORE",
+    "aliases": [
+      "HCORE"
+    ],
+    "title": "Concerto Grosso in D major, Op. 6, No. 5, HWV 323",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/concerto-grosso-in-d-major-op-6-no-5-hwv-323",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "헨델이 코렐리 합주 모형을 수용한 사례."
+  },
+  {
+    "id": "src:RIN",
+    "aliases": [
+      "RIN",
+      "B-S-h4"
+    ],
+    "title": "Rinaldo HWV 7a",
+    "author_or_org": "Handel Hendrix House",
+    "url": "https://handelhendrix.org/discover/learn-about-handel/opera-synopses/rinaldo-hwv-7a",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1711년 리날도와 당대 언론의 무대 효과 반응."
+  },
+  {
+    "id": "src:DAC",
+    "aliases": [
+      "DAC"
+    ],
+    "title": "MODIFYING THE DA CAPO? THROUGH-COMPOSED ARIAS IN VOCAL WORKS BY BACH AND OTHER COMPOSERS",
+    "author_or_org": "Eighteenth-Century Music · Cambridge University Press",
+    "url": "https://www.cambridge.org/core/journals/eighteenth-century-music/article/abs/modifying-the-da-capo-throughcomposed-arias-in-vocal-works-by-bach-and-other-composers/A7964040E6CC0061D414311A18DA774A",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "다 카포의 변형 및 예외. 초록."
+  },
+  {
+    "id": "src:THEORY",
+    "aliases": [
+      "THEORY"
+    ],
+    "title": "Rameau and eighteenth-century harmonic theory",
+    "author_or_org": "The Cambridge History of Western Music Theory",
+    "url": "https://www.cambridge.org/core/books/abs/cambridge-history-of-western-music-theory/rameau-and-eighteenthcentury-harmonic-theory/D8DB6168DC88C894A0113542BB486B2C",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "라모의 이론적 역사성. 공개 부분."
+  },
+  {
+    "id": "src:SWV",
+    "aliases": [
+      "SWV"
+    ],
+    "title": "Eile mich, Gott, zu erretten",
+    "author_or_org": "Carus-Verlag",
+    "url": "https://www.carus-verlag.com/musiknoten-und-aufnahmen/heinrich-schuetz-eile-mich-gott-zu-erretten-2028200.html",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "SWV 282 성부 편성."
+  },
+  {
+    "id": "src:IM",
+    "aliases": [
+      "IM"
+    ],
+    "title": "Kleine geistliche Konzerte I, Op. 8",
+    "author_or_org": "IMSLP · Petrucci Music Library",
+    "url": "https://imslp.org/wiki/Kleine_geistliche_Konzerte%2C_Opp.8%2C_9_%28SWV_282-337%29_%28Sch%C3%BCtz%2C_Heinrich%29",
+    "source_type": "work_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Op.8 수록 작품·초판 연도 서지 확인. 악보 재배포 미포함."
+  },
+  {
+    "id": "src:CHAP",
+    "aliases": [
+      "CHAP"
+    ],
+    "title": "Basilica of San Marco, Venice",
+    "author_or_org": "Santa Clara University Digital Exhibits",
+    "url": "https://dh.scu.edu/exhibits/items/show/680",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "산 마르코와 도제의 공적 지위."
+  },
+  {
+    "id": "src:VES",
+    "aliases": [
+      "VES"
+    ],
+    "title": "Monteverdi: Vespers · SIGCD109",
+    "author_or_org": "Hyperion Records",
+    "url": "https://www.hyperion-records.co.uk/dc.asp?dc=D_SIGCD109",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Audi caelum의 에코와 여섯 성부 결말."
+  },
+  {
+    "id": "src:ORAT",
+    "aliases": [
+      "ORAT"
+    ],
+    "title": "‘All that Glisters’: Orpheus’s Failure as an Orator",
+    "author_or_org": "Cambridge Opera Journal",
+    "url": "https://www.cambridge.org/core/journals/cambridge-opera-journal/article/abs/all-that-glisters-orpheuss-failure-as-an-orator-and-the-academic-philosophy-of-the-accademia-degli-invaghiti/26AB6EC1BC24B5CA829725261472F70B",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오르페오의 설득이 실패하는 장면. 초록."
+  },
+  {
+    "id": "src:BLOW",
+    "aliases": [
+      "BLOW"
+    ],
+    "title": "John Blow",
+    "author_or_org": "Westminster Abbey",
+    "url": "https://www.westminster-abbey.org/abbey-commemorations/commemorations/john-blow",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1679년과 1695년 오르간 직책 승계."
+  },
+  {
+    "id": "src:MESS",
+    "aliases": [
+      "MESS"
+    ],
+    "title": "Messiah, HWV 56",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://es.laphil.com/works/messiah-hwv-56",
+    "source_type": "programme_note",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "극장과 자선 공연 수용."
+  },
+  {
+    "id": "src:HALL",
+    "aliases": [
+      "HALL"
+    ],
+    "title": "Handel’s timeless, and surprising, Hallelujah Chorus",
+    "author_or_org": "New Orleans Baptist Theological Seminary",
+    "url": "https://www.nobts.edu/news/articles/2023/handlelsmessiah.html",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "할렐루야 합창의 짜임 변화."
+  },
+  {
+    "id": "src:ETY",
+    "aliases": [
+      "ETY"
+    ],
+    "title": "The Labyrinthine Baroque",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/female-baroque-in-early-modern-english-literary-culture/labyrinthine-baroque/4C5491CC0C507D7439DDFF2DD3055A73",
+    "source_type": "academic_summary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "진주 어원과 다른 후보들의 경쟁. 공개 요약."
+  },
+  {
+    "id": "src:TRM",
+    "aliases": [
+      "TRM"
+    ],
+    "title": "Palestrina",
+    "author_or_org": "University of Richmond",
+    "url": "https://facultystaff.richmond.edu/~jriehl/local/Choral_Music_Creed/palestrina.html",
+    "source_type": "university_project",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "공의회와 후대 팔레스트리나 서사를 구별하는 보조 자료."
+  },
+  {
+    "id": "src:Q2044",
+    "aliases": [
+      "Q2044"
+    ],
+    "title": "Florence · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2044.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 43.7714, 11.2542 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q641",
+    "aliases": [
+      "Q641"
+    ],
+    "title": "Venice · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q641.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 45.4397, 12.3319 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q220",
+    "aliases": [
+      "Q220"
+    ],
+    "title": "Rome · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q220.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 41.8931, 12.4828 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q2634",
+    "aliases": [
+      "Q2634"
+    ],
+    "title": "Naples · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2634.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 40.8358, 14.2486 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q90",
+    "aliases": [
+      "Q90"
+    ],
+    "title": "Paris · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q90.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 48.8567, 2.3522 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q621",
+    "aliases": [
+      "Q621"
+    ],
+    "title": "Versailles · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q621.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 48.805, 2.135 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q84",
+    "aliases": [
+      "Q84"
+    ],
+    "title": "London · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q84.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 51.5072, -0.1275 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q2079",
+    "aliases": [
+      "Q2079"
+    ],
+    "title": "Leipzig · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q2079.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 51.3406, 12.3747 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q1796771",
+    "aliases": [
+      "Q1796771"
+    ],
+    "title": "Köthen · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q1796771.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 51.7511, 11.9736 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q3955",
+    "aliases": [
+      "Q3955"
+    ],
+    "title": "Weimar · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q3955.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 50.9811, 11.3294 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q1741",
+    "aliases": [
+      "Q1741"
+    ],
+    "title": "Vienna · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q1741.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 48.2083, 16.3725 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q1055",
+    "aliases": [
+      "Q1055"
+    ],
+    "title": "Hamburg · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q1055.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 53.55, 10 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q1731",
+    "aliases": [
+      "Q1731"
+    ],
+    "title": "Dresden · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q1731.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 51.0493, 13.7381 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q6247",
+    "aliases": [
+      "Q6247"
+    ],
+    "title": "Mantua · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q6247.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 45.1564, 10.7911 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:Q727",
+    "aliases": [
+      "Q727"
+    ],
+    "title": "Amsterdam · P625",
+    "author_or_org": "Wikidata contributors",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q727.json",
+    "source_type": "coordinate_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "도시 대표점 52.3667, 4.8833 (십진도). 개별 건물 위치나 역사적 영토 중심이 아님. CC0."
+  },
+  {
+    "id": "src:META0",
+    "aliases": [
+      "META0"
+    ],
+    "title": "Johann Sebastian Bach.jpg",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime%7Csize&titles=File%3AJohann+Sebastian+Bach.jpg&format=json&redirects=1",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Elias Gottlob Haussmann · Commons imageinfo.extmetadata · License=pd, Copyrighted=False · Public domain"
+  },
+  {
+    "id": "src:IMG0",
+    "aliases": [
+      "IMG0"
+    ],
+    "title": "Johann Sebastian Bach.jpg",
+    "author_or_org": "Elias Gottlob Haussmann · Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Johann_Sebastian_Bach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. Public domain"
+  },
+  {
+    "id": "src:META5",
+    "aliases": [
+      "META5"
+    ],
+    "title": "Young Woman with a Lute (ca. 1662–63)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/437880",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Johannes Vermeer · Met Open Access · isPublicDomain=true · 25.110.24 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG5",
+    "aliases": [
+      "IMG5"
+    ],
+    "title": "Young Woman with a Lute (ca. 1662–63)",
+    "author_or_org": "Johannes Vermeer · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP354965.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META6",
+    "aliases": [
+      "META6"
+    ],
+    "title": "The Musicians (1597)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/435844",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Caravaggio (Michelangelo Merisi) · Met Open Access · isPublicDomain=true · 52.81 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG6",
+    "aliases": [
+      "IMG6"
+    ],
+    "title": "The Musicians (1597)",
+    "author_or_org": "Caravaggio (Michelangelo Merisi) · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-687-001.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META7",
+    "aliases": [
+      "META7"
+    ],
+    "title": "Self-Portrait (1660)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/437397",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Rembrandt (Rembrandt van Rijn) · Met Open Access · isPublicDomain=true · 14.40.618 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG7",
+    "aliases": [
+      "IMG7"
+    ],
+    "title": "Self-Portrait (1660)",
+    "author_or_org": "Rembrandt (Rembrandt van Rijn) · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/ep/original/DP-16323-001.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META8",
+    "aliases": [
+      "META8"
+    ],
+    "title": "Veue du chasteau de Versailles (View of Versailles, garden facade) (1680s)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/360438",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Adam Perelle · Met Open Access · isPublicDomain=true · 20.41(126) · CC0 1.0"
+  },
+  {
+    "id": "src:IMG8",
+    "aliases": [
+      "IMG8"
+    ],
+    "title": "Veue du chasteau de Versailles (View of Versailles, garden facade) (1680s)",
+    "author_or_org": "Adam Perelle · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP-35515-001.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META9",
+    "aliases": [
+      "META9"
+    ],
+    "title": "View of the exterior of St. Peter's Basilica in the Vatican, from Vedute di Roma (Roman Views) (ca. 1748)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/363087",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Giovanni Battista Piranesi · Met Open Access · isPublicDomain=true · 55.567.1 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG9",
+    "aliases": [
+      "IMG9"
+    ],
+    "title": "View of the exterior of St. Peter's Basilica in the Vatican, from Vedute di Roma (Roman Views) (ca. 1748)",
+    "author_or_org": "Giovanni Battista Piranesi · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP828216.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META10",
+    "aliases": [
+      "META10"
+    ],
+    "title": "View of Venice (mid-17th century)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/399284",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Anonymous, Dutch, 17th century · Met Open Access · isPublicDomain=true · 2012.136.607 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG10",
+    "aliases": [
+      "IMG10"
+    ],
+    "title": "View of Venice (mid-17th century)",
+    "author_or_org": "Anonymous, Dutch, 17th century · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP828280.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META11",
+    "aliases": [
+      "META11"
+    ],
+    "title": "Map of Ancient Rome Illustrating Major Monuments and the Seven Hills (before 1704)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/336076",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Jan Goeree · Met Open Access · isPublicDomain=true · 58.648.2(4) · CC0 1.0"
+  },
+  {
+    "id": "src:IMG11",
+    "aliases": [
+      "IMG11"
+    ],
+    "title": "Map of Ancient Rome Illustrating Major Monuments and the Seven Hills (before 1704)",
+    "author_or_org": "Jan Goeree · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP800332.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:META12",
+    "aliases": [
+      "META12"
+    ],
+    "title": "Nations of Europe ballets (17th century)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects/702970",
+    "source_type": "rights_metadata_api",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "Anonymous, Italian, 17th century · Met Open Access · isPublicDomain=true · 53.601.206 · CC0 1.0"
+  },
+  {
+    "id": "src:IMG12",
+    "aliases": [
+      "IMG12"
+    ],
+    "title": "Nations of Europe ballets (17th century)",
+    "author_or_org": "Anonymous, Italian, 17th century · The Metropolitan Museum of Art",
+    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP874849.jpg",
+    "source_type": "image_original",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "image/jpeg · GET 응답의 JPEG 시작 바이트 확인. CC0 1.0"
+  },
+  {
+    "id": "src:B-S-m8",
+    "aliases": [
+      "B-S-m8"
+    ],
+    "title": "Young Person's Guide to the Baroque Orchestra",
+    "author_or_org": "Indiana Public Media · Harmonia",
+    "url": "https://www.ipm.org/show/harmonia/2019-08-21/young-persons-guide-to-the-baroque-orchestra",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "관현악단의 악기군과 통주저음의 선택"
+  },
+  {
+    "id": "src:B-S-i15",
+    "aliases": [
+      "B-S-i15"
+    ],
+    "title": "Going for Baroque | Salastina",
+    "author_or_org": "Salastina",
+    "url": "https://www.salastina.org/blog/2018/12/6/period-end-of-story",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "현대 시대연주자가 설명하는 비브라토·기준음·반주"
+  },
+  {
+    "id": "src:B-S-fig",
+    "aliases": [
+      "B-S-fig"
+    ],
+    "title": "Figured Bass",
+    "author_or_org": "Fort Hays State University",
+    "url": "https://www.fhsu.edu/music-and-theatre/documents/Transfer-Student-Study-Guide--Figured-Bass/index.pdf#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "저음 위 음정의 표기·생략"
+  },
+  {
+    "id": "src:B-S-j2",
+    "aliases": [
+      "B-S-j2"
+    ],
+    "title": "2.2.3: Birth of Opera - Humanities LibreTexts",
+    "author_or_org": "Humanities LibreTexts",
+    "url": "https://human.libretexts.org/Courses/Pasadena_City_College/musicappreciation/02%3A_The_Baroque_Period_%281600-1750_AD%29/2.02%3A_STUDY_%28Baroque%29/2.2.03%3A_Birth_of_Opera",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "초기 오페라·독창과 극적 표현"
+  },
+  {
+    "id": "src:B-S-d1",
+    "aliases": [
+      "B-S-d1"
+    ],
+    "title": "Understanding Music · Past and Present, Music of the Baroque Period",
+    "author_or_org": "University of North Georgia Press",
+    "url": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf?t=1793869925409#page=89",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "몬테베르디 2막 및 시대 구분"
+  },
+  {
+    "id": "src:B-S-j9",
+    "aliases": [
+      "B-S-j9"
+    ],
+    "title": "Musical Terms and Concepts | SUNY Potsdam",
+    "author_or_org": "SUNY Potsdam",
+    "url": "https://www.potsdam.edu/academics/crane-school-music/departments-programs/music-theory-history-composition/musical-terms",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "음악 용어·짜임새·형식·시대 개관"
+  },
+  {
+    "id": "src:B-S-j1",
+    "aliases": [
+      "B-S-j1"
+    ],
+    "title": "4.2: Music in the Baroque Period - Humanities LibreTexts",
+    "author_or_org": "Humanities LibreTexts · Clark 외",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Appreciation/Understanding_Music_-_Past_and_Present_%28Clark_et_al.%29/04%253A_Music_of_the_Baroque_Period/4.02%253A_Music_in_the_Baroque_Period",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "장르와 형식·음색·협주 기법. UNG 공개 교재와 같은 계열이라 중복 독립 근거로 세지 않음"
+  },
+  {
+    "id": "src:B-S-h1",
+    "aliases": [
+      "B-S-h1"
+    ],
+    "title": "Handel's Messiah Sing-Along Program Notes 11.24.24 - Arizona Philharmonic",
+    "author_or_org": "Arizona Philharmonic",
+    "url": "https://azphil.org/handels-messiah-sing-along-program-notes/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "메시아의 더블린 공연과 작품 구성"
+  },
+  {
+    "id": "src:B-S-z5",
+    "aliases": [
+      "B-S-z5"
+    ],
+    "title": "11.3: Giovanni da Palestrina - Pope Marcellus Mass - Humanities LibreTexts",
+    "author_or_org": "Humanities LibreTexts · Resonances",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Ethnomusicology/Resonances_-_Engaging_Music_in_its_Cultural_Context_%28Morgan-Ellis_Ed.%29/05%3A_Functional_Music/5.11%3A_Music_for_Spiritual_Expression/5.11.03%3A_Giovanni_da_Palestrina_-_Pope_Marcellus_Mass",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "교황 마르첼루스 미사의 키리에"
+  },
+  {
+    "id": "src:B-S-i9",
+    "aliases": [
+      "B-S-i9"
+    ],
+    "title": "JR’s Practical Guide to the Fugue",
+    "author_or_org": "Youngstown State University",
+    "url": "https://jroot.people.ysu.edu/Mus3-Instructor%20package/Mus3-PracFinal/Fugue-guideCOMPLETE.pdf#page=2",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "푸가의 주제·응답·전개"
+  },
+  {
+    "id": "src:B-S-q8",
+    "aliases": [
+      "B-S-q8"
+    ],
+    "title": "Pachelbel: Canon in D, P. 37 - Chamber Music Society of Lincoln Center",
+    "author_or_org": "Chamber Music Society of Lincoln Center",
+    "url": "https://www.chambermusicsociety.org/about-the-music/compositions/pachelbel-canon",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "파헬벨의 편성·기원 불확실성과 1968년 이후 수용"
+  },
+  {
+    "id": "src:B-S-b2",
+    "aliases": [
+      "B-S-b2"
+    ],
+    "title": "'Little' fugue in G minor – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-578",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작은 푸가의 연대 추정과 오르간"
+  },
+  {
+    "id": "src:B-S-ram",
+    "aliases": [
+      "B-S-ram"
+    ],
+    "title": "The Harmonic Theories of Jean-Adam Serre – Intégral",
+    "author_or_org": "Eastman School of Music · Intégral",
+    "url": "https://theory.esm.rochester.edu/integral/32-2018/pau/",
+    "source_type": "scholarship",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "라모와 후대 이론가의 차이. 세 기능을 1722년에 모두 완성했다는 근거가 아님"
+  },
+  {
+    "id": "src:B-S-m12",
+    "aliases": [
+      "B-S-m12"
+    ],
+    "title": "Treatise on Harmony · Front Matter",
+    "author_or_org": "Jean-Philippe Rameau · Texas Tech University 제공",
+    "url": "https://www.myweb.ttu.edu/pmarten/HOT2/HOT2Readings/Rameau/RameauTreatiseFrontMatter.pdf#page=18",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "화성론 번역본 서두와 이론적 맥락"
+  },
+  {
+    "id": "src:B-S-tune",
+    "aliases": [
+      "B-S-tune"
+    ],
+    "title": "2. Descriptions of various theoretical schemes of well-tempered tuning - Staatliches Institut für Musikforschung Preußischer Kulturbesitz",
+    "author_or_org": "Mark Lindley · Staatliches Institut für Musikforschung",
+    "url": "https://www.simpk.de/forschung/publikationen/online-publikationen/mark-lindley-valuable-nuances-of-tuning-for-bachs-wtc-i/standard-titel.html?no_cache=1&sword_list%5B0%5D=musik",
+    "source_type": "scholarship",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "베르크마이스터와 여러 조율안, good temperament의 의미 범위"
+  },
+  {
+    "id": "src:B-S-k6",
+    "aliases": [
+      "B-S-k6"
+    ],
+    "title": "Chamber Music V · The Well-Tempered Clavier 해설",
+    "author_or_org": "New Mexico Performing Arts Society",
+    "url": "https://nmpas.org/wp-content/uploads/2023/04/NMPAS-Chamber-Concert-V-Helin-Recital-.pdf#page=7",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "모든 조를 허용하는 조율과 현대 평균율 구분"
+  },
+  {
+    "id": "src:B-S-d4",
+    "aliases": [
+      "B-S-d4"
+    ],
+    "title": "Concerto Grosso in G minor, Op. 6, No. 8, “Christmas Concerto” — LA Phil",
+    "author_or_org": "Los Angeles Philharmonic",
+    "url": "https://www.laphil.com/works/concerto-grosso-in-g-minor-op-6-no-8-christmas-concerto",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품 6 제8번의 목가와 협주 원리"
+  },
+  {
+    "id": "src:B-S-b3",
+    "aliases": [
+      "B-S-b3"
+    ],
+    "title": "'Brandenburg' Concerto No. 5 in D major – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1050",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "두 판본과 건반의 독주화"
+  },
+  {
+    "id": "src:B-S-d5",
+    "aliases": [
+      "B-S-d5"
+    ],
+    "title": "The poems that inspired Vivaldi's Four Seasons - Australian Chamber Orchestra",
+    "author_or_org": "Australian Chamber Orchestra",
+    "url": "https://www.aco.com.au/news/2023-february/the-poems-that-inspired-vivaldi-four-seasons",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "사계의 소네트 번역·장면. 저자에 관해서는 가능성으로 기술"
+  },
+  {
+    "id": "src:B-S-k5",
+    "aliases": [
+      "B-S-k5"
+    ],
+    "title": "Luigi Rossi · Early Baroque Italian Cantatas for the Modern Singer",
+    "author_or_org": "University of North Texas Digital Library",
+    "url": "https://digital.library.unt.edu/ark%3A/67531/metadc84209/m2/1/high_res_d/dissertation.pdf#page=37",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "긴 음의 부풀림과 장식 연구"
+  },
+  {
+    "id": "src:B-S-m9",
+    "aliases": [
+      "B-S-m9"
+    ],
+    "title": "Depicting Affect through Text, Music, and Gesture in Venetian Opera, c. 1640–1658",
+    "author_or_org": "University of North Texas Digital Library",
+    "url": "https://digital.library.unt.edu/ark%3A/67531/metadc1157551/m2/1/high_res_d/HAGEN-DISSERTATION-2018.pdf#page=12",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "베네치아 오페라의 몸짓·말·정서"
+  },
+  {
+    "id": "src:B-S-k9",
+    "aliases": [
+      "B-S-k9"
+    ],
+    "title": "It’s Baroque, So Fix It · Clinic Handout",
+    "author_or_org": "The Midwest Clinic",
+    "url": "https://www.midwestclinic.org/downloads?cid=869&type=clinicpdf_1#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "정서와 연주법을 다룬 연수 자료"
+  },
+  {
+    "id": "src:B-S-rh",
+    "aliases": [
+      "B-S-rh"
+    ],
+    "title": "Musica Poetica · Passus duriusculus",
+    "author_or_org": "Dietrich Bartel · Bach Cantatas Website 발췌본",
+    "url": "https://www.bach-cantatas.com/Pic-Topics/PassusDuriusculusBartel.pdf#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "베른하르트의 음형 용어"
+  },
+  {
+    "id": "src:B-S-j5",
+    "aliases": [
+      "B-S-j5"
+    ],
+    "title": "Rhetorical Approach to the Performance of Eighteenth-Century Keyboard Music on the Modern Piano",
+    "author_or_org": "Indiana University ScholarWorks",
+    "url": "https://scholarworks.iu.edu/iuswrrest/api/core/bitstreams/6ef60d92-64fe-4a54-960d-85a1501e2d25/content#page=54",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "18세기 건반 연주의 수사적 음형"
+  },
+  {
+    "id": "src:B-S-m13",
+    "aliases": [
+      "B-S-m13"
+    ],
+    "title": "A Singer’s Guide to a Rhetorical Performance · Anabasis 항목",
+    "author_or_org": "Temple University ScholarShare",
+    "url": "https://scholarshare.temple.edu/bitstreams/841c4164-9432-43a1-89a4-0c11e91c2114/download#page=120",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "상승 음형 등 수사학 용어표"
+  },
+  {
+    "id": "src:B-S-q4",
+    "aliases": [
+      "B-S-q4"
+    ],
+    "title": "The Lament Bass · 제3절",
+    "author_or_org": "Indiana University ScholarWorks",
+    "url": "https://scholarworks.iu.edu/iuswrrest/api/core/bitstreams/8db270fd-f86e-47e5-89aa-fbb51ee5c6f3/content#page=81",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "탄식 저음·반음계·5마디의 구조"
+  },
+  {
+    "id": "src:B-S-j4",
+    "aliases": [
+      "B-S-j4"
+    ],
+    "title": "MUHI 3/441 Baroque Ornamentation I Description Introduction – Dr. Ross W. Duffin",
+    "author_or_org": "Case Western Reserve University",
+    "url": "https://casfaculty.case.edu/ross-duffin/muhi-ornamentation-i-agrements/muhi-3441-baroque-ornamentation-i-description-introduction/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "트릴·앞꾸밈 등 역사적 장식 관습"
+  },
+  {
+    "id": "src:B-S-term",
+    "aliases": [
+      "B-S-term"
+    ],
+    "title": "10 Essential Musical Terms · Agrippina",
+    "author_or_org": "Metropolitan Opera",
+    "url": "https://www.metopera.org/discover/education/educator-guides/agrippina/10-essential-musical-terms/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L1_reachable",
+    "access_status": "js_wait_screen",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "웹 검색에서 용어 해설을 참조. 직접 요청은 대기 화면으로 이동해 원문 HTTP 검증으로 세지 않음"
+  },
+  {
+    "id": "src:B-S-k11",
+    "aliases": [
+      "B-S-k11"
+    ],
+    "title": "American Recorder · Baroque ornamentation, Spring 2022",
+    "author_or_org": "American Recorder Society",
+    "url": "https://americanrecorder.org/docs/AR_Spring_2022_LEARN_notesinegales.pdf#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "notes inégales의 조건별 처리"
+  },
+  {
+    "id": "src:B-S-notes",
+    "aliases": [
+      "B-S-notes"
+    ],
+    "title": "ICMPC · Notes inégales",
+    "author_or_org": "Ghent University 연구 저장소",
+    "url": "https://backoffice.biblio.ugent.be/download/436857/794506#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "균등하게 적힌 음을 다르게 연주하는 관습과 실측 연구"
+  },
+  {
+    "id": "src:B-S-z4",
+    "aliases": [
+      "B-S-z4"
+    ],
+    "title": "Bach 연구 · Overdotting, PDF 24쪽",
+    "author_or_org": "Indiana University ScholarWorks",
+    "url": "https://scholarworks.iu.edu/iuswrrest/api/core/bitstreams/80ded789-f6da-4830-a188-2dbf548e07af/content#page=24",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "과부점 해석 논의"
+  },
+  {
+    "id": "src:B-S-q5",
+    "aliases": [
+      "B-S-q5"
+    ],
+    "title": "Baroque Suites · Dance Form Chart",
+    "author_or_org": "Music Worcester",
+    "url": "https://www.musicworcester.org/app/uploads/Episode-7-Suites-PDF.pdf#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "춤곡별 박자·성격·시작박"
+  },
+  {
+    "id": "src:B-S-n5",
+    "aliases": [
+      "B-S-n5"
+    ],
+    "title": "BWV 1067 - The Bach Choir of Bethlehem",
+    "author_or_org": "Bach Choir of Bethlehem",
+    "url": "https://bach.org/education/bwv-1067/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "프랑스 서곡의 부점과 모방"
+  },
+  {
+    "id": "src:B-S-m10",
+    "aliases": [
+      "B-S-m10"
+    ],
+    "title": "Continuous Variations",
+    "author_or_org": "Ithaca College",
+    "url": "https://musictech.ithaca.edu/MusicTech/Form/Handouts/ContVar.html",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "샤콘느·파사칼리아·연속 변주"
+  },
+  {
+    "id": "src:B-S-i8",
+    "aliases": [
+      "B-S-i8"
+    ],
+    "title": "Concert Guide, Audience Tips, and Baroque 101 — Boston Baroque",
+    "author_or_org": "Boston Baroque",
+    "url": "https://baroque.boston/your-concert-guide",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "시대악기와 현대 연주의 관계"
+  },
+  {
+    "id": "src:B-S-a7",
+    "aliases": [
+      "B-S-a7"
+    ],
+    "title": "Thoughts on Tuning - SONNAMBULA",
+    "author_or_org": "Sonnambula",
+    "url": "https://www.sonnambula.org/thoughts-on-tuning.html",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "지역별 기준음과 오늘의 선택"
+  },
+  {
+    "id": "src:B-S-a9",
+    "aliases": [
+      "B-S-a9"
+    ],
+    "title": "Directing from the Harpsichord (Chapter 17) - Inside Conducting",
+    "author_or_org": "Cambridge University Press",
+    "url": "https://www.cambridge.org/core/books/abs/inside-conducting/directing-from-the-harpsichord/5044039CE2B7ED14A409B6DB28BB52F5",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "건반에서 이끄는 합주. 공개 요약 범위"
+  },
+  {
+    "id": "src:B-S-h8",
+    "aliases": [
+      "B-S-h8"
+    ],
+    "title": "2.6: Dido and Aeneas - Humanities LibreTexts",
+    "author_or_org": "Humanities LibreTexts",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Appreciation/Music_Appreciation_I_%28Jones%29/02%3A_Baroque/2.06%3A_Dido_and_Aeneas",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "디도의 탄식과 오페라의 역할"
+  },
+  {
+    "id": "src:B-S-q2",
+    "aliases": [
+      "B-S-q2"
+    ],
+    "title": "The Trumpet in Baroque Opera · 이탈리아 서곡 논의",
+    "author_or_org": "University of North Texas Digital Library",
+    "url": "https://digital.library.unt.edu/ark%3A/67531/metadc798383/m2/1/high_res_d/1002784430-Ciurczak.pdf#page=113",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "서곡의 빠르기 배열"
+  },
+  {
+    "id": "src:B-S-b5",
+    "aliases": [
+      "B-S-b5"
+    ],
+    "title": "Wachet auf, ruft uns die Stimme – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-140",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1731년 주일, 코랄과 BWV 645 편곡"
+  },
+  {
+    "id": "src:B-S-k4",
+    "aliases": [
+      "B-S-k4"
+    ],
+    "title": "Strozzi: L’Eraclito amoroso (Udite amanti) – Ossia Editions",
+    "author_or_org": "Ossia Editions",
+    "url": "https://ossiaeditions.com/product/strozzi-leraclito-amoroso-udite-amanti-la-cagione/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "소프라노와 통주저음 칸타타의 편성 대조"
+  },
+  {
+    "id": "src:B-S-a1",
+    "aliases": [
+      "B-S-a1"
+    ],
+    "title": "St Matthew Passion",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/st-matthew-passion",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "마태수난곡의 복음사가와 인물 구성"
+  },
+  {
+    "id": "src:B-S-a2",
+    "aliases": [
+      "B-S-a2"
+    ],
+    "title": "Inventionen – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/nl-inventionen",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "인벤션 교육 전통"
+  },
+  {
+    "id": "src:B-S-b4",
+    "aliases": [
+      "B-S-b4"
+    ],
+    "title": "Cello Suite no. 1 in G major – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1007",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첼로 모음곡의 편성과 연대 추정"
+  },
+  {
+    "id": "src:B-S-h2",
+    "aliases": [
+      "B-S-h2"
+    ],
+    "title": "Handel's Water Music — Boston Baroque",
+    "author_or_org": "Martin Pearlman · Boston Baroque",
+    "url": "https://baroque.boston/handel-water-music/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1717 보도와 세 모음곡의 각기 다른 관악 편성"
+  },
+  {
+    "id": "src:B-S-z7",
+    "aliases": [
+      "B-S-z7"
+    ],
+    "title": "Understanding Music · Past and Present, Trio Sonata",
+    "author_or_org": "University of North Georgia Press",
+    "url": "https://web.ung.edu/media/university-press/Understanding%20Music-Past%20and%20Present-082817.pdf?t=151026127#page=85",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "트리오 소나타. d1과 같은 책의 별도 쪽"
+  },
+  {
+    "id": "src:B-S-a4",
+    "aliases": [
+      "B-S-a4",
+      "src:NBS-525"
+    ],
+    "title": "Sonata no. 1 in E-flat major – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-525",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "독주 오르간에서 세 성부가 분리되는 예"
+  },
+  {
+    "id": "src:B-S-b1",
+    "aliases": [
+      "B-S-b1"
+    ],
+    "title": "Toccata and fugue in D minor – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-565",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "자필보 미전승·문체·후대 수용"
+  },
+  {
+    "id": "src:B-S-a3",
+    "aliases": [
+      "B-S-a3",
+      "src:NBS-582"
+    ],
+    "title": "Passacaglia in C minor – Bach",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-582",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "BWV 582의 반복 주제와 변주"
+  },
+  {
+    "id": "src:B-S-d9",
+    "aliases": [
+      "B-S-d9"
+    ],
+    "title": "Lully – Marche pour la Cérémonie des Turcs | HDA | HDA",
+    "author_or_org": "프랑스 문화부 Histoire des arts · Philharmonie de Paris",
+    "url": "https://histoiredesarts.culture.gouv.fr/Toutes-les-ressources/Philharmonie-Cite-de-la-musique/Lully-Marche-pour-la-Ceremonie-des-Turcs",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "극 중 행진곡의 연극적 맥락"
+  },
+  {
+    "id": "src:B-S-k3",
+    "aliases": [
+      "B-S-k3"
+    ],
+    "title": "Le Bourgeois gentilhomme · Marche pour la cérémonie des Turcs",
+    "author_or_org": "Philharmonie de Paris",
+    "url": "https://edutheque.philharmoniedeparis.fr/CMTN/CMTN000205900/CMTN000205900_01.pdf#page=4",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "거짓 의례와 단조의 역할"
+  },
+  {
+    "id": "src:B-S-k8",
+    "aliases": [
+      "B-S-k8"
+    ],
+    "title": "Keyboard Instruments · The Metropolitan Museum of Art Bulletin",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://resources.metmuseum.org/resources/metpublications/pdf/Keyboard_Instruments_The_Metropolitan_Museum_of_Art_Bulletin_v_47_no_1_Summer_1989.pdf#page=17",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "발현 건반의 장치와 해머식 건반"
+  },
+  {
+    "id": "src:B-S-i4",
+    "aliases": [
+      "B-S-i4"
+    ],
+    "title": "Keyboards and Consoles",
+    "author_or_org": "Organ Historical Society",
+    "url": "https://organhistoricalsociety.org/OrganHistory/works/works08.htm",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "손건반·발건반과 콘솔"
+  },
+  {
+    "id": "src:B-S-q1",
+    "aliases": [
+      "B-S-q1"
+    ],
+    "title": "See a Rare Andrea Amati Violin in MIM’s Europe Gallery | Musical Instrument Museum",
+    "author_or_org": "Musical Instrument Museum",
+    "url": "https://mim.org/news/see-a-rare-andrea-amati-violin-in-mims-europe-gallery/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "아마티 가문과 크레모나 바이올린"
+  },
+  {
+    "id": "src:B-S-q3",
+    "aliases": [
+      "B-S-q3"
+    ],
+    "title": "Baroque Violin - St. Ann's Episcopal Church | St. Ann's Episcopal Church",
+    "author_or_org": "St. Ann’s Episcopal Church, Kennebunkport",
+    "url": "https://stannskennebunkport.org/baroque-violin/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "옛 세팅과 복원 악기·턱받침"
+  },
+  {
+    "id": "src:B-S-met",
+    "aliases": [
+      "B-S-met"
+    ],
+    "title": "Musical Instruments in the Metropolitan Museum · Bulletin 35/3",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://resources.metmuseum.org/resources/metpublications/pdf/Musical_Instruments_in_the_Metropolitan_Museum_The_Metropolitan_Museum_of_Art_Bulletin_v_35.pdf#page=38",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "역사 악기의 구조·제작자 도록"
+  },
+  {
+    "id": "src:B-S-a5",
+    "aliases": [
+      "B-S-a5"
+    ],
+    "title": "Viola Da Gamba (Baroque) – Early Music Instrument Database",
+    "author_or_org": "Case Western Reserve University",
+    "url": "https://caslabs.case.edu/medren/baroque-instruments/viola-da-gamba-baroque/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바로크 감바의 구조와 연주 자세"
+  },
+  {
+    "id": "src:B-S-a6",
+    "aliases": [
+      "B-S-a6"
+    ],
+    "title": "Baroque 101 - Tafelmusik : Tafelmusik",
+    "author_or_org": "Tafelmusik Baroque Orchestra",
+    "url": "https://tafelmusik.org/explore-baroque/baroque-101/",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "연주 관습과 악기군을 설명하는 안내"
+  },
+  {
+    "id": "src:B-S-k10",
+    "aliases": [
+      "B-S-k10"
+    ],
+    "title": "Student Viewpoint: master class in natural trumpet",
+    "author_or_org": "Yale School of Music",
+    "url": "https://music.yale.edu/2011/04/01/student-viewpoint-master-class-in-natural-trumpet",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "자연 트럼펫과 현대 복제품의 구멍 구별"
+  },
+  {
+    "id": "src:B-S-a10",
+    "aliases": [
+      "B-S-a10"
+    ],
+    "title": "The Baroque Trumpet — UpperValley Baroque",
+    "author_or_org": "Upper Valley Baroque",
+    "url": "https://www.uppervalleybaroque.org/grace-notes-issue4-the-baroque-trumpet",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "배음과 클라리노 음역"
+  },
+  {
+    "id": "src:B-S-n10",
+    "aliases": [
+      "B-S-n10"
+    ],
+    "title": "서양 음악으로 만나는 역사·문화 여행 · 사계",
+    "author_or_org": "아침나라",
+    "url": "https://achimnara.kr/upload/2021/07/03/81223aaab140414fb4dded80fe29b396.pdf#page=45",
+    "source_type": "teacher_guide",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "교사용 감상 자료의 소네트와 독주·합주 대조. 장르명은 총보의 독주부를 우선함"
+  },
+  {
+    "id": "src:B-S-a8",
+    "aliases": [
+      "B-S-a8"
+    ],
+    "title": "Vivaldi's Four Seasons - Mobile Symphony Orchestra",
+    "author_or_org": "Mobile Symphony Orchestra",
+    "url": "https://mobilesymphony.org/news/vivaldis-four-seasons",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "소네트의 무기명과 비발디 저작 가능성"
+  },
+  {
+    "id": "src:B-S-s8",
+    "aliases": [
+      "B-S-s8"
+    ],
+    "title": "Vivaldi: The Four Seasons, Op. 8 Nos. 1–4 - Chamber Music Society of Lincoln Center",
+    "author_or_org": "Chamber Music Society of Lincoln Center",
+    "url": "https://www.chambermusicsociety.org/about-the-music/compositions/vivaldi-four-seasons",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1725년 출판·시와 악보의 대응"
+  },
+  {
+    "id": "src:B-S-n2",
+    "aliases": [
+      "B-S-n2"
+    ],
+    "title": "Bachs Toccata und Fuge d-moll für Orgel BWV 565 – ein Cembalowerk? | Die Musikforschung",
+    "author_or_org": "Bernhard Billeter · Die Musikforschung",
+    "url": "https://mf.publia.org/mf/article/view/972",
+    "source_type": "scholarship",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "BWV 565 귀속과 원래 악기 관련 논쟁, 공개 초록"
+  },
+  {
+    "id": "src:B-S-m14",
+    "aliases": [
+      "B-S-m14"
+    ],
+    "title": "Marche pour la cérémonie des Turcs · Basso",
+    "author_or_org": "IMSLP · 륄리 행진곡 저음 파트",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/8/8a/IMSLP981680-PMLP5360-Marche_pour_la_C%C3%A9r%C3%A9monie_des_Turcs_-_Basso.pdf#page=1",
+    "source_type": "research_or_reference_pdf",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "걸음과 저음·조표 비교용 후대 파트 자료. 원전 판정에 쓰지 않음"
+  },
+  {
+    "id": "src:B-S-phry",
+    "aliases": [
+      "B-S-phry"
+    ],
+    "title": "How the Phrygian Final Lost Its Finality · §4.5 Strozzi",
+    "author_or_org": "Liam Patrick Hynes-Tawa",
+    "url": "https://www.academia.edu/42457732/How_the_Phrygian_Final_Lost_Its_Finality",
+    "source_type": "scholarship",
+    "verified_http_status": 403,
+    "verification_level": "L1_reachable",
+    "access_status": "http_403_excerpt_only",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "§4.5에서 E 중심성과 하행 반복저음을 분석. 웹 색인 본문 확인, 직접 요청은 HTTP 403. 작곡가 의도와 구별"
+  },
+  {
+    "id": "src:B-S-d12",
+    "aliases": [
+      "B-S-d12"
+    ],
+    "title": "Program Notes Programs Notes | Xian Conducts Mozart | New Jersey Symphony",
+    "author_or_org": "New Jersey Symphony",
+    "url": "https://www.njsymphony.org/program_notes/detail/programs-notes---xian-conducts-mozart",
+    "source_type": "institutional_reference",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "KV 525의 편성과 제1악장 형식"
+  },
+  {
+    "id": "src:B-S-k1",
+    "aliases": [
+      "B-S-k1",
+      "src:MOE-2022-33"
+    ],
+    "title": "[교육부 고시 제2022-33호] 초중등학교 교육과정 총론 및 각론 고시",
+    "author_or_org": "대한민국 교육부",
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=040401&opType=N&page=1&s=moe&searchType=null&statusYN=W",
+    "source_type": "curriculum",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "2022 개정 교육과정 고시와 각론. 위계는 본 연구의 편집 분류이며 국가가 지정한 필수 작품 목록이 아님"
+  },
+  {
+    "id": "src:B-S-v13",
+    "aliases": [
+      "B-S-v13"
+    ],
+    "title": "Georg Nigl - L'Orfeo - Monteverdi - Tu se' morta",
+    "author_or_org": "medici.tv",
+    "url": "https://www.youtube.com/watch?v=SyPUJwGEUgA",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오르페오의 독백 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v14",
+    "aliases": [
+      "B-S-v14"
+    ],
+    "title": "Henry Purcell: Dido's Lament (Dido and Aeneas); Anna Dennis, soprano, with Voices of Music 4K UHD",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=-H--Z9UzQYE",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "디도의 탄식 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v12",
+    "aliases": [
+      "B-S-v12"
+    ],
+    "title": "Pachelbel Canon in D Major. Voices of Music, original version, filmed in 8K video",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=U5AO5G4VwNA",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "세 바이올린의 돌림 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v11",
+    "aliases": [
+      "B-S-v11"
+    ],
+    "title": "Corelli: Christmas Concerto complete, Opus 6 No. 8. Voices of Music, original instruments, 8K video",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=DV5hkE_D_q4",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "합주협주곡의 편성 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v2",
+    "aliases": [
+      "B-S-v2"
+    ],
+    "title": "Vivaldi Four Seasons: Spring (La Primavera), Allegro, Alana Youssefian & Voices of Music RV 269 4K",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=bQujhuIst5E",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "봄 1악장 시대악기 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v28",
+    "aliases": [
+      "B-S-v28"
+    ],
+    "title": "Vivaldi, Spring (from The Four Seasons)",
+    "author_or_org": "smalin",
+    "url": "https://www.youtube.com/watch?v=1dK05vRrQEE",
+    "source_type": "animated_score",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "봄의 음형 시각화 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v3",
+    "aliases": [
+      "B-S-v3"
+    ],
+    "title": "Vivaldi Four Seasons: Winter (L'Inverno), original version. Freivogel & Voices of Music  RV 297 4K",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=ZPdk5GaIDjo",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "겨울의 추위 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v1",
+    "aliases": [
+      "B-S-v1"
+    ],
+    "title": "Bach - 'Brandenburg' Concerto no. 5 in D major BWV 1050a - Sato | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=fcht5_N-ycE",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "브란덴부르크 5번 이른 판본 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-vv",
+    "aliases": [
+      "B-S-vv"
+    ],
+    "title": "Bach - 'Brandenburg' Concerto no. 5 in D major BWV 1050 - Sato | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=LHjbRMIIhuM",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "브란덴부르크 5번 헌정판 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v27",
+    "aliases": [
+      "B-S-v27"
+    ],
+    "title": "Bach - WTC I Prelude and fugue no. 1 in C major BWV 846 - Henstra | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=xCqWH9bKzQE",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "하프시코드의 전주곡과 푸가 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-h14",
+    "aliases": [
+      "B-S-h14"
+    ],
+    "title": "Lang Lang – Bach: The Well-Tempered Clavier: Book 1, 1.Prelude in C Major, BWV 846",
+    "author_or_org": "Deutsche Grammophon - DG",
+    "url": "https://www.youtube.com/watch?v=7ZNXBpO-uEo",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "피아노의 전주곡 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v26",
+    "aliases": [
+      "B-S-v26"
+    ],
+    "title": "Bach - Little Fugue in G minor BWV 578 - Schouten | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=vITIeoxcfdM",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작은 푸가 오르간 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v4",
+    "aliases": [
+      "B-S-v4"
+    ],
+    "title": "Bach, \"Little\" Fugue (G minor, BWV 578)",
+    "author_or_org": "smalin",
+    "url": "https://www.youtube.com/watch?v=pVadl4ocX0M",
+    "source_type": "animated_score",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작은 푸가 그래픽 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v15",
+    "aliases": [
+      "B-S-v15"
+    ],
+    "title": "Bach - Toccata and Fugue in D minor BWV 565 - Van Doeselaar | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=Pi0IuyTS_ic",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "토카타와 푸가 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v16",
+    "aliases": [
+      "B-S-v16"
+    ],
+    "title": "Bach - Prelude from Cello Suite no. 1 BWV 1007 | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=eNrFy2rhoZA",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첼로 전주곡 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v17",
+    "aliases": [
+      "B-S-v17"
+    ],
+    "title": "Bach - Cantata Wachet auf, ruft uns die Stimme BWV 140 - Van Veldhoven | Netherlands Bach Society",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.youtube.com/watch?v=DqZE54i-muE",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "칸타타 속 코랄 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v9",
+    "aliases": [
+      "B-S-v9"
+    ],
+    "title": "VOCES8: Messiah by G. F. Handel",
+    "author_or_org": "VOCES8",
+    "url": "https://www.youtube.com/watch?v=J3qb6tP7DLA",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "메시아의 합창 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v18",
+    "aliases": [
+      "B-S-v18"
+    ],
+    "title": "Handel Water Music: Hornpipe; the FestspielOrchester Göttingen, Laurence Cummings, director 4K",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=1h4mAceHmrI",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "템스강의 춤곡 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v30",
+    "aliases": [
+      "B-S-v30"
+    ],
+    "title": "Händel: Watermusic - Akademie für Alte Musik Berlin",
+    "author_or_org": "Het Concertgebouw",
+    "url": "https://www.youtube.com/watch?v=oZbIpYX85ow",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "수상음악 모음곡 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-h13",
+    "aliases": [
+      "B-S-h13"
+    ],
+    "title": "Lascia ch'io pianga (Händel's opera Rinaldo); Voices of Music with Kirsten Blaise, soprano",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=EKo_EmfEPWs",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "리날도의 다 카포 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v10",
+    "aliases": [
+      "B-S-v10"
+    ],
+    "title": "Handel: Rinaldo, HWV 7a: Lascia ch'io pianga",
+    "author_or_org": "Cecilia Bartoli - Topic",
+    "url": "https://www.youtube.com/watch?v=exlyq70RGwQ",
+    "source_type": "audio_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "같은 아리아의 다른 녹음 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v19",
+    "aliases": [
+      "B-S-v19"
+    ],
+    "title": "Lully: Le Bourgeois Gentilhomme (1670) - Marche pour la cérémonie des Turcs",
+    "author_or_org": "Musica Antiqua Köln - Topic",
+    "url": "https://www.youtube.com/watch?v=UgSs9fhBsvI",
+    "source_type": "audio_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "극음악의 행진 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-h12",
+    "aliases": [
+      "B-S-h12"
+    ],
+    "title": "L'Eraclito Amoroso / Anousha Nazari / Barbara Strozzi",
+    "author_or_org": "Anousha Nazari",
+    "url": "https://www.youtube.com/watch?v=qnVVB0XZDbs",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "스트로치의 현대 편곡 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-h11",
+    "aliases": [
+      "B-S-h11"
+    ],
+    "title": "Palestrina: Missa Papae Marcelli: I. Kyrie",
+    "author_or_org": "The Choir of Westminster Abbey - Topic",
+    "url": "https://www.youtube.com/watch?v=l1vYHfuveiE",
+    "source_type": "audio_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "키리에의 모방 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v8",
+    "aliases": [
+      "B-S-v8"
+    ],
+    "title": "Mozart: Eine Kleine Nachtmusik, I. Allegro | New Century Chamber Orchestra",
+    "author_or_org": "New Century Chamber Orchestra",
+    "url": "https://www.youtube.com/watch?v=UzEX0-nwN4Y",
+    "source_type": "performance",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "고전주의의 현악합주 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v21",
+    "aliases": [
+      "B-S-v21"
+    ],
+    "title": "How a Harpsichord Works",
+    "author_or_org": "Alice M. Chuaqui Baldwin, harpsichordist",
+    "url": "https://www.youtube.com/watch?v=72DDDUNm_M0",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "하프시코드 구조 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v22",
+    "aliases": [
+      "B-S-v22"
+    ],
+    "title": "How does a pipe organ actually work? | Anna Lapwood | Classic FM",
+    "author_or_org": "Classic FM",
+    "url": "https://www.youtube.com/watch?v=TzK-tYFGQx4",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "오르간 구조 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v23",
+    "aliases": [
+      "B-S-v23"
+    ],
+    "title": "Baroque violin and modern violin: What's the difference? An introduction. 4K UHD",
+    "author_or_org": "Voices of Music",
+    "url": "https://www.youtube.com/watch?v=nsfYMSI3cuA",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바이올린 비교 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v24",
+    "aliases": [
+      "B-S-v24"
+    ],
+    "title": "Early Basso Continuo - ca.1600-ca.1650",
+    "author_or_org": "Early Music Sources",
+    "url": "https://www.youtube.com/watch?v=eoWtvPBKefc",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "초기 통주저음 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-h15",
+    "aliases": [
+      "B-S-h15"
+    ],
+    "title": "How to Play Basso Continuo: Basso Continuo Demonstration on Harpsichord",
+    "author_or_org": "emilyplayscello",
+    "url": "https://www.youtube.com/watch?v=0BLr7Yt_ehw",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "하프시코드 통주저음 실현 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-v25",
+    "aliases": [
+      "B-S-v25"
+    ],
+    "title": "Introducing the Baroque Trumpet",
+    "author_or_org": "Orchestra of the Age of Enlightenment",
+    "url": "https://www.youtube.com/watch?v=6XN_qgbM6Dc",
+    "source_type": "demonstration",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "바로크 트럼펫 · oEmbed의 제목·채널과 공개 페이지의 playableInEmbed를 확인했다. 실제 재생·학교망 접근·시간 구간은 미확인."
+  },
+  {
+    "id": "src:B-S-p1",
+    "aliases": [
+      "B-S-p1"
+    ],
+    "title": "L'Orfeo, SV 318 (Monteverdi, Claudio) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/L%27Orfeo%2C_SV_318_%28Monteverdi%2C_Claudio%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제2막 독백 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p2",
+    "aliases": [
+      "B-S-p2"
+    ],
+    "title": "Dido and Aeneas, Z.626 (Purcell, Henry) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Dido_and_Aeneas_%28Purcell%2C_Henry%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제3막 디도의 탄식 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p3",
+    "aliases": [
+      "B-S-p3"
+    ],
+    "title": "Canon and Gigue in D major, P.37 (Pachelbel, Johann) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Canon_and_Gigue_in_D_major_%28Pachelbel%2C_Johann%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "캐논과 다음 지그 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p4",
+    "aliases": [
+      "B-S-p4"
+    ],
+    "title": "12 Concerti grossi, Op.6 (Corelli, Arcangelo) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/12_Concerti_Grossi%2C_Op.6_%28Corelli%2C_Arcangelo%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품 6 중 제8번과 끝의 목가 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p5",
+    "aliases": [
+      "B-S-p5"
+    ],
+    "title": "Violin Concerto in E major, RV 269 (Vivaldi, Antonio) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Violin%20Concerto%20in%20E%20major%2C%20RV%20269%20%28Vivaldi%2C%20Antonio%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제1·2악장의 시와 악기 대응 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p6",
+    "aliases": [
+      "B-S-p6"
+    ],
+    "title": "Violin Concerto in F minor, RV 297 (Vivaldi, Antonio) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Winter_%28Vivaldi%2C_Antonio%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제1·2악장과 비를 묘사하는 반주 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p7",
+    "aliases": [
+      "B-S-p7"
+    ],
+    "title": "Brandenburg Concerto No.5 in D major, BWV 1050 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Brandenburg_Concerto_No.5%2C_BWV_1050_%28Bach%2C_Johann_Sebastian%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "BWV 1050 제1악장. 초기판 영상은 별도 구분 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p8",
+    "aliases": [
+      "B-S-p8"
+    ],
+    "title": "Das wohltemperierte Klavier I, BWV 846-869 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Well-Tempered_Clavier%2C_Book_1_Nos._1-12%2C_BWV_846-857_%28Bach%2C_Johann_Sebastian%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1권의 첫 전주곡과 푸가 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p9",
+    "aliases": [
+      "B-S-p9"
+    ],
+    "title": "Fugue in G minor, BWV 578 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Fugue%20in%20G%20minor%2C%20BWV%20578%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "네 성부의 제시부 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p10",
+    "aliases": [
+      "B-S-p10"
+    ],
+    "title": "Toccata and Fugue in D minor, BWV 565 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Transcription_of_Bach%27s_Toccata_and_Fugue_in_D_minor_%28Tausig%2C_Carl%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "토카타의 쉼과 푸가 진입 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p11",
+    "aliases": [
+      "B-S-p11"
+    ],
+    "title": "Cello Suite No.1 in G major, BWV 1007 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Cello%20Suite%20No.1%20in%20G%20major%2C%20BWV%201007%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "전주곡과 뒤의 춤곡 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p12",
+    "aliases": [
+      "B-S-p12"
+    ],
+    "title": "Wachet auf, ruft uns die Stimme, BWV 140 (Bach, Johann Sebastian) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Wachet%20auf%2C%20ruft%20uns%20die%20Stimme%2C%20BWV%20140%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제4곡의 현과 테너 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p13",
+    "aliases": [
+      "B-S-p13"
+    ],
+    "title": "Messiah, HWV 56 (Handel, George Frideric) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Messiah%2C%20HWV%2056%20%28Handel%2C%20George%20Frideric%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제2부 끝 합창 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-h10",
+    "aliases": [
+      "B-S-h10"
+    ],
+    "title": "Water Music Suite No.2, HWV 349 (Handel, George Frideric) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Water_Music_Suite_No.2%2C_HWV_349_%28Handel%2C_George_Frideric%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "라장조 모음곡 알라 혼파이프 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p15",
+    "aliases": [
+      "B-S-p15"
+    ],
+    "title": "Rinaldo, HWV 7a (Handel, George Frideric) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Rinaldo%2C_HWV_7a_%28Handel%2C_George_Frideric%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제2막 알미레나의 아리아 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p16",
+    "aliases": [
+      "B-S-p16"
+    ],
+    "title": "Le bourgeois gentilhomme, LWV 43 (Lully, Jean-Baptiste) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Le_Bourgeois_Gentilhomme%2C_LWV_43_%28Lully%2C_Jean-Baptiste%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "극 중 튀르크 의식의 행진곡 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p17",
+    "aliases": [
+      "B-S-p17"
+    ],
+    "title": "Cantate, ariette, e duetti, Op.2 (Strozzi, Barbara) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Cantate%2C_ariette%2C_e_duetti%2C_Op._2_%28Strozzi%2C_Barbara%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품 2 중 제14곡 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p18",
+    "aliases": [
+      "B-S-p18"
+    ],
+    "title": "Missa Papae Marcelli, IGP 625 (Palestrina, Giovanni Pierluigi da) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Missa_Papae_Marcelli%2C_IGP_625_%28Palestrina%2C_Giovanni_Pierluigi_da%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첫 부분 키리에 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-p19",
+    "aliases": [
+      "B-S-p19"
+    ],
+    "title": "Eine kleine Nachtmusik, K.525 (Mozart, Wolfgang Amadeus) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/Eine_kleine_Nachtmusik%2C_K.525_%28Mozart%2C_Wolfgang_Amadeus%29",
+    "source_type": "score_catalog",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제1악장 알레그로 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-j14",
+    "aliases": [
+      "B-S-j14"
+    ],
+    "title": "L'Eraclito amoroso (Strozzi, Barbara) - IMSLP",
+    "author_or_org": "IMSLP",
+    "url": "https://imslp.org/wiki/L%27Eraclito_amoroso_%28Strozzi%2C_Barbara%29",
+    "source_type": "individual_score",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "작품집 안의 개별 곡과 편성 대조 · IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다."
+  },
+  {
+    "id": "src:B-S-i16",
+    "aliases": [
+      "B-S-i16"
+    ],
+    "title": "File:Bach-wtc1-title-ms.jpg - Wikimedia Commons",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach-wtc1-title-ms.jpg",
+    "source_type": "title_page",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1722년 제1권 표지 · Commons 파일 설명과 Public domain 표기를 확인했다."
+  },
+  {
+    "id": "src:B-S-i17",
+    "aliases": [
+      "B-S-i17"
+    ],
+    "title": "File:Bach-wtc1-prelude1-ms.jpg - Wikimedia Commons",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach-wtc1-prelude1-ms.jpg",
+    "source_type": "manuscript",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "제1전주곡 필사 악보 · Commons 파일 설명과 Public domain 표기를 확인했다."
+  },
+  {
+    "id": "src:B-S-m4",
+    "aliases": [
+      "B-S-m4"
+    ],
+    "title": "File:Bach - Cello Suite no. 1 in G major, BWV 1007 - I. Prélude.ogg - Wikimedia Commons",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach_-_Cello_Suite_no._1_in_G_major%2C_BWV_1007_-_I._Pr%C3%A9lude.ogg",
+    "source_type": "historical_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "첼로 전주곡의 역사적 녹음 · Commons 파일 설명 페이지를 확인했다. 재생 및 내려받기 검증은 하지 않았다. 이용 조건은 원문 참조."
+  },
+  {
+    "id": "src:B-S-m5",
+    "aliases": [
+      "B-S-m5"
+    ],
+    "title": "File:Vivaldi - Four Seasons 4 Winter mvt 1 Allegro non molto - John Harrison violin.oga - Wikimedia Commons",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_4_Winter_mvt_1_Allegro_non_molto_-_John_Harrison_violin.oga",
+    "source_type": "recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "겨울 제1악장 녹음 · Commons 파일 설명 페이지를 확인했다. 재생 및 내려받기 검증은 하지 않았다. 이용 조건은 원문 참조."
+  },
+  {
+    "id": "src:B-S-m6",
+    "aliases": [
+      "B-S-m6"
+    ],
+    "title": "File:Messiah Hallelujah Chorus 1916.ogg - Wikimedia Commons",
+    "author_or_org": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Messiah_Hallelujah_Chorus_1916.ogg",
+    "source_type": "historical_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1916년 할렐루야 녹음 설명과 음원 · Commons 파일 설명 페이지를 확인했다. 재생 및 내려받기 검증은 하지 않았다. 이용 조건은 원문 참조."
+  },
+  {
+    "id": "src:NBS-1050a",
+    "aliases": [
+      "src:NBS-1050a"
+    ],
+    "title": "'Brandenburg' Concerto No. 5 in D major, BWV 1050a",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1050a",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "브란덴부르크 협주곡 5번 초기판(18마디 카덴차) 해설 및 연주 기록."
+  },
+  {
+    "id": "src:TEORIA-BB5",
+    "aliases": [
+      "src:TEORIA-BB5"
+    ],
+    "title": "Bach - Brandenburg Concerto No. 5 BWV 1050 - I. Allegro",
+    "author_or_org": "teoria (José Rodríguez Alvira)",
+    "url": "https://www.teoria.com/en/articles/2022/brandenburg/05/01.php",
+    "source_type": "music_theory_analysis",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1악장 마디별 리토르넬로·독주(154~218마디 카덴차, 219마디 합주 복귀) 분석."
+  },
+  {
+    "id": "src:BCB-1050",
+    "aliases": [
+      "src:BCB-1050"
+    ],
+    "title": "BWV 1050 Program Notes",
+    "author_or_org": "The Bach Choir of Bethlehem",
+    "url": "https://bach.org/education/bwv-1050/",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "브란덴부르크 5번 편성 및 하프시코드 독주 해설."
+  },
+  {
+    "id": "src:WP-BB5",
+    "aliases": [
+      "src:WP-BB5"
+    ],
+    "title": "Brandenburg Concerto No. 5 (Dirksen 1992 summary)",
+    "author_or_org": "Wikipedia (citing Pieter Dirksen / Christoph Wolff)",
+    "url": "https://en.wikipedia.org/wiki/Brandenburg_Concerto_No._5",
+    "source_type": "encyclopedia_secondary",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1717 드레스덴 가설(Dirksen)과 1719 베를린 미트케 하프시코드 가설의 요약. 원 논문 미열람."
+  },
+  {
+    "id": "src:DEZRANN-847",
+    "aliases": [
+      "src:DEZRANN-847"
+    ],
+    "title": "Dezrann Bach Fugues Corpus — BWV 847 (ODbL 1.0)",
+    "author_or_org": "Dezrann / Algomus (ISMIR TISMIR 2021)",
+    "url": "https://www.dezrann.net/explore/bach-fugues",
+    "source_type": "musicology_corpus",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "평균율 1권 2번 푸가 BWV 847 주제 8회 진입 마디·4분음표 주석(ODbL 1.0, 출처 표시·동일 조건 공개)."
+  },
+  {
+    "id": "src:HANDEL-FRIENDS-1717",
+    "aliases": [
+      "src:HANDEL-FRIENDS-1717"
+    ],
+    "title": "Royal Acrimony and the Water Music (Daily Courant 1717-07-19 transcript)",
+    "author_or_org": "Handel Friends UK / Royal Society of Musicians",
+    "url": "https://www.rsmgb.org/news/from-the-archives-handel-water-music",
+    "source_type": "primary_source_transcript",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1717년 7월 17일(수) 템스강 왕실 뱃놀이 및 7월 19일 Daily Courant 보도 전재(악기 50대, 킬만제크 남작 비용 부담)."
+  },
+  {
+    "id": "src:CMS-BWV1007",
+    "aliases": [
+      "src:CMS-BWV1007"
+    ],
+    "title": "Motivic Continuity in the Instrumental Suites, Sonatas, and Partitas of J. S. Bach (Example 9)",
+    "author_or_org": "College Music Symposium",
+    "url": "https://symposium.music.org/60-1/articles/motivic-continuity-in-the-instrumental-suites-sonatas-and-partitas-of-j-s-bach",
+    "source_type": "academic_journal",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "BWV 1007 전주곡 1~4마디가 낮은 솔(G) 으뜸음 페달 위의 상성 화음 진행임을 확인(a-audits-b 교정 근거)."
+  },
+  {
+    "id": "src:BEAT-ORFEO",
+    "aliases": [
+      "src:BEAT-ORFEO"
+    ],
+    "title": "Monteverdi and the Opera Orchestra of his Time (MA Thesis, p. 31)",
+    "author_or_org": "Janet E. Beat (University of Birmingham eTheses)",
+    "url": "https://etheses.bham.ac.uk/id/eprint/7656/2/Beat_1968_MA_Vol.1_7656.pdf#page=31",
+    "source_type": "academic_thesis",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "404가 된 A ORF의 대체 근거. 《오르페오》 3막 'Possente spirto' 첫 3연의 악기 응답(바이올린 2대, 코르네토 2대, 이중 하프)."
+  },
+  {
+    "id": "src:HHH-ADMETO",
+    "aliases": [
+      "src:HHH-ADMETO"
+    ],
+    "title": "Admeto, re di Tessaglia (HWV 22) Synopsis",
+    "author_or_org": "Handel Hendrix House",
+    "url": "https://handelhendrix.org/discover/learn-about-handel/opera-synopses/admeto-re-di-tessaglia-hwv-22",
+    "source_type": "music_museum",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "《아드메토》 1727년 1월 31일 초연 확인(T33 1719년 왕립음악아카데미 설립과 연도 분리)."
+  },
+  {
+    "id": "src:SFOPERA-COUNTERTENOR",
+    "aliases": [
+      "src:SFOPERA-COUNTERTENOR"
+    ],
+    "title": "Divo Edition: History of the Countertenor and Castrato Roles",
+    "author_or_org": "San Francisco Opera (A. N. Cohen)",
+    "url": "https://www.sfopera.com/digital/streaming-the-first-century/down-the-rabbit-hole/contemporary-perspectives/divo-edition/",
+    "source_type": "opera_institution",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "대기 화면이 뜬 A VOICE 및 404인 CAST의 대체 출처. 카스트라토 배역과 현대 카운터테너/메조소프라노 연주의 구분."
+  },
+  {
+    "id": "src:NBS-1068",
+    "aliases": [
+      "src:NBS-1068"
+    ],
+    "title": "Orchestral Suite No. 3 in D major, BWV 1068 (Air)",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1068",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "관현악 모음곡 3번 중 'Air'(후대 빌헬미 편곡으로 《G선상의 아리아》라 불림) 원전 편성과 연주 해설."
+  },
+  {
+    "id": "src:NBS-847",
+    "aliases": [
+      "src:NBS-847"
+    ],
+    "title": "The Well-Tempered Clavier Book I — Prelude and Fugue No. 2 in C minor, BWV 847",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-847",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "평균율 1권 2번 다단조 전주곡과 3성부 푸가(스즈키 마사토 하프시코드 연주)."
+  },
+  {
+    "id": "src:NBS-1067",
+    "aliases": [
+      "src:NBS-1067"
+    ],
+    "title": "Orchestral Suite No. 2 in B minor, BWV 1067 (French Overture)",
+    "author_or_org": "Netherlands Bach Society",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-1067",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "프랑스 서곡(느린 부점 도입 + 빠른 푸가풍 전개)의 대표 본보기."
+  },
+  {
+    "id": "src:RISM-TELEMANN",
+    "aliases": [
+      "src:RISM-TELEMANN"
+    ],
+    "title": "Georg Philipp Telemann as the Publisher of His Own Compositions",
+    "author_or_org": "RISM (Répertoire International des Sources Musicales)",
+    "url": "https://rism.info/rism_a_z/2020/10/29/georg-philipp-telemann-as-the-publisher-of-his-own-compositions.html",
+    "source_type": "musicology_database",
+    "verified_http_status": 200,
+    "verification_level": "L3_claim_supported",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "1733년 《식탁 음악》 예약 출판(185명/206부 사전 주문)과 텔레만의 생전 국제 명성 근거."
+  },
+  {
+    "id": "src:MET-INST-CC0",
+    "aliases": [
+      "src:MET-INST-CC0"
+    ],
+    "title": "The Metropolitan Museum of Art — Open Access Musical Instruments Collection (CC0)",
+    "author_or_org": "The Metropolitan Museum of Art",
+    "url": "https://www.metmuseum.org/art/collection/search/503045",
+    "source_type": "museum_collection",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "실측 검증된 CC0 바로크 악기 9점(501789, 501787, 504256, 503359, 501520, 503971, 503613, 503045, 501788)."
+  },
+  {
+    "id": "src:OPENWTC-CC0",
+    "aliases": [
+      "src:OPENWTC-CC0"
+    ],
+    "title": "Open Well-Tempered Clavier — Kimiko Ishizaka (CC0 Recording & Score)",
+    "author_or_org": "Open Well-Tempered Clavier / Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:J.S._Bach_-_The_Well-Tempered_Clavier,_Book_1_-_OpenWTC.pdf",
+    "source_type": "open_score_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "이시자카 키미코 평균율 1권 CC0 녹음 및 악보."
+  },
+  {
+    "id": "src:COMMONS-BB5-ADVENT",
+    "aliases": [
+      "src:COMMONS-BB5-ADVENT"
+    ],
+    "title": "Bach - Brandenburg Concerto 5 - 1. Allegro (Advent Chamber Orchestra, CC BY-SA 2.0)",
+    "author_or_org": "Wikimedia Commons / Advent Chamber Orchestra",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach_-_Brandenburg_Concerto_5_-_1._Allegro.ogg",
+    "source_type": "open_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "연주자 허락(CC BY-SA 2.0) 공개 녹음. 598.5초, 하프시코드 Matthew Ganong."
+  },
+  {
+    "id": "src:COMMONS-SPRING1",
+    "aliases": [
+      "src:COMMONS-SPRING1"
+    ],
+    "title": "Vivaldi - Four Seasons 1 Spring mvt 1 Allegro (John Harrison, CC BY-SA)",
+    "author_or_org": "Wikimedia Commons / Wichita State University Chamber Players",
+    "url": "https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga",
+    "source_type": "open_recording",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "연주자 허락(CC BY-SA) 공개 녹음. 215.3초."
+  },
+  {
+    "id": "src:LAF-ORFEO-AGNEW",
+    "aliases": [
+      "src:LAF-ORFEO-AGNEW"
+    ],
+    "title": "L'Orfeo — Les Arts Florissants directed by Paul Agnew",
+    "author_or_org": "Les Arts Florissants / medici.tv",
+    "url": "https://www.arts-florissants.org/en/evenements/orfeo-0",
+    "source_type": "music_institution",
+    "verified_http_status": 200,
+    "verification_level": "L2_identity_checked",
+    "access_status": "ok",
+    "replaced_by": null,
+    "last_opened": "2026-12-27",
+    "archived_url": null,
+    "notes": "medici.tv 유튜브 영상(ubCNOnuj1lQ)의 지휘자가 폴 애그뉴(Paul Agnew)임을 확인."
+  }
+]

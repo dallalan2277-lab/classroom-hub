@@ -1,0 +1,425 @@
+[
+  {
+    "id": "inst:harpsichord",
+    "legacy_id": "B-I-harpsichord",
+    "name": "하프시코드·쳄발로",
+    "original_term": "harpsichord / cembalo / clavecin",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "건반을 누르면 잭(jack)이 올라가 작은 술대가 현을 뜯는다. 첫소리가 또렷하고 여운은 줄어든다.",
+      "supporting": "피아노는 해머로 현을 치므로 타건 속도로 음량 차이를 내기 쉽다. 하프시코드는 손가락 힘만으로 그만큼 크게 바꾸기 어렵다.",
+      "advanced": "음의 이음·끊음(articulation), 미세한 시간 조절(agogics), 아르페지오와 트릴로 선율을 강조한다. 두 단 건반과 스톱이 있는 악기는 현의 줄이나 결합을 바꾼다.",
+      "teacher": "통주저음의 화음과 협주곡 독주를 모두 맡는다. 녹음에서 들리는 세기 차이는 음의 개수·여운·음색과도 관련된다."
+    },
+    "plate": {
+      "title": "Harpsichord",
+      "maker": "Girolamo Zenti",
+      "date": "1666",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP89.4.1220.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/501789",
+      "objectID": 501789,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1666년 지롤라모 첸티 제작 하프시코드(메트로폴리탄 미술관 CC0). 참고로 1720년 크리스토포리 초기 피아노(Met 501788)도 바로크 후기에 존재했으나 보급은 훨씬 늦었다."
+    },
+    "featured_work_ids": [
+      "work:B-W07",
+      "work:B-W08"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-k8",
+      "src:B-S-v21",
+      "src:B-S-b3",
+      "src:WTC",
+      "src:MET-INST-CC0"
+    ],
+    "comparison_plate": {
+      "title": "Grand Piano (크리스토포리 초기 피아노 비교)",
+      "maker": "Bartolomeo Cristofori",
+      "date": "1720",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP300941.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/501788",
+      "objectID": 501788,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1700년 무렵 피렌체에서 발명된 해머식 건반의 1720년 현존 유물. 바로크 말기에 이미 존재했으나 보급과 대중화는 고전주의 이후였다."
+    }
+  },
+  {
+    "id": "inst:organ",
+    "legacy_id": "B-I-organ",
+    "name": "파이프오르간",
+    "original_term": "pipe organ / Orgel",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "건반으로 바람길을 열어 파이프를 울린다. 누르고 있는 동안 소리를 유지할 수 있다.",
+      "supporting": "스톱(stop)은 쓸 파이프 열을 선택한다. 여러 손건반(manuals)과 발건반(pedalboard)에 다른 음색을 배치할 수 있다.",
+      "advanced": "성당의 긴 잔향은 끊긴 음 사이도 이어 준다. 같은 음형도 음을 살짝 일찍 놓으면 다음 성부의 첫소리가 또렷해질 수 있다.",
+      "teacher": "독립적인 발 성부와 길게 버티는 화성적 지속음은 서로 다른 개념이다. 작은 통주저음용 오르간에는 대형 성당 악기와 다른 구성이 있다."
+    },
+    "plate": null,
+    "featured_work_ids": [
+      "work:B-W09",
+      "work:B-W10",
+      "work:bwv525",
+      "work:bwv582"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-i4",
+      "src:B-S-v22",
+      "src:B-S-b2"
+    ]
+  },
+  {
+    "id": "inst:violin",
+    "legacy_id": "B-I-violin",
+    "name": "바로크 바이올린",
+    "original_term": "baroque violin / violino",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "활을 대는 순간과 떼는 순간의 윤곽을 듣는다.",
+      "supporting": "거트 현(gut strings), 턱받침이 없는 세팅, 곧거나 바깥으로 볼록한 활 등 여러 형태가 있었다. 짧게 나뉘는 발음도 긴 노래도 가능하다.",
+      "advanced": "비브라토(vibrato)를 특정 음에 장식처럼 더할 수 있다. 모든 음을 같은 폭으로 흔들었다거나 전혀 쓰지 않았다고 고정하지 않는다.",
+      "teacher": "크레모나(Cremona)의 아마티(Amati) 가문과 스트라디바리(Antonio Stradivari)는 제작 전통의 사례다. 옛 악기도 목과 현을 바꾸어 쓰므로 제작 연대만으로 현재 소리를 판정할 수 없다."
+    },
+    "plate": {
+      "title": "\"Gould\" Violin",
+      "maker": "Antonio Stradivari",
+      "date": "1693",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DT669.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/503045",
+      "objectID": 503045,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1693년 스트라디바리 '굴드' 바이올린(1975년 메트로폴리탄 미술관이 바로크 규격으로 복원, CC0)."
+    },
+    "featured_work_ids": [
+      "work:B-W03",
+      "work:B-W05",
+      "work:B-W06"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-q1",
+      "src:B-S-q3",
+      "src:B-S-met",
+      "src:B-S-v23",
+      "src:B-S-i15",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:cello",
+    "legacy_id": "B-I-cello",
+    "name": "첼로",
+    "original_term": "violoncello",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "낮은 선율을 받치기도 하고 홀로 여러 줄을 암시하기도 한다.",
+      "supporting": "활로 음을 유지하면서 건반의 뜯는 소리와 저음의 시작을 맞출 수 있다.",
+      "advanced": "협주곡에서는 작은 독주군으로도, 통주저음으로도 참여한다. 독주 모음곡에서는 낮은 음을 남겨 두고 위쪽으로 뛰어오른다.",
+      "teacher": "반주 없는 연주에도 화성 흐름이 들린다. 저음역을 들었다고 매번 통주저음 파트를 상정하지 않는다."
+    },
+    "plate": null,
+    "featured_work_ids": [
+      "work:B-W04",
+      "work:B-W11"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-b4",
+      "src:B-S-p4",
+      "src:B-S-m8"
+    ]
+  },
+  {
+    "id": "inst:viol",
+    "legacy_id": "B-I-viol",
+    "name": "비올라 다 감바",
+    "original_term": "viola da gamba / bass viol",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "다리 사이에 놓는 비올로 부드러운 저음과 독립 선율을 모두 낸다.",
+      "supporting": "프렛이 있고 흔히 여섯 줄 또는 그 이상을 쓰며 활을 아래에서 받쳐 잡는다.",
+      "advanced": "저음 비올이 통주저음을 보태거나 독주할 수 있다. 첼로와 생김새가 닮아도 조율·활 잡기·현 수가 다르다.",
+      "teacher": "감바와 바이올린족이 한동안 공존했다. 첼로 독주곡은 구조와 역할을 대조하는 자료다."
+    },
+    "plate": {
+      "title": "Bass Viola da Gamba",
+      "maker": "John Rose",
+      "date": "ca. 1600",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP164634.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/503359",
+      "objectID": 503359,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1600년경 존 로즈 제작 베이스 비올라 다 감바(메트로폴리탄 미술관 CC0)."
+    },
+    "featured_work_ids": [],
+    "comparison_work_ids": [
+      "work:B-W11"
+    ],
+    "source_ids": [
+      "src:B-S-met",
+      "src:B-S-m8",
+      "src:B-S-a5",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:recorder",
+    "legacy_id": "B-I-recorder",
+    "name": "리코더",
+    "original_term": "recorder / flauto dolce",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "입으로 불어 넣은 공기가 관 안의 고정된 바람길을 지나 날에 부딪힌다.",
+      "supporting": "혀로 음의 첫머리를 정돈하면 짧은 꾸밈이 구슬처럼 구분된다.",
+      "advanced": "여러 크기의 악기가 있으며 헨델 수상음악 사장조 모음곡에서 목관의 가벼운 음색을 비교할 수 있다.",
+      "teacher": "라장조 혼파이프의 편성과 사장조 모음곡의 편성을 구별한다."
+    },
+    "plate": {
+      "title": "Alto Recorder in F",
+      "maker": "Johann Benedikt Gahn",
+      "date": "ca. 1700",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP318718.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/501520",
+      "objectID": 501520,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1700년경 간(Gahn) 제작 알토 리코더(메트로폴리탄 미술관 CC0)."
+    },
+    "featured_work_ids": [],
+    "comparison_work_ids": [
+      "work:B-W14"
+    ],
+    "source_ids": [
+      "src:B-S-m8",
+      "src:B-S-h2",
+      "src:B-S-a6",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:traverso",
+    "legacy_id": "B-I-traverso",
+    "name": "트래버소",
+    "original_term": "flauto traverso / transverse flute",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "옆으로 들고 입술로 직접 바람의 방향을 잡는다.",
+      "supporting": "흔한 바로크형은 나무 몸통과 한 개의 키를 지닌다. 손가락 구멍을 여닫는 조합에 따라 음색도 달라질 수 있다.",
+      "advanced": "브란덴부르크 5번 느린 악장에서 바이올린, 하프시코드와 주고받는 선의 첫머리와 숨을 듣는다.",
+      "teacher": "옆으로 부는 자세와 취구를 먼저 확인한다. 옛 악보의 flauto 한 단어만으로 현대 플루트를 지정하지 않는다."
+    },
+    "plate": {
+      "title": "Transverse Flute",
+      "maker": "Garion",
+      "date": "ca. 1720–40",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP168857.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/504256",
+      "objectID": 504256,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1720~1740년경 가리옹(Garion) 제작 목제 트래버소 플루트(메트로폴리탄 미술관 CC0)."
+    },
+    "featured_work_ids": [
+      "work:bwv1067",
+      "work:B-W07"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-b3",
+      "src:B-S-m8",
+      "src:B-S-met",
+      "src:B-S-a6",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:oboe",
+    "legacy_id": "B-I-oboe",
+    "name": "바로크 오보에",
+    "original_term": "hautbois / baroque oboe",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "갈대 두 장이 맞물려 떠는 겹리드 소리가 현악 사이를 뚫고 나온다.",
+      "supporting": "길게 잇는 소리와 자음처럼 또렷한 발음을 오갈 수 있다.",
+      "advanced": "바흐의 칸타타에서 오보에류는 현과 겹치거나 독창과 대화하고, 헨델의 야외 합주에도 참여한다.",
+      "teacher": "악기군 안에서도 크기와 음역이 다르다. 가늘고 코에 걸리는 음색이라는 말만으로 악기를 특정하지 않는다."
+    },
+    "plate": null,
+    "featured_work_ids": [
+      "work:B-W12",
+      "work:B-W14"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-b5",
+      "src:B-S-p12",
+      "src:B-S-h2",
+      "src:B-S-m8"
+    ]
+  },
+  {
+    "id": "inst:bassoon",
+    "legacy_id": "B-I-bassoon",
+    "name": "바순",
+    "original_term": "bassoon / fagotto",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "길게 접힌 관과 겹리드로 낮은 소리를 낸다.",
+      "supporting": "현의 저음과 함께 시작하면 저음의 윤곽이 두터워진다.",
+      "advanced": "통주저음을 보태거나 목관끼리의 대화에서 베이스를 맡을 수 있다.",
+      "teacher": "저음을 연주하는 악기가 모두 숫자에 맞춰 화음을 실현하는 것은 아니다. 헨델의 합주 편성에서 역할을 분리해 본다."
+    },
+    "plate": null,
+    "featured_work_ids": [
+      "work:B-W14"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-h2",
+      "src:B-S-m8",
+      "src:B-S-met"
+    ]
+  },
+  {
+    "id": "inst:trumpet",
+    "legacy_id": "B-I-trumpet",
+    "name": "자연 트럼펫",
+    "original_term": "natural trumpet / clarino",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "밸브가 없는 긴 관에서 입술과 호흡으로 자연배음을 고른다.",
+      "supporting": "낮은 음역에서는 이웃 배음의 간격이 넓어 신호 같은 음형이 잘 들린다.",
+      "advanced": "높은 음역에는 이웃한 배음이 촘촘하다. 클라리노(clarino) 주법은 그 음역에서 선율을 만들고 음높이를 다듬는다.",
+      "teacher": "현대 바로크 트럼펫 복제품에는 연주를 돕는 구멍이 있을 수 있다. 자연 트럼펫과 똑같은 구조라고 가정하지 않는다."
+    },
+    "plate": {
+      "title": "Natural Trumpet",
+      "maker": "Johann Wilhelm Haas",
+      "date": "late 17th century",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP220760.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/503971",
+      "objectID": 503971,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "17세기 말 하스(Haas) 공방 자연 트럼펫(밸브 없음, 메트로폴리탄 미술관 CC0)."
+    },
+    "featured_work_ids": [
+      "work:B-W13",
+      "work:B-W14"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-v25",
+      "src:B-S-k10",
+      "src:B-S-a10",
+      "src:B-S-h2",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:horn",
+    "legacy_id": "B-I-horn",
+    "name": "자연 호른",
+    "original_term": "natural horn / corno da caccia",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "밸브 없이 감긴 관에서 배음을 골라 넓게 울리는 신호를 만든다.",
+      "supporting": "관 길이가 배음의 바탕음을 정한다. 악기나 관을 바꾸면 낼 수 있는 음의 중심도 달라진다.",
+      "advanced": "헨델은 호른의 둥근 울림과 트럼펫의 선명한 첫소리를 나누어 들려준다.",
+      "teacher": "사냥과 왕실 야외 행사에서의 상징을 참고하되 모든 호른 선율이 사냥을 그린다고 보지는 않는다."
+    },
+    "plate": null,
+    "featured_work_ids": [
+      "work:B-W14"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-h2",
+      "src:B-S-met",
+      "src:B-S-m8"
+    ]
+  },
+  {
+    "id": "inst:lute",
+    "legacy_id": "B-I-lute",
+    "name": "류트",
+    "original_term": "lute / liuto",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "손가락으로 여러 현을 뜯어 짧은 선율과 화음을 만든다.",
+      "supporting": "작은 공간에서 노래의 음절에 맞춰 화음을 나누어 낼 수 있다.",
+      "advanced": "낮은 음의 움직임과 위 화음의 음 개수를 바꾸면 가수가 쉴 공간이 달라진다.",
+      "teacher": "해당 시대의 반주 선택지를 설명한다. 스트로치의 연결 영상은 기타 편곡이다."
+    },
+    "plate": {
+      "title": "Archlute",
+      "maker": "David Tecchler",
+      "date": "ca. 1725",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP302552.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/503613",
+      "objectID": 503613,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "1725년경 아치류트(확장 저음현을 둔 바로크 류트 계열, 메트로폴리탄 미술관 CC0)."
+    },
+    "featured_work_ids": [
+      "work:B-W01",
+      "work:B-W17"
+    ],
+    "comparison_work_ids": [],
+    "source_ids": [
+      "src:B-S-met",
+      "src:B-S-m8",
+      "src:B-S-v24",
+      "src:MET-INST-CC0"
+    ]
+  },
+  {
+    "id": "inst:theorbo",
+    "legacy_id": "B-I-theorbo",
+    "name": "테오르보",
+    "original_term": "theorbo / tiorba / chitarrone",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "levels": {
+      "essential": "긴 목 바깥으로 저음 현을 더 뻗은 발현악기다.",
+      "supporting": "열린 저음 현을 울리면서 손에 가까운 현으로 위 화음을 짚는다.",
+      "advanced": "한 사람이 낮은 선과 화음을 함께 낼 수 있어 독창의 말맛과 숨을 살피며 소리를 채우기 좋다.",
+      "teacher": "통주저음 파트의 가능한 악기와 개별 공연에서 실제 쓴 악기를 구별한다. 곡명만으로 악기 사용을 확정하지 않는다."
+    },
+    "plate": {
+      "title": "Archlute",
+      "maker": "David Tecchler",
+      "date": "ca. 1725",
+      "image_url": "https://images.metmuseum.org/CRDImages/mi/web-large/DP302552.jpg",
+      "object_url": "https://www.metmuseum.org/art/collection/search/503613",
+      "objectID": 503613,
+      "license": "CC0 1.0 (Met Museum Open Access)",
+      "note": "메트로폴리탄 소장 근연 악기인 아치류트(503613, CC0)를 참고 도판으로 병기한다(테오르보 실물 소리는 스트로치 원편성 영상에서 확인)."
+    },
+    "featured_work_ids": [
+      "work:orfeo-act3",
+      "work:strozzi-lagrime"
+    ],
+    "comparison_work_ids": [
+      "work:B-W01",
+      "work:B-W17"
+    ],
+    "source_ids": [
+      "src:B-S-m8",
+      "src:B-S-met",
+      "src:B-S-v24",
+      "src:MET-INST-CC0"
+    ]
+  }
+]

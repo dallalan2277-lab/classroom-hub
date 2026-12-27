@@ -1,0 +1,2374 @@
+[
+  {
+    "id": "work:B-W01",
+    "legacy_id": "B-W01",
+    "scope": "baroque",
+    "title": "오르페오 2막 중 오르페오의 독백",
+    "original_title": "L’Orfeo, SV 318 · Tu se’ morta",
+    "composer": {
+      "person_id": "person:monteverdi",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1607,
+        "end": null,
+        "precision": "year"
+      },
+      {
+        "kind": "published",
+        "value": 1609,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1607 만토바 초연, 1609 총보 출판",
+    "genre": "오페라·레치타티보",
+    "instrumentation": "오르페오 독창과 통주저음. 전곡에는 현·관·발현악기 등",
+    "key": "초기 17세기 선법과 화음 진행이 겹친다. 독백을 단일 현대 조로 고정하지 않는다.",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W01#main",
+        "title": "오르페오 2막 중 오르페오의 독백"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "만토바(Mantova) 궁정이 고대 신화를 음악극으로 올렸다.",
+      "demand": "아내의 죽음을 들은 사람이 결심을 굳히는 과정을 말처럼 전해야 했다.",
+      "expression": "낱말의 길이에 맞춰 노래의 속도와 받치는 화음이 변한다.",
+      "innovation": "몬테베르디는 낮아지는 지하 세계와 높아지는 하늘을 선율의 방향으로 구별한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《오르페오 2막 중 오르페오의 독백》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "오페라에서 사건과 심리를 잇는 낭송 노래의 초기 사례로 남았다.",
+    "listening_points": [
+      "첫 물음 뒤의 빈틈에서 반주가 울리는 길이를 듣는다(레치타티보).",
+      "높은 음 하나를 오래 붙드는 순간과 여러 음절을 빨리 잇는 순간을 가른다(말의 강세).",
+      "지하와 하늘을 가리키는 대목의 음높이를 견준다(가사 그리기)."
+    ],
+    "related_concept_ids": [
+      "concept:monody",
+      "concept:continuo",
+      "concept:rhetoric",
+      "concept:rhythm"
+    ],
+    "related_genre_ids": [
+      "genre:opera"
+    ],
+    "instrument_ids": [
+      "inst:lute",
+      "inst:theorbo"
+    ],
+    "recording_ids": [
+      "rec-B-M-v13"
+    ],
+    "score_ids": [
+      "score-B-M-p1"
+    ],
+    "cue_ids": [
+      "cue-orfeo-act2-breath",
+      "cue-orfeo-act2-register"
+    ],
+    "source_ids": [
+      "src:B-S-p1",
+      "src:B-S-d1",
+      "src:B-S-j2",
+      "src:MUS",
+      "src:B-S-v13"
+    ]
+  },
+  {
+    "id": "work:B-W02",
+    "legacy_id": "B-W02",
+    "scope": "baroque",
+    "title": "디도와 에네아스 중 디도의 탄식",
+    "original_title": "Dido and Aeneas, Z.626 · When I am laid in earth",
+    "composer": {
+      "person_id": "person:purcell",
+      "attribution": "accepted",
+      "claim_id": "claim-dido-premiere"
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1689,
+        "end": null,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "1689년경 첼시 공연 전승. 작곡·초연 시점은 불확실",
+    "genre": "영어 오페라·탄식 아리아",
+    "instrumentation": "디도 독창, 현악과 통주저음",
+    "key": "사단조(G minor), 탄식 아리아 기준",
+    "level": "essential",
+    "statement_type": "debated_view",
+    "parts": [
+      {
+        "id": "work:B-W02#main",
+        "title": "디도와 에네아스 중 디도의 탄식"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "런던의 영어 음악극에서는 대사처럼 들리는 노래와 춤, 합창을 한 무대에 올렸다.",
+      "demand": "마지막 작별에서 흐르는 시간과 벗어날 수 없는 슬픔을 함께 들려준다.",
+      "expression": "다섯 마디의 저음 틀이 반음계로 내려가며 반복된다.",
+      "innovation": "퍼셀은 디도의 호소가 저음의 반복 경계를 넘어 이어지게 한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《디도와 에네아스 중 디도의 탄식》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "반복 반주 위에서 노래 한 줄만으로 긴장을 바꾸는 좋은 비교 사례다. 현대 반복 반주와의 유사성은 구조에 한한다.",
+    "listening_points": [
+      "먼저 혼자 드러난 낮은 선이 좁은 간격으로 내려간다(그라운드 베이스).",
+      "노래가 숨을 쉬기 전에 저음이 출발점으로 돌아오기도 한다(프레이즈 중첩).",
+      "기억해 달라는 호소가 높아지며 같은 반주도 절박하게 들린다(음역·강조)."
+    ],
+    "related_concept_ids": [
+      "concept:ground",
+      "concept:affect",
+      "concept:rhetoric",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:opera",
+      "genre:aria",
+      "genre:variation"
+    ],
+    "instrument_ids": [],
+    "recording_ids": [
+      "rec-B-M-v14"
+    ],
+    "score_ids": [
+      "score-B-M-p2"
+    ],
+    "cue_ids": [
+      "cue-dido-ground",
+      "cue-dido-overlap"
+    ],
+    "source_ids": [
+      "src:B-S-p2",
+      "src:DID",
+      "src:B-S-h8",
+      "src:B-S-rh",
+      "src:B-S-q4",
+      "src:B-S-v14"
+    ]
+  },
+  {
+    "id": "work:B-W03",
+    "legacy_id": "B-W03",
+    "scope": "baroque",
+    "title": "캐논과 지그 라장조",
+    "original_title": "Kanon und Gigue in D, P.37",
+    "composer": {
+      "person_id": "person:pachelbel",
+      "attribution": "accepted",
+      "claim_id": "claim-pachelbel-canon-date"
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1680,
+        "end": 1700,
+        "precision": "unknown"
+      }
+    ],
+    "date_note": "작곡 연도 미상",
+    "genre": "실내악·캐논과 춤곡",
+    "instrumentation": "바이올린 3대와 통주저음",
+    "key": "라장조(D major)",
+    "level": "essential",
+    "statement_type": "debated_view",
+    "parts": [
+      {
+        "id": "work:B-W03#main",
+        "title": "캐논과 지그 라장조"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "독일어권의 작은 현악 합주에 이탈리아식 통주저음과 모방 기법이 공존했다.",
+      "demand": "같은 재료를 유지하면서 매번 새로운 움직임이 들리게 한다.",
+      "expression": "반복되는 저음 위에서 위 세 성부가 시차를 두고 같은 선율을 켠다.",
+      "innovation": "파헬벨은 저음의 반복과 윗성부의 돌림을 결합하고 별도의 지그를 짝지었다."
+    },
+    "legacy": "1968년 파이야르의 녹음 이후 대중음악에도 영향을 주었다. 오늘날 캐논만 연주하면 원래 짝인 지그는 들리지 않는다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "낮은 소리의 짧은 순환은 제자리로 돌아온다(오스티나토).",
+      "같은 음높이로 바이올린이 차례로 합류한다(동도 캐논).",
+      "박은 유지되지만 음이 점점 잘게 나뉘는 곳이 있다(분할).",
+      "악보의 지그는 박자 느낌이 달라지는 다음 곡이다."
+    ],
+    "related_concept_ids": [
+      "concept:canon",
+      "concept:ground",
+      "concept:counterpoint",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:variation"
+    ],
+    "instrument_ids": [
+      "inst:violin"
+    ],
+    "recording_ids": [
+      "rec-B-M-v12"
+    ],
+    "score_ids": [
+      "score-B-M-p3"
+    ],
+    "cue_ids": [
+      "cue-pachelbel-canon"
+    ],
+    "source_ids": [
+      "src:B-S-p3",
+      "src:B-S-q8",
+      "src:B-S-j9",
+      "src:B-S-v12"
+    ]
+  },
+  {
+    "id": "work:B-W04",
+    "legacy_id": "B-W04",
+    "scope": "baroque",
+    "title": "크리스마스 협주곡",
+    "original_title": "Concerto grosso in sol minore, op.6 n.8 · Fatto per la notte di Natale",
+    "composer": {
+      "person_id": "person:corelli",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1714,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1714 사후 출판. 작곡 연도 미상",
+    "genre": "합주협주곡",
+    "instrumentation": "독주군 바이올린 2대·첼로와 합주 현악군·통주저음",
+    "key": "사단조(G minor), 마지막 전원곡 사장조(G major)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W04#main",
+        "title": "크리스마스 협주곡"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "로마 후원 문화에서 축일은 특별한 기악 합주를 들려주는 자리였다.",
+      "demand": "성탄의 장엄함과 목자들의 전원적 분위기를 한 작품에 담는다.",
+      "expression": "독주군과 큰 그룹, 느린 부분과 빠른 부분이 교대한다.",
+      "innovation": "코렐리는 단조의 긴장 뒤에 선택 연주할 수 있는 장조 전원곡(Pastorale ad libitum)을 붙였다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《크리스마스 협주곡》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "여러 독주자가 대화하는 원리를 바흐의 협주곡에서도 다른 악기 조합으로 만난다.",
+    "listening_points": [
+      "첫머리의 힘찬 짧은 몸짓이 곧바로 느려진다(빠르기 대비).",
+      "현악기의 수가 달라지며 대화가 넓어진다(콘체르티노·리피에노).",
+      "끝 전원곡의 길게 깔린 음과 흔들리는 12/8박자가 겹친다(드론)."
+    ],
+    "related_concept_ids": [
+      "concept:concertato",
+      "concept:dynamics",
+      "concept:continuo",
+      "concept:pulse"
+    ],
+    "related_genre_ids": [
+      "genre:concerto",
+      "genre:sonata"
+    ],
+    "instrument_ids": [
+      "inst:cello"
+    ],
+    "recording_ids": [
+      "rec-B-M-v11"
+    ],
+    "score_ids": [
+      "score-B-M-p4"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p4",
+      "src:B-S-d4",
+      "src:MUS",
+      "src:B-S-v11"
+    ]
+  },
+  {
+    "id": "work:B-W05",
+    "legacy_id": "B-W05",
+    "scope": "baroque",
+    "title": "사계 중 봄",
+    "original_title": "Le quattro stagioni · La primavera, op.8 n.1, RV 269",
+    "composer": {
+      "person_id": "person:vivaldi",
+      "attribution": "accepted",
+      "claim_id": "claim-four-seasons-sonnets"
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1725,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1725 암스테르담 출판",
+    "genre": "독주 바이올린 협주곡",
+    "instrumentation": "독주 바이올린, 현악 합주와 통주저음",
+    "key": "마장조(E major), 제2악장 올림다단조(C♯ minor)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W05#main",
+        "title": "사계 중 봄"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "출판된 협주곡에 장면을 풀어 쓴 소네트와 대응 표지가 실렸다.",
+      "demand": "말이 없는 기악에서도 청중이 계절의 사건을 알아듣게 한다.",
+      "expression": "익숙한 합주가 돌아오는 사이에 장면을 맡은 악기들이 나선다.",
+      "innovation": "비발디는 한 장면에 여러 움직임을 동시에 배치해 시의 풍경에 깊이를 준다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《사계 중 봄》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "이후 표제음악과 비교할 때 반복 형식이 장면 전환을 돕는 사례다.",
+    "listening_points": [
+      "1악장 도입 합주의 큰 구절과 약한 메아리를 듣는다(셈여림).",
+      "새들이 주고받듯 짧고 높은 꾸밈이 이어진다(트릴과 모방).",
+      "천둥 뒤 합주 주제가 일부만 돌아오는지 듣는다(리토르넬로).",
+      "2악장은 잠든 목동의 독주 아래 비올라가 개 짖는 소리를 낸다(역할 분담)."
+    ],
+    "related_concept_ids": [
+      "concept:ritornello",
+      "concept:concertato",
+      "concept:rhetoric",
+      "concept:dynamics"
+    ],
+    "related_genre_ids": [
+      "genre:concerto"
+    ],
+    "instrument_ids": [
+      "inst:violin"
+    ],
+    "recording_ids": [
+      "rec-B-M-v2",
+      "rec-B-M-v28",
+      "rec-spring1-harrison"
+    ],
+    "score_ids": [
+      "score-B-M-p5"
+    ],
+    "cue_ids": [
+      "cue-spring-tutti",
+      "cue-spring-birds",
+      "cue-spring-brook",
+      "cue-spring-storm",
+      "cue-spring-minor-ret",
+      "cue-spring-close"
+    ],
+    "source_ids": [
+      "src:B-S-p5",
+      "src:B-S-d5",
+      "src:B-S-j1",
+      "src:B-S-n10",
+      "src:B-S-v2",
+      "src:B-S-v28",
+      "src:B-S-a8",
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "work:B-W06",
+    "legacy_id": "B-W06",
+    "scope": "baroque",
+    "title": "사계 중 겨울",
+    "original_title": "Le quattro stagioni · L’inverno, op.8 n.4, RV 297",
+    "composer": {
+      "person_id": "person:vivaldi",
+      "attribution": "accepted",
+      "claim_id": "claim-four-seasons-sonnets"
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1725,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1725 암스테르담 출판",
+    "genre": "독주 바이올린 협주곡",
+    "instrumentation": "독주 바이올린, 현악 합주와 통주저음",
+    "key": "바단조(F minor), 제2악장 내림마장조(E♭ major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W06#main",
+        "title": "사계 중 겨울"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "같은 협주곡집에서 추위와 실내의 온기를 시와 결부했다.",
+      "demand": "한 계절 안에서도 몸으로 느끼는 차이를 표현한다.",
+      "expression": "짧은 반복음과 날카로운 독주를 매끄러운 노래와 대비한다.",
+      "innovation": "비발디는 2악장에서 실내의 안온함과 밖에서 내리는 비를 동시에 들려준다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《사계 중 겨울》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "영상 음악에서 한 화면의 앞과 뒤를 다른 음색으로 나누는 방식과 비교할 수 있다.",
+    "listening_points": [
+      "1악장 도입의 끊기는 반복이 층층이 포개진다(추위와 떨림).",
+      "독주가 합주 사이를 휩쓴다(바람과 빠른 음형).",
+      "2악장의 길게 잇는 선율 뒤로 짧게 뜯는 빗방울이 들린다(피치카토).",
+      "3악장에서는 머뭇대는 걸음과 미끄러지는 듯한 질주가 갈린다(얼음 위 풍경)."
+    ],
+    "related_concept_ids": [
+      "concept:ritornello",
+      "concept:rhythm",
+      "concept:rhetoric",
+      "concept:concertato"
+    ],
+    "related_genre_ids": [
+      "genre:concerto"
+    ],
+    "instrument_ids": [
+      "inst:violin"
+    ],
+    "recording_ids": [
+      "rec-B-M-v3",
+      "rec-B-M-m5"
+    ],
+    "score_ids": [
+      "score-B-M-p6"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p6",
+      "src:B-S-d5",
+      "src:B-S-j1",
+      "src:B-S-v3",
+      "src:B-S-m5",
+      "src:B-S-a8",
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "work:B-W07",
+    "legacy_id": "B-W07",
+    "scope": "baroque",
+    "title": "브란덴부르크 협주곡 제5번",
+    "original_title": "Brandenburgisches Konzert Nr. 5, BWV 1050 및 초기형 1050a",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": "claim-bwv1050-origin"
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": null,
+        "end": 1720,
+        "precision": "before"
+      },
+      {
+        "kind": "dedicated",
+        "value": 1721,
+        "end": null,
+        "iso": "1721-03",
+        "precision": "month"
+      }
+    ],
+    "date_note": "1721 헌정본. 앞선 판본 존재",
+    "genre": "복수 독주자를 둔 협주곡",
+    "instrumentation": "트래버소, 바이올린, 독주 하프시코드, 현악 합주",
+    "key": "라장조(D major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W07#main",
+        "title": "브란덴부르크 협주곡 제5번"
+      }
+    ],
+    "versions": [
+      {
+        "id": "bwv1050a",
+        "label": "초기판(BWV 1050a)",
+        "solo_measures": {
+          "from": 154,
+          "to": 171,
+          "count": 18
+        }
+      },
+      {
+        "id": "bwv1050",
+        "label": "1721년 헌정판(BWV 1050)",
+        "solo_measures": {
+          "from": 154,
+          "to": 218,
+          "count": 65
+        }
+      }
+    ],
+    "causal_summary": {
+      "environment": "쾨텐(Köthen)의 궁정 기악 문화 속에 브란덴부르크 변경백에게 보낸 여섯 협주곡이 있다.",
+      "demand": "다른 음색을 지닌 연주자의 기량을 한 합주 안에서 드러낸다.",
+      "expression": "작은 독주군과 큰 합주가 주고받다가 건반만 길게 남는다.",
+      "innovation": "바흐는 저음을 받치는 건반에 합주를 멈추게 할 만큼 큰 독주 몫을 준다."
+    },
+    "legacy": "건반이 협주곡의 주인공이 되는 과정을 보여 준다. 초기형과 헌정본이 모두 전한다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "첫머리의 단단한 합주와 가벼운 관·현 대화를 나눈다(리토르넬로).",
+      "건반의 잔음표가 배경에서 앞으로 나온다(역할 전환).",
+      "제1악장 끝을 앞두고 건반 혼자 흐르는 부분이 초기형보다 길다(카덴차).",
+      "느린 2악장에서는 세 독주자만 대화한다."
+    ],
+    "related_concept_ids": [
+      "concept:concertato",
+      "concept:continuo",
+      "concept:ritornello",
+      "concept:counterpoint"
+    ],
+    "related_genre_ids": [
+      "genre:concerto"
+    ],
+    "instrument_ids": [
+      "inst:harpsichord",
+      "inst:traverso"
+    ],
+    "recording_ids": [
+      "rec-B-M-v1",
+      "rec-B-M-vv",
+      "rec-bb5-advent"
+    ],
+    "score_ids": [
+      "score-B-M-p7"
+    ],
+    "cue_ids": [
+      "cue-bb5-tutti",
+      "cue-bb5-trio",
+      "cue-bb5-minor",
+      "cue-bb5-build",
+      "cue-bb5-hush",
+      "cue-bb5-solo",
+      "cue-bb5-return"
+    ],
+    "source_ids": [
+      "src:B-S-p7",
+      "src:B-S-b3",
+      "src:MUS",
+      "src:B-S-v1",
+      "src:B-S-vv"
+    ]
+  },
+  {
+    "id": "work:B-W08",
+    "legacy_id": "B-W08",
+    "scope": "baroque",
+    "title": "평균율 클라비어곡집 1권 제1번",
+    "original_title": "Das Wohltemperierte Clavier I · Praeludium und Fuga, BWV 846",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": "claim-wtc-temperament"
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1722,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1722 제1권 표지 연도. 전주곡은 이른 형태도 전함",
+    "genre": "전주곡과 푸가",
+    "instrumentation": "독주 건반악기(Clavier)",
+    "key": "다장조(C major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W08#main",
+        "title": "평균율 클라비어곡집 1권 제1번"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "여러 조로 치는 법과 작곡법을 함께 배우던 건반 교육 환경이 있었다.",
+      "demand": "같은 조에서 화음의 흐름과 선율의 얽힘을 각각 들려준다.",
+      "expression": "분산화음 전주곡 다음에 네 성부가 주고받는 푸가를 둔다.",
+      "innovation": "바흐는 익숙하게 반복되는 손 모양을 조금씩 바꾼 뒤, 짧은 주제가 겹치는 음악으로 전환한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《평균율 클라비어곡집 1권 제1번》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "전주곡은 하프시코드와 현대 피아노에서 다른 발음과 잔향으로 연주된다.",
+    "listening_points": [
+      "손은 비슷하게 움직이는데 밑의 색이 바뀐다(분산화음·화성 리듬).",
+      "끝에 가까워지며 낮은 음이 머무는 동안 위가 변한다(지속음).",
+      "푸가 첫 선율이 다른 높이에서 다시 들릴 때 앞 성부도 계속된다(응답).",
+      "앞 주제가 끝나기 전에 뒤 주제가 들어오는 곳이 있다(스트레토)."
+    ],
+    "related_concept_ids": [
+      "concept:tonality",
+      "concept:temperament",
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "related_genre_ids": [
+      "genre:fugue",
+      "genre:prelude"
+    ],
+    "instrument_ids": [
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-B-M-v27",
+      "rec-B-M-h14"
+    ],
+    "score_ids": [
+      "score-B-M-p8",
+      "score-B-M-i16",
+      "score-B-M-i17"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p8",
+      "src:WTC",
+      "src:B-S-tune",
+      "src:B-S-k6",
+      "src:B-S-i16",
+      "src:B-S-i17",
+      "src:B-S-v27",
+      "src:B-S-h14"
+    ]
+  },
+  {
+    "id": "work:B-W09",
+    "legacy_id": "B-W09",
+    "scope": "baroque",
+    "title": "작은 푸가 사단조",
+    "original_title": "Fuge in g-Moll, BWV 578 · Little",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1703,
+        "end": 1707,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "네덜란드 바흐 협회 추정 1703~1707",
+    "genre": "오르간 푸가",
+    "instrumentation": "독주 오르간, 4성부",
+    "key": "사단조(G minor)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W09#main",
+        "title": "작은 푸가 사단조"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "독일어권의 오르간 연주자들은 손과 발로 여러 독립 선율을 펼쳤다.",
+      "demand": "한 사람이 연주해도 여러 목소리가 차례로 나타나도록 한다.",
+      "expression": "주제와 응답이 다른 높이에서 시작하고 앞선 성부는 계속 흐른다.",
+      "innovation": "바흐는 긴 주제 안에서 음의 움직임을 점점 잘게 나누어 재등장을 알아듣게 한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《작은 푸가 사단조》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "현대 그래픽 악보는 한 사람이 만드는 성부의 독립성을 보여 준다.",
+    "listening_points": [
+      "첫 줄의 넓은 걸음이 잘게 나뉘는 꼬리로 이어진다(주제).",
+      "위에서부터 차례로 성부가 더해져 낮은 발건반까지 이른다(제시부).",
+      "완전한 주제 대신 짧은 조각이 높이를 옮기며 흐른다(간주부·동형진행).",
+      "마지막 화음의 밝아진 3음을 듣는다(피카르디 3도)."
+    ],
+    "related_concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint",
+      "concept:tonality"
+    ],
+    "related_genre_ids": [
+      "genre:fugue"
+    ],
+    "instrument_ids": [
+      "inst:organ"
+    ],
+    "recording_ids": [
+      "rec-B-M-v26",
+      "rec-B-M-v4"
+    ],
+    "score_ids": [
+      "score-B-M-p9"
+    ],
+    "cue_ids": [
+      "cue-bwv578-exposition"
+    ],
+    "source_ids": [
+      "src:B-S-p9",
+      "src:B-S-b2",
+      "src:B-S-i9",
+      "src:B-S-j1",
+      "src:B-S-v26",
+      "src:B-S-v4"
+    ]
+  },
+  {
+    "id": "work:B-W10",
+    "legacy_id": "B-W10",
+    "scope": "baroque",
+    "title": "토카타와 푸가 라단조",
+    "original_title": "Toccata und Fuge in d-Moll, BWV 565",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "disputed",
+      "claim_id": "claim-bwv565-attribution"
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": null,
+        "end": null,
+        "precision": "unknown"
+      }
+    ],
+    "date_note": "작곡 연도 미상. 자필보 미전승",
+    "genre": "토카타와 푸가",
+    "instrumentation": "전승 악보는 오르간 독주",
+    "key": "라단조(D minor)",
+    "level": "supporting",
+    "statement_type": "debated_view",
+    "parts": [
+      {
+        "id": "work:B-W10#main",
+        "title": "토카타와 푸가 라단조"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "오르간을 위한 자유로운 기교와 엄격한 모방을 한데 엮던 전통이 배경이다.",
+      "demand": "넓은 공간에서 울림이 남는 순간과 움직임이 이어지는 순간을 대비한다.",
+      "expression": "자유로운 몸짓에서 규칙적인 진입으로 갔다가 끝에 자유로움이 되살아난다.",
+      "innovation": "전승된 곡에서 높은 외침과 낮은 울림이 응답한다. 작곡자 개인의 의도는 보류한다."
+    },
+    "legacy": "영화 등에서 극적 긴장을 알리는 음악으로 쓰였다. 대중적 친숙도와 저자 판정은 별개다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "첫 고음의 장식 뒤에 쉼이 생긴다(토카타).",
+      "아래부터 음이 쌓여 오래 남는 소리가 된다(분산화음·잔향).",
+      "비슷한 빠른 줄이 옮겨 다닌다(푸가).",
+      "끝에 긴 쉼과 화음이 다시 두드러진다(자유로운 종결)."
+    ],
+    "related_concept_ids": [
+      "concept:fugue",
+      "concept:rhythm",
+      "concept:dynamics"
+    ],
+    "related_genre_ids": [
+      "genre:fugue",
+      "genre:prelude"
+    ],
+    "instrument_ids": [
+      "inst:organ"
+    ],
+    "recording_ids": [
+      "rec-B-M-v15"
+    ],
+    "score_ids": [
+      "score-B-M-p10"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p10",
+      "src:B-S-b1",
+      "src:B-S-n2",
+      "src:B-S-v15"
+    ]
+  },
+  {
+    "id": "work:B-W11",
+    "legacy_id": "B-W11",
+    "scope": "baroque",
+    "title": "무반주 첼로 모음곡 제1번",
+    "original_title": "Suite für Violoncello solo Nr. 1, BWV 1007",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": "claim-bwv1007-pedal"
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1717,
+        "end": 1723,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "약 1717~1723, 쾨텐 시기로 추정",
+    "genre": "무반주 모음곡",
+    "instrumentation": "첼로 독주",
+    "key": "사장조(G major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W11#main",
+        "title": "무반주 첼로 모음곡 제1번"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "궁정과 실내에서 춤의 리듬을 감상을 위한 기악곡으로 옮겼다.",
+      "demand": "독주 악기 하나로 반주와 선율, 여러 춤의 성격을 들려준다.",
+      "expression": "낮은 음과 위쪽 음을 오가며 실제로 동시에 나지 않는 소리도 이어진 듯 느끼게 한다.",
+      "innovation": "바흐는 전주곡과 여러 춤곡의 서로 다른 악센트를 한 첼로에 담았다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《무반주 첼로 모음곡 제1번》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "시대가 다른 녹음에서도 어디를 끊고 어느 음을 길게 두는지가 해석의 단서가 된다.",
+    "listening_points": [
+      "첫 네 마디에서 낮은 솔(G)이 으뜸음 페달로 계속 돌아오고 그 위 화음이 바뀌면서, 첼로 한 대만으로 저음과 화음이 함께 들린다.",
+      "고르게 돌던 음들이 중간에 멈칫한 뒤 새로운 모양으로 달린다(구절 경계).",
+      "악보에서 사라방드의 무게와 지그의 가벼운 묶음을 비교한다(춤 리듬)."
+    ],
+    "related_concept_ids": [
+      "concept:pulse",
+      "concept:counterpoint",
+      "concept:hip"
+    ],
+    "related_genre_ids": [
+      "genre:suite",
+      "genre:prelude"
+    ],
+    "instrument_ids": [
+      "inst:cello",
+      "inst:viol"
+    ],
+    "recording_ids": [
+      "rec-B-M-v16",
+      "rec-B-M-m4"
+    ],
+    "score_ids": [
+      "score-B-M-p11"
+    ],
+    "cue_ids": [
+      "cue-bwv1007-pedal"
+    ],
+    "source_ids": [
+      "src:B-S-p11",
+      "src:B-S-b4",
+      "src:B-S-q5",
+      "src:B-S-v16",
+      "src:B-S-m4",
+      "src:CMS-BWV1007"
+    ]
+  },
+  {
+    "id": "work:B-W12",
+    "legacy_id": "B-W12",
+    "scope": "baroque",
+    "title": "눈뜨라고 부르는 소리 있어",
+    "original_title": "Wachet auf, ruft uns die Stimme, BWV 140",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1731,
+        "end": null,
+        "iso": "1731-11-25",
+        "precision": "exact"
+      }
+    ],
+    "date_note": "1731년 11월 25일 라이프치히 초연",
+    "genre": "교회 코랄 칸타타",
+    "instrumentation": "소프라노·테너·베이스 독창, 4성 합창, 호른·오보에류·현·통주저음",
+    "key": "주요 조 내림마장조(E♭ major), 악장별 차이",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W12#main",
+        "title": "눈뜨라고 부르는 소리 있어"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "루터교의 삼위일체절 후 제27주일에 신랑을 기다리는 비유를 읽었다.",
+      "demand": "예배에서 익숙한 찬송 선율과 새롭게 해석한 말씀을 함께 들려준다.",
+      "expression": "코랄, 레치타티보와 이중창을 엮고 같은 찬송 선율의 배경을 바꾼다.",
+      "innovation": "바흐는 제4곡에서 테너의 긴 코랄과 현의 굽이치는 선율을 포개 놓는다."
+    },
+    "legacy": "제4곡은 바흐 자신이 오르간용 BWV 645로 편곡했다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "첫 합창의 길게 뻗는 윗소리 아래로 다른 성부가 움직인다(정선율).",
+      "제4곡에서 먼저 흐른 현악 선율이 테너가 들어와도 계속 들린다(대위법).",
+      "마지막 곡은 여러 목소리가 대체로 같이 음절을 바꾼다(호모포니)."
+    ],
+    "related_concept_ids": [
+      "concept:counterpoint",
+      "concept:texture",
+      "concept:continuo",
+      "concept:rhetoric"
+    ],
+    "related_genre_ids": [
+      "genre:cantata",
+      "genre:passion"
+    ],
+    "instrument_ids": [
+      "inst:oboe"
+    ],
+    "recording_ids": [
+      "rec-B-M-v17"
+    ],
+    "score_ids": [
+      "score-B-M-p12"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p12",
+      "src:B-S-b5",
+      "src:MUS",
+      "src:B-S-v17"
+    ]
+  },
+  {
+    "id": "work:B-W13",
+    "legacy_id": "B-W13",
+    "scope": "baroque",
+    "title": "메시아 중 할렐루야",
+    "original_title": "Messiah, HWV 56 · Hallelujah",
+    "composer": {
+      "person_id": "person:handel",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1741,
+        "end": null,
+        "precision": "year"
+      },
+      {
+        "kind": "premiered",
+        "value": 1742,
+        "end": null,
+        "iso": "1742-04-13",
+        "precision": "exact"
+      }
+    ],
+    "date_note": "1741년 8월 22일~9월 14일 런던 작곡, 1742년 4월 13일 더블린 자선 초연.",
+    "genre": "영어 오라토리오 제2부 끝 합창",
+    "instrumentation": "4성 합창, 현·트럼펫·팀파니와 통주저음 등. 판본별 차이",
+    "key": "라장조(D major), 해당 합창",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W13#main",
+        "title": "메시아 중 할렐루야"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "더블린(Dublin)의 자선 공연에서 영어 성서 구절을 엮은 대규모 작품이 상연됐다.",
+      "demand": "의상이나 연기 없이도 장면의 크기와 기쁨을 전한다.",
+      "expression": "여럿이 동시에 말하는 울림과 차례로 번지는 모방을 바꿔 가며 쓴다.",
+      "innovation": "헨델은 길게 머무는 성부 아래에서 짧은 환호를 이어 합창의 층을 늘린다."
+    },
+    "legacy": "현대 합창단의 공연과 1916년 녹음 자료가 모두 전한다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "첫 환호에서 발음이 동시에 맞는다(호모리듬).",
+      "한 선율이 여러 성부를 차례로 지난다(모방).",
+      "길게 뻗은 소리와 짧은 외침이 포개진다(텍스처).",
+      "마지막 쉼 뒤 큰 화음이 모인다(종지)."
+    ],
+    "related_concept_ids": [
+      "concept:texture",
+      "concept:counterpoint",
+      "concept:dynamics",
+      "concept:affect"
+    ],
+    "related_genre_ids": [
+      "genre:oratorio",
+      "genre:passion"
+    ],
+    "instrument_ids": [
+      "inst:trumpet"
+    ],
+    "recording_ids": [
+      "rec-B-M-v9",
+      "rec-B-M-m6"
+    ],
+    "score_ids": [
+      "score-B-M-p13"
+    ],
+    "cue_ids": [
+      "cue-hallelujah-homo",
+      "cue-hallelujah-fugato"
+    ],
+    "source_ids": [
+      "src:B-S-p13",
+      "src:B-S-h1",
+      "src:B-S-j1",
+      "src:MUS",
+      "src:B-S-m6",
+      "src:B-S-v9"
+    ]
+  },
+  {
+    "id": "work:B-W14",
+    "legacy_id": "B-W14",
+    "scope": "baroque",
+    "title": "수상음악 라장조 모음곡 중 알라 혼파이프",
+    "original_title": "Water Music, HWV 349 · Alla Hornpipe",
+    "composer": {
+      "person_id": "person:handel",
+      "attribution": "accepted",
+      "claim_id": "claim-water-music-legend"
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1717,
+        "end": null,
+        "iso": "1717-07-17",
+        "precision": "exact"
+      }
+    ],
+    "date_note": "1717년 7월 17일 템스강 왕실 뱃놀이 초연(7월 19일은 Daily Courant 보도일). 오늘의 3개 모음곡 배열은 후대 출판 순서다.",
+    "genre": "야외 관현악 모음곡·춤곡",
+    "instrumentation": "트럼펫·호른·오보에·바순·현 등. 당일 통주저음 악기의 내역은 미확인",
+    "key": "라장조(D major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W14#main",
+        "title": "수상음악 라장조 모음곡 중 알라 혼파이프"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "조지 1세(George I)의 템스강(Thames) 뱃놀이에 별도의 악사들이 동행했다.",
+      "demand": "멀리 퍼지는 축제의 신호와 규칙적인 춤의 움직임이 어울린다.",
+      "expression": "밝은 금관과 가벼운 현의 응답, 큰 세 박이 뼈대를 이룬다.",
+      "innovation": "헨델은 같은 리듬도 악기 무리를 달리해 거듭 눈에 띄게 한다."
+    },
+    "legacy": "왕실 야외 음악이 오늘날 독립된 관현악 소품으로도 연주된다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "힘찬 음 사이에서 큰 세 걸음을 느낀다(3/2박자).",
+      "트럼펫과 호른의 대답에서 음빛 차이가 난다(음색 대비).",
+      "금관이 물러난 가운데 부분 뒤에 첫머리의 화려함이 돌아온다(재현)."
+    ],
+    "related_concept_ids": [
+      "concept:concertato",
+      "concept:pulse",
+      "concept:dynamics"
+    ],
+    "related_genre_ids": [
+      "genre:suite"
+    ],
+    "instrument_ids": [
+      "inst:recorder",
+      "inst:oboe",
+      "inst:bassoon",
+      "inst:trumpet",
+      "inst:horn"
+    ],
+    "recording_ids": [
+      "rec-B-M-v18",
+      "rec-B-M-v30"
+    ],
+    "score_ids": [
+      "score-B-M-h10"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-h2",
+      "src:B-S-h10",
+      "src:B-S-v18",
+      "src:B-S-v30",
+      "src:HANDEL-FRIENDS-1717"
+    ]
+  },
+  {
+    "id": "work:B-W15",
+    "legacy_id": "B-W15",
+    "scope": "baroque",
+    "title": "리날도 중 울게 하소서",
+    "original_title": "Rinaldo, HWV 7a · Lascia ch’io pianga",
+    "composer": {
+      "person_id": "person:handel",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1711,
+        "end": null,
+        "iso": "1711-02-24",
+        "precision": "exact"
+      }
+    ],
+    "date_note": "1711 런던 초연판 기준",
+    "genre": "이탈리아어 오페라·다 카포 아리아",
+    "instrumentation": "알미레나 독창, 현과 통주저음",
+    "key": "바장조(F major), 해당 아리아",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W15#main",
+        "title": "리날도 중 울게 하소서"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "런던의 유료 극장에서 이탈리아어 오페라를 공연했다.",
+      "demand": "포로가 된 알미레나(Almirena)가 자유를 바라는 시간을 길게 붙든다.",
+      "expression": "대조되는 가운데를 지난 뒤 첫 부분이 돌아오며 성악가가 표현을 바꿀 수 있다.",
+      "innovation": "헨델은 느린 세 박과 쉼을 이용해 길게 잇는 노래 사이에 탄식할 공간을 준다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《리날도 중 울게 하소서》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "같은 악보의 반복을 연주자가 얼마나 다르게 해석하는지 들을 수 있다.",
+    "listening_points": [
+      "첫 선율이 끝날 때 작은 빈틈이 되풀이된다(구절·쉼).",
+      "가운데에서 노래의 선과 화음 방향이 바뀐다(B부분).",
+      "첫 선율이 돌아올 때 모음 길이와 꾸밈이 달라지는지 두 녹음으로 비교한다(다 카포)."
+    ],
+    "related_concept_ids": [
+      "concept:ornament",
+      "concept:pulse",
+      "concept:affect",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:opera",
+      "genre:aria"
+    ],
+    "instrument_ids": [],
+    "recording_ids": [
+      "rec-B-M-h13",
+      "rec-B-M-v10"
+    ],
+    "score_ids": [
+      "score-B-M-p15"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p15",
+      "src:RIN",
+      "src:MUS",
+      "src:B-S-term",
+      "src:B-S-h13",
+      "src:B-S-v10"
+    ]
+  },
+  {
+    "id": "work:B-W16",
+    "legacy_id": "B-W16",
+    "scope": "baroque",
+    "title": "서민 귀족 중 튀르크 의식을 위한 행진곡",
+    "original_title": "Le Bourgeois gentilhomme, LWV 43 · Marche pour la cérémonie des Turcs",
+    "composer": {
+      "person_id": "person:lully",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1670,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1670 샹보르(Chambord) 초연",
+    "genre": "프랑스 코미디 발레(comédie-ballet)·행진곡",
+    "instrumentation": "기악 합주. 현악 성부와 저음 중심, 연주별 관악·타악 보강 여부는 별개",
+    "key": "사단조(G minor), 행진곡 기준",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W16#main",
+        "title": "서민 귀족 중 튀르크 의식을 위한 행진곡"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "루이 14세(Louis XIV)의 궁정 오락에 연극·음악·춤이 함께 있었다.",
+      "demand": "주르댕(Jourdain)을 속이는 가짜 의식이 그럴듯하면서 우스워야 한다.",
+      "expression": "무게 있는 걸음 위에 길고 짧은 음이 또렷이 되풀이된다.",
+      "innovation": "륄리는 격식 있는 행진을 소극에 배치해 눈과 귀 사이에 웃음이 생기게 한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《서민 귀족 중 튀르크 의식을 위한 행진곡》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "무대 음악이 특정 문화의 이미지를 어떻게 꾸며 내는지 살피는 자료다. 오스만 실제 의례를 재현한 음악으로 보지 않는다.",
+    "listening_points": [
+      "느긋한 큰 박 아래 짧은 음이 뒤따라 붙는다(부점 리듬).",
+      "여러 성부가 거의 함께 발을 맞추듯 움직인다(화성적 짜임).",
+      "한 구절이 닫히고 다시 시작할 때 저음의 되돌아옴을 듣는다(반복)."
+    ],
+    "related_concept_ids": [
+      "concept:rhythm",
+      "concept:pulse",
+      "concept:texture"
+    ],
+    "related_genre_ids": [
+      "genre:overture",
+      "genre:ballet"
+    ],
+    "instrument_ids": [],
+    "recording_ids": [
+      "rec-B-M-v19"
+    ],
+    "score_ids": [
+      "score-B-M-p16"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p16",
+      "src:B-S-d9",
+      "src:B-S-k3",
+      "src:B-S-m14",
+      "src:B-S-v19"
+    ]
+  },
+  {
+    "id": "work:B-W17",
+    "legacy_id": "B-W17",
+    "scope": "baroque",
+    "title": "사랑에 빠진 헤라클레이토스",
+    "original_title": "L’Eraclito amoroso · Udite amanti, op.2 n.14",
+    "composer": {
+      "person_id": "person:strozzi",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1651,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1651 베네치아 출판",
+    "genre": "세속 실내 칸타타·탄식 노래",
+    "instrumentation": "소프라노와 통주저음. 연결 영상은 기타 편곡",
+    "key": "미(E) 중심. 단락에 따라 미음을 중심 삼는 방식이 달라진다는 분석이 있다(§4.5).",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W17#main",
+        "title": "사랑에 빠진 헤라클레이토스"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "베네치아(Venezia)의 실내 성악곡을 작곡가가 작품집으로 펴냈다.",
+      "demand": "무대나 합창 없이 한 사람의 호소가 말에서 노래로 바뀌어야 한다.",
+      "expression": "말의 길이에 따른 유연한 구절과 되풀이되는 하행 저음이 대조된다.",
+      "innovation": "스트로치는 연인들을 부르는 대목과 울고 싶다는 독백의 반주를 구별한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《사랑에 빠진 헤라클레이토스》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "여성 작곡가의 기명 출판과 오늘의 기타 편곡을 나란히 볼 수 있다.",
+    "listening_points": [
+      "첫 호소는 낱말의 강세를 따라 길어지고 짧아진다(낭송 양식).",
+      "낮은 선율이 계단처럼 내려가며 되돌아오는 자리에서 안정된 박을 듣는다(탄식 저음).",
+      "같은 저음 위에서 성악의 길이와 꾸밈은 달라진다(변주)."
+    ],
+    "related_concept_ids": [
+      "concept:ground",
+      "concept:monody",
+      "concept:affect",
+      "concept:ornament"
+    ],
+    "related_genre_ids": [
+      "genre:cantata"
+    ],
+    "instrument_ids": [
+      "inst:lute",
+      "inst:theorbo"
+    ],
+    "recording_ids": [
+      "rec-strozzi-eraclito-theorbo",
+      "rec-B-M-h12"
+    ],
+    "score_ids": [
+      "score-B-M-p17",
+      "score-B-M-j14"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p17",
+      "src:B-S-j14",
+      "src:B-S-k4",
+      "src:B-S-phry",
+      "src:B-S-h12"
+    ]
+  },
+  {
+    "id": "work:B-W18",
+    "legacy_id": "B-W18",
+    "scope": "comparison",
+    "title": "교황 마르첼루스 미사 중 키리에",
+    "original_title": "Missa Papae Marcelli · Kyrie",
+    "composer": {
+      "person_id": "person:palestrina",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1567,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1567 출판",
+    "genre": "르네상스 미사 통상문",
+    "instrumentation": "6성 성악, 악장별·부분별 조합 차이",
+    "key": "선법적 종지 중심. 현대 단일 조명 보류",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W18#main",
+        "title": "교황 마르첼루스 미사 중 키리에"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "16세기 로마 가톨릭 예배에서 정해진 기도문을 여러 성부가 노래했다.",
+      "demand": "같은 간청을 되풀이하며 전례의 흐름을 받친다.",
+      "expression": "비슷한 선율을 시간차로 시작하고 종지에서 모인다.",
+      "innovation": "팔레스트리나는 키리에에서 성부가 차례로 이어져도 기도가 끊기지 않게 한다."
+    },
+    "legacy": "바로크 교회음악에도 옛 양식(stile antico)을 활용하는 관행이 이어진다.",
+    "legacy_gap_note": null,
+    "compare_today": null,
+    "listening_points": [
+      "첫 말이 다른 높이에서 겹친다(모방).",
+      "한 성부가 숨을 고를 때 다른 성부가 이어 준다(다성).",
+      "가운데 크리스테를 지나 첫 기도문이 돌아온다(전례 형식)."
+    ],
+    "related_concept_ids": [
+      "concept:texture",
+      "concept:counterpoint",
+      "concept:tonality"
+    ],
+    "related_genre_ids": [],
+    "instrument_ids": [],
+    "recording_ids": [
+      "rec-B-M-h11"
+    ],
+    "score_ids": [
+      "score-B-M-p18"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p18",
+      "src:B-S-d1",
+      "src:B-S-j9",
+      "src:B-S-z5",
+      "src:B-S-h11"
+    ]
+  },
+  {
+    "id": "work:B-W19",
+    "legacy_id": "B-W19",
+    "scope": "comparison",
+    "title": "아이네 클라이네 나흐트무지크 제1악장",
+    "original_title": "Eine kleine Nachtmusik, KV 525 · I. Allegro",
+    "composer": {
+      "person_id": "person:mozart",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1787,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1787 작곡",
+    "genre": "고전주의 세레나데·소나타 형식",
+    "instrumentation": "바이올린 두 파트·비올라·첼로와 더블베이스",
+    "key": "사장조(G major)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:B-W19#main",
+        "title": "아이네 클라이네 나흐트무지크 제1악장"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "빈(Wien)에서 현을 위한 오락용 기악 장르가 발달했다. 이 곡의 구체적인 주문자는 미확인이다.",
+      "demand": "또렷한 시작과 성격이 다른 다음 선율을 기억하게 한다.",
+      "expression": "힘찬 다같이 연주와 선율·반주의 분리를 번갈아 놓는다.",
+      "innovation": "모차르트는 첫 동기의 윤곽으로 되돌아옴을 알아듣게 한다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "《아이네 클라이네 나흐트무지크 제1악장》의 단일 후대 인과를 단정하기보다 비교 청취 관점으로 분리한다.",
+    "compare_today": "소나타 형식의 조성 대비와 주제 귀환을 익히는 비교 자료다.",
+    "listening_points": [
+      "처음 현이 같은 윤곽으로 힘차게 출발한다(옥타브 중복).",
+      "곧 위의 노래와 아래의 반주가 갈라진다(호모포니).",
+      "다음 선율의 부드러운 끝맺음과 첫 동기가 돌아올 때의 조성을 듣는다(재현)."
+    ],
+    "related_concept_ids": [
+      "concept:texture",
+      "concept:tonality",
+      "concept:dynamics"
+    ],
+    "related_genre_ids": [],
+    "instrument_ids": [],
+    "recording_ids": [
+      "rec-B-M-v8"
+    ],
+    "score_ids": [
+      "score-B-M-p19"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-p19",
+      "src:B-S-d12",
+      "src:B-S-j9",
+      "src:B-S-v8"
+    ]
+  },
+  {
+    "id": "work:bwv1068-air",
+    "legacy_id": "SUP-W20",
+    "scope": "baroque",
+    "title": "관현악 모음곡 제3번 중 아리아 (흔히 'G선상의 아리아')",
+    "original_title": "Orchestral Suite No. 3 in D major, BWV 1068 · II. Air",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1730,
+        "end": 1731,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "라이프치히 콜레기움 무지쿰 시기(약 1730년경) 편성으로 전해지며, 1871년 빌헬미가 바이올린 G선 독주용으로 편곡해 별명이 굳어졌다.",
+    "genre": "관현악 모음곡 · 느린 아리아 악장",
+    "instrumentation": "현악 합주와 통주저음(트럼펫·팀파니·오보에가 빠지는 조용한 악장)",
+    "key": "라장조(D major)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv1068-air#air",
+        "title": "제2곡 아리아(Air)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "라이프치히 시민 커피하우스 합주단(콜레기움 무지쿰)을 위해 축제용 관현악 모음곡을 다듬던 시기다.",
+      "demand": "화려한 프랑스 서곡 직후, 긴장을 풀고 노래하듯 숨을 고르는 대조적 느린 악장이 필요했다.",
+      "expression": "저음 성부가 옥타브를 오르내리며 일정한 걸음(walking bass)을 딛고, 그 위로 제1바이올린이 긴 호흡의 노래를 펼친다.",
+      "innovation": "성악가 없이 현악기만으로 오페라 아리아 같은 서정성과 내성부의 대위법적 울림을 동시에 빚어냈다."
+    },
+    "legacy": "1871년 아우구스트 빌헬미가 다장조로 옮겨 바이올린 가장 낮은 줄(G선)만으로 연주하도록 편곡하면서 대중에게 'G선상의 아리아'로 널리 알려졌다.",
+    "compare_today": "원전 현악 합주의 투명한 울림과 19세기 낭만주의 편곡(독주 바이올린+피아노)의 음색 차이를 비교 감상할 수 있다.",
+    "listening_points": [
+      "가장 아래 저음(첼로·베이스·하프시코드)이 쉼 없이 규칙적으로 한 걸음씩 내려가는 '걸어가는 저음'을 먼저 찾는다.",
+      "제1바이올린의 길게 끄는 첫 음이 아래 화음 변화에 따라 긴장했다가 부드럽게 풀리는 순간을 듣는다.",
+      "금관·타악기가 모두 빠지고 현악과 통주저음만 남아 1악장 서곡과 뚜렷한 음색 대비를 이루는 점을 확인한다."
+    ],
+    "related_concept_ids": [
+      "concept:continuo",
+      "concept:counterpoint",
+      "concept:texture",
+      "concept:hip"
+    ],
+    "related_genre_ids": [
+      "genre:suite"
+    ],
+    "instrument_ids": [
+      "inst:violin",
+      "inst:cello",
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-bwv1068-nbs"
+    ],
+    "score_ids": [
+      "score-imslp-bwv1068"
+    ],
+    "cue_ids": [
+      "cue-bwv1068-walk",
+      "cue-bwv1068-suspend"
+    ],
+    "source_ids": [
+      "src:NBS-1068",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "work:bwv847",
+    "legacy_id": "SUP-W21",
+    "scope": "baroque",
+    "title": "평균율 클라비어곡집 1권 제2번 다단조 전주곡과 푸가",
+    "original_title": "Das Wohltemperierte Clavier I · Prelude and Fugue No. 2 in C minor, BWV 847",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1722,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1722년 쾨텐 표지 연도. 3성부 푸가로 주제가 8회 명확히 등장해 대위법 청취 훈련의 표준 모범곡이다.",
+    "genre": "전주곡과 3성부 푸가",
+    "instrumentation": "건반악기(하프시코드·클라비코드·오르간·현대 피아노 비교)",
+    "key": "다단조(C minor)",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv847#prelude",
+        "title": "전주곡(Prelude)"
+      },
+      {
+        "id": "work:bwv847#fugue",
+        "title": "3성부 푸가(Fugue)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "쾨텐 시기 바흐가 24개 모든 장·단조의 가능성과 건반 교육 교재를 한 권에 묶던 1722년이다.",
+      "demand": "손가락 훈련을 위한 연속 음형(전주곡)과, 세 개의 독립된 목소리를 한 사람이 구별해 치는 대위법 훈련(푸가)이 함께 필요했다.",
+      "expression": "가운데·위·아래 세 성부가 뚜렷한 리듬의 짧은 주제를 8차례 주고받으며 간주부(episode)로 숨을 고른다.",
+      "innovation": "주제가 나올 때마다 다른 성부가 대주제(countersubject)로 얽혀 들어와 단 3성부로도 꽉 찬 화성과 리듬 추진력을 만든다."
+    },
+    "legacy": "현대 음악 분석 코퍼스(Dezrann)와 공개 CC0 녹음(OpenWTC)의 핵심 교육 표본으로 남아, 하프시코드와 피아노로 같은 푸가 구조를 비교 학습하는 기준곡이 되었다.",
+    "compare_today": "스즈키 마사토의 하프시코드 연주와 이시자카 키미코의 피아노 연주에서 8번의 주제 진입이 음색에 따라 얼마나 다르게 들리는지 비교한다.",
+    "listening_points": [
+      "푸가 첫머리 1마디 가운데 성부에서 홀로 시작하는 짧고 경쾌한 주제를 기억한다.",
+      "3마디에서 위 성부가 한 단계 높여 응답(answer)할 때, 첫 성부가 멈추지 않고 대주제로 따라가는 소리를 포착한다.",
+      "7마디에서 가장 낮은 성부가 묵직하게 들어오며 세 목소리가 완성되는 순간과 이후 5차례 더 돌아오는 주제를 센다."
+    ],
+    "related_concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint",
+      "concept:tonality",
+      "concept:temperament"
+    ],
+    "related_genre_ids": [
+      "genre:fugue",
+      "genre:prelude"
+    ],
+    "instrument_ids": [
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-bwv847-suzuki-harpsichord",
+      "rec-bwv847-ishizaka-piano"
+    ],
+    "score_ids": [
+      "score-openwtc-cc0"
+    ],
+    "cue_ids": [
+      "cue-bwv847-s1",
+      "cue-bwv847-s2",
+      "cue-bwv847-s3",
+      "cue-bwv847-s4",
+      "cue-bwv847-s5",
+      "cue-bwv847-s6",
+      "cue-bwv847-s7",
+      "cue-bwv847-s8"
+    ],
+    "source_ids": [
+      "src:NBS-847",
+      "src:DEZRANN-847",
+      "src:OPENWTC-CC0"
+    ]
+  },
+  {
+    "id": "work:bwv244",
+    "legacy_id": "SUP-W22",
+    "scope": "baroque",
+    "title": "마태 수난곡",
+    "original_title": "Matthäus-Passion, BWV 244",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1727,
+        "end": null,
+        "precision": "year"
+      },
+      {
+        "kind": "revised",
+        "value": 1736,
+        "end": null,
+        "precision": "year"
+      },
+      {
+        "kind": "revived",
+        "value": 1829,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1727년 성금요일 초기 연주, 1729년 재연, 1736년 최종 정서본, 1829년 펠릭스 멘델스존의 베를린 선택적 재연.",
+    "genre": "수난곡 · 성금요일 루터교 예배음악",
+    "instrumentation": "이중 합창·이중 관현악·소년 합창·독창(복음사가·예수 등)·통주저음",
+    "key": "마단조(E minor) 중심",
+    "level": "essential",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv244#opening",
+        "title": "제1곡 '오라 딸들이여, 나와 함께 애도하자'"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "라이프치히 토마스교회의 성금요일 저녁기도 예배에서 두 오르간과 두 합창단을 동원할 수 있었던 대규모 예배 환경이다.",
+      "demand": "성서 수난 이야기를 들려주면서도 회중이 직접 신앙적 슬픔과 성찰에 참여할 수 있는 예배 음악이 필요했다.",
+      "expression": "첫 합창에서 두 합창단이 질문과 대답으로 엇갈리는 위로 소년 합창이 코랄 선율을 길게 울려 삼층의 입체 구조를 만든다.",
+      "innovation": "오페라의 극적 레치타티보·아리아 기법을 무대 장치 없는 루터교 예배 수난곡에 통합해 서사·명상·공동체 찬송을 하나로 엮었다."
+    },
+    "legacy": "1829년 스무 살 멘델스존이 베를린에서 축약 지휘한 공연을 계기로 19세기 유럽의 바흐 재발견과 역사적 고전 레퍼토리 문화가 본격화되었다.",
+    "compare_today": "무대 연기 있는 오페라, 극장 연주회용 오라토리오(《메시아》), 교회 예배용 수난곡의 사회적 자리 차이를 비교한다.",
+    "listening_points": [
+      "제1곡에서 흔들리는 듯한 저음 박자 위로 두 합창단이 '누구를? / 어떻게?' 하며 서로 주고받는 문답을 구별한다.",
+      "두 합창의 얽힘 한가운데에서 별도의 높은 목소리(코랄)가 길고 또렷한 선율로 떠오르는 순간을 듣는다.",
+      "극적인 복음사가의 레치타티보와 고요한 아리아, 회중용 코랄이 번갈아 나오는 예배 구조를 파악한다."
+    ],
+    "related_concept_ids": [
+      "concept:counterpoint",
+      "concept:texture",
+      "concept:affect",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:passion"
+    ],
+    "instrument_ids": [
+      "inst:organ",
+      "inst:violin",
+      "inst:oboe"
+    ],
+    "recording_ids": [
+      "rec-bwv244-nbs"
+    ],
+    "score_ids": [
+      "score-imslp-bwv244"
+    ],
+    "cue_ids": [
+      "cue-bwv244-dialogue"
+    ],
+    "source_ids": [
+      "src:MAT",
+      "src:RE",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "work:bwv1067",
+    "legacy_id": "SUP-W23",
+    "scope": "baroque",
+    "title": "관현악 모음곡 제2번 나단조 (프랑스 서곡과 바디네리)",
+    "original_title": "Orchestral Suite No. 2 in B minor, BWV 1067",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1738,
+        "end": 1739,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "약 1738~1739년 라이프치히 필사 파트보 기준(이전 판본 가능성 논의).",
+    "genre": "프랑스 서곡 · 관현악 모음곡",
+    "instrumentation": "독주 트래버소(바로크 플루트), 현악 합주, 통주저음",
+    "key": "나단조(B minor)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv1067#overture",
+        "title": "제1곡 서곡(Ouverture — 프랑스 서곡)"
+      },
+      {
+        "id": "work:bwv1067#badinerie",
+        "title": "제7곡 바디네리(Badinerie)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "륄리가 프랑스 루이 14세 궁정에서 확립한 서곡과 춤곡 모음 형식이 독일 궁정과 시민 합주단까지 퍼진 18세기 전반이다.",
+      "demand": "관현악 모음곡의 문을 장엄하게 열고, 이어서 트래버소(나무 플루트)의 섬세한 음색과 기교를 살린 춤곡들을 묶어야 했다.",
+      "expression": "1악장 서곡이 느린 부점 리듬의 위엄 있는 도입 → 빠른 푸가풍 모방 전개 → 느린 부점 재현(느림-빠름-느림)으로 명확히 나뉜다.",
+      "innovation": "프랑스 왕실 의례용 서곡 틀 안에 독일식 치밀한 푸가 대위법과 플루트 독주 콘체르토 감각을 자연스럽게 녹여 넣었다."
+    },
+    "legacy": "프랑스 궁정에서 출발한 서곡 양식이 국제적 기악 모음곡의 표준 서두로 정착한 대표 본보기로 남았다.",
+    "compare_today": "목제 바로크 플루트(트래버소)의 부드럽고 숨결이 섞인 음색을 현대 금속 플루트와 비교해 듣는다.",
+    "listening_points": [
+      "1악장 도입부의 길고 짧은 '부점 리듬(점음표+짧은 음)'이 만들어 내는 절도 있는 걸음걸이를 듣는다.",
+      "템포가 갑자기 빨라지며 한 성부씩 주제를 모방해 쌓아 올리는 푸가풍 중간부로의 전환을 포착한다.",
+      "부드러운 나무 플루트(트래버소)가 현악기와 짝을 이루거나 마지막 '바디네리'에서 날렵하게 도약하는 음색을 구별한다."
+    ],
+    "related_concept_ids": [
+      "concept:pulse",
+      "concept:counterpoint",
+      "concept:rhythm"
+    ],
+    "related_genre_ids": [
+      "genre:overture",
+      "genre:suite"
+    ],
+    "instrument_ids": [
+      "inst:traverso",
+      "inst:violin",
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-bwv1067-nbs"
+    ],
+    "score_ids": [
+      "score-imslp-bwv1067"
+    ],
+    "cue_ids": [
+      "cue-bwv1067-dotted"
+    ],
+    "source_ids": [
+      "src:NBS-1067",
+      "src:B-S-n5"
+    ]
+  },
+  {
+    "id": "work:bwv525",
+    "legacy_id": "SUP-W24",
+    "scope": "baroque",
+    "title": "오르간 트리오 소나타 제1번 내림마장조",
+    "original_title": "Trio Sonata No. 1 in E-flat major, BWV 525",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1727,
+        "end": 1730,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "약 1727~1730년 장남 빌헬름 프리데만 바흐의 오르간 교육용 묶음으로 편찬.",
+    "genre": "바로크 트리오 소나타 (오르간 독주용)",
+    "instrumentation": "2단 손건반과 페달 건반을 갖춘 파이프오르간",
+    "key": "내림마장조(E♭ major)",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv525#m1",
+        "title": "제1악장 (빠름)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "두 개의 상위 선율과 통주저음으로 이루어진 이탈리아 트리오 소나타가 바로크 실내악의 중심 장르로 자리 잡은 시기다.",
+      "demand": "오르간 연주자 한 명이 오른손·왼손·두 발을 완전히 독립시켜 실내악 3중주와 같은 투명한 대화를 훈련할 교재가 필요했다.",
+      "expression": "오른손 건반(선율 1), 왼손 건반(선율 2), 발 페달(저음)이 서로 다른 음색 스톱으로 설정되어 3개 성부가 선명히 분리된다.",
+      "innovation": "실내악 4인 편성(선율 2 + 통주저음 2)이 내는 트리오 소나타의 3성부 원리를 오르간 연주자 1인의 신체에 이식했다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "후대 오르간 교육 레퍼토리에서 최고 난도 교재로 쓰이나, 특정 후속 장르의 직접 기원으로 단정할 단일 사료는 생략했다.",
+    "compare_today": "오개념(트리오 소나타는 3명이 연주한다)을 뒤집어 '왜 3성부가 핵심 기준인가'를 오르간 한 대의 3성부 시연으로 체감한다.",
+    "listening_points": [
+      "한 사람이 치는데도 세 가지 서로 다른 악기가 대화하는 듯한 투명한 3성부 짜임을 귀로 가른다.",
+      "가장 낮은 페달 성부가 단순 반주에 머물지 않고 두 손의 주제를 직접 모방하며 참여하는 순간을 포착한다."
+    ],
+    "related_concept_ids": [
+      "concept:counterpoint",
+      "concept:texture",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:sonata"
+    ],
+    "instrument_ids": [
+      "inst:organ"
+    ],
+    "recording_ids": [
+      "rec-bwv525-nbs"
+    ],
+    "score_ids": [
+      "score-imslp-bwv525"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-a4"
+    ]
+  },
+  {
+    "id": "work:bwv582",
+    "legacy_id": "SUP-W25",
+    "scope": "baroque",
+    "title": "파사칼리아 다단조",
+    "original_title": "Passacaglia in C minor, BWV 582",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1706,
+        "end": 1713,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "아른슈타트 말기~바이마르 초기(약 1706~1713년) 추정. 8마디 반복저음 20변주 뒤 푸가가 이어진다.",
+    "genre": "파사칼리아 (반복저음 변주곡)와 푸가",
+    "instrumentation": "파이프오르간",
+    "key": "다단조(C minor)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv582#passacaglia",
+        "title": "파사칼리아 (8마디 주제와 20변주)"
+      },
+      {
+        "id": "work:bwv582#fugue",
+        "title": "연속 푸가(Thema fugatum)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "북독일·프랑스 오르간 전통에서 3박자 반복 저음(오스티나토) 위에 변주를 쌓아 올리는 파사칼리아 양식이 발달해 있었다.",
+      "demand": "긴 오르간 대곡에서 통일성을 잃지 않으면서도 음색과 리듬의 밀도를 점차 끌어올리는 견고한 설계가 필요했다.",
+      "expression": "처음 8마디 동안 페달 단독으로 제시된 묵직한 저음 주제가 20번 되풀이되는 동안, 위 성부들이 리듬과 음형을 끊임없이 바꾼다.",
+      "innovation": "반복저음 변주(파사칼리아)가 끝나는 지점에서 바로 같은 주제의 전반부를 푸가 주제로 삼아 변주곡과 푸가를 하나의 거대한 건축으로 결합했다."
+    },
+    "legacy": "20세기 오케스트라 편곡(스토코프스키·레스피기 등)을 통해 관현악 청중에게도 바로크 반복저음 변주 구조의 상징으로 자리 잡았다.",
+    "compare_today": "현대 힙합·팝의 루프(loop) 위 변주와 바흐의 8마디 페달 주제 위 20변주가 어떻게 같고 다른지 비교해 본다.",
+    "listening_points": [
+      "맨 처음 페달만으로 울리는 8마디의 느리고 장중한 저음 선율을 귀에 새긴다.",
+      "8마디마다 같은 저음이 돌아올 때 위쪽 손건반의 리듬이 점점 잘게 쪼개지며 긴장이 고조되는 과정을 따라간다.",
+      "중간에 저음 주제가 위 성부로 잠시 옮겨 갔다가 다시 페달로 돌아온 뒤 푸가로 전환되는 건축미를 확인한다."
+    ],
+    "related_concept_ids": [
+      "concept:ground",
+      "concept:counterpoint",
+      "concept:fugue"
+    ],
+    "related_genre_ids": [
+      "genre:variation",
+      "genre:fugue"
+    ],
+    "instrument_ids": [
+      "inst:organ"
+    ],
+    "recording_ids": [
+      "rec-bwv582-nbs"
+    ],
+    "score_ids": [
+      "score-imslp-bwv582"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:B-S-a3"
+    ]
+  },
+  {
+    "id": "work:orfeo-act3",
+    "legacy_id": "SUP-W26",
+    "scope": "baroque",
+    "title": "오르페오 3막 중 '강력한 영혼이여'",
+    "original_title": "L'Orfeo, SV 318 · Act III: Possente spirto",
+    "composer": {
+      "person_id": "person:monteverdi",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "premiered",
+        "value": 1607,
+        "end": null,
+        "precision": "year"
+      },
+      {
+        "kind": "published",
+        "value": 1609,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1607년 만토바 초연, 1609년 베네치아 인쇄 총보에 단순 선율과 화려한 장식 선율 두 줄이 나란히 실렸다.",
+    "genre": "초기 바로크 오페라 · 장식 독창 아리아",
+    "instrumentation": "테너 독창, 2대의 바이올린, 2대의 코르네토, 이중 하프(arpa doppia), 현악 합주와 통주저음",
+    "key": "초기 17세기 선법·화성 전환기(사음 중심)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:orfeo-act3#possente",
+        "title": "3막 'Possente spirto'"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "1607년 만토바 궁정에서 음악의 설득력 자체를 주제로 삼은 신화 오페라 《오르페오》의 중심 장면이다.",
+      "demand": "오르페오가 저승 뱃사공 카론테의 마음을 돌리기 위해 인간 노래가 도달할 수 있는 최고의 기교와 수사학을 펼쳐야 했다.",
+      "expression": "첫 세 연에서 화려하게 장식된 테너의 노래 뒤마다 바이올린 2대 → 코르네토 2대 → 이중 하프가 차례로 다른 음색으로 응답한다.",
+      "innovation": "성악가 즉흥에 맡기던 장식음을 총보에 단순 선율과 장식 선율 두 줄로 직접 인쇄해 바로크 장식 관습의 귀중한 1차 증거를 남겼다."
+    },
+    "legacy": "바로크 오페라에서 악기 음색을 극 중 인물의 심리·초자연적 분위기와 직결시키는 관현악 극작법의 원형으로 평가된다.",
+    "compare_today": "2막 'Tu se' morta'(말처럼 절제된 독백)와 3막 'Possente spirto'(극도로 장식된 설득 시도)를 나란히 들으며 표현 전략의 차이를 비교한다.",
+    "listening_points": [
+      "오르페오가 카론테를 설득하려 화려하게 노래하지만 카론테의 동의를 얻지 못한다는 극의 흐름을 확인한다.",
+      "첫 세 연 사이마다 응답하는 악기가 바이올린 2대 → 코르네토 2대 → 이중 하프로 바뀌는 음색 변화를 귀로 가른다.",
+      "2막 독백과 달리 한 음절을 길고 빠르게 꾸미는 성악 장식(콜로라투라)의 차이를 비교한다."
+    ],
+    "related_concept_ids": [
+      "concept:ornament",
+      "concept:monody",
+      "concept:rhetoric",
+      "concept:continuo"
+    ],
+    "related_genre_ids": [
+      "genre:opera",
+      "genre:aria"
+    ],
+    "instrument_ids": [
+      "inst:violin",
+      "inst:theorbo"
+    ],
+    "recording_ids": [
+      "rec-orfeo-possente-agnew"
+    ],
+    "score_ids": [
+      "score-B-M-p1"
+    ],
+    "cue_ids": [
+      "cue-orfeo-act3-stanzas"
+    ],
+    "source_ids": [
+      "src:ORAT",
+      "src:BEAT-ORFEO",
+      "src:LAF-ORFEO-AGNEW"
+    ]
+  },
+  {
+    "id": "work:strozzi-lagrime",
+    "legacy_id": "SUP-W27",
+    "scope": "baroque",
+    "title": "나의 눈물이여 (작품 7 제4곡)",
+    "original_title": "Diporti di Euterpe, Op. 7 · Lagrime mie, a che vi trattenete",
+    "composer": {
+      "person_id": "person:strozzi",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1659,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1659년 베네치아 출판 《에우테르페의 즐거움》 작품 7 수록. 1651년 작품 2 《사랑에 빠진 헤라클레이토스》와 별개 작품.",
+    "genre": "세속 실내 칸타타 · 탄식 노래",
+    "instrumentation": "소프라노 독창과 통주저음(테오르보·하프시코드·비올라 다 감바 등)",
+    "key": "라단조 계열 (초기 바로크 단조 정서)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:strozzi-lagrime#lament",
+        "title": "독창 칸타타 'Lagrime mie'"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "17세기 베네치아 아카데미와 인쇄 출판 문화를 바탕으로 여성 작곡가가 실내 성악곡집을 직접 펴낸 환경이다.",
+      "demand": "오페라 무대 장치나 합창 없이 독창 가수 한 명과 소규모 저음 반주만으로 이별과 슬픔의 격정을 전달해야 했다.",
+      "expression": "첫 단어 'Lagrime(눈물)'의 첫 모음을 길게 흔들며 떨어지는 불협화음과 자유로운 낭송·서정 아리아의 교차로 내면을 드러낸다.",
+      "innovation": "성악가 자신이 직접 작곡한 만큼 호흡·억양·음색의 미세한 굴곡이 통주저음의 멈춤과 울림에 정교하게 밀착된다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "20세기 후반 고음악 부흥과 여성 작곡가 재조명 이전의 연속적 수용사는 사료가 제한적이다.",
+    "compare_today": "현대 기타 편곡(《사랑에 빠진 헤라클레이토스》)과 원편성 시대악기(소프라노+테오르보/하프시코드)의 울림 차이를 비교한다.",
+    "listening_points": [
+      "곡 시작과 동시에 '눈물(Lagrime)'을 부르는 목소리가 천천히 번지며 통주저음과 부딪히는 긴장감을 듣는다.",
+      "말하듯 자유롭게 흐르는 대목(레치타티보)과 규칙적 박자로 노래하는 대목(아리오소/아리아)의 전환을 포착한다."
+    ],
+    "related_concept_ids": [
+      "concept:monody",
+      "concept:continuo",
+      "concept:affect",
+      "concept:rhetoric"
+    ],
+    "related_genre_ids": [
+      "genre:cantata"
+    ],
+    "instrument_ids": [
+      "inst:theorbo",
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-strozzi-lagrime-oae"
+    ],
+    "score_ids": [
+      "score-imslp-strozzi-op7"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:STRO",
+      "src:BIZ"
+    ]
+  },
+  {
+    "id": "work:schuetz-swv282",
+    "legacy_id": "SUP-W28",
+    "scope": "baroque",
+    "title": "하느님, 나를 구하소서 (작은 종교 협주곡 제1권 1번)",
+    "original_title": "Kleine geistliche Konzerte I, Op. 8 · No. 1: Eile mich, Gott, zu erretten, SWV 282",
+    "composer": {
+      "person_id": "person:schuetz",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1636,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "30년 전쟁 한복판인 1636년 라이프치히 출판.",
+    "genre": "소편성 종교 협주곡 (초기 독일 교회 칸타타 선구)",
+    "instrumentation": "독창(소프라노)과 통주저음(오르간/테오르보)",
+    "key": "초기 바로크 선법·단조 경계",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:schuetz-swv282#concert",
+        "title": "SWV 282 전곡"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "30년 전쟁(1618~1648)으로 독일 영방 궁정과 교회의 합창단·관현악 인력이 크게 줄어든 전시 상황이다.",
+      "demand": "최소 인원(독창 1명 + 반주 1명)만으로도 시편의 다급한 호소를 독일어 예배에서 생생히 울릴 수 있어야 했다.",
+      "expression": "짧고 다급한 독일어 기도 구절 사이로 통주저음이 간결하게 받쳐 주며 말의 강세를 그대로 선율에 새긴다.",
+      "innovation": "이탈리아 모노디의 극적 어법을 전쟁기 독일 루터교 예배 현실에 맞게 결합해 독일어 독창 종교음악의 새 지평을 열었다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "후대 바흐 칸타타와의 직접적 악보 차용 경로보다는 독일어 성서 낭송 전통의 선행 사례로 위치시킨다.",
+    "compare_today": "몬테베르디의 세속 신화 독백(《오르페오》)과 쉬츠의 독일어 성서 독백에서 같은 '독창+통주저음'이 맡는 서로 다른 역할을 비교한다.",
+    "listening_points": [
+      "'서두르소서(Eile)'처럼 다급한 낱말에서 목소리가 짧게 치솟고 쉬는 말의 리듬을 듣는다.",
+      "화려한 합창 없이 독창과 저음 반주 단둘만으로 절박한 집중력을 만드는 소편성 미학을 확인한다."
+    ],
+    "related_concept_ids": [
+      "concept:monody",
+      "concept:continuo",
+      "concept:rhetoric"
+    ],
+    "related_genre_ids": [
+      "genre:cantata"
+    ],
+    "instrument_ids": [
+      "inst:organ",
+      "inst:theorbo"
+    ],
+    "recording_ids": [
+      "rec-schuetz-swv282-mields"
+    ],
+    "score_ids": [
+      "score-imslp-schuetz-swv282"
+    ],
+    "cue_ids": [],
+    "source_ids": [
+      "src:SMALL",
+      "src:SWV",
+      "src:SCH"
+    ]
+  },
+  {
+    "id": "work:telemann-d18",
+    "legacy_id": "SUP-W29",
+    "scope": "baroque",
+    "title": "관현악 서곡-모음곡 라장조 TWV 55:D18",
+    "original_title": "Ouverture (Suite) in D major, TWV 55:D18",
+    "composer": {
+      "person_id": "person:telemann",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1720,
+        "end": 1735,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "18세기 초중반 작곡 추정. 연주 단체명이 'Tafelmusik'이나 이 곡 자체는 1733년 출판집 《식탁 음악》(TWV 55:e1/D1/B1)과 별개 작품이다.",
+    "genre": "프랑스 서곡 · 관현악 모음곡",
+    "instrumentation": "트럼펫·오보에·현악 합주·통주저음",
+    "key": "라장조(D major)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:telemann-d18#overture",
+        "title": "프랑스 서곡 악장"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "독일 궁정과 함부르크 시민 음악회에서 프랑스 서곡-모음곡이 가장 인기 있는 관현악 레퍼토리였던 18세기 전반이다.",
+      "demand": "청중이 단번에 알아듣는 명쾌한 윤곽과 화려한 관악 음색을 겸비한 축제적 기악곡이 요구되었다.",
+      "expression": "부점 리듬의 장엄한 서두와 경쾌한 빠른 대위법적 중간부가 대조되며, 춤곡 악장들이 밝고 간결한 악구로 이어진다.",
+      "innovation": "복잡한 대위법보다 명료한 균형과 다양한 국가 양식(프랑스·이탈리아·독일)의 혼합으로 동시대 청중의 폭넓은 호응을 얻었다."
+    },
+    "legacy": null,
+    "legacy_gap_note": "이 개별 모음곡의 후대 수용사보다는 텔레만의 국제적 모음곡 유통 맥락으로 연결한다.",
+    "compare_today": "바흐의 관현악 모음곡과 나란히 들으며 텔레만이 생전에 왜 더 '현대적이고 유쾌한' 작곡가로 사랑받았는지 귀로 견준다.",
+    "listening_points": [
+      "자연 트럼펫과 현악이 부점 리듬으로 위엄 있게 문을 여는 프랑스 서곡의 특징을 듣는다.",
+      "느린 도입 뒤 밝고 빠른 모방 섹션으로 바뀌며 경쾌하게 흐르는 텔레만 특유의 명쾌한 선율선을 확인한다."
+    ],
+    "related_concept_ids": [
+      "concept:pulse",
+      "concept:concertato",
+      "concept:rhythm"
+    ],
+    "related_genre_ids": [
+      "genre:overture",
+      "genre:suite"
+    ],
+    "instrument_ids": [
+      "inst:trumpet",
+      "inst:oboe",
+      "inst:violin"
+    ],
+    "recording_ids": [
+      "rec-telemann-d18-tafelmusik"
+    ],
+    "score_ids": [],
+    "cue_ids": [],
+    "source_ids": [
+      "src:TEL",
+      "src:RISM-TELEMANN"
+    ]
+  },
+  {
+    "id": "work:cpeb-wq48-2",
+    "legacy_id": "SUP-W30",
+    "scope": "baroque",
+    "title": "프로이센 소나타 제2번 내림나장조 Wq 48/2 (전환기 건반 소나타)",
+    "original_title": "Prussian Sonata No. 2 in B-flat major, Wq 48/2 (H. 25)",
+    "composer": {
+      "person_id": "person:bach-cpe",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "published",
+        "value": 1742,
+        "end": null,
+        "precision": "year"
+      }
+    ],
+    "date_note": "1742년 프로이센 프리드리히 2세에게 헌정 출판(바흐 생전인 1740년대에 이미 고전주의로 향하는 새 어법이 공존했음을 증명).",
+    "genre": "전환기 독주 건반 소나타 (갈랑·다감 양식)",
+    "instrumentation": "건반악기(하프시코드·클라비코드, 현대 피아노 연주 비교)",
+    "key": "내림나장조(B♭ major)",
+    "level": "advanced",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:cpeb-wq48-2#adagio",
+        "title": "느린 악장 (Adagio)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "1740년대 베를린 프리드리히 2세 궁정에서 개인의 섬세한 감정 굴곡을 중시하는 계몽주의·감수성 문화가 확산되던 시기다.",
+      "demand": "하나의 감정을 끝까지 밀고 가는 바로크 단일 정서에서 벗어나, 한숨·주저함·갑작스러운 전환을 건반 한 대로 표현하려는 취향이 커졌다.",
+      "expression": "흐름을 멈추는 짧은 쉼표, 말하는 듯한 꾸밈음, 갑작스러운 화음과 셈여림의 굴곡이 한 악장 안에서 교차한다.",
+      "innovation": "통주저음 반주 없이 독주 건반만으로 대조적인 악구와 극적인 감정 변화를 조직해 고전주의 피아노 소나타의 직접적인 길을 열었다."
+    },
+    "legacy": "하이든과 모차르트가 건반 소나타 어법을 익힐 때 핵심 교과서로 삼았으며, 1750년 이전에도 이미 새 시대 양식이 자라고 있었음을 보여 준다.",
+    "compare_today": "아버지 바흐의 푸가(BWV 847)와 아들 C. P. E. 바흐의 소나타, 그리고 모차르트(W19)를 순서대로 들으면 1750년 전후의 연속과 변화를 체감할 수 있다.",
+    "listening_points": [
+      "일정한 박자로 계속 밀고 가는 바로크 모터 리듬 대신, 숨을 멈추고 다시 말하는 듯한 짧은 악구 끊어짐을 듣는다.",
+      "한 악장 안에서 밝은 표정과 탄식 같은 어두운 화음이 예고 없이 바뀌는 다감 양식(Empfindsamkeit)의 굴곡을 포착한다."
+    ],
+    "related_concept_ids": [
+      "concept:affect",
+      "concept:rhythm",
+      "concept:dynamics",
+      "concept:ornament"
+    ],
+    "related_genre_ids": [
+      "genre:sonata"
+    ],
+    "instrument_ids": [
+      "inst:harpsichord"
+    ],
+    "recording_ids": [
+      "rec-cpeb-wq48-2-hr"
+    ],
+    "score_ids": [],
+    "cue_ids": [],
+    "source_ids": [
+      "src:CPE",
+      "src:SENS",
+      "src:PERIOD"
+    ]
+  },
+  {
+    "id": "work:bwv593",
+    "legacy_id": "SUP-W31",
+    "scope": "baroque",
+    "title": "오르간 협주곡 가단조 (비발디 작품 3 제8번 편곡)",
+    "original_title": "Concerto in A minor after Vivaldi Op. 3 No. 8 (RV 522), BWV 593",
+    "composer": {
+      "person_id": "person:bach-js",
+      "attribution": "accepted",
+      "claim_id": null
+    },
+    "dates": [
+      {
+        "kind": "composed",
+        "value": 1713,
+        "end": 1714,
+        "precision": "circa"
+      }
+    ],
+    "date_note": "바이마르 궁정 시기(약 1713~1714년) 비발디 《조화의 영감》 작품 3 제8번(1711 암스테르담 출판)을 오르간 독주용으로 편곡.",
+    "genre": "오르간 협주곡 편곡",
+    "instrumentation": "2단 손건반과 페달 건반을 갖춘 파이프오르간",
+    "key": "가단조(A minor)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "parts": [
+      {
+        "id": "work:bwv593#m1",
+        "title": "제1악장 (빠름)"
+      }
+    ],
+    "versions": [],
+    "causal_summary": {
+      "environment": "1711년 암스테르담에서 출판된 비발디 협주곡집이 유럽 악보 유통망을 타고 독일 바이마르 궁정에 도착한 시기다.",
+      "demand": "합주단이 없는 오르간 연주자 혼자서도 이탈리아 협주곡의 명쾌한 리토르넬로와 음색 대비를 연주하고 학습할 필요가 있었다.",
+      "expression": "오르간의 위·아래 두 손건반을 서로 다른 음색 스톱으로 설정해, 원곡의 현악 합주(투티)와 두 독주 바이올린의 교대를 혼자 구현한다.",
+      "innovation": "이탈리아 협주곡의 조성 설계와 리토르넬로 구조를 직접 옮겨 적으며 바흐 자신의 후기 협주곡·오르간 양식에 흡수했다."
+    },
+    "legacy": "작곡가가 국경을 넘어 만나지 않고도 인쇄 악보와 편곡을 통해 음악 양식이 전파된 대표적 증거로 남았다.",
+    "compare_today": "비발디 현악 협주곡(《봄》)의 합주-독주 교대와 바흐 오르간 편곡(BWV 593)의 건반 교대를 나란히 들으며 음색 번역의 원리를 비교한다.",
+    "listening_points": [
+      "강하고 꽉 찬 합주(리토르넬로) 구간과 가볍고 투명한 독주(에피소드) 구간에서 오르가니스트가 손건반을 옮기는 순간을 눈과 귀로 확인한다.",
+      "원곡의 두 대의 독주 바이올린이 주고받던 음형이 오르간의 오른손과 왼손의 대화로 바뀐 짜임을 듣는다."
+    ],
+    "related_concept_ids": [
+      "concept:concertato",
+      "concept:ritornello",
+      "concept:dynamics"
+    ],
+    "related_genre_ids": [
+      "genre:concerto"
+    ],
+    "instrument_ids": [
+      "inst:organ"
+    ],
+    "recording_ids": [
+      "rec-bwv593-nbs"
+    ],
+    "score_ids": [],
+    "cue_ids": [
+      "cue-bwv593-manuals"
+    ],
+    "source_ids": [
+      "src:ORG",
+      "src:VIO",
+      "src:B2"
+    ]
+  }
+]

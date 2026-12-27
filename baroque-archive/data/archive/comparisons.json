@@ -1,0 +1,420 @@
+{
+  "era_comparisons": [
+    {
+      "id": "cmp:B-ERA01",
+      "legacy_id": "B-ERA01",
+      "criterion": "선율선",
+      "renaissance": "비슷한 길이의 노래가 서로 다른 자리에서 시작해 문장을 잇는다.",
+      "baroque": "먼저 나온 합주의 머리와 짧게 나뉜 독주의 장식이 다르게 들린다.",
+      "classical": "힘찬 첫 윤곽과 뒤따르는 부드러운 노래가 맞선다.",
+      "caution": "세 사례 모두 선율이 있다. 음역보다 시작과 끝의 위치를 먼저 표시한다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA02",
+      "legacy_id": "B-ERA02",
+      "criterion": "성부 짜임새",
+      "renaissance": "여러 성부가 시간차를 두며 겹치다가 함께 닫힌다.",
+      "baroque": "여러 독주자가 나서고 합주가 받는다. 마지막 악장에는 모방도 나타난다.",
+      "classical": "함께 움직이는 시작 뒤 위 선율과 반주가 자주 분리된다.",
+      "caution": "합창 장르끼리는 키리에와 할렐루야를 대조한다. 후자 안에도 모방이 있다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA03",
+      "legacy_id": "B-ERA03",
+      "criterion": "저음의 역할",
+      "renaissance": "낮은 목소리도 다른 성부와 같은 기도문을 노래한다.",
+      "baroque": "저음이 화음을 받치고 하프시코드는 그 역할에서 벗어나 독주까지 한다.",
+      "classical": "첼로·더블베이스의 박과 화음 변화가 상성부 구절을 받친다.",
+      "caution": "저음이 들린다는 이유만으로 통주저음이라고 판정할 수 없다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA04",
+      "legacy_id": "B-ERA04",
+      "criterion": "리듬과 박",
+      "renaissance": "음절과 성부마다 호흡 지점이 엇갈리며 박의 경계가 덜 드러난다.",
+      "baroque": "박을 유지하며 짧은 음형이 이어진다. 건반 독주에서 움직임이 촘촘해진다.",
+      "classical": "쉼과 악센트가 짧은 문장의 경계를 분명히 한다.",
+      "caution": "르네상스의 고른 기본박(tactus)과 박자 없는 노래를 혼동하지 않는다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA05",
+      "legacy_id": "B-ERA05",
+      "criterion": "셈여림",
+      "renaissance": "성부가 모이거나 흩어질 때 들리는 두께의 변화에 주목한다.",
+      "baroque": "함께 켜는 수가 달라지며 선명하게 대비된다. 개별 프레이즈 안의 변화도 가능하다.",
+      "classical": "강한 첫 몸짓 뒤 더 가벼운 대답이 온다. 문장의 세기와 악센트가 바뀐다.",
+      "caution": "녹음 음량과 악보의 셈여림, 음이 많이 겹쳐 생기는 세기를 분리한다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA06",
+      "legacy_id": "B-ERA06",
+      "criterion": "음색",
+      "renaissance": "여러 음역의 목소리가 모음에서 섞이고 자음에서 갈라진다.",
+      "baroque": "트래버소의 숨, 바이올린의 활, 건반의 뜯는 소리가 얽힌다.",
+      "classical": "같은 현악기군 안에서 높은 선율과 낮은 반주의 색이 갈린다.",
+      "caution": "성악 대 기악이라는 장르 차이가 크다. 협주곡과 세레나데는 현의 역할도 따로 비교한다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    },
+    {
+      "id": "cmp:B-ERA07",
+      "legacy_id": "B-ERA07",
+      "criterion": "형식",
+      "renaissance": "키리에–크리스테–키리에로 기도문의 구획이 되돌아온다.",
+      "baroque": "합주 리토르넬로가 모양과 조를 달리하며 돌아오고 독주를 감싼다.",
+      "classical": "주제군의 조성 대비, 발전, 으뜸조 쪽에서의 귀환을 듣는다.",
+      "caution": "반복은 세 곡에 모두 있다. 무엇이 어느 조에서 누구에게 돌아가는지를 본다.",
+      "level": "essential",
+      "statement_type": "scholarly_interpretation",
+      "related_work_ids": [
+        "work:B-W18",
+        "work:B-W07",
+        "work:B-W19"
+      ],
+      "recording_ids": [
+        "rec-B-M-h11",
+        "rec-B-M-vv",
+        "rec-B-M-v8"
+      ],
+      "source_ids": [
+        "src:B-S-z5",
+        "src:B-S-p18",
+        "src:B-S-b3",
+        "src:B-S-p7",
+        "src:B-S-d12",
+        "src:B-S-p19",
+        "src:B-S-j9"
+      ]
+    }
+  ],
+  "concept_comparisons": [
+    {
+      "id": "cmp:B-CMP01",
+      "legacy_id": "B-CMP01",
+      "title": "캐논과 푸가",
+      "criterion": "모방이 어디까지 유지되는가",
+      "left": "앞선을 규칙대로 계속 따른다.",
+      "right": "진입 뒤 다른 길을 가고 주제가 다시 나타난다.",
+      "related_concept_ids": [
+        "concept:canon",
+        "concept:fugue"
+      ],
+      "related_work_ids": [
+        "work:B-W03",
+        "work:B-W09"
+      ],
+      "source_ids": [
+        "src:B-S-p3",
+        "src:B-S-i9",
+        "src:B-S-b2"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP02",
+      "legacy_id": "B-CMP02",
+      "title": "통주저음과 반복저음",
+      "criterion": "반주를 나눠 맡는가, 음악이 순환하는가",
+      "left": "저음과 화음을 맡는 방식이다.",
+      "right": "정해진 저음형이 되돌아오는 기법이다. 한 곡에서 둘 다 가능하다.",
+      "related_concept_ids": [
+        "concept:continuo",
+        "concept:ground"
+      ],
+      "related_work_ids": [
+        "work:B-W01",
+        "work:B-W02"
+      ],
+      "source_ids": [
+        "src:B-S-v24",
+        "src:DID"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP03",
+      "legacy_id": "B-CMP03",
+      "title": "숫자저음과 통주저음",
+      "criterion": "악보의 정보와 연주에서 맡는 일",
+      "left": "저음 위의 음정 정보를 적는다.",
+      "right": "실제 반주를 담당한다. 숫자 없이 실현하는 경우도 있다.",
+      "related_concept_ids": [
+        "concept:figured",
+        "concept:continuo"
+      ],
+      "related_work_ids": [
+        "work:B-W01",
+        "work:B-W07"
+      ],
+      "source_ids": [
+        "src:B-S-fig",
+        "src:B-S-h15",
+        "src:B-S-v24"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP04",
+      "legacy_id": "B-CMP04",
+      "title": "화성적 짜임과 모방 대위법",
+      "criterion": "서로 다른 성부가 새로 들어올 때의 리듬",
+      "left": "주된 선율과 이를 받치는 음들이 나뉜다.",
+      "right": "각 성부가 자기 리듬으로 주제를 이어받는다.",
+      "related_concept_ids": [
+        "concept:texture",
+        "concept:counterpoint"
+      ],
+      "related_work_ids": [
+        "work:B-W12",
+        "work:B-W13"
+      ],
+      "source_ids": [
+        "src:B-S-j9",
+        "src:B-S-h1",
+        "src:B-S-b5"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP05",
+      "legacy_id": "B-CMP05",
+      "title": "레치타티보와 다 카포 아리아",
+      "criterion": "말을 이어 가는가, 앞서 노래한 대목에 돌아오는가",
+      "left": "문장에 맞추어 음절을 몰아가거나 쉰다.",
+      "right": "규칙적 구절이 돌아오며 장식이 달라질 수 있다.",
+      "related_concept_ids": [
+        "concept:rhythm",
+        "concept:ornament"
+      ],
+      "related_work_ids": [
+        "work:B-W01",
+        "work:B-W15"
+      ],
+      "source_ids": [
+        "src:MUS",
+        "src:B-S-j2",
+        "src:B-S-term"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP06",
+      "legacy_id": "B-CMP06",
+      "title": "협주 원리와 리토르넬로",
+      "criterion": "누가 대화하는가, 어떤 것이 돌아오는가",
+      "left": "악기군 사이의 대비와 호응이다.",
+      "right": "처음의 음악이 줄거나 조를 옮겨 귀환한다.",
+      "related_concept_ids": [
+        "concept:concertato",
+        "concept:ritornello"
+      ],
+      "related_work_ids": [
+        "work:B-W04",
+        "work:B-W05"
+      ],
+      "source_ids": [
+        "src:B-S-d4",
+        "src:B-S-p5",
+        "src:B-S-j1"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP07",
+      "legacy_id": "B-CMP07",
+      "title": "조성과 음률",
+      "criterion": "음악의 중심인가, 건반 사이의 실제 간격인가",
+      "left": "중심음에서 멀어지고 돌아오는 관계다.",
+      "right": "옥타브 안 음정의 미세한 크기를 정한다.",
+      "related_concept_ids": [
+        "concept:tonality",
+        "concept:temperament"
+      ],
+      "related_work_ids": [
+        "work:B-W08"
+      ],
+      "source_ids": [
+        "src:WTC",
+        "src:B-S-tune",
+        "src:B-S-ram"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP08",
+      "legacy_id": "B-CMP08",
+      "title": "이네갈과 과부점",
+      "criterion": "인쇄된 두 음의 길이가 같은가",
+      "left": "같게 적힌 음을 조건에 따라 다르게 나눈다.",
+      "right": "이미 길고 짧게 적힌 차이를 더 벌린다.",
+      "related_concept_ids": [
+        "concept:pulse",
+        "concept:rhythm"
+      ],
+      "related_work_ids": [
+        "work:B-W16"
+      ],
+      "source_ids": [
+        "src:B-S-k11",
+        "src:B-S-notes",
+        "src:B-S-z4"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    },
+    {
+      "id": "cmp:B-CMP09",
+      "legacy_id": "B-CMP09",
+      "title": "독주협주곡과 합주협주곡",
+      "criterion": "주도하는 쪽에 몇 줄이 따로 적혔는가",
+      "left": "비발디의 〈봄〉은 한 바이올린이 중심이다.",
+      "right": "코렐리에서는 작은 독주군이 합주와 대화한다.",
+      "related_concept_ids": [
+        "concept:concertato",
+        "concept:texture"
+      ],
+      "related_work_ids": [
+        "work:B-W04",
+        "work:B-W05"
+      ],
+      "source_ids": [
+        "src:B-S-d4",
+        "src:B-S-p4",
+        "src:B-S-p5"
+      ],
+      "level": "supporting",
+      "statement_type": "scholarly_interpretation"
+    }
+  ]
+}

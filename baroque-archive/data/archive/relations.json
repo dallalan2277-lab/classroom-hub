@@ -1,0 +1,1213 @@
+[
+  {
+    "id": "rel-artusi-monteverdi",
+    "group": "person",
+    "featured_audible": true,
+    "from": "person:artusi",
+    "to": "person:monteverdi",
+    "type": "disputed_with",
+    "label": "가사 표현을 위한 불협화음 허용(제2작법)을 두고 벌인 1600~1607년 논쟁",
+    "time": {
+      "value": 1600,
+      "end": 1607,
+      "precision": "range"
+    },
+    "place_id": "place:venice",
+    "met_in_person": false,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "mechanism": "1600년 아르투시가 가사를 뺀 악보로 마드리갈 불협화음을 비판하자, 1605년 몬테베르디 서문과 1607년 동생의 해명문으로 반론했다.",
+    "audible_trace": {
+      "what_to_hear": "가사 없이 화음만 들으면 거친 불협화음이지만 '아, 슬프다'라는 말과 겹치면 극적 탄식으로 들린다(《오르페오》 2막 독백과 3막 장식 호소를 나란히 비교).",
+      "cue_ids": [
+        "cue-orfeo-act2-breath",
+        "cue-orfeo-act3-stanzas"
+      ]
+    },
+    "evidence": [
+      {
+        "source_id": "src:DIS",
+        "role": "confirms",
+        "locator": "Wright/Simms 교재 1~2쪽",
+        "note": "1600년 아르투시 대화문과 1605/1607년 몬테베르디 반론 발췌"
+      },
+      {
+        "source_id": "src:MON",
+        "role": "confirms",
+        "locator": "Cambridge 발췌 3쪽",
+        "note": "1605년 마드리갈 5권 서문 재인용"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T05",
+      "event:T06"
+    ],
+    "counter_view": null
+  },
+  {
+    "id": "rel-vivaldi-bach-bwv593",
+    "group": "person",
+    "featured_audible": true,
+    "from": "person:vivaldi",
+    "to": "person:bach-js",
+    "type": "arranged_by",
+    "label": "바흐가 비발디 작품 3 제8번을 오르간 독주 협주곡(BWV 593)으로 편곡했다",
+    "time": {
+      "value": 1713,
+      "end": 1714,
+      "precision": "circa"
+    },
+    "place_id": "place:weimar",
+    "met_in_person": false,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "mechanism": "두 작곡가는 만난 적이 없다. 1711년 암스테르담 인쇄본이 요한 에른스트 공자의 네덜란드 유학을 거쳐 바이마르의 바흐에게 전해졌을 것으로 추정된다(경로 확실성 B).",
+    "audible_trace": {
+      "what_to_hear": "비발디 현악 협주곡(《봄》)의 합주·독주 대비가 바흐 오르간 편곡(BWV 593)의 두 손건반 음색 교체로 옮겨진 소리를 직접 견준다.",
+      "cue_ids": [
+        "cue-spring-tutti",
+        "cue-bwv593-manuals"
+      ]
+    },
+    "evidence": [
+      {
+        "source_id": "src:ORG",
+        "role": "confirms",
+        "locator": "'Bach transcribes Vivaldi' 절",
+        "note": "작품 3 제8번 → BWV 593 편곡 사실 확인(악보 전달 경로는 'probably')"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T29",
+      "event:T35"
+    ],
+    "counter_view": null
+  },
+  {
+    "id": "rel-purcell-pachelbel-ground-contrast",
+    "group": "work",
+    "featured_audible": true,
+    "from": "work:B-W02",
+    "to": "work:B-W03",
+    "type": "contemporary_contrast",
+    "arrow": false,
+    "label": "직접 영향이 아닌 동시대 반복저음(오스티나토) 기법의 대조 — 퍼셀의 자유 탄식 vs 파헬벨의 엄격 캐논",
+    "time": {
+      "value": 1689,
+      "end": null,
+      "precision": "circa"
+    },
+    "place_id": "place:london",
+    "met_in_person": false,
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "mechanism": "퍼셀과 파헬벨이 서로의 악보를 주고받았다는 직접 증거는 없다. 같은 바로크 반복저음 관습을 서로 다른 목적에 쓴 대표 대비다.",
+    "audible_trace": {
+      "what_to_hear": "퍼셀 〈디도의 탄식〉은 성악 악구가 저음 경계를 넘어 흐르고, 파헬벨 《캐논》은 세 바이올린이 2마디 시차로 규칙을 지킨다.",
+      "cue_ids": [
+        "cue-dido-ground",
+        "cue-pachelbel-canon"
+      ]
+    },
+    "evidence": [
+      {
+        "source_id": "src:DID",
+        "role": "confirms",
+        "locator": "MIT Week 5 Notes",
+        "note": "디도의 탄식 5마디 반음계 그라운드 베이스"
+      },
+      {
+        "source_id": "src:B-S-i9",
+        "role": "confirms",
+        "locator": "Lincoln Center 해설",
+        "note": "파헬벨 캐논 8음 저음과 3성부 모방"
+      }
+    ],
+    "limits": "두 작품은 서로 직접 모방하거나 영향을 주고받은 관계가 아니므로 화살표를 그리지 않는다.",
+    "order": null,
+    "counter_view": null
+  },
+  {
+    "id": "rel-monte-gc",
+    "group": "person",
+    "from": "person:monteverdi-gc",
+    "to": "person:monteverdi",
+    "type": "family",
+    "label": "동생 줄리오 체사레가 1607년 형의 제2작법 원리를 상세히 해명했다",
+    "time": {
+      "value": 1607,
+      "end": null,
+      "precision": "year"
+    },
+    "place_id": "place:mantua",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:DIS",
+        "role": "confirms",
+        "locator": "1607 Dichiarazione 발췌",
+        "note": "형의 마드리갈 원리 대변"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-monte-gonzaga",
+    "group": "person",
+    "from": "person:monteverdi",
+    "to": "person:gonzaga-v",
+    "type": "employed_by",
+    "label": "만토바 곤차가 궁정에 고용되어 《오르페오》 등을 작곡했다",
+    "time": {
+      "value": 1590,
+      "end": 1612,
+      "precision": "range"
+    },
+    "place_id": "place:mantua",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:BIO",
+        "role": "confirms",
+        "locator": "만토바 궁정 경력 절",
+        "note": "곤차가 가문 봉직"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-lully-louis14",
+    "group": "person",
+    "from": "person:louis-xiv",
+    "to": "person:lully",
+    "type": "patron_of",
+    "label": "1653년 발레 무대에 함께 선 이후 프랑스 왕실 음악 특권을 부여한 후원자",
+    "time": {
+      "value": 1653,
+      "end": 1687,
+      "precision": "range"
+    },
+    "place_id": "place:versailles",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:COURT",
+        "role": "confirms",
+        "locator": "Château de Versailles Lully 전기",
+        "note": "궁정 발레·왕립음악아카데미 특권"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-lully-moliere",
+    "group": "person",
+    "from": "person:lully",
+    "to": "person:moliere",
+    "type": "collaborated",
+    "label": "《서민 귀족》(1670) 등 코미디 발레를 협업한 뒤 1672년 특권 인수로 결별했다",
+    "time": {
+      "value": 1664,
+      "end": 1672,
+      "precision": "range"
+    },
+    "place_id": "place:paris",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:COURT",
+        "role": "confirms",
+        "locator": "코미디 발레 협업 절",
+        "note": "몰리에르 협업과 결별"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-lully-quinault",
+    "group": "person",
+    "from": "person:lully",
+    "to": "person:quinault",
+    "type": "collaborated",
+    "label": "프랑스 서정비극 《아르미드》(1686) 등에서 대본가·작곡가로 호흡을 맞췄다",
+    "time": {
+      "value": 1673,
+      "end": 1686,
+      "precision": "range"
+    },
+    "place_id": "place:paris",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:ARM",
+        "role": "confirms",
+        "locator": "Lully and Quinault's Armide 절",
+        "note": "서정비극 협업"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-corelli-ottoboni",
+    "group": "person",
+    "from": "person:ottoboni",
+    "to": "person:corelli",
+    "type": "patron_of",
+    "label": "로마에서 코렐리의 실내악과 대규모 관현악 연주를 후원한 추기경",
+    "time": {
+      "value": 1690,
+      "end": 1713,
+      "precision": "range"
+    },
+    "place_id": "place:rome",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:CORE",
+        "role": "confirms",
+        "locator": "로마 후원 절",
+        "note": "오토보니 추기경 궁전 활동"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-corelli-handel",
+    "group": "person",
+    "from": "person:corelli",
+    "to": "person:handel",
+    "type": "modelled_on",
+    "label": "헨델이 로마 체류 이후 합주협주곡 작품 6에서 코렐리의 편성 모델을 계승했다",
+    "time": {
+      "value": 1707,
+      "end": 1739,
+      "precision": "range"
+    },
+    "place_id": "place:rome",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:HCORE",
+        "role": "confirms",
+        "locator": "Handel Op. 6 해설",
+        "note": "코렐리 작품 6 합주협주곡 모델 수용"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T30",
+      "event:T49"
+    ]
+  },
+  {
+    "id": "rel-blow-purcell",
+    "group": "person",
+    "from": "person:blow",
+    "to": "person:purcell",
+    "type": "taught",
+    "label": "스승 존 블로가 1679년 웨스트민스터 사원 오르간 자리를 제자 퍼셀에게 물려주었다",
+    "time": {
+      "value": 1679,
+      "end": 1695,
+      "precision": "range"
+    },
+    "place_id": "place:london",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:BLOW",
+        "role": "confirms",
+        "locator": "Westminster Abbey 경력",
+        "note": "사제 관계 및 직책 승계·복귀"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-purcell-mary2",
+    "group": "person",
+    "from": "person:purcell",
+    "to": "person:mary-ii",
+    "type": "commissioned_for",
+    "label": "메리 2세 여왕의 생일 축가와 장례 음악을 왕실 작곡가로 작곡했다",
+    "time": {
+      "value": 1689,
+      "end": 1695,
+      "precision": "range"
+    },
+    "place_id": "place:london",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:BIO",
+        "role": "confirms",
+        "locator": "왕실 축가 절",
+        "note": "여왕 생일 축가 작곡"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-vivaldi-pieta",
+    "group": "person",
+    "from": "person:vivaldi",
+    "to": "org:pieta",
+    "type": "employed_by",
+    "label": "1703년부터 베네치아 피에타 보육원 여성 연주단의 바이올린 교사·작곡가로 일했다",
+    "time": {
+      "value": 1703,
+      "end": 1740,
+      "precision": "range"
+    },
+    "place_id": "place:venice",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:VIO",
+        "role": "confirms",
+        "locator": "LA Phil 해설 1703년 임명 기록",
+        "note": "피에타 부임과 협주곡 교육"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-bach-leopold",
+    "group": "person",
+    "from": "person:bach-js",
+    "to": "person:leopold-kothen",
+    "type": "employed_by",
+    "label": "안할트쾨텐 레오폴트 공의 궁정 악장으로 재직하며 기악 걸작을 집중 작곡했다",
+    "time": {
+      "value": 1717,
+      "end": 1723,
+      "precision": "range"
+    },
+    "place_id": "place:kothen",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B2",
+        "role": "confirms",
+        "locator": "쾨텐 시기 절",
+        "note": "궁정 악장(Hofkapellmeister) 임명"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-bb5-dedication",
+    "group": "work",
+    "from": "work:B-W07",
+    "to": "person:christian-ludwig",
+    "type": "dedicated_to",
+    "label": "1721년 3월 브란덴부르크 협주곡 6곡 정서본을 변경백에게 헌정했다",
+    "time": {
+      "value": 1721,
+      "end": null,
+      "precision": "month"
+    },
+    "place_id": "place:kothen",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-b3",
+        "role": "confirms",
+        "locator": "BWV 1046-1051 헌정 절",
+        "note": "1721년 3월 24일 헌사 송부"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "work:B-W07",
+      "event:T35"
+    ]
+  },
+  {
+    "id": "rel-bach-telemann-leipzig",
+    "group": "person",
+    "from": "person:telemann",
+    "to": "person:bach-js",
+    "type": "contemporary_contrast",
+    "arrow": false,
+    "label": "1722~1723년 라이프치히 토마스교회 칸토르 선발의 1순위 후보(텔레만)와 최종 선출자(바흐) — 생전 명성 대비",
+    "time": {
+      "value": 1722,
+      "end": 1723,
+      "precision": "range"
+    },
+    "place_id": "place:leipzig",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:COUNCIL",
+        "role": "confirms",
+        "locator": "바흐 연감 53쪽(PDF 57쪽)",
+        "note": "텔레만·그라우프너 후속 선출"
+      },
+      {
+        "source_id": "src:PAD",
+        "role": "confirms",
+        "locator": "라이프치히 칸토르 선출 절",
+        "note": "채용 경위"
+      }
+    ],
+    "limits": "같은 직책의 선행 후보와 최종 선출 관계이자 생전 평판 비교이며, 음악 양식의 일방향 영향 화살표가 아니다.",
+    "order": null
+  },
+  {
+    "id": "rel-jsb-cpeb",
+    "group": "person",
+    "from": "person:bach-js",
+    "to": "person:bach-cpe",
+    "type": "taught",
+    "label": "아버지이자 스승으로 건반과 대위법을 가르쳤으며 아들은 다감 양식으로 새 시대를 열었다",
+    "time": {
+      "value": 1723,
+      "end": 1734,
+      "precision": "range"
+    },
+    "place_id": "place:leipzig",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:CPE",
+        "role": "confirms",
+        "locator": "생애 및 교육 절",
+        "note": "부자·사제 관계"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-bach-mendelssohn",
+    "group": "person",
+    "from": "person:mendelssohn",
+    "to": "person:bach-js",
+    "type": "revived_by",
+    "label": "1829년 베를린에서 《마태 수난곡》을 축약 재연해 19세기 바흐 부흥을 촉발했다",
+    "time": {
+      "value": 1829,
+      "end": null,
+      "precision": "year"
+    },
+    "place_id": "place:berlin",
+    "met_in_person": false,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:MAT",
+        "role": "confirms",
+        "locator": "1829년 재연 역사 절",
+        "note": "멘델스존 지휘 재연"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T40",
+      "person:mendelssohn"
+    ]
+  },
+  {
+    "id": "rel-handel-george1",
+    "group": "person",
+    "from": "person:george-i",
+    "to": "person:handel",
+    "type": "patron_of",
+    "label": "하노버 선제후 시절부터 영국 국왕 즉위 후까지 연금과 왕실 행사로 이어진 후원 관계",
+    "time": {
+      "value": 1710,
+      "end": 1727,
+      "precision": "range"
+    },
+    "place_id": "place:london",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:HAND",
+        "role": "confirms",
+        "locator": "Handel Hendrix House 전기",
+        "note": "하노버·런던 왕실 연금 및 1717년 뱃놀이"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-telemann-handel",
+    "group": "person",
+    "from": "person:telemann",
+    "to": "person:handel",
+    "type": "quoted",
+    "label": "헨델이 텔레만 《식탁 음악》(1733)을 예약 구매하고 일부 악상을 자기 작품에 차용했다",
+    "time": {
+      "value": 1733,
+      "end": 1740,
+      "precision": "range"
+    },
+    "place_id": "place:hamburg",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:TEL",
+        "role": "confirms",
+        "locator": "Hyperion 해설",
+        "note": "예약 구독자 명단과 헨델의 차용"
+      },
+      {
+        "source_id": "src:RISM-TELEMANN",
+        "role": "confirms",
+        "locator": "1733 예약 출판 절",
+        "note": "185명 구독자"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T44",
+      "event:T49"
+    ]
+  },
+  {
+    "id": "rel-cavalli-strozzi",
+    "group": "person",
+    "from": "person:cavalli",
+    "to": "person:strozzi",
+    "type": "taught",
+    "label": "베네치아 오페라 거장 프란체스코 카발리에게 작곡을 배웠다",
+    "time": {
+      "value": 1635,
+      "end": 1644,
+      "precision": "circa"
+    },
+    "place_id": "place:venice",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "B",
+    "evidence": [
+      {
+        "source_id": "src:BIZ",
+        "role": "confirms",
+        "locator": "스트로치 수학 경력 절",
+        "note": "카발리 문하 학습"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-gstrozzi-bstrozzi",
+    "group": "person",
+    "from": "person:strozzi-g",
+    "to": "person:strozzi",
+    "type": "patron_of",
+    "label": "양부 줄리오 스트로치가 아카데미 무대와 시문 제공으로 음악 활동을 지원했다",
+    "time": {
+      "value": 1637,
+      "end": 1652,
+      "precision": "range"
+    },
+    "place_id": "place:venice",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:STRO",
+        "role": "confirms",
+        "locator": "Library of Congress 400주년 기사",
+        "note": "아카데미·시문 지원"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-lully-rameau",
+    "group": "person",
+    "from": "person:lully",
+    "to": "person:rameau",
+    "type": "modelled_on",
+    "label": "라모가 륄리의 프랑스 서정비극 틀을 계승하되 대담한 화성과 관현악 색채로 변형했다",
+    "time": {
+      "value": 1733,
+      "end": 1764,
+      "precision": "range"
+    },
+    "place_id": "place:paris",
+    "met_in_person": false,
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "evidence": [
+      {
+        "source_id": "src:RAM",
+        "role": "confirms",
+        "locator": "라모 서정비극과 륄리파 논쟁 절",
+        "note": "프랑스 오페라 전통 계승·변형"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T24",
+      "event:T45"
+    ]
+  },
+  {
+    "id": "rel-vivaldi-bach-weimar-path",
+    "group": "event",
+    "from": "event:T29",
+    "to": "work:bwv593",
+    "type": "enabled_by",
+    "label": "1711년 암스테르담 인쇄 악보가 요한 에른스트 공자를 거쳐 바이마르의 바흐에게 전해졌을 것으로 본다",
+    "time": {
+      "value": 1711,
+      "end": 1714,
+      "precision": "range"
+    },
+    "place_id": "place:weimar",
+    "met_in_person": false,
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "evidence": [
+      {
+        "source_id": "src:ORG",
+        "role": "confirms",
+        "locator": "BWV 593 해설 'probably' 전달 경로 절",
+        "note": "악보 전달 경로에 대한 학계 유력 추정"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T29",
+      "work:bwv593"
+    ]
+  },
+  {
+    "id": "rel-bb5-berlin-hypothesis",
+    "group": "work",
+    "from": "work:B-W07",
+    "to": "place:berlin",
+    "type": "commissioned_for",
+    "label": "긴 하프시코드 독주의 기원 논쟁 — 1719년 베를린 새 하프시코드 도입설 vs 1717년 드레스덴 방문설",
+    "time": {
+      "value": 1717,
+      "end": 1721,
+      "precision": "range"
+    },
+    "place_id": "place:berlin",
+    "met_in_person": false,
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "evidence": [
+      {
+        "source_id": "src:WP-BB5",
+        "role": "confirms",
+        "locator": "Origin / Composition history 절",
+        "note": "미트케 새 악기설과 드레스덴 방문설 대립"
+      },
+      {
+        "source_id": "src:B-S-b3",
+        "role": "confirms",
+        "locator": "BWV 1050 해설",
+        "note": "1719년 베를린 인수 기록"
+      }
+    ],
+    "limits": null,
+    "order": null,
+    "counter_view": "초기판(BWV 1050a)이 1단 건반용으로도 연주 가능해 1717년 드레스덴 방문 당시 먼저 구상되었다는 가설이 맞선다."
+  },
+  {
+    "id": "rel-dido-chelsea-debate",
+    "group": "work",
+    "from": "work:B-W02",
+    "to": "place:london",
+    "type": "commissioned_for",
+    "label": "《디도와 에네아스》 초연 맥락 논쟁 — 1689년 첼시 여학교 초연설 vs 1684년경 궁정 초연설",
+    "time": {
+      "value": 1684,
+      "end": 1689,
+      "precision": "range"
+    },
+    "place_id": "place:london",
+    "met_in_person": true,
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "evidence": [
+      {
+        "source_id": "src:DIDDATE",
+        "role": "confirms",
+        "locator": "Cultural politics of Dido and Aeneas 절",
+        "note": "1684년 궁정 제작 가설 검토"
+      },
+      {
+        "source_id": "src:DID",
+        "role": "confirms",
+        "locator": "MIT Week 5 Notes",
+        "note": "1689년 첼시 학교 공연 전승"
+      }
+    ],
+    "limits": null,
+    "order": null,
+    "counter_view": "자필 총보가 전해지지 않아 1689년 학교 공연이 초연인지 재연인지 확정되지 않았다."
+  },
+  {
+    "id": "rel-telemann-cpeb",
+    "group": "person",
+    "from": "person:bach-cpe",
+    "to": "person:telemann",
+    "type": "succeeded_in_post",
+    "label": "대부 텔레만 서거 뒤 C. P. E. 바흐가 1768년 함부르크 5대 교회 음악 감독직을 승계했다",
+    "time": {
+      "value": 1768,
+      "end": 1788,
+      "precision": "range"
+    },
+    "place_id": "place:hamburg",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:CPE",
+        "role": "confirms",
+        "locator": "함부르크 부임 절",
+        "note": "1768년 후임 선출"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T34",
+      "event:T53"
+    ]
+  },
+  {
+    "id": "rel-gabrieli-schuetz",
+    "group": "person",
+    "from": "person:gabrieli-g",
+    "to": "person:schuetz",
+    "type": "taught",
+    "label": "1609~1612년 베네치아에서 조반니 가브리엘리에게 다합창과 이탈리아 양식을 배웠다",
+    "time": {
+      "value": 1609,
+      "end": 1612,
+      "precision": "range"
+    },
+    "place_id": "place:venice",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:SCH",
+        "role": "confirms",
+        "locator": "베네치아 유학 절",
+        "note": "가브리엘리 문하 수학"
+      }
+    ],
+    "limits": null,
+    "order": [
+      "event:T02",
+      "event:T08"
+    ]
+  },
+  {
+    "id": "rel-moritz-schuetz",
+    "group": "person",
+    "from": "person:moritz-hessen",
+    "to": "person:schuetz",
+    "type": "patron_of",
+    "label": "헤센카셀 방백 모리츠가 쉬츠의 베네치아 유학 비용을 지원했다",
+    "time": {
+      "value": 1609,
+      "end": 1612,
+      "precision": "range"
+    },
+    "place_id": "place:venice",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:SCH",
+        "role": "confirms",
+        "locator": "유학 장학 후원 절",
+        "note": "모리츠 방백 지원"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-cpeb-friedrich2",
+    "group": "person",
+    "from": "person:bach-cpe",
+    "to": "person:friedrich-ii",
+    "type": "employed_by",
+    "label": "베를린·포츠담 프로이센 궁정에서 프리드리히 2세의 전속 건반 주자로 28년간 일했다",
+    "time": {
+      "value": 1740,
+      "end": 1768,
+      "precision": "range"
+    },
+    "place_id": "place:berlin",
+    "met_in_person": true,
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:CPE",
+        "role": "confirms",
+        "locator": "프로이센 궁정 경력 절",
+        "note": "하프시코드 반주 및 프로이센 소나타 헌정"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-figured-continuo",
+    "group": "concept",
+    "from": "concept:figured",
+    "to": "concept:continuo",
+    "type": "notated_by",
+    "label": "숫자저음 기호로 통주저음의 화음 실현을 표기한다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-fig",
+        "role": "confirms",
+        "locator": "숫자저음 원리 절",
+        "note": "저음 위 숫자로 화음 지정"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-continuo-monody",
+    "group": "concept",
+    "from": "concept:continuo",
+    "to": "concept:monody",
+    "type": "uses",
+    "label": "통주저음이 독창(모노디)의 말 같은 호흡을 유연하게 받쳐 준다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-d1",
+        "role": "confirms",
+        "locator": "모노디와 통주저음 절",
+        "note": "독창 반주 역할"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-cp-canon",
+    "group": "concept",
+    "from": "concept:counterpoint",
+    "to": "concept:canon",
+    "type": "part_of",
+    "label": "캐논은 대위법 중 선행 성부를 끝까지 엄격히 모방하는 형식이다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-i9",
+        "role": "confirms",
+        "locator": "캐논 정의 절",
+        "note": "엄격 모방 대위법"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-cp-fugue",
+    "group": "concept",
+    "from": "concept:counterpoint",
+    "to": "concept:fugue",
+    "type": "part_of",
+    "label": "푸가는 주제의 모방 진입과 간주부를 대위법으로 조직하는 정점 형식이다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-b2",
+        "role": "confirms",
+        "locator": "푸가 구조 절",
+        "note": "모방 대위법 조직"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-tonality-fugue",
+    "group": "concept",
+    "from": "concept:tonality",
+    "to": "concept:fugue",
+    "type": "uses",
+    "label": "장·단조 기능 화성이 푸가의 응답(딸림조)과 원조 귀환을 뒷받침한다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:DEZRANN-847",
+        "role": "confirms",
+        "locator": "BWV 847 제시부·관계조 진입",
+        "note": "조성 설계"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-tonality-temperament-diff",
+    "group": "concept",
+    "from": "concept:tonality",
+    "to": "concept:temperament",
+    "type": "easily_confused",
+    "arrow": false,
+    "label": "헷갈리지 말 것 — 조성(화성 중심 체계)과 음률(건반 음정 조율 방식)은 다른 차원이다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-tune",
+        "role": "confirms",
+        "locator": "조율과 조성 구분 절",
+        "note": "12평균율 오개념 교정"
+      }
+    ],
+    "limits": "조성 체계의 확립이 곧 현대 12평균율 채택을 뜻하지 않는다.",
+    "order": null
+  },
+  {
+    "id": "rel-c-concertato-ritornello",
+    "group": "concept",
+    "from": "concept:concertato",
+    "to": "concept:ritornello",
+    "type": "uses",
+    "label": "되돌아오는 합주(리토르넬로)가 독주와 합주의 협주 대비를 구조화한다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:TEORIA-BB5",
+        "role": "confirms",
+        "locator": "리토르넬로 구조 절",
+        "note": "합주 복귀 틀"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-concertato-dynamics",
+    "group": "concept",
+    "from": "concept:concertato",
+    "to": "concept:dynamics",
+    "type": "expresses",
+    "label": "독주군과 합주단의 편성 인원 변화가 자연스러운 음량 대비를 만든다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-s8",
+        "role": "confirms",
+        "locator": "《봄》 1악장 대비",
+        "note": "편성 대비와 음량 변화"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-ground-affect",
+    "group": "concept",
+    "from": "concept:ground",
+    "to": "concept:affect",
+    "type": "expresses",
+    "label": "반음계 하행 반복저음이 탄식과 비애라는 단일 정서를 지속시킨다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:DID",
+        "role": "confirms",
+        "locator": "디도의 탄식 분석",
+        "note": "반복저음과 탄식 정서"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-rhetoric-affect",
+    "group": "concept",
+    "from": "concept:rhetoric",
+    "to": "concept:affect",
+    "type": "expresses",
+    "label": "가사 그리기와 음형 수사학이 청중의 정서를 구체적 소리로 깨운다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:AFF",
+        "role": "confirms",
+        "locator": "마테존 제56절",
+        "note": "음형과 정서 연결"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-rhythm-monody",
+    "group": "concept",
+    "from": "concept:rhythm",
+    "to": "concept:monody",
+    "type": "expresses",
+    "label": "자유로운 말의 리듬이 레치타티보 독창의 극적 현실감을 살린다",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-d1",
+        "role": "confirms",
+        "locator": "레치타티보 절",
+        "note": "말의 속도 반영"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-ornament-hip",
+    "group": "concept",
+    "from": "concept:ornament",
+    "to": "concept:hip",
+    "type": "uses",
+    "label": "역사 연주 관습(HIP)은 당대 교본을 토대로 다 카포 아리아 등의 즉흥 장식을 복원한다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-k5",
+        "role": "confirms",
+        "locator": "장식음 연주 관습 절",
+        "note": "문헌 기반 즉흥 장식"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-pulse-hip",
+    "group": "concept",
+    "from": "concept:pulse",
+    "to": "concept:hip",
+    "type": "uses",
+    "label": "프랑스식 부점·부등음표(notes inégales) 해석은 당대 연주 논저에 기대어 결정한다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-n5",
+        "role": "confirms",
+        "locator": "프랑스 서곡 리듬 절",
+        "note": "당대 박자·부점 관습"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-ground-canon",
+    "group": "concept",
+    "from": "concept:ground",
+    "to": "concept:canon",
+    "type": "uses",
+    "label": "파헬벨의 사례처럼 반복저음 위에 엄격한 캐논을 겹쳐 쌓을 수 있다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-i9",
+        "role": "confirms",
+        "locator": "파헬벨 캐논 구조",
+        "note": "오스티나토+캐논 결합"
+      }
+    ],
+    "limits": null,
+    "order": null
+  },
+  {
+    "id": "rel-c-hip-temperament",
+    "group": "concept",
+    "from": "concept:hip",
+    "to": "concept:temperament",
+    "type": "uses",
+    "label": "시대악기 연주자들은 작품의 시대와 지역에 맞춰 옛 조율법을 선택한다",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "evidence": [
+      {
+        "source_id": "src:B-S-tune",
+        "role": "confirms",
+        "locator": "시대연주 조율 절",
+        "note": "조율 선택 근거"
+      }
+    ],
+    "limits": null,
+    "order": null
+  }
+]

@@ -1,0 +1,748 @@
+[
+  {
+    "id": "claim-bwv1050-solo-length",
+    "title": "브란덴부르크 협주곡 5번 1악장 하프시코드 독주 길이 차이",
+    "text": "1악장 154마디부터 시작하는 하프시코드 단독 독주는 초기판(BWV 1050a)에서 18마디, 헌정판(BWV 1050)에서 65마디다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "초기판과 1721년 헌정판 사이에서 하프시코드 단독 카덴차가 18마디에서 65마디로 대폭 확장되었다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:TEORIA-BB5",
+        "role": "confirms",
+        "locator": "Soloists 139–219 절",
+        "note": "154마디 합주 정지, 219마디 복귀"
+      },
+      {
+        "source_id": "src:NBS-1050a",
+        "role": "confirms",
+        "locator": "초기판 연주 해설",
+        "note": "초기판의 짧은 카덴차와 헌정판 비교"
+      }
+    ],
+    "used_by": [
+      "work:B-W07",
+      "narr:bb5"
+    ]
+  },
+  {
+    "id": "claim-bwv1050-origin",
+    "title": "브란덴부르크 협주곡 5번의 긴 건반 독주는 왜 생겼는가?",
+    "text": "반주 악기였던 하프시코드에 파격적으로 긴 독주를 맡긴 최초의 계기를 두고 두 가지 학설이 공존한다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "1719년 쾨텐 궁정이 베를린 미트케 공방의 새 하프시코드를 들여왔고, 1721년 헌정본에 65마디 카덴차가 실렸다는 사실은 확인된다.",
+    "views": [
+      {
+        "position": "1719년 베를린에서 들여온 2단 건반 새 하프시코드를 돋보이게 하려고 썼다",
+        "standing": "전통적 유력 설명",
+        "cannot_explain": "초기판(BWV 1050a)은 1단 건반 작은 악기로도 연주 가능하게 쓰여 새 악기 도입 이전 성립 가능성이 남는다",
+        "source_ids": [
+          "src:B-S-b3",
+          "src:WP-BB5"
+        ]
+      },
+      {
+        "position": "1717년 9월 드레스덴 방문 당시 정상급 연주자들과 연주하려고 초기판을 먼저 구상했다",
+        "standing": "정황 근거 기반 학술 가설(Pieter Dirksen 등 요약)",
+        "cannot_explain": "직접적인 초연 기록이나 1717년 자필 악보가 남아 있지 않다",
+        "source_ids": [
+          "src:WP-BB5",
+          "src:NBS-1050a"
+        ]
+      }
+    ],
+    "what_would_settle": "초기판(BWV 1050a)의 정확한 작곡 시기를 입증하는 자필 악보나 1717~1719년 연주 기록(현존 초기판은 1744~1759년 필사본).",
+    "evidence": [],
+    "used_by": [
+      "work:B-W07",
+      "narr:bb5"
+    ]
+  },
+  {
+    "id": "claim-bwv565-attribution",
+    "title": "《토카타와 푸가 라단조》(BWV 565)는 바흐의 작품인가?",
+    "text": "가장 유명한 오르간곡이지만 바흐의 자필 악보가 전해지지 않아 작곡자 귀속과 원곡 편성에 학계 논쟁이 이어진다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "현존 가장 이른 필사본은 요하네스 링(Johannes Ringk)의 사본이며 바흐 자필보는 없다.",
+    "views": [
+      {
+        "position": "젊은 바흐(아른슈타트·바이마르 초기)가 북독일 오르간 즉흥 양식을 실험하며 쓴 초기작이다",
+        "standing": "전통적 귀속 및 다수 연주계 수용",
+        "cannot_explain": "병행 옥타브 도입, 이례적인 단조 종지 구조 등 바흐의 다른 검증된 오르간곡과 다른 양식 특징",
+        "source_ids": [
+          "src:B-S-p10",
+          "src:B-S-b2"
+        ]
+      },
+      {
+        "position": "다른 작곡가의 작품이거나 독주 바이올린 등 다른 악기 곡을 오르간용으로 편곡했을 가능성이 있다",
+        "standing": "피터 윌리엄스·베른하르트 빌레터 등의 회의론",
+        "cannot_explain": "바흐 외에 이 곡을 작곡했다고 확정할 만한 대체 작곡가 이름이나 원곡 악보도 발견되지 않았다",
+        "source_ids": [
+          "src:B-S-n2",
+          "src:B-S-p10"
+        ]
+      }
+    ],
+    "what_would_settle": "1730년 이전의 바흐 자필 악보 또는 제3자 작곡을 증명하는 당대 서지 기록.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W10",
+      "misc:B-MISC10"
+    ]
+  },
+  {
+    "id": "claim-wtc-temperament",
+    "title": "바흐 《평균율 클라비어곡집》의 실제 조율법은 무엇이었는가?",
+    "text": "표제의 'Wohltemperiert(잘 조율된)'는 24개 모든 장·단조로 연주 가능함을 뜻하며, 오늘날의 12평균율(Equal Temperament)을 의미한다는 근거는 없다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "바흐는 24개 모든 장·단조에서 연주할 수 있는 순환 조율(well-temperament)을 전제로 곡집을 설계했다.",
+    "views": [
+      {
+        "position": "조성마다 미세한 색채 차이가 남는 불균등 순환 조율(베르크마이스터·나이타르트·레만 추정안 등)을 사용했다",
+        "standing": "현행 음악학계 다수 합의",
+        "cannot_explain": "구체적으로 어느 단일 조율표(예: 레만의 표지 문양 해석)가 바흐의 유일한 조율법인지 합의되지 않았다",
+        "source_ids": [
+          "src:B-S-tune",
+          "src:WTC"
+        ]
+      },
+      {
+        "position": "12평균율에 매우 가까운 조율이나 악기·상황에 따른 유연한 조율을 썼을 가능성이 있다",
+        "standing": "조율사 연구 내 신중론(단일 고정안 유보)",
+        "cannot_explain": "당대 독일 조율 문헌 다수가 조별 성격 차이를 긍정적으로 서술한 맥락",
+        "source_ids": [
+          "src:B-S-tune",
+          "src:B-S-k6"
+        ]
+      }
+    ],
+    "what_would_settle": "바흐 본인이 각 음정의 정확한 진동수 비나 조율 절차를 글로 남긴 1차 문서.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W08",
+      "work:bwv847",
+      "concept:temperament",
+      "misc:B-MISC01"
+    ]
+  },
+  {
+    "id": "claim-baroque-etymology",
+    "title": "'바로크(Baroque)'라는 말은 어디에서 유래했는가?",
+    "text": "포르투갈어 '일그러진 진주(barroco)' 유래설이 가장 널리 알려져 있으나, 스콜라 철학의 삼단논법 용어(baroco) 등 복수 어원 경로가 논의된다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "18세기 프랑스 비평(1734년 라모 오페라 비평 등)에서는 기이하고 부자연스럽다는 부정적 말로 쓰이다가 19~20세기 예술사 시대구분 용어로 정착했다.",
+    "views": [
+      {
+        "position": "포르투갈어 보석상 용어 'barroco'(불규칙한 진주)에서 프랑스어 baroque로 유입되었다",
+        "standing": "가장 널리 통용되는 사전·교과서 설명",
+        "cannot_explain": "18세기 이전 프랑스어 문헌에서 논리학 용어와 보석 용어가 섞여 쓰인 초기 용례",
+        "source_ids": [
+          "src:ETY",
+          "src:MUS"
+        ]
+      },
+      {
+        "position": "중세 스콜라 논리학의 기교적 삼단논법 형식 'baroco'에서 나온 비유가 함께 작용했다",
+        "standing": "어원학·초기 근대 문학사 연구의 병행 설",
+        "cannot_explain": "보석 비유가 시각예술 비평에 미친 강한 연상 효과",
+        "source_ids": [
+          "src:ETY"
+        ]
+      }
+    ],
+    "what_would_settle": "17세기 프랑스어 최초 차용 경로를 확정하는 연속 용례 코퍼스.",
+    "evidence": [],
+    "used_by": [
+      "event:T45"
+    ]
+  },
+  {
+    "id": "claim-dido-premiere",
+    "title": "퍼셀 《디도와 에네아스》는 언제 처음 공연되었는가?",
+    "text": "1689년 런던 첼시 조시아스 프리스트 여학교 공연이 널리 알려져 있으나, 그보다 앞선 궁정 초연 가능성을 두고 학계 견해가 갈린다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "1689년경 첼시 여학교 대본 인쇄 기록은 존재하지만 퍼셀의 자필 총보는 전해지지 않는다.",
+    "views": [
+      {
+        "position": "1689년 첼시 여학교 공연이 이 작품의 최초 제작·공연 맥락이다",
+        "standing": "전통적 서술",
+        "cannot_explain": "프롤로그와 정치적 알레고리가 1684년경 찰스 2세·제임스 2세 궁정과 맞닿아 있다는 분석",
+        "source_ids": [
+          "src:DID"
+        ]
+      },
+      {
+        "position": "1684년경 궁정용으로 먼저 작곡된 뒤 1689년 첼시 학교에서 재공연되었을 수 있다",
+        "standing": "브라이언 화이트·앤드루 워크링 등의 재검토 가설",
+        "cannot_explain": "1684년 궁정 초연을 직접 확인해 주는 당대 공연 장부 부재",
+        "source_ids": [
+          "src:DIDDATE",
+          "src:DID"
+        ]
+      }
+    ],
+    "what_would_settle": "1689년 이전 궁정 공연 영수증이나 자필 총보 발견.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W02",
+      "event:T25"
+    ]
+  },
+  {
+    "id": "claim-four-seasons-sonnets",
+    "title": "비발디 《사계》 악보에 실린 소네트는 누가 썼는가?",
+    "text": "1725년 암스테르담 초판 악보에는 계절 장면을 설명하는 소네트 4편이 실려 있으나 저자 이름이 적혀 있지 않다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "소네트 각 행과 악보의 특정 마디가 알파벳 기호(A, B, C...)로 정밀하게 대응한다.",
+    "views": [
+      {
+        "position": "악보와 시의 긴밀한 대응으로 보아 비발디 본인이 직접 지었을 가능성이 높다",
+        "standing": "다수 음악학자의 유력 추정",
+        "cannot_explain": "초판 어디에도 비발디가 시의 저자라는 명시가 없다",
+        "source_ids": [
+          "src:SON",
+          "src:SEAS"
+        ]
+      },
+      {
+        "position": "당대 베네치아의 다른 시인이 썼거나 비발디가 협업했을 가능성을 열어 두어야 한다",
+        "standing": "서지적 신중론",
+        "cannot_explain": "다른 특정 시인의 원고나 귀속 기록도 발견되지 않았다",
+        "source_ids": [
+          "src:SON",
+          "src:B-S-s8"
+        ]
+      }
+    ],
+    "what_would_settle": "소네트 저자를 밝히는 1725년 전후 서신이나 출판 계약서.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W05",
+      "work:B-W06",
+      "event:T39"
+    ]
+  },
+  {
+    "id": "claim-pachelbel-canon-date",
+    "title": "파헬벨 《캐논과 지그》는 언제 어떤 용도로 쓰였는가?",
+    "text": "오늘날 결혼식 축가로 유명하지만 정확한 작곡 연대와 최초 연주 목적은 기록이 없어 미상이다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "작곡가 자필 악보는 전해지지 않으며 현존 가장 이른 필사본도 19세기 사본이다.",
+    "views": [
+      {
+        "position": "1680년대 에르푸르트 시절(예: 요한 크리스토프 바흐의 1694년 결혼식 등) 실내악용으로 추정된다",
+        "standing": "널리 인용되는 추정 가설",
+        "cannot_explain": "결혼식 의뢰나 1694년 공연을 입증하는 1차 문서 부재",
+        "source_ids": [
+          "src:B-S-i9",
+          "src:B-S-p3"
+        ]
+      },
+      {
+        "position": "연대와 용도 모두 미확정으로 남겨 두어야 한다",
+        "standing": "엄격한 사료주의 입장",
+        "cannot_explain": "당대 뉘른베르크·에르푸르트 실내악 관행과의 정황적 유사성",
+        "source_ids": [
+          "src:B-S-i9"
+        ]
+      }
+    ],
+    "what_would_settle": "17세기 후반~18세기 초 필사본 또는 의뢰 기록 발견.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W03"
+    ]
+  },
+  {
+    "id": "claim-water-music-legend",
+    "title": "헨델 《수상음악》은 조지 1세의 용서를 받으려 몰래 연주한 곡인가?",
+    "text": "1717년 7월 17일 템스강 왕실 뱃놀이(7월 19일 신문 보도)는 역사적 사실이지만, 화난 국왕의 용서를 처음 얻었다는 이야기는 후대 전설이다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "1717년 7월 17일 킬만제크 남작이 비용을 댄 템스강 뱃놀이에서 50명의 악단이 헨델의 음악을 연주했고 국왕이 크게 기뻐해 세 번 듣게 했다.",
+    "views": [
+      {
+        "position": "1717년 이전부터 조지 1세는 이미 헨델에게 연금을 지급하고 있었으므로 '최초 화해' 전설은 연대기적으로 맞지 않는다",
+        "standing": "현대 헨델 연구의 정설",
+        "cannot_explain": "1760년 마인워링 전기 이후 이 전설이 대중적 이야기로 오래 유통된 심리적 매력",
+        "source_ids": [
+          "src:WATER",
+          "src:HAND",
+          "src:HANDEL-FRIENDS-1717"
+        ]
+      },
+      {
+        "position": "1715년 무렵의 이전 뱃놀이 일화가 1717년 대규모 행사 기록과 섞였을 가능성이 제기된다",
+        "standing": "전설 기원에 대한 부분 해석",
+        "cannot_explain": "1715년 뱃놀이에서 헨델이 용서받았다는 직접 당대 기록 부재",
+        "source_ids": [
+          "src:WATER",
+          "src:B-S-h2"
+        ]
+      }
+    ],
+    "what_would_settle": "1714~1717년 왕실 회계와 마인워링 이전의 당대 증언 대조.",
+    "evidence": [],
+    "used_by": [
+      "work:B-W14",
+      "event:T31",
+      "anec:AN-HANDEL"
+    ]
+  },
+  {
+    "id": "claim-bach-leipzig-mittlere",
+    "title": "라이프치히 시의회는 바흐를 '평범한 사람'이라고 낮춰 평가했는가?",
+    "text": "1723년 4월 9일 시의원 플라츠의 '최고를 얻지 못했으니 차선(mittlere)을 택해야 한다'는 발언은 복수형이며 후보 실명이 없다.",
+    "claim_status": "debated_view",
+    "certainty": "C",
+    "agreed": "텔레만과 그라우프너가 앞선 1·2순위 후보였고 두 사람이 부임하지 못하면서 4월 22일 바흐가 선출되었다.",
+    "views": [
+      {
+        "position": "시의회가 라틴어 교사 역할과 교회 음악가 역할을 겸할 실용적 인물을 논의한 맥락이지 바흐 개인의 음악적 실력을 깎아내린 공식 판정이 아니다",
+        "standing": "라이프치히 바흐 박물관·현대 사료 독해",
+        "cannot_explain": "당시 시의원 일부가 오페라풍 작곡가보다 순응적인 칸토르를 원했던 현실적 선호",
+        "source_ids": [
+          "src:COUNCIL",
+          "src:PAD"
+        ]
+      },
+      {
+        "position": "당대 기준에서 텔레만·그라우프너의 대중적 명성이 바흐보다 높았고 시의회도 그 차이를 의식했다는 정황으로 읽는다",
+        "standing": "사회사적 수용 연구",
+        "cannot_explain": "해당 문장 자체에 바흐 이름이 직접 등장하지 않는 문헌 사실",
+        "source_ids": [
+          "src:COUNCIL",
+          "src:RISM-TELEMANN"
+        ]
+      }
+    ],
+    "what_would_settle": "1723년 4월 라이프치히 시의회 원본 회의록 전체 문맥 대조.",
+    "evidence": [],
+    "used_by": [
+      "event:T38",
+      "ps:PS6",
+      "anec:AN-PLATZ",
+      "misc:B-MISC16"
+    ]
+  },
+  {
+    "id": "claim-baroque-dynamics",
+    "title": "바로크 음악에는 점점 크게·작게(크레셴도·데크레셴도)가 전혀 없었는가?",
+    "text": "하프시코드와 합주·독주 교대가 만드는 계단식 대비가 두드러지지만, 성악·현악·관악에서는 한 음 안의 셈여림 변화(메사 디 보체 등)가 실제로 쓰였다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "바로크에는 계단식 대비와 점진적 셈여림 변화가 악기와 장르에 따라 함께 존재했다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-s8",
+        "role": "confirms",
+        "locator": "《봄》 1악장 셈여림 표시",
+        "note": "합주 안의 강약 대비와 성악·현악의 섬세한 셈여림 공존"
+      },
+      {
+        "source_id": "src:B-S-k5",
+        "role": "confirms",
+        "locator": "메사 디 보체(messa di voce) 및 시대연주 해설",
+        "note": "점진적 강약 변화의 바로크 문헌 근거"
+      }
+    ],
+    "used_by": [
+      "concept:dynamics",
+      "misc:B-MISC02"
+    ]
+  },
+  {
+    "id": "claim-baroque-1750-boundary",
+    "title": "1750년 바흐의 죽음으로 바로크 시대가 끝났는가?",
+    "text": "1600~1750년은 교육과 서술을 돕는 관례적 좌표일 뿐, 1730~1760년대에는 후기 바로크·갈랑 양식·다감 양식이 동시에 공존했다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "A",
+    "agreed": "C. P. E. 바흐의 《프로이센 소나타》(1742)는 바흐 생전에 출판되었고, 헨델(1759)·라모(1764)·텔레만(1767)은 1750년 이후에도 활동했다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:PERIOD",
+        "role": "confirms",
+        "locator": "시대구분 절",
+        "note": "1750년 경계의 편의성과 양식 공존 설명"
+      },
+      {
+        "source_id": "src:SENS",
+        "role": "confirms",
+        "locator": "C. P. E. 바흐 소나타 연대",
+        "note": "1742년 출판 확인"
+      }
+    ],
+    "used_by": [
+      "narr:N9",
+      "event:T50",
+      "event:T53",
+      "misc:B-MISC08"
+    ]
+  },
+  {
+    "id": "claim-bwv1007-pedal",
+    "title": "바흐 무반주 첼로 모음곡 1번 전주곡 첫 4마디의 구조",
+    "text": "전주곡 1~4마디는 가장 낮은 솔(G)이 으뜸음 페달로 되풀이되는 위에서 화음이 변하며 첼로 한 대로 저음과 화음을 함께 암시한다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "1~4마디 베이스는 G 음으로 고정되고 상성 화음이 I–IV6/4–V6/5–I로 움직인다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:CMS-BWV1007",
+        "role": "confirms",
+        "locator": "Example 9 (BWV 1007 mm. 1–4)",
+        "note": "낮은 솔 으뜸음 페달 위 화음 변화 분석"
+      }
+    ],
+    "used_by": [
+      "work:B-W11",
+      "cue-bwv1007-pedal"
+    ]
+  },
+  {
+    "id": "claim-orfeo-charon-failure",
+    "title": "《오르페오》 3막 'Possente spirto'에서 오르페오는 카론테를 노래로 설득했는가?",
+    "text": "오르페오는 화려한 장식과 악기 응답으로 카론테를 설득하려 시도하지만 동의를 얻지 못하며, 카론테가 잠든 틈에 배를 탄다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "대본상 카론테는 오르페오의 노래를 칭찬하면서도 건너편으로 태워 주기를 거절한다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:ORAT",
+        "role": "confirms",
+        "locator": "Orpheus's Failure as an Orator 절",
+        "note": "설득 실패와 대본 전개 분석"
+      },
+      {
+        "source_id": "src:BEAT-ORFEO",
+        "role": "confirms",
+        "locator": "PDF 31쪽",
+        "note": "첫 3연 바이올린2·코르네토2·이중 하프 응답"
+      }
+    ],
+    "used_by": [
+      "person:monteverdi",
+      "work:orfeo-act3",
+      "event:T07"
+    ]
+  },
+  {
+    "id": "claim-b-v02",
+    "title": "바흐가 사용한 음률",
+    "text": "불균등 순환 조율을 포함해 다양한 재구성이 있다. 현대 12평균율 전용 또는 특정 베르크마이스터안으로 정할 수 없다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "agreed": "불균등 순환 조율을 포함해 다양한 재구성이 있다. 현대 12평균율 전용 또는 특정 베르크마이스터안으로 정할 수 없다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-tune",
+        "role": "confirms",
+        "locator": "2. Descriptions of various theoretical schemes o — 본문·작품 해설 대조",
+        "note": "바흐가 사용한 음률"
+      },
+      {
+        "source_id": "src:WTC",
+        "role": "confirms",
+        "locator": "The Well-Tempered Clavier I No. 1 BWV 846 — 본문·작품 해설 대조",
+        "note": "바흐가 사용한 음률"
+      }
+    ],
+    "used_by": [
+      "work:B-W08"
+    ]
+  },
+  {
+    "id": "claim-b-v03",
+    "title": "강약의 공존",
+    "text": "계단식 대비를 선명하게 쓰면서 한 음의 점진적 증감도 실천했다. 두 현상의 규모를 구별한다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "계단식 대비를 선명하게 쓰면서 한 음의 점진적 증감도 실천했다. 두 현상의 규모를 구별한다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-p5",
+        "role": "confirms",
+        "locator": "Violin Concerto in E major, RV 269 (Vivaldi, Ant — 본문·작품 해설 대조",
+        "note": "강약의 공존"
+      },
+      {
+        "source_id": "src:B-S-j1",
+        "role": "confirms",
+        "locator": "4.2: Music in the Baroque Period - Humanities Li — 본문·작품 해설 대조",
+        "note": "강약의 공존"
+      }
+    ],
+    "used_by": [
+      "work:B-W05"
+    ]
+  },
+  {
+    "id": "claim-b-v04",
+    "title": "정서와 수사",
+    "text": "하행 반음계를 탄식과 연결하는 해석은 가사와 반복 근거가 있을 때 설득력이 높다. 고정된 감정 부호는 아니다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "agreed": "하행 반음계를 탄식과 연결하는 해석은 가사와 반복 근거가 있을 때 설득력이 높다. 고정된 감정 부호는 아니다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:DID",
+        "role": "confirms",
+        "locator": "Dido and Aeneas Synopsis and Notes — 본문·작품 해설 대조",
+        "note": "정서와 수사"
+      },
+      {
+        "source_id": "src:B-S-q4",
+        "role": "confirms",
+        "locator": "The Lament Bass · 제3절 — 본문·작품 해설 대조",
+        "note": "정서와 수사"
+      }
+    ],
+    "used_by": [
+      "work:B-W02"
+    ]
+  },
+  {
+    "id": "claim-b-v08",
+    "title": "독주와 합주",
+    "text": "《사계》의 각 곡은 독주 바이올린 협주곡이다. 일부 교육 자료의 명칭보다 악보의 독주부와 악기군을 기준으로 분류했다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "《사계》의 각 곡은 독주 바이올린 협주곡이다. 일부 교육 자료의 명칭보다 악보의 독주부와 악기군을 기준으로 분류했다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-n10",
+        "role": "confirms",
+        "locator": "서양 음악으로 만나는 역사·문화 여행 · 사계 — 본문·작품 해설 대조",
+        "note": "독주와 합주"
+      },
+      {
+        "source_id": "src:B-S-p4",
+        "role": "confirms",
+        "locator": "12 Concerti grossi, Op.6 (Corelli, Arcangelo) -  — 본문·작품 해설 대조",
+        "note": "독주와 합주"
+      }
+    ],
+    "used_by": [
+      "work:B-W04",
+      "work:B-W05",
+      "work:B-W06"
+    ]
+  },
+  {
+    "id": "claim-b-v09",
+    "title": "교회력과 편곡",
+    "text": "BWV 140의 해당 주일과 제4곡의 BWV 645 편곡은 구분해 기록한다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "BWV 140의 해당 주일과 제4곡의 BWV 645 편곡은 구분해 기록한다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-p12",
+        "role": "confirms",
+        "locator": "Wachet auf, ruft uns die Stimme, BWV 140 (Bach,  — 본문·작품 해설 대조",
+        "note": "교회력과 편곡"
+      },
+      {
+        "source_id": "src:B-S-b5",
+        "role": "confirms",
+        "locator": "Wachet auf, ruft uns die Stimme – Bach — 본문·작품 해설 대조",
+        "note": "교회력과 편곡"
+      }
+    ],
+    "used_by": [
+      "work:B-W12"
+    ]
+  },
+  {
+    "id": "claim-b-v10",
+    "title": "판본 비교",
+    "text": "BWV 1050a와 1050은 제목이 닮았으나 서로 다른 판본이다. 두 영상의 제목과 협회 해설을 맞췄다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "BWV 1050a와 1050은 제목이 닮았으나 서로 다른 판본이다. 두 영상의 제목과 협회 해설을 맞췄다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-v1",
+        "role": "confirms",
+        "locator": "Bach - 'Brandenburg' Concerto no. 5 in D major B — 본문·작품 해설 대조",
+        "note": "판본 비교"
+      },
+      {
+        "source_id": "src:B-S-vv",
+        "role": "confirms",
+        "locator": "Bach - 'Brandenburg' Concerto no. 5 in D major B — 본문·작품 해설 대조",
+        "note": "판본 비교"
+      }
+    ],
+    "used_by": [
+      "work:B-W07"
+    ]
+  },
+  {
+    "id": "claim-b-v11",
+    "title": "템스강의 선상 음악",
+    "text": "1717년 왕실 뱃놀이의 보도는 남아 있다. 오늘의 세 모음곡 순서 전체와 왕의 용서 서사를 이 보도로 입증할 수 없다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "1717년 왕실 뱃놀이의 보도는 남아 있다. 오늘의 세 모음곡 순서 전체와 왕의 용서 서사를 이 보도로 입증할 수 없다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-h2",
+        "role": "confirms",
+        "locator": "Handel's Water Music — Boston Baroque — 본문·작품 해설 대조",
+        "note": "템스강의 선상 음악"
+      },
+      {
+        "source_id": "src:B-S-h10",
+        "role": "confirms",
+        "locator": "Water Music Suite No.2, HWV 349 (Handel, George  — 본문·작품 해설 대조",
+        "note": "템스강의 선상 음악"
+      }
+    ],
+    "used_by": [
+      "work:B-W14"
+    ]
+  },
+  {
+    "id": "claim-b-v12",
+    "title": "스트로치의 미음 중심성",
+    "text": "1651년 인쇄와 성악 편성은 목록 데이터다. E 중심을 단락별로 달리 다룬다는 독법은 Hynes-Tawa의 분석이다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "agreed": "1651년 인쇄와 성악 편성은 목록 데이터다. E 중심을 단락별로 달리 다룬다는 독법은 Hynes-Tawa의 분석이다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-p17",
+        "role": "confirms",
+        "locator": "Cantate, ariette, e duetti, Op.2 (Strozzi, Barba — 본문·작품 해설 대조",
+        "note": "스트로치의 미음 중심성"
+      },
+      {
+        "source_id": "src:B-S-j14",
+        "role": "confirms",
+        "locator": "L'Eraclito amoroso (Strozzi, Barbara) - IMSLP — 본문·작품 해설 대조",
+        "note": "스트로치의 미음 중심성"
+      }
+    ],
+    "used_by": [
+      "work:B-W17"
+    ]
+  },
+  {
+    "id": "claim-b-v13",
+    "title": "기준음과 조율",
+    "text": "A=415 Hz는 현대 선택 중 하나다. 한 음의 높이를 정하는 것과 열두 음 사이 간격을 정하는 것은 다른 결정이다.",
+    "claim_status": "historical_fact",
+    "certainty": "A",
+    "agreed": "A=415 Hz는 현대 선택 중 하나다. 한 음의 높이를 정하는 것과 열두 음 사이 간격을 정하는 것은 다른 결정이다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-a7",
+        "role": "confirms",
+        "locator": "Thoughts on Tuning - SONNAMBULA — 본문·작품 해설 대조",
+        "note": "기준음과 조율"
+      },
+      {
+        "source_id": "src:B-S-i15",
+        "role": "confirms",
+        "locator": "Going for Baroque | Salastina — 본문·작품 해설 대조",
+        "note": "기준음과 조율"
+      }
+    ],
+    "used_by": [
+      "work:B-W08"
+    ]
+  },
+  {
+    "id": "claim-b-v14",
+    "title": "시대 경계",
+    "text": "1600년과 1750년은 편리한 기준이다. 짜임새·장르와 연주 조건의 변화는 동시에 일어나지 않았다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "agreed": "1600년과 1750년은 편리한 기준이다. 짜임새·장르와 연주 조건의 변화는 동시에 일어나지 않았다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:MUS",
+        "role": "confirms",
+        "locator": "What is Baroque Music? — 본문·작품 해설 대조",
+        "note": "시대 경계"
+      },
+      {
+        "source_id": "src:B-S-j1",
+        "role": "confirms",
+        "locator": "4.2: Music in the Baroque Period - Humanities Li — 본문·작품 해설 대조",
+        "note": "시대 경계"
+      }
+    ],
+    "used_by": [
+      "work:B-W01",
+      "work:B-W18",
+      "work:B-W19"
+    ]
+  },
+  {
+    "id": "claim-b-v16",
+    "title": "극과 재현",
+    "text": "프랑스 궁정의 가짜 의식 장면은 극작의 장치로 읽는다. 실제 오스만 의례 연구의 증거로 옮기지 않는다.",
+    "claim_status": "scholarly_interpretation",
+    "certainty": "B",
+    "agreed": "프랑스 궁정의 가짜 의식 장면은 극작의 장치로 읽는다. 실제 오스만 의례 연구의 증거로 옮기지 않는다.",
+    "views": [],
+    "what_would_settle": null,
+    "evidence": [
+      {
+        "source_id": "src:B-S-k3",
+        "role": "confirms",
+        "locator": "Le Bourgeois gentilhomme · Marche pour la cérémo — 본문·작품 해설 대조",
+        "note": "극과 재현"
+      },
+      {
+        "source_id": "src:B-S-d9",
+        "role": "confirms",
+        "locator": "Lully – Marche pour la Cérémonie des Turcs | HDA — 본문·작품 해설 대조",
+        "note": "극과 재현"
+      }
+    ],
+    "used_by": [
+      "work:B-W16"
+    ]
+  }
+]

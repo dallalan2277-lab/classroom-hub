@@ -1,0 +1,462 @@
+[
+  {
+    "recording_id": "rec-bb5-advent",
+    "work_id": "work:B-W07",
+    "unit": "measure",
+    "timing_status": "computed_unverified_by_ear",
+    "verified_by": null,
+    "method": "분석 페이지의 마디별 조각을 전체 녹음과 파형으로 맞춤(일치도 0.88~1.00, 다음 후보 0.17 이하) + 음량 변화 대조",
+    "measure_source": "https://www.teoria.com/en/articles/2022/brandenburg/05/01.php",
+    "points": [
+      {
+        "measure": 1,
+        "sec": 2.1,
+        "section": "ritornello",
+        "detail": "전체",
+        "listen_for": "합주가 돌아올 주제를 통째로 들려준다",
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 9,
+        "sec": 21.3,
+        "section": "solo",
+        "detail": "플루트·바이올린·하프시코드",
+        "listen_for": "세 악기가 앞에 나오고 합주는 짧게만 거든다",
+        "loudness_offset_sec": -0.4,
+        "needs_ear": false
+      },
+      {
+        "measure": 19,
+        "sec": 46.5,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "합주가 첫머리만 다시 연주한다",
+        "loudness_offset_sec": -3.0,
+        "needs_ear": true
+      },
+      {
+        "measure": 20,
+        "sec": 50.7,
+        "section": "solo",
+        "detail": "세 독주자",
+        "listen_for": "플루트와 바이올린이 가락을 바꿔 가며 주고받는다",
+        "loudness_offset_sec": -2.6,
+        "needs_ear": true
+      },
+      {
+        "measure": 29,
+        "sec": 71.1,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "합주가 이번에는 주제의 둘째 도막을 연주한다",
+        "loudness_offset_sec": -0.1,
+        "needs_ear": false
+      },
+      {
+        "measure": 31,
+        "sec": 77.5,
+        "section": "solo",
+        "detail": "세 독주자",
+        "listen_for": "긴 음 위로 하프시코드가 잘게 움직인다",
+        "loudness_offset_sec": -0.4,
+        "needs_ear": false
+      },
+      {
+        "measure": 40,
+        "sec": 98.6,
+        "section": "ritornello",
+        "detail": "조각, 나단조",
+        "listen_for": "같은 가락이 어두운 조로 돌아온다",
+        "loudness_offset_sec": 0.8,
+        "needs_ear": false
+      },
+      {
+        "measure": 42,
+        "sec": 103.7,
+        "section": "solo",
+        "detail": "세 독주자",
+        "listen_for": "하프시코드가 빠른 음계로 존재를 드러낸다",
+        "loudness_offset_sec": -0.1,
+        "needs_ear": false
+      },
+      {
+        "measure": 58,
+        "sec": 145.7,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "처음 조로 잠깐 돌아온다",
+        "loudness_offset_sec": 0.3,
+        "needs_ear": false
+      },
+      {
+        "measure": 60,
+        "sec": 151.5,
+        "section": "solo",
+        "detail": "세 독주자, 가장 긴 대화",
+        "listen_for": null,
+        "loudness_offset_sec": -1.3,
+        "needs_ear": false
+      },
+      {
+        "measure": 71,
+        "sec": 177.6,
+        "section": "solo",
+        "detail": "이어짐",
+        "listen_for": null,
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 81,
+        "sec": 202.7,
+        "section": "solo",
+        "detail": "이어짐",
+        "listen_for": null,
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 93,
+        "sec": 232.0,
+        "section": "solo",
+        "detail": "이어짐",
+        "listen_for": null,
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 101,
+        "sec": 252.2,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "합주가 짧게 끼어든다",
+        "loudness_offset_sec": -1.2,
+        "needs_ear": false
+      },
+      {
+        "measure": 102,
+        "sec": 256.2,
+        "section": "solo",
+        "detail": "세 독주자",
+        "listen_for": null,
+        "loudness_offset_sec": -3.7,
+        "needs_ear": true
+      },
+      {
+        "measure": 121,
+        "sec": 301.5,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "첫 조와 첫 주제가 함께 돌아온다",
+        "loudness_offset_sec": 2.7,
+        "needs_ear": true
+      },
+      {
+        "measure": 125,
+        "sec": 313.1,
+        "section": "solo",
+        "detail": "세 독주자",
+        "listen_for": null,
+        "loudness_offset_sec": 0.3,
+        "needs_ear": false
+      },
+      {
+        "measure": 136,
+        "sec": 341.5,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": null,
+        "loudness_offset_sec": -3.4,
+        "needs_ear": true
+      },
+      {
+        "measure": 139,
+        "sec": 347.7,
+        "section": "solo",
+        "detail": "하프시코드 중심",
+        "listen_for": "하프시코드가 점점 빨라지고 다른 악기는 물러난다",
+        "loudness_offset_sec": 0.4,
+        "needs_ear": false
+      },
+      {
+        "measure": 147,
+        "sec": 366.7,
+        "section": "solo",
+        "detail": "하프시코드 중심",
+        "listen_for": "합주가 숨을 죽이며 받쳐 준다",
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 154,
+        "sec": 384.7,
+        "section": "solo",
+        "detail": "하프시코드 혼자",
+        "listen_for": "다른 악기가 모두 멈춘다. 반주하던 악기만 남아 3분 동안 연주한다",
+        "loudness_offset_sec": 0.1,
+        "needs_ear": false
+      },
+      {
+        "measure": 219,
+        "sec": 568.6,
+        "section": "ritornello",
+        "detail": "전체",
+        "listen_for": "합주가 돌아와 주제를 처음처럼 통째로 연주하고 끝난다",
+        "loudness_offset_sec": -0.1,
+        "needs_ear": false
+      }
+    ]
+  },
+  {
+    "recording_id": "rec-spring1-harrison",
+    "work_id": "work:B-W05",
+    "unit": "measure",
+    "timing_status": "computed_unverified_by_ear",
+    "verified_by": null,
+    "method": "위와 같음(일치도 0.87~0.99, 다음 후보 0.15 이하)",
+    "measure_source": "https://www.teoria.com/en/articles/2021/vivaldi-seasons/primavera/01.php",
+    "points": [
+      {
+        "measure": 1,
+        "sec": 0.3,
+        "section": "ritornello",
+        "detail": "전체",
+        "listen_for": "합주가 봄이 왔다고 알린다",
+        "loudness_offset_sec": null,
+        "needs_ear": true
+      },
+      {
+        "measure": 13,
+        "sec": 33.2,
+        "section": "solo",
+        "detail": "새소리",
+        "listen_for": "독주 바이올린 세 대가 새처럼 지저귄다",
+        "loudness_offset_sec": 3.9,
+        "needs_ear": true
+      },
+      {
+        "measure": 27,
+        "sec": 70.4,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": "합주가 주제의 뒷부분만 다시 연주한다",
+        "loudness_offset_sec": 0.2,
+        "needs_ear": false
+      },
+      {
+        "measure": 31,
+        "sec": 78.7,
+        "section": "episode",
+        "detail": "시냇물",
+        "listen_for": "현악기가 잔잔하게 흐르는 물결을 그린다",
+        "loudness_offset_sec": -0.6,
+        "needs_ear": false
+      },
+      {
+        "measure": 40,
+        "sec": 103.1,
+        "section": "ritornello",
+        "detail": "조각, 나장조",
+        "listen_for": "주제가 다른 조로 돌아온다",
+        "loudness_offset_sec": 0.0,
+        "needs_ear": false
+      },
+      {
+        "measure": 44,
+        "sec": 111.1,
+        "section": "episode",
+        "detail": "폭풍",
+        "listen_for": "떨리는 소리와 빠른 음계가 천둥과 번개를 그린다",
+        "loudness_offset_sec": 0.0,
+        "needs_ear": false
+      },
+      {
+        "measure": 55,
+        "sec": 138.0,
+        "section": "ritornello",
+        "detail": "조각, 올림다단조",
+        "listen_for": "폭풍 뒤에 주제가 어두운 조로 돌아온다",
+        "loudness_offset_sec": -3.6,
+        "needs_ear": true
+      },
+      {
+        "measure": 59,
+        "sec": 146.1,
+        "section": "solo",
+        "detail": "돌아온 새들",
+        "listen_for": "새소리가 조심스럽게 다시 나온다",
+        "loudness_offset_sec": 3.7,
+        "needs_ear": true
+      },
+      {
+        "measure": 66,
+        "sec": 164.3,
+        "section": "ritornello",
+        "detail": "조각",
+        "listen_for": null,
+        "loudness_offset_sec": 0.3,
+        "needs_ear": false
+      },
+      {
+        "measure": 70,
+        "sec": 175.0,
+        "section": "solo+ritornello",
+        "detail": "마지막 독주와 끝맺음",
+        "listen_for": "짧은 독주 뒤에 합주가 처음 조로 마친다",
+        "loudness_offset_sec": -3.3,
+        "needs_ear": true
+      }
+    ]
+  },
+  {
+    "recording_id": "rec-bwv847-suzuki-harpsichord",
+    "work_id": "work:bwv847",
+    "unit": "quarter",
+    "timing_status": "computed_unverified_by_ear",
+    "verified_by": null,
+    "method": "공개 주석의 주제 위치 + 녹음별 대응표 보간. 피아노 녹음은 소리와 대조해 대응표가 약 0.1초 이름을 확인",
+    "measure_source": "https://www.dezrann.net/~/bach-fugues/bwv847",
+    "points": [
+      {
+        "cue_id": "cue-bwv847-s1",
+        "measure": 1,
+        "quarter": 0.5,
+        "voice": "가운데",
+        "sec": 99.8,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s2",
+        "measure": 3,
+        "quarter": 8.5,
+        "voice": "위",
+        "sec": 106.7,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s3",
+        "measure": 7,
+        "quarter": 24.5,
+        "voice": "아래",
+        "sec": 120.3,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s4",
+        "measure": 11,
+        "quarter": 40.5,
+        "voice": "위",
+        "sec": 133.7,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s5",
+        "measure": 15,
+        "quarter": 56.5,
+        "voice": "가운데",
+        "sec": 147.7,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s6",
+        "measure": 20,
+        "quarter": 76.5,
+        "voice": "위",
+        "sec": 164.2,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s7",
+        "measure": 26,
+        "quarter": 102.5,
+        "voice": "아래",
+        "sec": 185.4,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s8",
+        "measure": 29,
+        "quarter": 114.5,
+        "voice": "위",
+        "sec": 196.6,
+        "needs_ear": true
+      }
+    ]
+  },
+  {
+    "recording_id": "rec-bwv847-ishizaka-piano",
+    "work_id": "work:bwv847",
+    "unit": "quarter",
+    "timing_status": "computed_unverified_by_ear",
+    "verified_by": null,
+    "method": "공개 주석의 주제 위치 + 녹음별 대응표 보간. 피아노 녹음은 소리와 대조해 대응표가 약 0.1초 이름을 확인",
+    "measure_source": "https://www.dezrann.net/~/bach-fugues/bwv847",
+    "points": [
+      {
+        "cue_id": "cue-bwv847-s1",
+        "measure": 1,
+        "quarter": 0.5,
+        "voice": "가운데",
+        "sec": 1.2,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s2",
+        "measure": 3,
+        "quarter": 8.5,
+        "voice": "위",
+        "sec": 7.7,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s3",
+        "measure": 7,
+        "quarter": 24.5,
+        "voice": "아래",
+        "sec": 21.2,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s4",
+        "measure": 11,
+        "quarter": 40.5,
+        "voice": "위",
+        "sec": 34.8,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s5",
+        "measure": 15,
+        "quarter": 56.5,
+        "voice": "가운데",
+        "sec": 48.1,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s6",
+        "measure": 20,
+        "quarter": 76.5,
+        "voice": "위",
+        "sec": 64.9,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s7",
+        "measure": 26,
+        "quarter": 102.5,
+        "voice": "아래",
+        "sec": 86.6,
+        "needs_ear": true
+      },
+      {
+        "cue_id": "cue-bwv847-s8",
+        "measure": 29,
+        "quarter": 114.5,
+        "voice": "위",
+        "sec": 98.8,
+        "needs_ear": true
+      }
+    ]
+  }
+]

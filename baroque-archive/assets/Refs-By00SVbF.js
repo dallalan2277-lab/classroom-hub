@@ -1,0 +1,1 @@
+import{F as e,K as t,q as n}from"./index-0dasTFPD.js";var r=n();function i({items:n,before:i,children:a}){return r.jsxs(`div`,{className:`refs`,children:[i,n.map(n=>r.jsxs(e,{id:n.id,children:[r.jsx(`small`,{children:n.kind}),r.jsx(`span`,{children:r.jsx(t,{children:n.title})})]},n.id)),a]})}export{i as t};

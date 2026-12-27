@@ -1,0 +1,442 @@
+[
+  {
+    "id": "score-B-M-p1",
+    "legacy_id": "B-M-p1",
+    "work_id": "work:B-W01",
+    "related_work_ids": [
+      "work:B-W01"
+    ],
+    "subtype": "score_catalog",
+    "title": "L'Orfeo, SV 318 (Monteverdi, Claudio) - IMSLP",
+    "url": "https://imslp.org/wiki/L%27Orfeo%2C_SV_318_%28Monteverdi%2C_Claudio%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제2막 독백",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p1"
+  },
+  {
+    "id": "score-B-M-p2",
+    "legacy_id": "B-M-p2",
+    "work_id": "work:B-W02",
+    "related_work_ids": [
+      "work:B-W02"
+    ],
+    "subtype": "score_catalog",
+    "title": "Dido and Aeneas, Z.626 (Purcell, Henry) - IMSLP",
+    "url": "https://imslp.org/wiki/Dido_and_Aeneas_%28Purcell%2C_Henry%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제3막 디도의 탄식",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p2"
+  },
+  {
+    "id": "score-B-M-p3",
+    "legacy_id": "B-M-p3",
+    "work_id": "work:B-W03",
+    "related_work_ids": [
+      "work:B-W03"
+    ],
+    "subtype": "score_catalog",
+    "title": "Canon and Gigue in D major, P.37 (Pachelbel, Johann) - IMSLP",
+    "url": "https://imslp.org/wiki/Canon_and_Gigue_in_D_major_%28Pachelbel%2C_Johann%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "캐논과 다음 지그",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p3"
+  },
+  {
+    "id": "score-B-M-p4",
+    "legacy_id": "B-M-p4",
+    "work_id": "work:B-W04",
+    "related_work_ids": [
+      "work:B-W04"
+    ],
+    "subtype": "score_catalog",
+    "title": "12 Concerti grossi, Op.6 (Corelli, Arcangelo) - IMSLP",
+    "url": "https://imslp.org/wiki/12_Concerti_Grossi%2C_Op.6_%28Corelli%2C_Arcangelo%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "작품 6 중 제8번과 끝의 목가",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p4"
+  },
+  {
+    "id": "score-B-M-p5",
+    "legacy_id": "B-M-p5",
+    "work_id": "work:B-W05",
+    "related_work_ids": [
+      "work:B-W05"
+    ],
+    "subtype": "score_catalog",
+    "title": "Violin Concerto in E major, RV 269 (Vivaldi, Antonio) - IMSLP",
+    "url": "https://imslp.org/wiki/Violin%20Concerto%20in%20E%20major%2C%20RV%20269%20%28Vivaldi%2C%20Antonio%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제1·2악장의 시와 악기 대응",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p5"
+  },
+  {
+    "id": "score-B-M-p6",
+    "legacy_id": "B-M-p6",
+    "work_id": "work:B-W06",
+    "related_work_ids": [
+      "work:B-W06"
+    ],
+    "subtype": "score_catalog",
+    "title": "Violin Concerto in F minor, RV 297 (Vivaldi, Antonio) - IMSLP",
+    "url": "https://imslp.org/wiki/Winter_%28Vivaldi%2C_Antonio%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제1·2악장과 비를 묘사하는 반주",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p6"
+  },
+  {
+    "id": "score-B-M-p7",
+    "legacy_id": "B-M-p7",
+    "work_id": "work:B-W07",
+    "related_work_ids": [
+      "work:B-W07"
+    ],
+    "subtype": "score_catalog",
+    "title": "Brandenburg Concerto No.5 in D major, BWV 1050 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Brandenburg_Concerto_No.5%2C_BWV_1050_%28Bach%2C_Johann_Sebastian%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "BWV 1050 제1악장. 초기판 영상은 별도 구분",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p7"
+  },
+  {
+    "id": "score-B-M-p8",
+    "legacy_id": "B-M-p8",
+    "work_id": "work:B-W08",
+    "related_work_ids": [
+      "work:B-W08"
+    ],
+    "subtype": "score_catalog",
+    "title": "Das wohltemperierte Klavier I, BWV 846-869 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Well-Tempered_Clavier%2C_Book_1_Nos._1-12%2C_BWV_846-857_%28Bach%2C_Johann_Sebastian%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "1권의 첫 전주곡과 푸가",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p8"
+  },
+  {
+    "id": "score-B-M-p9",
+    "legacy_id": "B-M-p9",
+    "work_id": "work:B-W09",
+    "related_work_ids": [
+      "work:B-W09"
+    ],
+    "subtype": "score_catalog",
+    "title": "Fugue in G minor, BWV 578 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Fugue%20in%20G%20minor%2C%20BWV%20578%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "네 성부의 제시부",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p9"
+  },
+  {
+    "id": "score-B-M-p10",
+    "legacy_id": "B-M-p10",
+    "work_id": "work:B-W10",
+    "related_work_ids": [
+      "work:B-W10"
+    ],
+    "subtype": "score_catalog",
+    "title": "Toccata and Fugue in D minor, BWV 565 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Transcription_of_Bach%27s_Toccata_and_Fugue_in_D_minor_%28Tausig%2C_Carl%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "토카타의 쉼과 푸가 진입",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p10"
+  },
+  {
+    "id": "score-B-M-p11",
+    "legacy_id": "B-M-p11",
+    "work_id": "work:B-W11",
+    "related_work_ids": [
+      "work:B-W11"
+    ],
+    "subtype": "score_catalog",
+    "title": "Cello Suite No.1 in G major, BWV 1007 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Cello%20Suite%20No.1%20in%20G%20major%2C%20BWV%201007%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "전주곡과 뒤의 춤곡",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p11"
+  },
+  {
+    "id": "score-B-M-p12",
+    "legacy_id": "B-M-p12",
+    "work_id": "work:B-W12",
+    "related_work_ids": [
+      "work:B-W12"
+    ],
+    "subtype": "score_catalog",
+    "title": "Wachet auf, ruft uns die Stimme, BWV 140 (Bach, Johann Sebastian) - IMSLP",
+    "url": "https://imslp.org/wiki/Wachet%20auf%2C%20ruft%20uns%20die%20Stimme%2C%20BWV%20140%20%28Bach%2C%20Johann%20Sebastian%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제4곡의 현과 테너",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p12"
+  },
+  {
+    "id": "score-B-M-p13",
+    "legacy_id": "B-M-p13",
+    "work_id": "work:B-W13",
+    "related_work_ids": [
+      "work:B-W13"
+    ],
+    "subtype": "score_catalog",
+    "title": "Messiah, HWV 56 (Handel, George Frideric) - IMSLP",
+    "url": "https://imslp.org/wiki/Messiah%2C%20HWV%2056%20%28Handel%2C%20George%20Frideric%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제2부 끝 합창",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p13"
+  },
+  {
+    "id": "score-B-M-h10",
+    "legacy_id": "B-M-h10",
+    "work_id": "work:B-W14",
+    "related_work_ids": [
+      "work:B-W14"
+    ],
+    "subtype": "score_catalog",
+    "title": "Water Music Suite No.2, HWV 349 (Handel, George Frideric) - IMSLP",
+    "url": "https://imslp.org/wiki/Water_Music_Suite_No.2%2C_HWV_349_%28Handel%2C_George_Frideric%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "라장조 모음곡 알라 혼파이프",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-h10"
+  },
+  {
+    "id": "score-B-M-p15",
+    "legacy_id": "B-M-p15",
+    "work_id": "work:B-W15",
+    "related_work_ids": [
+      "work:B-W15"
+    ],
+    "subtype": "score_catalog",
+    "title": "Rinaldo, HWV 7a (Handel, George Frideric) - IMSLP",
+    "url": "https://imslp.org/wiki/Rinaldo%2C_HWV_7a_%28Handel%2C_George_Frideric%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제2막 알미레나의 아리아",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p15"
+  },
+  {
+    "id": "score-B-M-p16",
+    "legacy_id": "B-M-p16",
+    "work_id": "work:B-W16",
+    "related_work_ids": [
+      "work:B-W16"
+    ],
+    "subtype": "score_catalog",
+    "title": "Le bourgeois gentilhomme, LWV 43 (Lully, Jean-Baptiste) - IMSLP",
+    "url": "https://imslp.org/wiki/Le_Bourgeois_Gentilhomme%2C_LWV_43_%28Lully%2C_Jean-Baptiste%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "극 중 튀르크 의식의 행진곡",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p16"
+  },
+  {
+    "id": "score-B-M-p17",
+    "legacy_id": "B-M-p17",
+    "work_id": "work:B-W17",
+    "related_work_ids": [
+      "work:B-W17"
+    ],
+    "subtype": "score_catalog",
+    "title": "Cantate, ariette, e duetti, Op.2 (Strozzi, Barbara) - IMSLP",
+    "url": "https://imslp.org/wiki/Cantate%2C_ariette%2C_e_duetti%2C_Op._2_%28Strozzi%2C_Barbara%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "작품 2 중 제14곡",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p17"
+  },
+  {
+    "id": "score-B-M-p18",
+    "legacy_id": "B-M-p18",
+    "work_id": "work:B-W18",
+    "related_work_ids": [
+      "work:B-W18"
+    ],
+    "subtype": "score_catalog",
+    "title": "Missa Papae Marcelli, IGP 625 (Palestrina, Giovanni Pierluigi da) - IMSLP",
+    "url": "https://imslp.org/wiki/Missa_Papae_Marcelli%2C_IGP_625_%28Palestrina%2C_Giovanni_Pierluigi_da%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "첫 부분 키리에",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p18"
+  },
+  {
+    "id": "score-B-M-p19",
+    "legacy_id": "B-M-p19",
+    "work_id": "work:B-W19",
+    "related_work_ids": [
+      "work:B-W19"
+    ],
+    "subtype": "score_catalog",
+    "title": "Eine kleine Nachtmusik, K.525 (Mozart, Wolfgang Amadeus) - IMSLP",
+    "url": "https://imslp.org/wiki/Eine_kleine_Nachtmusik%2C_K.525_%28Mozart%2C_Wolfgang_Amadeus%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제1악장 알레그로",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-p19"
+  },
+  {
+    "id": "score-B-M-j14",
+    "legacy_id": "B-M-j14",
+    "work_id": "work:B-W17",
+    "related_work_ids": [
+      "work:B-W17"
+    ],
+    "subtype": "individual_score",
+    "title": "L'Eraclito amoroso (Strozzi, Barbara) - IMSLP",
+    "url": "https://imslp.org/wiki/L%27Eraclito_amoroso_%28Strozzi%2C_Barbara%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "작품집 안의 개별 곡과 편성 대조",
+    "notes": "IMSLP에서 Public Domain 표기가 있는 작품 목록을 확인했다. 편곡·판본·지역마다 조건이 다르며 개별 파일은 검증 범위 밖이다.",
+    "source_id": "src:B-S-j14"
+  },
+  {
+    "id": "score-B-M-i16",
+    "legacy_id": "B-M-i16",
+    "work_id": "work:B-W08",
+    "related_work_ids": [
+      "work:B-W08"
+    ],
+    "subtype": "title_page",
+    "title": "File:Bach-wtc1-title-ms.jpg - Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach-wtc1-title-ms.jpg",
+    "source_org": "Wikimedia Commons",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "1722년 제1권 표지",
+    "notes": "Commons 파일 설명과 Public domain 표기를 확인했다.",
+    "source_id": "src:B-S-i16"
+  },
+  {
+    "id": "score-B-M-i17",
+    "legacy_id": "B-M-i17",
+    "work_id": "work:B-W08",
+    "related_work_ids": [
+      "work:B-W08"
+    ],
+    "subtype": "manuscript",
+    "title": "File:Bach-wtc1-prelude1-ms.jpg - Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Bach-wtc1-prelude1-ms.jpg",
+    "source_org": "Wikimedia Commons",
+    "license": "Public Domain / Wikimedia Commons (개별 판본 권리 확인)",
+    "purpose": "제1전주곡 필사 악보",
+    "notes": "Commons 파일 설명과 Public domain 표기를 확인했다.",
+    "source_id": "src:B-S-i17"
+  },
+  {
+    "id": "score-openwtc-cc0",
+    "work_id": "work:bwv847",
+    "subtype": "open_score_pdf",
+    "title": "바흐 《평균율 클라비어곡집 1권》 OpenWTC 공개 악보 (CC0)",
+    "url": "https://commons.wikimedia.org/wiki/File:J.S._Bach_-_The_Well-Tempered_Clavier,_Book_1_-_OpenWTC.pdf",
+    "source_org": "Wikimedia Commons / OpenWTC",
+    "license": "CC0 1.0",
+    "purpose": "BWV 847 3성부 푸가 주제 8회 진입 마디 확인용 공개 악보",
+    "source_id": "src:OPENWTC-CC0"
+  },
+  {
+    "id": "score-imslp-bwv1068",
+    "work_id": "work:bwv1068-air",
+    "subtype": "score_catalog",
+    "title": "바흐 《관현악 모음곡 3번》 BWV 1068 IMSLP 악보 목록",
+    "url": "https://imslp.org/wiki/Orchestral_Suite_No.3_in_D_major%2C_BWV_1068_(Bach%2C_Johann_Sebastian)",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "제2곡 아리아의 원전 현악·통주저음 편성 확인",
+    "source_id": "src:NBS-1068"
+  },
+  {
+    "id": "score-imslp-bwv244",
+    "work_id": "work:bwv244",
+    "subtype": "score_catalog",
+    "title": "바흐 《마태 수난곡》 BWV 244 IMSLP 악보 목록",
+    "url": "https://imslp.org/wiki/St_Matthew_Passion%2C_BWV_244_(Bach%2C_Johann_Sebastian)",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "이중 합창·이중 관현악·소년 코랄 총보 구조 확인",
+    "source_id": "src:MAT"
+  },
+  {
+    "id": "score-imslp-bwv1067",
+    "work_id": "work:bwv1067",
+    "subtype": "score_catalog",
+    "title": "바흐 《관현악 모음곡 2번》 BWV 1067 IMSLP 악보 목록",
+    "url": "https://imslp.org/wiki/Orchestral_Suite_No.2_in_B_minor%2C_BWV_1067_(Bach%2C_Johann_Sebastian)",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "프랑스 서곡 부점 도입과 푸가풍 전개 마디 확인",
+    "source_id": "src:NBS-1067"
+  },
+  {
+    "id": "score-imslp-bwv525",
+    "work_id": "work:bwv525",
+    "subtype": "score_catalog",
+    "title": "바흐 《오르간 트리오 소나타 1번》 BWV 525 IMSLP 악보 목록",
+    "url": "https://imslp.org/wiki/Organ_Sonata_No.1_in_E-flat_major%2C_BWV_525_(Bach%2C_Johann_Sebastian)",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "오르간 3단 보표(오른손·왼손·페달) 독립 성부 확인",
+    "source_id": "src:B-S-a4"
+  },
+  {
+    "id": "score-imslp-bwv582",
+    "work_id": "work:bwv582",
+    "subtype": "score_catalog",
+    "title": "바흐 《파사칼리아》 BWV 582 IMSLP 악보 목록",
+    "url": "https://imslp.org/wiki/Passacaglia_in_C_minor%2C_BWV_582_(Bach%2C_Johann_Sebastian)",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "8마디 반복 저음과 20변주·연속 푸가 구조 확인",
+    "source_id": "src:B-S-a3"
+  },
+  {
+    "id": "score-imslp-strozzi-op7",
+    "work_id": "work:strozzi-lagrime",
+    "subtype": "score_catalog",
+    "title": "바르바라 스트로치 《나의 눈물이여》 작품 7 IMSLP 서지",
+    "url": "https://imslp.org/wiki/Lagrime_mie%2C_a_che_vi_trattenete_%28Strozzi%2C_Barbara%29",
+    "source_org": "IMSLP",
+    "license": "Public Domain (판본별 확인 필요)",
+    "purpose": "1659년 출판 독창과 통주저음 악보 확인",
+    "source_id": "src:STRO"
+  },
+  {
+    "id": "score-imslp-schuetz-swv282",
+    "work_id": "work:schuetz-swv282",
+    "subtype": "score_catalog",
+    "title": "쉬츠 《작은 종교 협주곡》 SWV 282 Carus 판본 안내",
+    "url": "https://www.carus-verlag.com/musiknoten-und-aufnahmen/heinrich-schuetz-eile-mich-gott-zu-erretten-2028200.html",
+    "source_org": "Carus-Verlag",
+    "license": "출판사 서지 안내(링크 전용)",
+    "purpose": "독일어 시편 가사와 소편성 독창·통주저음 편성 확인",
+    "source_id": "src:SWV"
+  }
+]

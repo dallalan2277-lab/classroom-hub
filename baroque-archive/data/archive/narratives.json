@@ -1,0 +1,1077 @@
+[
+  {
+    "id": "narr:bb5",
+    "legacy_id": "MOONSHOT-BB5",
+    "featured_moonshot": true,
+    "title": "왜 혼자 남았나 — 반주자가 주인공이 되는 3분",
+    "question": "왜 갑자기 모든 악기가 멈추고 하프시코드만 혼자 연주할까?",
+    "starts_at_cue": "cue-bb5-solo",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "브란덴부르크 협주곡 5번 1악장 후반부에서 모든 악기가 멈추고 늘 반주하던 하프시코드가 홀로 65마디를 연주하는 극적인 순간을 통해 바로크 협주곡과 후원 구조를 추적한다.",
+      "supporting": "초기판(18마디)에서 헌정판(65마디)으로 독주가 세 배 넘게 늘어난 사실과 쾨텐 궁정의 새 하프시코드 도입 맥락을 나란히 살핀다.",
+      "advanced": "긴 카덴차가 생긴 까닭을 두고 '1719년 미트케 새 하프시코드설'과 '1717년 드레스덴 방문설'이라는 두 학설이 맞서는 지점을 1차 정황과 함께 비교한다.",
+      "teacher": "단일 정답을 외우는 대신 '확인된 사실(판본 마디 수) → 해석(헌정과 기존곡 개작) → 미해결 논쟁(최초 작곡 계기)'의 층위를 한 곡 안에서 지도하는 대표 탐구 서사다."
+    },
+    "steps": [
+      {
+        "step": "work",
+        "text": "1악장 154마디에서 플루트·바이올린·합주가 모두 멈추고 하프시코드 혼자 65마디를 연주한 뒤 219마디에 합주가 돌아온다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:TEORIA-BB5",
+          "src:BCB-1050"
+        ],
+        "claim_id": "claim-bwv1050-solo-length",
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "독주 무리와 합주가 번갈아 나서는 협주 원리 안에서, 본래 통주저음 반주를 맡던 하프시코드가 전면 독주자로 올라선다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:B-S-b3"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "바흐는 브란덴부르크 변경백에게 약속한 작품을 보내기 위해 편성이 서로 다른 협주곡 여섯 곡을 묶어 1721년 3월 헌정했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:B-S-b3",
+          "src:BR"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "environment",
+        "text": "쾨텐 궁정은 수준 높은 기악 악단을 갖추었고 바흐에게 교회 임무가 없었다. 1719년에는 베를린에서 새 하프시코드를 들여왔다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:B2"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": null,
+        "claim_status": null,
+        "source_ids": [],
+        "claim_id": null,
+        "gap_note": "후대 근대 피아노 협주곡의 직접 기원 여부는 18세기 중후반 건반 협주곡 수용사를 별도 검증한 뒤 보강한다."
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "style",
+        "claim_status": "debated_view",
+        "claim_id": "claim-bwv1050-origin",
+        "alternative": null
+      },
+      {
+        "from": "demand",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "더 짧은 초기판(BWV 1050a)이 존재하므로 변경백 헌정을 위해 처음부터 새로 지은 곡이라고 단정할 수 없다."
+      }
+    ],
+    "not_shown": "이 이야기에는 쾨텐 궁정 연주자들의 개인 급여, 실제 초연 날짜, 그리고 초기판의 정확한 작곡 시기가 남아 있지 않다."
+  },
+  {
+    "id": "narr:N1",
+    "legacy_id": "N1",
+    "featured_moonshot": false,
+    "title": "언어가 노래를 이끈다면",
+    "question": "이건 노래일까, 말일까?",
+    "starts_at_cue": "cue-orfeo-act2-breath",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "여러 목소리가 겹쳐 가사가 안 들리던 문제에서 벗어나, 한 사람의 노래와 저음 반주(모노디)로 극의 감정을 또렷하게 전하려는 시도에서 오페라가 태어났다.",
+      "supporting": "피렌체 귀족 모임의 고대 그리스 비극 토론과 만토바 궁정 축제가 만나 페리의 《에우리디체》와 몬테베르디의 《오르페오》가 탄생했다.",
+      "advanced": "아르투시-몬테베르디 논쟁은 '화성 규칙 우선(제1작법)'과 '가사·감정 우선(제2작법)'의 충돌을 보여 주며, 레치타티보와 통주저음의 결합이 극음악의 새 문법이 되었다.",
+      "teacher": "피렌체 카메라타가 고대 비극을 '복원'했다는 교과서 서술의 한계를 짚고, 실제 소리의 복원이 아니라 당대 인문주의적 상상과 궁정 축제의 결합이었음을 지도한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "피렌체 귀족의 토론 모임과 만토바의 축제에 고대 극을 되살리려는 인문주의가 스며들었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:FLO",
+          "src:CAM"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "한 사람이 말하는 줄거리와 감정이 여러 소리 속에 묻히지 않기를 바랐다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:CAM",
+          "src:PER"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "독창 중심의 모노디(monodia)에 저음과 화음을 받치는 통주저음(basso continuo)이 붙었다. 말의 억양에 따라 레치타티보(recitativo)의 속도가 달라진다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:PER",
+          "src:OP"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "페리의 《에우리디체》와 몬테베르디의 《오르페오》는 이야기하는 목소리와 노래하는 목소리의 거리를 달리했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:OP",
+          "src:MAR"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "오페라·오라토리오에서 사건을 알리는 대목과 감정을 오래 붙드는 대목을 엮는 관습이 이어졌다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:MAR",
+          "src:ORF"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "피렌체 카메라타가 전부는 아니며 만토바 궁정 축제와 기존 목가극 전통도 함께 작용했다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "몬테베르디는 모노디를 쓰면서도 《오르페오》 곳곳에 르네상스식 합창 대위법을 유지했다."
+      }
+    ],
+    "not_shown": "이 서사에는 기록에 남지 않은 즉흥 연주자와 피렌체 살롱 밖 대중 가요가 들어 있지 않다."
+  },
+  {
+    "id": "narr:N2",
+    "legacy_id": "N2",
+    "featured_moonshot": false,
+    "title": "같은 예배 공간에서 겹치는 소리",
+    "question": "공간이 음악의 짜임을 바꿀 수 있을까?",
+    "starts_at_cue": "cue-bwv244-dialogue",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "베네치아 산 마르코 대성당처럼 넓고 울림이 큰 예배 공간은 성가대를 나눠 주고받는 입체적 합창과 악기 대비를 발전시켰다.",
+      "supporting": "가브리엘리의 다합창 작품과 몬테베르디의 《성모 마리아의 저녁기도》는 건축 공간과 예배 의례가 음악 편성에 직접 영향을 미친 대표 사례다.",
+      "advanced": "베네치아에서 익힌 다합창·협주 원리(concertato)는 쉬츠 같은 유학생을 통해 알프스 이북 독일어권 예배 음악으로 전파되었다.",
+      "teacher": "산 마르코 대성당의 잔향 차이(총독석 vs 신자석)처럼 공간 음향이 청취 명료도와 권력 배치에 미친 영향을 연결하되, 공간이 양식을 단일 결정했다는 결정론은 피한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "가톨릭 개혁 이후 로마의 성당과 베네치아의 공적 예식은 서로 다른 후원 아래 청중을 모았다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:TRENT",
+          "src:ROME"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "가사를 전달하면서도 함께 모인 사람에게 의식의 규모와 놀라움을 느끼게 하려 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:ROME",
+          "src:GAB"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "여러 무리의 합창(cori spezzati), 독창, 악기 응답을 번갈아 배치했다. 옛 대위법도 계속 쓰였다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:GAB",
+          "src:BIO"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "조반니 가브리엘리의 《거룩한 교향곡집》과 몬테베르디의 《성모 마리아의 저녁기도》에서 작은 무리와 큰 울림이 교대한다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:BIO",
+          "src:MAR"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "공간·음색·집단의 대조가 독일어 종교 협주곡 등으로 옮겨 갔다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:MAR",
+          "src:SCH"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "산 마르코 대성당의 잔향 조건만으로 다합창 양식이 자동 탄생한 것이 아니라 의례 전통이 겹쳤다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "베네치아 밖 소규모 예배당에서도 다합창 기법이 유연하게 변용되어 연주되었다."
+      }
+    ],
+    "not_shown": "이 서사에는 산 마르코 대성당의 정확한 당대 합창 배치도와 일반 신자석의 청취 기록이 빠져 있다."
+  },
+  {
+    "id": "narr:N3",
+    "legacy_id": "N3",
+    "featured_moonshot": false,
+    "title": "도시의 신앙과 음악 노동",
+    "question": "교회 예배와 시의회 계약은 음악을 어떻게 바꾸었나?",
+    "starts_at_cue": "cue-bwv244-dialogue",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "독일어권 루터교 도시와 교회는 예배에서 회중이 익숙한 찬송(코랄)과 성서 말씀을 깊이 이해할 수 있도록 칸타타와 수난곡을 발전시켰다.",
+      "supporting": "30년 전쟁기의 인력 부족 속에서 쉬츠가 소편성 종교 협주곡을 썼다면, 평화기 라이프치히의 바흐는 매주 교회력에 맞춘 칸타타와 성금요일 수난곡을 작곡했다.",
+      "advanced": "칸토르는 단순한 예술가가 아니라 라틴어 학교 교사·합창 지휘자·주일 예배 음악 책임자를 겸한 도시 공무원이었으며, 이 노동 구조가 방대한 예배 레퍼토리를 낳았다.",
+      "teacher": "1723년 라이프치히 채용 회의의 'mittlere' 문구는 시의회가 학교 교사 역할과 음악가 역할을 조율하던 맥락으로 지도하고, BWV 80·244의 판본 연대를 취임 연도와 분리한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "루터교 도시에서는 학교·교회·시의회가 합창 교육과 정기 예배를 나누어 책임졌다. 전쟁은 일부 궁정의 인력과 재정을 흔들었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:SUR",
+          "src:WEST"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "익숙한 독일어 말을 새롭게 들려주되 그때 쓸 수 있는 사람과 악기로 연주해야 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:WEST",
+          "src:SMALL"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "독창과 저음만으로 말을 선명하게 하기도 하고, 익숙한 코랄(Choral)을 늘여 서로 모방하는 선율에 얹기도 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:SMALL",
+          "src:SWV"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "쉬츠의 SWV 282에서 한 사람의 호소를, 바흐의 BWV 80에서 여러 성부가 엮는 종교개혁 노래를 들을 수 있다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:SWV",
+          "src:CHOR"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "친숙한 선율을 대위법으로 해석하는 전통이 합창단·오르간 연주와 후대의 수난곡 재연으로 이어졌다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:CHOR",
+          "src:PLATZ"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "독일어권 예배 음악은 전쟁이나 시의회 규정뿐 아니라 루터교 신학과 회중 찬송 문화의 산물이었다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "쉬츠와 바흐는 같은 루터교 안에서도 각자의 편성과 세대 문법에 따라 서로 다른 해법을 택했다."
+      }
+    ],
+    "not_shown": "이 서사에는 합창단 소년들과 지방 소도시 오르간 주자들의 일상이 담기지 않았다."
+  },
+  {
+    "id": "narr:N4",
+    "legacy_id": "N4",
+    "featured_moonshot": false,
+    "title": "무대 위에서 보이는 통치",
+    "question": "왕실 행사는 왜 웅장한 부점 리듬과 야외 관현악을 원했을까?",
+    "starts_at_cue": "cue-bwv1067-dotted",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "절대왕정 군주는 웅장한 궁정 의례, 발레, 서곡, 야외 행사 음악을 통해 통치의 질서와 위엄을 눈과 귀로 과시했다.",
+      "supporting": "루이 14세의 베르사유와 륄리의 프랑스 서곡, 빈 합스부르크 황실의 《황금 사과》, 런던 템스강의 《수상음악》이 대표적이다.",
+      "advanced": "프랑스 서곡의 부점 리듬과 규칙적 궁정 춤곡은 왕실 행사장을 벗어나 유럽 각국 궁정과 시민 관현악 모음곡의 국제 공용 양식으로 확산되었다.",
+      "teacher": "《수상음악》(1717-07-17)의 비용을 왕이 아니라 킬만제크 남작이 냈다는 1차 보도처럼, '절대왕정=국왕 단독 지출'이라는 도식적 단순화를 경계한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "프랑스 국왕은 궁정 발레에 참여하고 음악극 공연권을 관리했다. 빈의 합스부르크 궁정은 혼인 축제를 활용했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:COURT",
+          "src:DAY"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "왕실의 질서와 화려함을 몸의 움직임과 극적 이야기로 함께 보여 주려 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:DAY",
+          "src:VERS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "점음표가 추진력을 주는 느린 서두와 빠른 모방 구간을 결합한 프랑스 서곡(ouverture française), 춤과 합창을 극에 넣었다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:VERS",
+          "src:ARM"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "륄리와 키노의 《아르미드》에서 인물의 결심이 흔들리는 독백은 궁정의 장대한 바깥 틀과 대조된다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:ARM",
+          "src:VIE"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "프랑스 서곡의 부점 리듬과 빠른 모방 형식은 텔레만과 바흐의 기악 관현악 모음곡으로 이어졌다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:VIE",
+          "src:MUS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "왕실 행사 음악은 국왕의 지시만으로 만들어지지 않았고 대신·후원자의 기획(예: 킬만제크 남작)도 개입했다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "프랑스 서곡은 왕실 입장을 넘어 독일과 영국 시민 음악회의 일반 관현악 서두로 독자 전개되었다."
+      }
+    ],
+    "not_shown": "이 서사에는 궁정 의례를 뒷받침한 익명의 궁정 악단 연주자 명단이 빠져 있다."
+  },
+  {
+    "id": "narr:N5",
+    "legacy_id": "N5",
+    "featured_moonshot": false,
+    "title": "누가 공연 비용을 냈나",
+    "question": "입장권을 사는 관객이 생기면 음악은 어떻게 달라질까?",
+    "starts_at_cue": "cue-hallelujah-homo",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "1637년 베네치아의 첫 유료 공공 오페라 극장 이후, 입장권을 사는 관객의 취향과 흥행이 오페라와 오라토리오의 모습까지 바꾸기 시작했다.",
+      "supporting": "함부르크 시민 극장과 런던의 투자형 오페라 극장을 거치며, 헨델은 이탈리아어 오페라 흥행이 흔들릴 때 영어 오라토리오와 자선 공연으로 새 관객층을 확보했다.",
+      "advanced": "후원자가 궁정 군주에서 유료 관객·구독자·자선 후원자로 다원화되면서, 성악 스타 중심 아리아와 대규모 영어 합창이라는 상업·공공 지향 양식이 공존했다.",
+      "teacher": "1728년 《거지 오페라》가 헨델 오페라를 즉시 끝냈다는 통념을 바로잡고, 1732~1741년 오페라와 오라토리오의 병존기를 연표 자료로 확인시킨다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "베네치아의 극장 소유자와 흥행주, 함부르크의 시민 극장, 런던의 투자자와 후원자는 비용을 서로 다르게 분담했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:PAY",
+          "src:BOX"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "돈을 낸 관객이 새 시즌에도 올 이유, 유명 가수가 기량과 성격을 드러낼 자리가 필요했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:BOX",
+          "src:CASS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "사건을 밀어가는 레치타티보와 독창 아리아(aria)의 대비가 자랐다. 다 카포(da capo)는 첫 부분을 다시 꾸밀 여지를 줬다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:CASS",
+          "src:HAM"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "헨델의 《리날도》와 《아드메토》는 무대 효과와 스타 배역을, 개정 《에스테르》는 영어 합창 중심의 다른 흥행 경로를 보여 준다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:HAM",
+          "src:DIV"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "영어 오라토리오와 발라드 오페라가 함께 자랐고, 한 도시에서 여러 관객층을 상대하는 공연 문화가 이어졌다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:DIV",
+          "src:RIN"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "유료 관객 시장은 궁정 후원을 완전히 대체한 것이 아니라 오랫동안 공존하며 영향을 주고받았다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "헨델은 1728년 《거지 오페라》 뒤에도 1741년까지 오페라와 오라토리오를 함께 무대에 올렸다."
+      }
+    ],
+    "not_shown": "이 서사에는 런던·베네치아 유료 극장의 정확한 입장권 수익 장부 전체가 들어 있지 않다."
+  },
+  {
+    "id": "narr:N6",
+    "legacy_id": "N6",
+    "featured_moonshot": false,
+    "title": "연주자가 보이는 협주곡",
+    "question": "왜 같은 가락이 자꾸 돌아오고 독주자는 튀어나올까?",
+    "starts_at_cue": "cue-spring-tutti",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "독주 악기와 합주단이 주고받는 협주곡은 숙련된 연주자의 기량과 합주의 질서를 동시에 드러내는 바로크 대표 기악 장르로 자리 잡았다.",
+      "supporting": "로마 코렐리의 합주협주곡, 베네치아 피에타 보육원 여성 악단을 이끈 비발디의 독주협주곡, 쾨텐 궁정에서 나온 바흐의 브란덴부르크 협주곡이 핵심 흐름을 이룬다.",
+      "advanced": "되돌아오는 합주(리토르넬로)가 곡의 조성과 틀을 붙잡아 주는 덕분에, 독주자는 자유로운 기교와 표제적 장면 묘사(《사계》)를 안정적으로 펼칠 수 있었다.",
+      "teacher": "《사계》를 합주협주곡으로 잘못 분류한 일부 참고 자료를 교정해 독주 바이올린 협주곡임을 명확히 하고, 피에타 방문기와 초연 기록을 구분한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "로마 귀족의 대규모 합주와 베네치아 자선기관의 숙련된 여성 연주단은 서로 다른 연주 기회를 만들었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:CORE",
+          "src:GRO"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "많은 사람의 호흡을 묶으면서 개인이나 작은 무리의 기량도 들리게 해야 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:GRO",
+          "src:VIO"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "콘체르티노(concertino)와 큰 합주(ripieno)의 대조, 독주와 합주의 되돌아오는 구절인 리토르넬로(ritornello)가 여러 방식으로 조직됐다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:VIO",
+          "src:SEAS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "코렐리 작품 6과 비발디의 《사계》에서는 누가 앞에 나서는지, 되돌아올 때 무엇이 남는지가 다르다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:SEAS",
+          "src:SON"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "바흐는 비발디의 여러 악기 선율을 오르간 한 대에 옮겼고 헨델은 코렐리 계열 합주를 런던에서 새롭게 썼다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:SON",
+          "src:PIE"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "협주곡 발달은 특정 보육원이나 궁정 한 곳의 전유물이 아니라 로마·베네치아·독일 출판망의 합작이었다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "독주 협주곡과 합주협주곡은 일직선 진화가 아니라 동시대에 서로 다른 편성 취향으로 병행했다."
+      }
+    ],
+    "not_shown": "이 서사에는 피에타 보육원 여성 연주자 다수의 이름과 생애 기록이 남아 있지 않다."
+  },
+  {
+    "id": "narr:N7",
+    "legacy_id": "N7",
+    "featured_moonshot": false,
+    "title": "한 장의 악보가 이동할 때",
+    "question": "작곡가가 여행하지 않아도 음악이 국경을 넘은 비결은?",
+    "starts_at_cue": "cue-bwv847-s1",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "암스테르담·베네치아·함부르크의 악보 인쇄와 출판망 덕분에 작곡가가 직접 여행하지 않아도 음악 양식이 국경을 넘어 전파되었다.",
+      "supporting": "베네치아의 바르바라 스트로치는 출판으로 이름을 남겼고, 비발디 작품 3 악보는 암스테르담에서 인쇄되어 바이마르의 바흐에게 전해져 오르간 편곡(BWV 593)으로 이어졌다.",
+      "advanced": "텔레만의 《식탁 음악》(1733)은 185명의 국제 예약 구독자가 206부를 선주문한 사례로, 작곡가가 후원자를 기다리지 않고 스스로 시장을 조직한 전환을 보여 준다.",
+      "teacher": "비발디 악보가 바흐에게 닿은 경로(요한 에른스트 공자의 네덜란드 유학)는 유력 추정(`certainty: B`)임을 밝히고, 출판이 여성 작곡가 생존 전략이 된 맥락을 함께 다룬다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "베네치아의 헌정 출판과 암스테르담의 악보 유통, 독일어권의 예약 판매가 궁정 밖 독자를 연결했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:STRO",
+          "src:BIZ"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "고정 봉급이 없는 창작자는 이름을 남기고, 먼 곳의 연주자는 새 음악을 구하려 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:BIZ",
+          "src:TEAR"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "기보로 같은 뼈대를 전하면서도 통주저음의 화음 채우기와 되풀이의 장식을 현장의 몫으로 남겼다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:TEAR",
+          "src:VIO"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "스트로치의 《나의 눈물이여》는 인쇄된 독창곡으로, 텔레만의 《식탁 음악》은 예약자가 있는 국제 상품으로 전해졌다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:VIO",
+          "src:TEL"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "악보를 바탕으로 다른 악기와 장소에서 다시 울리는 편곡·재해석의 통로가 커졌다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:TEL",
+          "src:ORG"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "악보 인쇄만으로 양식이 저절로 옮겨 간 것이 아니라 여행하는 음악가와 귀족의 악보 수집이 동반되었다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "인쇄된 악보는 연주자의 즉흥 장식과 지역 편성에 따라 현장마다 다르게 구현되었다."
+      }
+    ],
+    "not_shown": "이 서사에는 암스테르담 인쇄본의 전체 유통 부수와 지방 서점 거래 장부가 빠져 있다."
+  },
+  {
+    "id": "narr:N8",
+    "legacy_id": "N8",
+    "featured_moonshot": false,
+    "title": "정념과 음의 질서를 설명하려는 시도",
+    "question": "감정과 화음에도 과학처럼 규칙이 있다고 믿었을까?",
+    "starts_at_cue": "cue-dido-ground",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "과학혁명과 철학이 인간의 감정과 자연의 질서를 체계화하려 했던 시대 분위기 속에서, 음악가들도 감정 표현(감정론)과 화음의 법칙을 이론으로 정리했다.",
+      "supporting": "케플러의 천체 조화, 데카르트의 『정념론』(1649), 라모의 『화성론』(1722), 마테존의 『완전한 악장』(1739)이 이 지적 흐름을 대표한다.",
+      "advanced": "바로크 작곡가들은 악장마다 뚜렷한 정서(감정론)와 음형 수사학을 활용했고, 라모의 기초저음 이론은 장·단조 기능 화성을 설명하는 근대 화성학의 출발점이 되었다.",
+      "teacher": "데카르트(철학)·마테존(음악 수사학)·라모(화성 이론)는 서로 다른 시기와 국적의 독립 저술이므로, 하나의 통일된 작곡 지침서처럼 뭉뚱그려 가르치지 않는다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "수학으로 천체와 자연을 설명하려는 연구, 몸과 마음을 함께 다루는 정념 논의가 있었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:KEP",
+          "src:GAL"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "음악으로 기쁨과 슬픔이 전해지는 까닭과 여러 화음이 이어지는 질서를 설명하려 했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:GAL",
+          "src:PASS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "간격·박·말의 어조를 정념과 연결하는 수사학적 처방, 들리는 저음과 화음의 뿌리를 구분하는 이론이 각각 발달했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:PASS",
+          "src:AFF"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "데카르트의 정념 분류, 라모의 기초저음(basse fondamentale), 마테존의 음정 비유는 서로 다른 질문에 답했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:AFF",
+          "src:THEORY"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "화음의 근음과 자리바꿈은 현대 화성 교육에도 남았다. 정념 설명은 역사적 연주 해석의 한 근거다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:THEORY",
+          "src:BASS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "데카르트·마테존·라모는 서로 다른 시기와 영역의 저술이며 작곡가들이 이론서를 기계적으로 따르지는 않았다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "감정론과 화성 이론은 작곡 규칙을 지시하기보다 이미 현장에서 쓰이던 음악 언어를 사후 정리한 측면이 크다."
+      }
+    ],
+    "not_shown": "이 서사에는 철학서와 음악 이론서 사이의 실제 독서·영향 경로 전체가 증명되어 있지 않다."
+  },
+  {
+    "id": "narr:N9",
+    "legacy_id": "N9",
+    "featured_moonshot": false,
+    "title": "1750년 양쪽에서 동시에 들리는 것",
+    "question": "1750년 바흐가 세상을 떠나자 바로크는 곧바로 끝났을까?",
+    "starts_at_cue": "cue-bwv847-s8",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "1750년 바흐가 세상을 떠났다고 바로크가 하루아침에 끝난 것이 아니라, 1740~1760년대에는 대위법과 새 고전 양식이 한동안 나란히 공존했다.",
+      "supporting": "바흐가 말년에 푸가를 집대성하던 같은 시기에, 아들 C. P. E. 바흐는 감정의 갑작스러운 변화를 담은 다감 양식 건반 소나타를 쓰고 있었다.",
+      "advanced": "통주저음 중심의 연속적 추진력과 다성부 짜임새가 점차 명료한 주기적 악구, 선율+반주(호모포니), 대비되는 두 주제의 소나타 형식으로 무게중심을 옮겨 갔다.",
+      "teacher": "교과서의 '1600~1750' 구분이 교육적 좌표로 유용함을 인정하되, 1759년 헨델 사망, 1753년 C. P. E. 바흐 연주론, 1760년대 양식 지형을 함께 보여 시대구분의 성격을 가르친다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "궁정·교회 음악과 인쇄·가정 연주 시장이 겹쳤다. 계몽기의 취향에는 쉽게 따라갈 윤곽과 개별적 감수성에 대한 관심도 있었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:PERIOD",
+          "src:CPE"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "복잡한 짜임을 즐기는 이와 즉시 알아들을 선율 또는 뜻밖의 정서 전환을 찾는 이가 공존했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:CPE",
+          "src:WTC"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "갈랑 양식(style galant)은 선율과 반주의 층을, 다감 양식(Empfindsamkeit)은 쉼과 돌연한 전환을 부각한다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:WTC",
+          "src:SENS"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "바흐의 《평균율 클라비어곡집》과 아들 카를 필리프 에마누엘의 건반 소나타는 서로 다른 방식으로 주의를 이끈다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:SENS",
+          "src:COL"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "주기적 악구와 조성 사이의 긴장·귀환은 고전기 형식의 자원이 됐다. 푸가도 계속 작곡되고 연주됐다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:COL",
+          "src:SUR"
+        ],
+        "claim_id": "claim-baroque-1750-boundary",
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "1750년 바흐의 죽음은 시대구분의 편의 기준일 뿐 1740년대부터 새 건반 양식이 이미 확산 중이었다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "후기 바로크 대위법과 갈랑·다감 양식은 한 작곡가나 한 가족(바흐 부자) 안에서도 나란히 공존했다."
+      }
+    ],
+    "not_shown": "이 서사에는 1750년대 유럽 지방 도시들의 보수적 연주 레퍼토리 통계가 빠져 있다."
+  },
+  {
+    "id": "narr:N10",
+    "legacy_id": "N10",
+    "featured_moonshot": false,
+    "title": "음악가의 밥벌이와 권리",
+    "question": "바로크 음악가는 예술가였을까, 고용된 직업인이었을까?",
+    "starts_at_cue": "cue-bwv1068-walk",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "바로크 음악가는 대부분 궁정이나 교회에 고용된 직업인이었으나, 점차 시민 합주단·출판·독립 흥행을 통해 활동의 폭을 넓혀 갔다.",
+      "supporting": "바이마르에서 쾨텐으로 이직하려다 구금까지 겪은 바흐, 라이프치히 커피하우스 콜레기움 무지쿰, 함부르크의 자비 출판가 텔레만이 변화의 스펙트럼을 보여 준다.",
+      "advanced": "고용 계약의 제약은 창작 자유를 묶기도 했지만, 동시에 정기 연주 인력과 안정된 악기·예산이라는 제도적 기반을 제공했다.",
+      "teacher": "근대적 '자유 예술가' 개념을 바로크에 소급 적용하지 않도록 지도하며, 궁정·교회·시의회·예약 출판이라는 네 가지 생계 모델을 비교한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "도시 악사의 직능 집단, 왕실과 영주의 고용, 자선기관의 교육직, 출판 시장은 한 시대에 겹쳐 있었다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:TOWN",
+          "src:B2"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "고용주는 정해진 시간에 연주할 사람을, 음악가는 생계와 새로운 일자리로 옮길 여지를 원했다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:B2",
+          "src:TEL"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "상시 합주의 인원에 맞춰 쓰는 음악과 여러 도시의 연주자가 읽을 인쇄곡이 서로 다른 방식으로 유통됐다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:TEL",
+          "src:HAND"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "바흐의 1717년 구금과 텔레만의 1733년 예약 출판이 고용 권한과 음악가의 사업 기회를 각각 보여 준다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:HAND",
+          "src:COLB"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "오늘날에도 단체 소속 연주와 독립 기획은 한 경력 안에서 병존할 수 있다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:COLB",
+          "src:TRADE"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "고용 계약이 음악가의 자유를 제약하기도 했지만 안정된 악단·악기·정기 공연 기회를 제공하는 토대이기도 했다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "텔레만의 예약 출판과 헨델의 독립 흥행은 궁정 고용 모델과 병존한 또 하나의 직업 경로였다."
+      }
+    ],
+    "not_shown": "이 서사에는 궁정과 교회의 세부 급여·현물 지급 장부 전체가 포함되지 않았다."
+  },
+  {
+    "id": "narr:N11",
+    "legacy_id": "N11",
+    "featured_moonshot": false,
+    "title": "스타의 소리를 만든 제도",
+    "question": "오페라 스타와 화려한 장식 아리아는 어떻게 탄생했을까?",
+    "starts_at_cue": "cue-orfeo-act3-stanzas",
+    "level": "essential",
+    "statement_type": "scholarly_interpretation",
+    "levels": {
+      "essential": "상업 오페라 극장이 커지면서 관객을 끌어들이는 스타 성악가(카스트라토·프리마 돈나)와 즉흥 장식 아리아(다 카포 아리아)가 큰 인기를 누렸다.",
+      "supporting": "1719년 런던 왕립음악아카데미 설립 이후 헨델 오페라 무대에서는 쿠초니와 파우스티나 같은 스타 가수들의 기량과 라이벌 구도가 흥행의 핵심이 되었다.",
+      "advanced": "오페라 세리아의 A-B-A' 다 카포 아리아는 반복되는 A' 구간에서 성악가가 즉흥 장식으로 기교와 감정을 극대화하도록 설계된 제도적 산물이었다.",
+      "teacher": "카스트라토는 윤리적·역사적 맥락을 절제 있게 설명하고, 현대 카운터테너·메조소프라노 연주가 당대 음색의 완전한 복원이 아님을 명시한다. 《아드메토》(1727) 초연과 아카데미 설립(1719) 연도를 분리한다."
+    },
+    "steps": [
+      {
+        "step": "environment",
+        "text": "나폴리의 음악 교육과 국제적인 오페라 흥행망은 높은 목소리에 특별한 배역과 보수를 부여했다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:NAP",
+          "src:DIV"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "demand",
+        "text": "가수의 기량을 보러 온 관객과 극 속 영웅의 고뇌를 듣고 싶은 관객이 함께 있었다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:DIV",
+          "src:HERO"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "style",
+        "text": "다 카포 아리아의 회귀는 장식의 여지를 만들었다. 여성 주역과 카스트라토가 특정 배역의 인상을 바꿀 수 있었다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:HERO",
+          "src:VOICE"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "work",
+        "text": "헨델의 《아드메토》와 《시피오네》를 둘러싼 가수 배치에서는 경쟁 이미지도 흥행의 일부였다.",
+        "claim_status": "historical_fact",
+        "source_ids": [
+          "src:VOICE",
+          "src:CAST"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      },
+      {
+        "step": "legacy",
+        "text": "현대 공연은 카운터테너나 여성 성악가 등 다른 목소리로 배역을 재해석한다.",
+        "claim_status": "scholarly_interpretation",
+        "source_ids": [
+          "src:CAST",
+          "src:SER"
+        ],
+        "claim_id": null,
+        "gap_note": null
+      }
+    ],
+    "links": [
+      {
+        "from": "environment",
+        "to": "demand",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "스타 가수 열풍은 상업 흥행의 산물이자 동시에 고난도 발성과 즉흥 장식 미학을 발전시킨 토양이었다."
+      },
+      {
+        "from": "style",
+        "to": "work",
+        "claim_status": "scholarly_interpretation",
+        "claim_id": null,
+        "alternative": "《아드메토》(1727) 등의 경쟁 구도는 실제 예술적 대결이자 당대 언론과 관객이 키운 흥행 서사이기도 했다."
+      }
+    ],
+    "not_shown": "이 서사에는 당대 성악가들이 즉흥으로 부른 실제 장식음 녹음이 존재하지 않는다."
+  }
+]

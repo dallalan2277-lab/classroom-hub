@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "place:florence",
+    "legacy_id": "P1",
+    "name": "피렌체",
+    "original": "Firenze",
+    "latitude": 43.7714,
+    "longitude": 11.2542,
+    "polity_then": "토스카나 대공국 (메디치 가문 통치)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1580,
+        "to": 1737,
+        "note": "귀족의 가정 모임과 혼인 축제",
+        "source_ids": [
+          "src:FLO",
+          "src:CAM"
+        ]
+      },
+      {
+        "type": "salon",
+        "from": 1580,
+        "to": 1737,
+        "note": "귀족의 가정 모임과 혼인 축제",
+        "source_ids": [
+          "src:FLO",
+          "src:CAM"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "조반니 데 바르디",
+      "야코포 코르시",
+      "빈첸초 갈릴레이",
+      "페리"
+    ],
+    "key_events_summary": [
+      "1581년 대화편과 1600년 《에우리디체》"
+    ],
+    "key_event_ids": [
+      "event:T01",
+      "event:T03",
+      "event:T04"
+    ],
+    "interpretation": "말의 억양을 무대의 독창으로 옮기는 실험실이었다.",
+    "not_shown": "메디치 궁정 기록에 남지 않은 시내 길드 연주자와 여성 궁정 가수의 일상 활동은 지도에 충분히 드러나지 않는다.",
+    "source_ids": [
+      "src:FLO",
+      "src:CAM",
+      "src:PER",
+      "src:OP"
+    ]
+  },
+  {
+    "id": "place:venice",
+    "legacy_id": "P2",
+    "name": "베네치아",
+    "original": "Venezia",
+    "latitude": 45.4397,
+    "longitude": 12.3319,
+    "polity_then": "베네치아 공화국",
+    "confession": "가톨릭 (교황청과 독립적 공화정)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "church",
+        "from": 1590,
+        "to": 1750,
+        "note": "도제 예배당·유료 극장·자선기관·인쇄",
+        "source_ids": [
+          "src:MAR",
+          "src:CHAP"
+        ]
+      },
+      {
+        "type": "theatre",
+        "from": 1590,
+        "to": 1750,
+        "note": "도제 예배당·유료 극장·자선기관·인쇄",
+        "source_ids": [
+          "src:MAR",
+          "src:CHAP"
+        ]
+      },
+      {
+        "type": "charity",
+        "from": 1590,
+        "to": 1750,
+        "note": "도제 예배당·유료 극장·자선기관·인쇄",
+        "source_ids": [
+          "src:MAR",
+          "src:CHAP"
+        ]
+      },
+      {
+        "type": "press",
+        "from": 1590,
+        "to": 1750,
+        "note": "도제 예배당·유료 극장·자선기관·인쇄",
+        "source_ids": [
+          "src:MAR",
+          "src:CHAP"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "가브리엘리",
+      "몬테베르디",
+      "스트로치",
+      "비발디"
+    ],
+    "key_events_summary": [
+      "1637년 산 카시아노, 1703년 피에타 부임"
+    ],
+    "key_event_ids": [
+      "event:T02",
+      "event:T05",
+      "event:T06",
+      "event:T08",
+      "event:T09",
+      "event:T10",
+      "event:T14",
+      "event:T15",
+      "event:T19",
+      "event:T26",
+      "event:T47"
+    ],
+    "interpretation": "한 도시에서 의례용 합창, 표를 파는 극장, 교육용 협주곡의 청중이 달랐다.",
+    "not_shown": "피에타 등 네 자선기관의 수많은 여성 연주자들은 대부분 이름이나 일부분만 전해져 개별 인물로 표시되지 않는다.",
+    "source_ids": [
+      "src:MAR",
+      "src:CHAP",
+      "src:CASS",
+      "src:STRO",
+      "src:VIO"
+    ]
+  },
+  {
+    "id": "place:rome",
+    "legacy_id": "P3",
+    "name": "로마",
+    "original": "Roma",
+    "latitude": 41.8931,
+    "longitude": 12.4828,
+    "polity_then": "교황령",
+    "confession": "가톨릭 (반종교개혁 중심지)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "church",
+        "from": 1600,
+        "to": 1750,
+        "note": "교황청·추기경의 저택과 경당",
+        "source_ids": [
+          "src:CORE",
+          "src:GRO"
+        ]
+      },
+      {
+        "type": "court",
+        "from": 1600,
+        "to": 1750,
+        "note": "교황청·추기경의 저택과 경당",
+        "source_ids": [
+          "src:CORE",
+          "src:GRO"
+        ]
+      },
+      {
+        "type": "salon",
+        "from": 1600,
+        "to": 1750,
+        "note": "교황청·추기경의 저택과 경당",
+        "source_ids": [
+          "src:CORE",
+          "src:GRO"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "코렐리",
+      "오토보니",
+      "베르니니"
+    ],
+    "key_events_summary": [
+      "코렐리의 로마 귀족 후원과 합주"
+    ],
+    "key_event_ids": [],
+    "interpretation": "로마에서 다듬은 합주 관행이 알프스 너머 출판 시장으로 갔다.",
+    "not_shown": "추기경 저택과 아르카디아 아카데미 밖 일반 시민의 거리 음악은 사료 비중상 생략되었다.",
+    "source_ids": [
+      "src:CORE",
+      "src:GRO",
+      "src:ROME",
+      "src:BER"
+    ]
+  },
+  {
+    "id": "place:naples",
+    "legacy_id": "P4",
+    "name": "나폴리",
+    "original": "Napoli",
+    "latitude": 40.8358,
+    "longitude": 14.2486,
+    "polity_then": "나폴리 왕국 (스페인·오스트리아 합스부르크·부르봉 통치 교체)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1650,
+        "to": 1760,
+        "note": "왕실 극장·도시 음악원과 교회",
+        "source_ids": [
+          "src:NAP",
+          "src:CONS"
+        ]
+      },
+      {
+        "type": "charity",
+        "from": 1650,
+        "to": 1760,
+        "note": "왕실 극장·도시 음악원과 교회",
+        "source_ids": [
+          "src:NAP",
+          "src:CONS"
+        ]
+      },
+      {
+        "type": "theatre",
+        "from": 1650,
+        "to": 1760,
+        "note": "왕실 극장·도시 음악원과 교회",
+        "source_ids": [
+          "src:NAP",
+          "src:CONS"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "알레산드로 스카를라티",
+      "성악 수련생"
+    ],
+    "key_events_summary": [
+      "17세기 말~18세기 음악 교육과 오페라 산업 성장"
+    ],
+    "key_event_ids": [],
+    "interpretation": "콘세르바토리오(conservatorio)는 훈련된 연주자를 길렀다. 버니가 기록한 나폴리의 피에타와 베네치아의 피에타는 다른 기관이다.",
+    "not_shown": "네 음악원(conservatori)에서 훈련받은 수많은 익명 성악·기악 수련생의 생애는 개별 항목으로 남지 않았다.",
+    "source_ids": [
+      "src:NAP",
+      "src:CONS",
+      "src:BIO",
+      "src:TOUR"
+    ]
+  },
+  {
+    "id": "place:paris",
+    "legacy_id": "P5",
+    "name": "파리",
+    "original": "Paris",
+    "latitude": 48.8567,
+    "longitude": 2.3522,
+    "polity_then": "프랑스 왕국 (부르봉 절대왕정)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1650,
+        "to": 1765,
+        "note": "왕실 특허 극장과 유료 관객·출판",
+        "source_ids": [
+          "src:COURT",
+          "src:ARM"
+        ]
+      },
+      {
+        "type": "theatre",
+        "from": 1650,
+        "to": 1765,
+        "note": "왕실 특허 극장과 유료 관객·출판",
+        "source_ids": [
+          "src:COURT",
+          "src:ARM"
+        ]
+      },
+      {
+        "type": "press",
+        "from": 1650,
+        "to": 1765,
+        "note": "왕실 특허 극장과 유료 관객·출판",
+        "source_ids": [
+          "src:COURT",
+          "src:ARM"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "륄리",
+      "키노",
+      "라모"
+    ],
+    "key_events_summary": [
+      "1672년 특권 인수, 1733년 《이폴리트와 아리시》"
+    ],
+    "key_event_ids": [
+      "event:T17",
+      "event:T18",
+      "event:T21",
+      "event:T24",
+      "event:T36",
+      "event:T45"
+    ],
+    "interpretation": "왕이 허가한 극장에서도 관객의 취향과 비평이 작품의 운명을 좌우했다.",
+    "not_shown": "왕립음악아카데미 특허 밖 장터 극장(théâtres de la foire)의 풍자 음악은 이 지도에 일부만 반영되었다.",
+    "source_ids": [
+      "src:COURT",
+      "src:ARM",
+      "src:RAM",
+      "src:ERA"
+    ]
+  },
+  {
+    "id": "place:versailles",
+    "legacy_id": "P6",
+    "name": "베르사유",
+    "original": "Versailles",
+    "latitude": 48.805,
+    "longitude": 2.135,
+    "polity_then": "프랑스 왕국 왕실 궁정 (1682년 통치 중심 이동)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1661,
+        "to": 1760,
+        "note": "국왕의 집무·예배·오락 공간",
+        "source_ids": [
+          "src:VERS",
+          "src:DAY"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1661,
+        "to": 1760,
+        "note": "국왕의 집무·예배·오락 공간",
+        "source_ids": [
+          "src:VERS",
+          "src:DAY"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "루이 14세",
+      "륄리"
+    ],
+    "key_events_summary": [
+      "1682년 궁정 상주"
+    ],
+    "key_event_ids": [
+      "event:T23"
+    ],
+    "interpretation": "파리의 상설 극장과 구분해야 궁정의 일상적 의례가 보인다.",
+    "not_shown": "궁정 의례에 동원된 수십 명의 왕실 악단 연주자 이름은 지휘·작곡 책임자 중심으로 요약되었다.",
+    "source_ids": [
+      "src:VERS",
+      "src:DAY",
+      "src:COURT"
+    ]
+  },
+  {
+    "id": "place:london",
+    "legacy_id": "P7",
+    "name": "런던",
+    "original": "London",
+    "latitude": 51.5072,
+    "longitude": -0.1275,
+    "polity_then": "잉글랜드 왕국 → 그레이트브리튼 왕국(1707)",
+    "confession": "영국 국교회 (프로테스탄트)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1660,
+        "to": 1760,
+        "note": "왕실·국교회·투자형 극장과 자선 흥행",
+        "source_ids": [
+          "src:PUR",
+          "src:BLOW"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1660,
+        "to": 1760,
+        "note": "왕실·국교회·투자형 극장과 자선 흥행",
+        "source_ids": [
+          "src:PUR",
+          "src:BLOW"
+        ]
+      },
+      {
+        "type": "theatre",
+        "from": 1660,
+        "to": 1760,
+        "note": "왕실·국교회·투자형 극장과 자선 흥행",
+        "source_ids": [
+          "src:PUR",
+          "src:BLOW"
+        ]
+      },
+      {
+        "type": "charity",
+        "from": 1660,
+        "to": 1760,
+        "note": "왕실·국교회·투자형 극장과 자선 흥행",
+        "source_ids": [
+          "src:PUR",
+          "src:BLOW"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "퍼셀",
+      "블로",
+      "헨델",
+      "게이"
+    ],
+    "key_events_summary": [
+      "1719년 오페라 회사, 1728년 《거지 오페라》, 1732년 《에스테르》"
+    ],
+    "key_event_ids": [
+      "event:T25",
+      "event:T28",
+      "event:T31",
+      "event:T33",
+      "event:T41",
+      "event:T43",
+      "event:T48",
+      "event:T52"
+    ],
+    "interpretation": "영어와 이탈리아어, 예배와 극장이 동시에 존재했다.",
+    "not_shown": "선술집 음악 클럽과 아마추어 리코더·가정 악보 소비층의 규모는 도시 표식 하나로만 요약된다.",
+    "source_ids": [
+      "src:PUR",
+      "src:BLOW",
+      "src:HAND",
+      "src:GAY",
+      "src:EST",
+      "src:MESS"
+    ]
+  },
+  {
+    "id": "place:leipzig",
+    "legacy_id": "P8",
+    "name": "라이프치히",
+    "original": "Leipzig",
+    "latitude": 51.3406,
+    "longitude": 12.3747,
+    "polity_then": "작센 선제후국 내 상업·대학 도시 (시의회 자치)",
+    "confession": "루터교",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "civic",
+        "from": 1650,
+        "to": 1760,
+        "note": "시의회·학교·루터교 교회와 학생 악단",
+        "source_ids": [
+          "src:PLATZ",
+          "src:COUNCIL"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1650,
+        "to": 1760,
+        "note": "시의회·학교·루터교 교회와 학생 악단",
+        "source_ids": [
+          "src:PLATZ",
+          "src:COUNCIL"
+        ]
+      },
+      {
+        "type": "salon",
+        "from": 1650,
+        "to": 1760,
+        "note": "시의회·학교·루터교 교회와 학생 악단",
+        "source_ids": [
+          "src:PLATZ",
+          "src:COUNCIL"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "J. S. 바흐",
+      "텔레만",
+      "그라우프너"
+    ],
+    "key_events_summary": [
+      "1723년 칸토르 선출, 1729년 합주단 지휘"
+    ],
+    "key_event_ids": [
+      "event:T38",
+      "event:T40",
+      "event:T42",
+      "event:T50",
+      "event:T53"
+    ],
+    "interpretation": "교회 예배와 학생 음악회가 같은 작곡가의 다른 얼굴을 설명한다.",
+    "not_shown": "토마스학교 합창단 학생들과 짐머만 커피하우스 단골 관객의 개별 기록은 지도에 표시되지 않는다.",
+    "source_ids": [
+      "src:PLATZ",
+      "src:COUNCIL",
+      "src:PAD",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "place:kothen",
+    "legacy_id": "P9",
+    "name": "쾨텐",
+    "original": "Köthen (Anhalt)",
+    "latitude": 51.7511,
+    "longitude": 11.9736,
+    "polity_then": "안할트쾨텐 공국 (신성로마제국 영방)",
+    "confession": "개혁파(칼뱅주의) 궁정",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1717,
+        "to": 1723,
+        "note": "레오폴트 공의 궁정 악단",
+        "source_ids": [
+          "src:B2",
+          "src:BIO"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "레오폴트",
+      "J. S. 바흐"
+    ],
+    "key_events_summary": [
+      "1717년 궁정악장 부임, 1721년 협주곡 헌정"
+    ],
+    "key_event_ids": [
+      "event:T35",
+      "event:T37"
+    ],
+    "interpretation": "기악 활동의 비중과 악기 조합을 보기 좋은 작은 영방의 사례다.",
+    "not_shown": "궁정 악단 단원들의 개인 급여와 실제 초연 날짜 기록 상당수가 전해지지 않는다.",
+    "source_ids": [
+      "src:B2",
+      "src:BIO",
+      "src:BR"
+    ]
+  },
+  {
+    "id": "place:weimar",
+    "legacy_id": "P10",
+    "name": "바이마르",
+    "original": "Weimar",
+    "latitude": 50.9811,
+    "longitude": 11.3294,
+    "polity_then": "작센바이마르 공국 (신성로마제국 영방)",
+    "confession": "루터교",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1708,
+        "to": 1717,
+        "note": "공작 궁정·예배당",
+        "source_ids": [
+          "src:ORG",
+          "src:B2"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1708,
+        "to": 1717,
+        "note": "공작 궁정·예배당",
+        "source_ids": [
+          "src:ORG",
+          "src:B2"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "J. S. 바흐",
+      "요한 에른스트 공자"
+    ],
+    "key_events_summary": [
+      "이탈리아 협주곡 편곡과 1717년 이직 분쟁"
+    ],
+    "key_event_ids": [
+      "event:T32"
+    ],
+    "interpretation": "외국 악보가 오르간 건반 위에서 다른 소리를 얻었다.",
+    "not_shown": "공동 통치하던 두 공작 사이의 갈등이 궁정 악단 편성에 미친 세부 기록은 요약 처리되었다.",
+    "source_ids": [
+      "src:ORG",
+      "src:B2"
+    ]
+  },
+  {
+    "id": "place:vienna",
+    "legacy_id": "P11",
+    "name": "빈",
+    "original": "Wien",
+    "latitude": 48.2083,
+    "longitude": 16.3725,
+    "polity_then": "합스부르크 군주국 수도 (신성로마제국 황제 궁정)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1650,
+        "to": 1760,
+        "note": "합스부르크 왕실의 혼인·축제",
+        "source_ids": [
+          "src:VIE"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1650,
+        "to": 1760,
+        "note": "합스부르크 왕실의 혼인·축제",
+        "source_ids": [
+          "src:VIE"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "레오폴트 1세",
+      "안토니오 체스티"
+    ],
+    "key_events_summary": [
+      "1668년 《Il pomo d’oro》 공연"
+    ],
+    "key_event_ids": [
+      "event:T12",
+      "event:T16",
+      "event:T20"
+    ],
+    "interpretation": "이탈리아어 음악극은 대규모 왕조 축제의 국제 언어이기도 했다.",
+    "not_shown": "황실 궁정 축제 밖 교외 서민 극장과 수도원 음악은 이 아카이브의 1차 범위에 포함되지 않았다.",
+    "source_ids": [
+      "src:VIE"
+    ]
+  },
+  {
+    "id": "place:hamburg",
+    "legacy_id": "P12",
+    "name": "함부르크",
+    "original": "Hamburg",
+    "latitude": 53.55,
+    "longitude": 10,
+    "polity_then": "신성로마제국 제국자유도시 (한자 동맹 상업 도시)",
+    "confession": "루터교",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "civic",
+        "from": 1678,
+        "to": 1788,
+        "note": "시민 극장·교회·예약 출판",
+        "source_ids": [
+          "src:HAM",
+          "src:BIO"
+        ]
+      },
+      {
+        "type": "theatre",
+        "from": 1678,
+        "to": 1788,
+        "note": "시민 극장·교회·예약 출판",
+        "source_ids": [
+          "src:HAM",
+          "src:BIO"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1678,
+        "to": 1788,
+        "note": "시민 극장·교회·예약 출판",
+        "source_ids": [
+          "src:HAM",
+          "src:BIO"
+        ]
+      },
+      {
+        "type": "press",
+        "from": 1678,
+        "to": 1788,
+        "note": "시민 극장·교회·예약 출판",
+        "source_ids": [
+          "src:HAM",
+          "src:BIO"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "텔레만",
+      "헨델",
+      "마테존",
+      "C. P. E. 바흐"
+    ],
+    "key_events_summary": [
+      "1678년 시민 극장, 1721년 텔레만 부임"
+    ],
+    "key_event_ids": [
+      "event:T22",
+      "event:T34",
+      "event:T44",
+      "event:T46"
+    ],
+    "interpretation": "항구도시의 극장과 주요 교회의 수요가 서로 다른 음악가의 일터가 됐다.",
+    "not_shown": "시민 오페라단과 예약 출판을 떠받친 상인·외교관 구독자 185명 전원의 명단은 생략되었다.",
+    "source_ids": [
+      "src:HAM",
+      "src:BIO",
+      "src:TEL",
+      "src:CPE",
+      "src:AFF"
+    ]
+  },
+  {
+    "id": "place:dresden",
+    "legacy_id": "P13",
+    "name": "드레스덴",
+    "original": "Dresden",
+    "latitude": 51.0493,
+    "longitude": 13.7381,
+    "polity_then": "작센 선제후국 수도",
+    "confession": "루터교 (1697년 이후 선제후 가문은 가톨릭 개종)",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1615,
+        "to": 1760,
+        "note": "작센 선제후의 궁정 예배당",
+        "source_ids": [
+          "src:SCH",
+          "src:SMALL"
+        ]
+      },
+      {
+        "type": "church",
+        "from": 1615,
+        "to": 1760,
+        "note": "작센 선제후의 궁정 예배당",
+        "source_ids": [
+          "src:SCH",
+          "src:SMALL"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "하인리히 쉬츠"
+    ],
+    "key_events_summary": [
+      "전쟁기의 악단 운영과 소편성 교회음악"
+    ],
+    "key_event_ids": [
+      "event:T11",
+      "event:T13"
+    ],
+    "interpretation": "베네치아와 이어진 궁정이 전쟁 중에 유지할 수 있는 편성을 다시 생각했다.",
+    "not_shown": "30년 전쟁 중 흩어진 궁정 예배당 단원들의 개별 이동 경로는 남아 있는 사료가 극소수다.",
+    "source_ids": [
+      "src:SCH",
+      "src:SMALL",
+      "src:WEST"
+    ]
+  },
+  {
+    "id": "place:mantua",
+    "legacy_id": "P14",
+    "name": "만토바",
+    "original": "Mantova",
+    "latitude": 45.1564,
+    "longitude": 10.7911,
+    "polity_then": "만토바 공국 (곤차가 가문 통치)",
+    "confession": "가톨릭",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1590,
+        "to": 1720,
+        "note": "곤차가 가문의 궁정과 아카데미",
+        "source_ids": [
+          "src:BIO",
+          "src:ORF"
+        ]
+      },
+      {
+        "type": "salon",
+        "from": 1590,
+        "to": 1720,
+        "note": "곤차가 가문의 궁정과 아카데미",
+        "source_ids": [
+          "src:BIO",
+          "src:ORF"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "몬테베르디",
+      "빈첸초 곤차가"
+    ],
+    "key_events_summary": [
+      "1607년 《오르페오》"
+    ],
+    "key_event_ids": [
+      "event:T07"
+    ],
+    "interpretation": "피렌체의 실험이 다른 후원망에서 다양한 극적 음색을 얻었다.",
+    "not_shown": "1607년 《오르페오》 초연 당시 궁정 방의 정확한 배치와 음향 조건은 일부 추정으로만 논의된다.",
+    "source_ids": [
+      "src:BIO",
+      "src:ORF",
+      "src:ORAT"
+    ]
+  },
+  {
+    "id": "place:amsterdam",
+    "legacy_id": "P15",
+    "name": "암스테르담",
+    "original": "Amsterdam",
+    "latitude": 52.3667,
+    "longitude": 4.8833,
+    "polity_then": "네덜란드 공화국 (상업·출판 중심지)",
+    "confession": "개혁파 우세·다종파 공존",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "press",
+        "from": 1695,
+        "to": 1750,
+        "note": "국제 상업과 악보 출판",
+        "source_ids": [
+          "src:VIO",
+          "src:CORE"
+        ]
+      }
+    ],
+    "representative_people_names": [
+      "에티엔 로제",
+      "코렐리",
+      "비발디"
+    ],
+    "key_events_summary": [
+      "1711년 비발디 작품 3, 1714년 코렐리 작품 6 출판"
+    ],
+    "key_event_ids": [
+      "event:T29",
+      "event:T30",
+      "event:T39"
+    ],
+    "interpretation": "작곡가가 거주한 곳과 악보가 출판된 곳의 차이가 드러난다.",
+    "not_shown": "에티엔 로제 출판사가 유럽 전역 서점으로 보낸 실제 유통 부수와 구매자 전체 목록은 미상이다.",
+    "source_ids": [
+      "src:VIO",
+      "src:CORE",
+      "src:GRO",
+      "src:TRADE"
+    ]
+  },
+  {
+    "id": "place:berlin",
+    "name": "베를린",
+    "original": "Berlin",
+    "latitude": 52.52,
+    "longitude": 13.405,
+    "polity_then": "프로이센 왕국 (1701년 왕국 승격)",
+    "confession": "루터교·개혁파 공존",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "court",
+        "from": 1719,
+        "to": 1768,
+        "note": "브란덴부르크 변경백 궁정, 프리드리히 2세(대왕)의 궁정 악단과 C. P. E. 바흐의 봉직 및 악기 제작(미트케).",
+        "source_ids": [
+          "src:B-S-b3",
+          "src:CPE",
+          "src:SENS"
+        ]
+      }
+    ],
+    "representative_people_ids": [
+      "person:bach-cpe",
+      "person:christian-ludwig",
+      "person:friedrich-ii"
+    ],
+    "key_event_ids": [
+      "event:T35",
+      "event:T51"
+    ],
+    "interpretation": "브란덴부르크 협주곡 헌정과 1740년대 프로이센 궁정의 감수성 양식(다감 양식)을 잇는 후기 바로크·전환기 거점이다.",
+    "not_shown": "프리드리히 2세 궁정 밖 베를린 시민 음악회의 전체 프로그램은 범위상 요약되었다.",
+    "source_ids": [
+      "src:B-S-b3",
+      "src:CPE",
+      "src:SENS"
+    ]
+  },
+  {
+    "id": "place:dublin",
+    "name": "더블린",
+    "original": "Dublin",
+    "latitude": 53.3498,
+    "longitude": -6.2603,
+    "polity_then": "아일랜드 왕국 (영국 왕관 동군연합)",
+    "confession": "아일랜드 국교회·가톨릭 공존",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "charity",
+        "from": 1741,
+        "to": 1742,
+        "note": "피솀블 스트리트 새 음악당(New Music Hall)에서 열린 헨델 《메시아》 자선 초연(채무자 석방 및 병원 기금).",
+        "source_ids": [
+          "src:HAND",
+          "src:B-S-h1"
+        ]
+      }
+    ],
+    "representative_people_ids": [
+      "person:handel"
+    ],
+    "key_event_ids": [
+      "event:T49"
+    ],
+    "interpretation": "런던 오페라 흥행에서 한발 물러난 헨델이 영어 오라토리오와 자선 공공 공연의 새 시장을 확인한 도시다.",
+    "not_shown": "더블린 현지 두 대성당 합창단원 개개인의 기록은 생략되었다.",
+    "source_ids": [
+      "src:HAND",
+      "src:B-S-h1"
+    ]
+  },
+  {
+    "id": "place:arnstadt",
+    "name": "아른슈타트",
+    "original": "Arnstadt",
+    "latitude": 50.8339,
+    "longitude": 10.9467,
+    "polity_then": "슈바르츠부르크아른슈타트 백국 (신성로마제국 영방)",
+    "confession": "루터교",
+    "level": "supporting",
+    "statement_type": "historical_fact",
+    "patronage": [
+      {
+        "type": "church",
+        "from": 1703,
+        "to": 1707,
+        "note": "신교회(Neue Kirche) 오르간 주자 직무와 1705~1706년 뤼베크 무단 장기 체류 문답 기록.",
+        "source_ids": [
+          "src:B1",
+          "src:LUB",
+          "src:WALK"
+        ]
+      }
+    ],
+    "representative_people_ids": [
+      "person:bach-js"
+    ],
+    "key_event_ids": [
+      "event:T27"
+    ],
+    "interpretation": "젊은 바흐가 새 오르간을 다루며 코랄 반주 실험과 북독일 대가 학습으로 시의회와 긴장을 겪은 출발지다.",
+    "not_shown": "아른슈타트 이후 짧은 뮐하우젠 시기(1707~1708)의 세부 행정 기록은 요약되었다.",
+    "source_ids": [
+      "src:B1",
+      "src:LUB"
+    ]
+  }
+]

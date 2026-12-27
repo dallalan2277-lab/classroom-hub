@@ -1,0 +1,698 @@
+[
+  {
+    "id": "cue-bb5-tutti",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 1,
+      "to_measure": 9,
+      "unit": "measure"
+    },
+    "event": "ritornello",
+    "listen_for": "모두 함께 연주하는 첫 가락이 밝게 열린다. 이 악장에서 아홉 번 돌아올 뼈대다.",
+    "term": "리토르넬로(ritornello)",
+    "concept_ids": [
+      "concept:ritornello",
+      "concept:concertato"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5"
+    ]
+  },
+  {
+    "id": "cue-bb5-trio",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 9,
+      "to_measure": 19,
+      "unit": "measure"
+    },
+    "event": "solo_group",
+    "listen_for": "플루트·바이올린·하프시코드 세 독주자가 앞에 나서고 합주는 짧게만 거든다.",
+    "term": "콘체르티노(concertino)",
+    "concept_ids": [
+      "concept:concertato"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5"
+    ]
+  },
+  {
+    "id": "cue-bb5-minor",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 40,
+      "to_measure": 42,
+      "unit": "measure"
+    },
+    "event": "ritornello_minor",
+    "listen_for": "같은 합주 주제가 어두운 나단조로 조성을 바꿔 돌아온다.",
+    "term": "조성 변화와 리토르넬로",
+    "concept_ids": [
+      "concept:ritornello",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5"
+    ]
+  },
+  {
+    "id": "cue-bb5-build",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 139,
+      "to_measure": 147,
+      "unit": "measure"
+    },
+    "event": "harpsichord_surge",
+    "listen_for": "반주 자리에 있던 하프시코드가 점점 빨라지며 다른 독주 악기들을 뒤로 물린다.",
+    "term": "반주자의 전진",
+    "concept_ids": [
+      "concept:continuo",
+      "concept:concertato"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5",
+      "src:B-S-b3"
+    ]
+  },
+  {
+    "id": "cue-bb5-hush",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 147,
+      "to_measure": 154,
+      "unit": "measure"
+    },
+    "event": "tutti_hush",
+    "listen_for": "합주가 숨을 죽이며 긴장을 끌어올린 직후, 독주 무대가 열릴 준비를 마친다.",
+    "term": "극적 대비와 긴장 축적",
+    "concept_ids": [
+      "concept:dynamics",
+      "concept:concertato"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5"
+    ]
+  },
+  {
+    "id": "cue-bb5-solo",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 154,
+      "to_measure": 218,
+      "unit": "measure"
+    },
+    "event": "solo_alone",
+    "listen_for": "다른 악기가 모두 멈춘다. 늘 반주하던 하프시코드 혼자 65마디 동안 악장을 장악한다.",
+    "term": "하프시코드 카덴차(cadenza)",
+    "concept_ids": [
+      "concept:concertato",
+      "concept:continuo",
+      "concept:rhythm"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5",
+      "src:BCB-1050",
+      "src:B-S-b3"
+    ]
+  },
+  {
+    "id": "cue-bb5-return",
+    "work_id": "work:B-W07",
+    "score_pos": {
+      "from_measure": 219,
+      "to_measure": 227,
+      "unit": "measure"
+    },
+    "event": "ritornello_close",
+    "listen_for": "긴 독주 끝에서 합주가 처음 가락을 통째로 되찾으며 당당하게 악장을 닫는다.",
+    "term": "최종 리토르넬로",
+    "concept_ids": [
+      "concept:ritornello"
+    ],
+    "source_ids": [
+      "src:TEORIA-BB5"
+    ]
+  },
+  {
+    "id": "cue-spring-tutti",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 1,
+      "to_measure": 13,
+      "unit": "measure"
+    },
+    "event": "ritornello",
+    "listen_for": "합주가 '봄이 왔다'는 밝은 주제를 크고 작은 메아리 대비와 함께 통째로 들려준다.",
+    "term": "리토르넬로와 음량 대비",
+    "concept_ids": [
+      "concept:ritornello",
+      "concept:dynamics"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-spring-birds",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 13,
+      "to_measure": 27,
+      "unit": "measure"
+    },
+    "event": "episode_birds",
+    "listen_for": "합주가 빠지고 바이올린 세 대가 트릴과 반복음으로 새들의 지저귐을 주고받는다.",
+    "term": "표제적 에피소드·장식음",
+    "concept_ids": [
+      "concept:ornament",
+      "concept:rhetoric",
+      "concept:concertato"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-spring-brook",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 31,
+      "to_measure": 40,
+      "unit": "measure"
+    },
+    "event": "episode_brook",
+    "listen_for": "현악기가 고른 물결 음형을 부드럽게 이어 가며 시냇물과 산들바람을 그린다.",
+    "term": "음형 묘사(word painting)",
+    "concept_ids": [
+      "concept:rhetoric",
+      "concept:rhythm"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-spring-storm",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 44,
+      "to_measure": 55,
+      "unit": "measure"
+    },
+    "event": "episode_storm",
+    "listen_for": "저음의 빠른 떨림(트레몰로)과 독주 바이올린의 치솟는 음계가 천둥과 번개를 그린다.",
+    "term": "트레몰로·극적 대비",
+    "concept_ids": [
+      "concept:rhetoric",
+      "concept:dynamics",
+      "concept:affect"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-spring-minor-ret",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 55,
+      "to_measure": 59,
+      "unit": "measure"
+    },
+    "event": "ritornello_minor",
+    "listen_for": "폭풍이 지나간 직후 봄의 합주 주제가 어두운 올림다단조로 짧게 돌아온다.",
+    "term": "단조 리토르넬로 복귀",
+    "concept_ids": [
+      "concept:ritornello",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-spring-close",
+    "work_id": "work:B-W05",
+    "score_pos": {
+      "from_measure": 70,
+      "to_measure": 82,
+      "unit": "measure"
+    },
+    "event": "ritornello_close",
+    "listen_for": "마지막 짧은 독주 뒤에 합주가 처음 마장조로 돌아와 계절의 균형을 마무리한다.",
+    "term": "조성 귀환과 종결",
+    "concept_ids": [
+      "concept:ritornello",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:B-S-s8"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s1",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 1,
+      "onset_quarter": 0.5,
+      "voice": "가운데",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제1진입(가운데 성부): 홀로 시작하는 짧고 경쾌한 푸가 주제를 귀에 새긴다.",
+    "term": "주제(subject)",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s2",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 3,
+      "onset_quarter": 8.5,
+      "voice": "위",
+      "unit": "quarter"
+    },
+    "event": "answer_entry",
+    "listen_for": "제2진입(위 성부): 처음 들은 주제가 높은 곳에서 응답하고, 첫 성부는 대주제로 이어진다.",
+    "term": "응답(answer)과 대주제",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s3",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 7,
+      "onset_quarter": 24.5,
+      "voice": "아래",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제3진입(아래 성부): 가장 낮은 성부가 주제를 맡아 세 목소리의 대위법이 완성된다.",
+    "term": "3성부 제시부 완성",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:texture"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s4",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 11,
+      "onset_quarter": 40.5,
+      "voice": "위",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제4진입(위 성부): 짧은 간주부 뒤 주제가 밝은 관계장조(내림마장조)로 모습을 바꾼다.",
+    "term": "관계조 주제 진입",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s5",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 15,
+      "onset_quarter": 56.5,
+      "voice": "가운데",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제5진입(가운데 성부): 두 바깥 성부가 활발히 움직이는 사이로 가운데 성부 주제가 뚫고 나온다.",
+    "term": "중간부 모방",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s6",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 20,
+      "onset_quarter": 76.5,
+      "voice": "위",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제6진입(위 성부): 원래 다단조 영역으로 돌아오며 위 성부가 선명히 주제를 선언한다.",
+    "term": "원조 귀환",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s7",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 26,
+      "onset_quarter": 102.5,
+      "voice": "아래",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제7진입(아래 성부): 낮은 성부가 묵직하게 주제를 다시 밟으며 종결부의 긴장을 끌어올린다.",
+    "term": "저성부 주제 재등장",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-bwv847-s8",
+    "work_id": "work:bwv847",
+    "score_pos": {
+      "measure": 29,
+      "onset_quarter": 114.5,
+      "voice": "위",
+      "unit": "quarter"
+    },
+    "event": "subject_entry",
+    "listen_for": "제8진입(위 성부): 아래 긴 지속음(페달 포인트) 위에서 마지막 주제가 곡을 매듭짓는다.",
+    "term": "오르간 페달과 종결",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:DEZRANN-847"
+    ]
+  },
+  {
+    "id": "cue-orfeo-act2-breath",
+    "work_id": "work:B-W01",
+    "score_pos": {
+      "section": "2막 'Tu se' morta' 도입",
+      "unit": "section"
+    },
+    "event": "recitative_monody",
+    "listen_for": "아내의 죽음을 들은 오르페오가 말하듯 숨을 끊을 때, 저음 반주가 기다렸다가 화음을 바꾼다.",
+    "term": "레치타티보·모노디",
+    "concept_ids": [
+      "concept:monody",
+      "concept:continuo",
+      "concept:rhythm"
+    ],
+    "source_ids": [
+      "src:B-S-d1",
+      "src:B-S-p1"
+    ]
+  },
+  {
+    "id": "cue-orfeo-act2-register",
+    "work_id": "work:B-W01",
+    "score_pos": {
+      "section": "2막 '지하 심연' vs '별과 태양' 가사 대조",
+      "unit": "section"
+    },
+    "event": "word_painting",
+    "listen_for": "'심연'에서는 목소리가 낮게 가라앉고 '별'에서는 높게 솟아 가사의 뜻을 음높이로 그린다.",
+    "term": "가사 그리기(word painting)",
+    "concept_ids": [
+      "concept:rhetoric",
+      "concept:affect"
+    ],
+    "source_ids": [
+      "src:B-S-d1"
+    ]
+  },
+  {
+    "id": "cue-orfeo-act3-stanzas",
+    "work_id": "work:orfeo-act3",
+    "score_pos": {
+      "section": "3막 'Possente spirto' 제1~3연",
+      "unit": "section"
+    },
+    "event": "timbre_response",
+    "listen_for": "화려하게 꾸민 노래 뒤로 바이올린 2대 → 코르네토 2대 → 이중 하프가 연마다 음색을 바꿔 답한다.",
+    "term": "장식음과 극적 관현악 응답",
+    "concept_ids": [
+      "concept:ornament",
+      "concept:rhetoric"
+    ],
+    "source_ids": [
+      "src:ORAT",
+      "src:BEAT-ORFEO"
+    ]
+  },
+  {
+    "id": "cue-dido-ground",
+    "work_id": "work:B-W02",
+    "score_pos": {
+      "section": "아리아 도입 5마디 반복 저음(총 11회 순환)",
+      "unit": "section"
+    },
+    "event": "ground_bass",
+    "listen_for": "현악 저음이 반음씩 다섯 마디 동안 내려오는 탄식 음형이 열한 번 흔들림 없이 되풀이된다.",
+    "term": "반복저음(ground bass)·하행 반음계",
+    "concept_ids": [
+      "concept:ground",
+      "concept:affect",
+      "concept:rhetoric"
+    ],
+    "source_ids": [
+      "src:DID",
+      "src:B-S-q4"
+    ]
+  },
+  {
+    "id": "cue-dido-overlap",
+    "work_id": "work:B-W02",
+    "score_pos": {
+      "section": "가사 'Remember me'와 저음 주기 교차",
+      "unit": "section"
+    },
+    "event": "phrase_overlap",
+    "listen_for": "디도의 '나를 기억해 다오'가 저음 5마디의 끝에서 멈추지 않고 다음 주기 위로 넘쳐흐른다.",
+    "term": "성악 호흡과 저음 주기의 어긋남",
+    "concept_ids": [
+      "concept:ground",
+      "concept:affect"
+    ],
+    "source_ids": [
+      "src:DID",
+      "src:B-S-q4"
+    ]
+  },
+  {
+    "id": "cue-hallelujah-homo",
+    "work_id": "work:B-W13",
+    "score_pos": {
+      "section": "도입 'Hallelujah' 및 'For the Lord God omnipotent reigneth'",
+      "unit": "section"
+    },
+    "event": "homorhythm_unison",
+    "listen_for": "모든 성부가 같은 순간 같은 리듬으로 외치는 호모리듬과, 한목소리 제창(유니즌)의 강렬한 힘을 듣는다.",
+    "term": "호모리듬(homorhythm)과 제창",
+    "concept_ids": [
+      "concept:texture",
+      "concept:dynamics"
+    ],
+    "source_ids": [
+      "src:HALL",
+      "src:B-S-h1"
+    ]
+  },
+  {
+    "id": "cue-hallelujah-fugato",
+    "work_id": "work:B-W13",
+    "score_pos": {
+      "section": "'And He shall reign for ever and ever' 푸가토",
+      "unit": "section"
+    },
+    "event": "choral_imitation",
+    "listen_for": "베이스에서 시작해 테너·알토·소프라노가 시차를 두고 같은 선율을 쫓아 들어오며 짜임이 다성부로 바뀐다.",
+    "term": "모방 대위법(푸가토)",
+    "concept_ids": [
+      "concept:counterpoint",
+      "concept:texture",
+      "concept:fugue"
+    ],
+    "source_ids": [
+      "src:HALL",
+      "src:B-S-h1"
+    ]
+  },
+  {
+    "id": "cue-bwv578-exposition",
+    "work_id": "work:B-W09",
+    "score_pos": {
+      "section": "제시부 4성부 차례 진입(소프라노→알토→테너→페달)",
+      "unit": "section"
+    },
+    "event": "fugue_exposition",
+    "listen_for": "오르간 가장 높은 성부에서 시작된 주제가 아래 성부로 내려오다 마침내 발 페달에서 묵직하게 울린다.",
+    "term": "4성부 푸가 제시부",
+    "concept_ids": [
+      "concept:fugue",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:B-S-b2",
+      "src:B-S-i4"
+    ]
+  },
+  {
+    "id": "cue-bwv1007-pedal",
+    "work_id": "work:B-W11",
+    "score_pos": {
+      "from_measure": 1,
+      "to_measure": 4,
+      "unit": "measure"
+    },
+    "event": "implied_polyphony",
+    "listen_for": "첫 네 마디에서 낮은 솔(G)이 계속 돌아오는(으뜸음 페달) 동안 그 위 화음이 바뀌어 첼로 한 대로 저음과 화음이 함께 들린다.",
+    "term": "으뜸음 페달과 암시적 다성부",
+    "concept_ids": [
+      "concept:texture",
+      "concept:tonality"
+    ],
+    "source_ids": [
+      "src:CMS-BWV1007",
+      "src:B-S-b4"
+    ]
+  },
+  {
+    "id": "cue-bwv1068-walk",
+    "work_id": "work:bwv1068-air",
+    "score_pos": {
+      "section": "제2곡 아리아 전반부 저음 성부",
+      "unit": "section"
+    },
+    "event": "walking_bass",
+    "listen_for": "저음이 옥타브를 오르내리며 일정한 박자로 걸어가고, 그 위에서 바이올린이 긴 노래를 얹는다.",
+    "term": "통주저음(걷는 저음)",
+    "concept_ids": [
+      "concept:continuo",
+      "concept:texture"
+    ],
+    "source_ids": [
+      "src:NBS-1068"
+    ]
+  },
+  {
+    "id": "cue-bwv1068-suspend",
+    "work_id": "work:bwv1068-air",
+    "score_pos": {
+      "section": "제1바이올린 계류음(긴장→해결)",
+      "unit": "section"
+    },
+    "event": "suspension",
+    "listen_for": "길게 이어지는 윗음이 바뀐 화음과 잠깐 부딪혔다가 아래로 부드럽게 풀리는 바로크 화성 표현을 듣는다.",
+    "term": "계류음과 화성 해결",
+    "concept_ids": [
+      "concept:tonality",
+      "concept:affect"
+    ],
+    "source_ids": [
+      "src:NBS-1068"
+    ]
+  },
+  {
+    "id": "cue-bwv244-dialogue",
+    "work_id": "work:bwv244",
+    "score_pos": {
+      "section": "제1곡 이중 합창 문답과 소년 코랄",
+      "unit": "section"
+    },
+    "event": "polychoral_chorale",
+    "listen_for": "두 합창단이 짧은 질문과 대답으로 부딪히는 한가운데로 소년 합창의 긴 코랄 선율이 떠오른다.",
+    "term": "이중 합창과 정선율 코랄",
+    "concept_ids": [
+      "concept:counterpoint",
+      "concept:texture"
+    ],
+    "source_ids": [
+      "src:MAT"
+    ]
+  },
+  {
+    "id": "cue-bwv1067-dotted",
+    "work_id": "work:bwv1067",
+    "score_pos": {
+      "section": "제1악장 프랑스 서곡(느린 부점 → 빠른 모방)",
+      "unit": "section"
+    },
+    "event": "french_overture",
+    "listen_for": "장엄한 부점 리듬의 느린 도입 뒤, 트래버소와 현악이 빠른 푸가풍 모방으로 전환되는 대비를 듣는다.",
+    "term": "프랑스 서곡(느림-빠름-느림)",
+    "concept_ids": [
+      "concept:pulse",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:NBS-1067"
+    ]
+  },
+  {
+    "id": "cue-bwv593-manuals",
+    "work_id": "work:bwv593",
+    "score_pos": {
+      "section": "제1악장 리토르넬로(강한 건반) ↔ 독주 에피소드(여린 건반)",
+      "unit": "section"
+    },
+    "event": "manual_contrast",
+    "listen_for": "비발디 원곡의 현악 합주와 독주 바이올린 교대가 파이프오르간의 위·아래 손건반 교체로 번역되는 순간을 듣는다.",
+    "term": "건반 대비(매뉴얼 전환)·협주 원리",
+    "concept_ids": [
+      "concept:concertato",
+      "concept:ritornello",
+      "concept:dynamics"
+    ],
+    "source_ids": [
+      "src:ORG"
+    ]
+  },
+  {
+    "id": "cue-pachelbel-canon",
+    "work_id": "work:B-W03",
+    "score_pos": {
+      "section": "도입 2마디 8음 반복저음 위 바이올린 3성부 2마디 시차 진입",
+      "unit": "section"
+    },
+    "event": "strict_canon",
+    "listen_for": "저음 8음이 끝없이 순환하는 위로 바이올린 세 대가 2마디 간격을 두고 한 치의 변형 없이 똑같은 선율을 쫓아 들어온다.",
+    "term": "엄격 캐논과 반복저음(오스티나토)",
+    "concept_ids": [
+      "concept:canon",
+      "concept:ground",
+      "concept:counterpoint"
+    ],
+    "source_ids": [
+      "src:B-S-i9",
+      "src:B-S-p3"
+    ]
+  }
+]
