@@ -64,4 +64,4 @@ p.no { position: fixed; inset: auto 0 40%; text-align: center; }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   :root { --top: 48px; } #say { display: block; right: auto; width: 37vw; top: 60px; max-height: calc(100dvh - 124px); background: var(--wall); box-shadow: 0 0 0 100vmax var(--wall); clip-path: inset(-100vmax -12px -100vmax -100vmax); } h2 { font-size: 21px; } #say p { font-size: 15px; margin-top: .5em; } #play { left: auto; width: 58vw; } .row { justify-content: flex-end; gap: 6px; } .opt, #hud button { min-height: 46px; padding: 6px 13px; font-size: 15px; } #tale { max-width: 40vw; bottom: 14px; } #tale .b { font-size: 20px; } #tale .s { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; transition-duration: .01s !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; transition: none !important; } } /* .01초라도 남기면 막 나타난 단추에 초점이 안 놓여요 */

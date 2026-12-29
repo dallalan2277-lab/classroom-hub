@@ -40,6 +40,18 @@ def weak(p,R,err):
     for _ in range(3): run(60,2900); run(0,1500)
     R['띄엄띄엄 느리면 그대로']=q()==q0; run(60,7000); R['객석에서도 느리면 선명도를 낮춘다']=q()<q0; b.close()
     b,c,pg,e=open_page(p,800,600,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader']); R['느린 그림 장치면 처음부터 가볍게']=pg.evaluate('seam.world.lite')==True; b.close()
+def turn(p,R,err):
+    W,H=1180,820; b,c,pg,e=open_page(p,W,H); err+=e; enter(pg,W,H)
+    pg.evaluate('document.querySelector("#gl").click()'); pg.wait_for_timeout(150); R['활동에서도 캔버스 click으로 잡힌다']=pg.evaluate('document.body.classList.contains("held")'); pg.evaluate('document.querySelector("#gl").click()'); pg.wait_for_timeout(500)
+    answer(pg,W,H,9.3); R['놓고 나면 아래 안내가 지워진다']=pg.inner_text('#where')==''; pg.click('.opt[data-i="2"]'); pg.wait_for_timeout(6000)
+    box='(()=>{const m=[...document.querySelectorAll(".mk")].map(x=>x.getBoundingClientRect()),s=document.querySelector("#say").getBoundingClientRect(),L=innerHeight<500?s.right:0;return m.length>9&&m.every(r=>r.left>=L-2&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight)})()'
+    for w,h in ((820,1180),(667,375),(W,H)): pg.set_viewport_size({'width':w,'height':h}); pg.wait_for_timeout(1500); R[f'공개 뒤 {w}x{h}로 돌려도 숫자와 음이 보인다']=pg.evaluate(box)
+    b.close()
+def rest(p,R,err):
+    W,H=1180,820; b,c,pg,e=open_page(p,W,H); err+=e; enter(pg,W,H); answer(pg,W,H,2.4); pg.click('.opt[data-i="2"]'); pg.wait_for_timeout(1200); pg.click('#btDo'); ph(pg,'gate'); pg.wait_for_timeout(600); pg.set_viewport_size({'width':667,'height':375}); pg.wait_for_timeout(1200)
+    R['매듭이 작은 화면에서도 보인다']=pg.evaluate('(()=>{const m=document.querySelector(".mk.my");if(!m)return false;const r=m.getBoundingClientRect();return r.top>0&&r.bottom<innerHeight&&r.left>0&&r.right<innerWidth})()'); b.close()
+    b,c,pg,e=open_page(p,W,H,reduced_motion='reduce'); err+=e; F=[]; at=lambda: F.append(pg.evaluate('document.activeElement.id')); pg.wait_for_timeout(600); pg.focus('#btDo'); pg.keyboard.press('Enter'); ph(pg,'gate'); pg.wait_for_timeout(500); at(); pg.keyboard.press('Enter'); ph(pg,'act'); pg.wait_for_timeout(500); at(); pg.focus('#btPrev'); pg.keyboard.press('Enter'); ph(pg,'gate'); pg.wait_for_timeout(500); at(); R[f'움직임 줄이기에서도 초점이 따라온다 {F}']=F==['btDo','say','btDo']; b.close()
+    b,c,pg,e=open_page(p,W,H); pg.route('**/a/*.m4a*',lambda r: r.abort()); pg.evaluate('seam.S.rw={}'); sit(pg); m='소리를 불러오지 못했어요' in pg.inner_text('#where'); pg.unroute('**/a/*.m4a*'); pg.mouse.move(*pg.evaluate('[seam.H.x,seam.H.y]')); pg.mouse.down(); pg.wait_for_timeout(1500); pg.mouse.up(); R['소리를 다시 받으면 안내가 지워진다']=m and pg.evaluate('document.querySelector("#where").textContent')==''; b.close()
 def one(f):
     R,err={},[]
     try:
@@ -47,7 +59,7 @@ def one(f):
     except Exception as x: R[f.__name__+' 멈춤: '+str(x)[:300]]=False
     return R,err
 if __name__=='__main__':
-    names=sys.argv[1:]; F=[f for f in (sound,quick,small,weak) if not names or f.__name__ in names]; bad=0
+    names=sys.argv[1:]; F=[f for f in (sound,quick,small,turn,rest,weak) if not names or f.__name__ in names]; bad=0
     with ThreadPoolExecutor(2) as x:
         for f,(R,err) in zip(F,x.map(one,F)):
             print('##',f.__name__); [print('통과' if v else '실패',k) for k,v in R.items()]; print('오류',err[:5]); bad+=sum(not v for v in R.values())+len(err)

@@ -22,7 +22,7 @@ if (!FX.lite && !Q.has('lite') && SLOW.test(L.chip)) { FX.lite = S.lite = true; 
 // 프롤로그의 실은 WebGL1의 이름으로 그려요. 같은 일을 하는 WebGL2 이름으로 이어 줘요
 const shim = () => { const o = gl.getExtension.bind(gl), x = { vertexAttribDivisorANGLE: (i, d) => gl.vertexAttribDivisor(i, d), drawArraysInstancedANGLE: (m, f, n, p) => gl.drawArraysInstanced(m, f, n, p) }; gl.getExtension = (n) => (n === 'ANGLE_instanced_arrays' ? x : o(n)); };
 const note = (m, v = .5, o = {}) => S.ready('hf') && S.on && S.play('hf', m, { v, bus: 'main', ...o });
-const wake = async () => { try { await S.unlock(); if (S.on && !S.ready('hf')) await S.bank('hf'); } catch (e) { /* 소리 없이도 이어 가요 */ } };
+const wake = async () => { try { await S.unlock(); if (S.on && !S.ready('hf')) await S.bank('hf'); if (S.on && G.nos) { G.nos = false; A.where(''); } } catch (e) { /* 소리 없이도 이어 가요 */ } };
 
 // ---- 지금
 const G = { ph: '', t: 0, way: 'wall', z: 0, zt: 0, p: 0, tp: 0, held: null, tint: 0, main: 1, hand: 0, vis: false, hv: 0, cut: null, idle: 3, ks: 0, dark: 1 };
@@ -58,7 +58,7 @@ function ready() { phase('act'); const W = A.scene; W.lrTo = null; A.show(); A.p
 // ---- 나오기: 천이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
 function leave(how) {
   if (G.ph !== 'act') return; const W = A.scene, k = A.D.found.air, e = hung(); G.how = how; const c = how === 'reveal' && W.cutT != null ? L.spot((W.cutT - W.T) * W.sx, W.Y(78), W.zh(W.cutT)) : null; A.leave(); A.main(''); A.prev(''); A.where('');
-  G.cut = how === 'reveal' ? { d: c && e ? cl(Math.hypot(c.x - e.e[0], c.y - e.e[1]) / w, .10, .30) * h : .10 * h, k: k + 3 } : null; Object.assign(W, { held: false, run: false, live: false, lrTo: 0, loop: W.loop, showTo: W.show }); G.zt = 0; G.out = null; G.hold = null; phase('leave'); [78, 74, 69, 66, 62, 57, 50].forEach((m, j) => note(m, .34 - j * .02, { t: S.now + .1 + j * .2, dur: 2.6 }));
+  G.cut = how === 'reveal' ? { d: c && e ? cl(Math.hypot(c.x - e.e[0], c.y - e.e[1]) / w, .10, .30) : .10, k: k + 3 } /* d는 화면 높이에 대한 몫 */ : null; Object.assign(W, { held: false, run: false, live: false, lrTo: 0, loop: W.loop, showTo: W.show }); G.zt = 0; G.out = null; G.hold = null; phase('leave'); [78, 74, 69, 66, 62, 57, 50].forEach((m, j) => note(m, .34 - j * .02, { t: S.now + .1 + j * .2, dur: 2.6 }));
 }
 function setWay(k) {
   G.way = k; $$('#ways button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === k)); try { history.replaceState(null, '', k === 'yarn' ? '?나' : location.pathname); } catch (e) { /* */ }
@@ -76,7 +76,7 @@ function strands(dt, E, D1, HA) {
     const low = 1 - ez(cl((x - .1) / .62)); if (low > .002) { const B = [lerp(N[0], lo[0] + s.ox, low), lerp(N[1], lo[1], low)]; W.lead(n++, at(N), at(B), b, G.old ? JADE : IVORY, 0, vib * low); }
   }
   // 매듭: 활동에서 손을 놓은 자리. 짧고 곧은 실 여섯이 엇갈려 묶여요
-  if (G.cut && HA > .02) { const c = [kn[2][0] + kn[0] * G.cut.d, kn[2][1] + kn[1] * G.cut.d], R = Math.max(7, h * .0105); G.knot = c; for (let k = 0; k < 7; k++) { const a = k * 2.4 + .5, b = a + 2.2; W.lead(n++, at([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a) * .8]), at([c[0] + R * Math.cos(b), c[1] + R * Math.sin(b) * .8]), 1.3, [1, .86, .52], 0, 0); } } else G.knot = null;
+  if (G.cut && HA > .02) { const c = [kn[2][0] + kn[0] * G.cut.d * h, kn[2][1] + kn[1] * G.cut.d * h], R = Math.max(7, h * .0105); G.knot = c; for (let k = 0; k < 7; k++) { const a = k * 2.4 + .5, b = a + 2.2; W.lead(n++, at([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a) * .8]), at([c[0] + R * Math.cos(b), c[1] + R * Math.sin(b) * .8]), 1.3, [1, .86, .52], 0, 0); } } else G.knot = null;
   W.ln = n; world.hand = HA; G.mv = mv; const m = Math.hypot(sx, sy) || 1; return D1 || [sx / m, sy / m];
 }
 const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -136,11 +136,11 @@ function bind() {
   bt.addEventListener('pointerdown', (e) => { if (!e.button) press(); }); addEventListener('pointerup', let1); addEventListener('pointercancel', () => { pt = 0; if (G.held && G.held.key === 'hold') drop(true); }); bt.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => { A.stir(); if (e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement, onb = a && a.tagName === 'BUTTON'; if (G.ph === 'gate' && (e.key === ' ' || e.key === 'Enter') && (!onb || a === bt)) { e.preventDefault(); if (!e.repeat) press(); return; } if (G.ph === 'show' && !onb && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); return sit(); } if (G.ph !== 'act' || !A.keyFn || (onb && (e.key === 'Enter' || e.key === ' '))) return; if (A.keyFn(e.key, e) === false) e.preventDefault(); });
   // 누름 없이 click만 오는 도구(화면 읽기, 스위치, 음성)로도 당겨지게
-  for (const q of [bt, cv]) q.addEventListener('click', (e) => { if (e.detail) return; if (G.ph === 'gate') grab(0, 0, 'full'); else if (q === cv && G.ph === 'show') sit(); }); bt.addEventListener('keyup', (e) => { if (e.key === ' ' && G.ph === 'gate') e.preventDefault(); });
+  for (const q of [bt, cv]) q.addEventListener('click', (e) => { if (e.detail) return; if (G.ph === 'gate') grab(0, 0, 'full'); else if (q === cv && G.ph === 'show') sit(); else if (q === cv && G.ph === 'act' && A.keyFn) A.doFn(); }); bt.addEventListener('keyup', (e) => { if (e.key === ' ' && G.ph === 'gate') e.preventDefault(); });
   addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') let1(); A.keyUp && A.keyUp(e.key); });
   $$('#ways button').forEach((b) => { b.onclick = () => { if (G.ph === 'leave') return; setWay(b.dataset.way); }; }); $('#btMute').onclick = (e) => { S.unlock(); S.mute(!S.muted); e.currentTarget.textContent = S.muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', S.muted); };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => A.relay(), 120); A.stir(); }); for (const t of ['pointerdown', 'pointermove']) addEventListener(t, () => A.stir(), { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(true); A.cut(); S.ctx && S.ctx.suspend(); } else if (S.ctx) S.ctx.resume(); }); S.addEventListener('halt', () => A.cut()); for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running') wake(); }, { capture: true, passive: true }); S.addEventListener('fail', () => { A.cut(); A.where('소리를 불러오지 못했어요. 인터넷을 확인해 주세요.'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(true); A.cut(); S.ctx && S.ctx.suspend(); } else if (S.ctx) S.ctx.resume(); }); S.addEventListener('halt', () => A.cut()); for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running') wake(); }, { capture: true, passive: true }); S.addEventListener('fail', () => { G.nos = true; A.cut(); A.where('소리를 불러오지 못했어요. 인터넷을 확인해 주세요.'); });
 }
 function boot() {
   if (!gl) { tale.innerHTML = '<p class="b">이 기기에서는 이 시안을 그릴 수 없어요.</p><p class="s">크롬이나 엣지에서 열어 주세요.</p>'; return; }

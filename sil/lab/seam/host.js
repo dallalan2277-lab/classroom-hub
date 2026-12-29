@@ -34,13 +34,13 @@ export class Host {
   unmark() { for (const k of [...this.marks.keys()]) this.mark(k, null); }
   later(ms, fn) { const t = setTimeout(() => { this.stir(); fn(); }, ms); this.off.push(() => clearTimeout(t)); return t; }
   on(t, e, f, o) { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }
-  leave() { this.gen = (this.gen || 0) + 1; this.oncut = null; this.keyUp = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.vw = null; this.wd = null; this.unmark(); this.skip(); this.play(); }
+  leave() { this.gen = (this.gen || 0) + 1; this.oncut = null; this.keyUp = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.vw = null; this.wd = null; this.fit = null; this.unmark(); this.skip(); this.play(); }
   go() { this.leave(); this.stir(4000); this.where(''); this.main(''); this.step.run(this, this.S); this.onrun && this.onrun(); }
   next() { this.onnext && this.onnext(); }
   ear() { /* '붙들기'에는 채점이 없어요 */ }
   cut() { this.cuts = (this.cuts || 0) + 1; this.S.hush(); this.S.stopTape(.03); this.seq && this.seq.stop(); this.oncut && this.oncut(); }
   quiet() { /* 소리 끄기 단추가 늘 보여요 */ }
   pin() { for (const m of this.marks.values()) { if (!m.at) continue; const w = m.at(), p = w && (w.px ? { x: w.px[0], y: w.px[1] } : this.L.spot(w[0], w[1], w[2])), s = m.el.style; if (!p) { if (m.on !== 0) { s.visibility = 'hidden'; m.on = 0; } continue; } if (m.on !== 1) { s.visibility = ''; m.on = 1; } const t = `translate3d(${(p.x + m.dx).toFixed(1)}px,${(p.y + m.dy).toFixed(1)}px,0) ${w.px ? 'translate(0,-50%)' : 'translate(-50%,-50%)'}`; if (t !== m.tf) s.transform = m.tf = t; } }
-  relay() { const s = document.body.style; this.hh = $('#hud').offsetHeight; s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); if (this.wd) this.wide(this.wd[0], this.wd[1]); else if (this.vw) this.view(this.vw); this.el.classList.toggle('more', this.el.scrollHeight > this.el.clientHeight + 3); /* 글이 넘칠 때만 밀어 읽게 해요 */ }
+  relay() { const s = document.body.style; this.hh = $('#hud').offsetHeight; s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); if (this.wd) { this.wide(this.wd[0], this.wd[1]); this.fit && this.fit(); /* [S2] 돌리거나 창을 바꾸면 공개된 천도 새 너비에 맞춰요 */ } else if (this.vw) this.view(this.vw); this.el.classList.toggle('more', this.el.scrollHeight > this.el.clientHeight + 3); /* 글이 넘칠 때만 밀어 읽게 해요 */ }
 }
 export { $, $$ };
