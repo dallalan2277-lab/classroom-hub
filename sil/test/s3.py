@@ -22,7 +22,7 @@ class Pupil:
         self.b = play.chromium.launch(channel='chrome', args=args); touch = mode == 'touch'
         self.x = self.b.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=touch, reduced_motion='reduce' if mode == 'calm' else 'no-preference'); g = self.g = self.x.new_page(); g.set_default_timeout(9000)
         if mode in ('nogl', 'gl1'): g.add_init_script(NOGL if mode == 'nogl' else GL1)
-        g.on('pageerror', lambda e: self.errs.append(str(e)[:400])); g.on('console', lambda m: self.errs.append(m.text[:300]) if m.type == 'error' and 'favicon' not in m.text and 'ERR_' not in m.text else None)
+        g.on('pageerror', lambda e: self.errs.append((getattr(e, 'stack', None) or str(e))[:500])); g.on('console', lambda m: self.errs.append(m.text[:300]) if m.type == 'error' and 'favicon' not in m.text and 'ERR_' not in m.text else None)
         self.cdp = self.x.new_cdp_session(g); self.url = f'{base}/sil/?hub={hub}{url}'; self.who = (num, name)
     def open(self, hash=''):
         self.g.goto(self.url + ('#' + hash if hash else '')); self.g.wait_for_function('window.sil&&sil.st', timeout=30000)

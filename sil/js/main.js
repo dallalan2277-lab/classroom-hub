@@ -60,7 +60,7 @@ function stage(n) {
   if (gl && rough !== gl.rough) { const e = cv.cloneNode(); cv.replaceWith(e); const x = gl.getExtension('WEBGL_lose_context'); cv = e; if (x) x.loseContext(); gl = null; }
   if (!gl) {
     const set = { antialias: !rough, alpha: false, powerPreference: 'high-performance' }; gl = !/[?&](2d|gl1)\b/.test(location.search) && cv.getContext('webgl2', set); if (gl) shim(gl); else gl = cv.getContext('webgl', set); if (!gl) throw new Error('webgl'); gl.rough = rough; const me = cv;
-    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; clearTimeout(plain.t); plain.t = setTimeout(plain, 3000); } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { clearTimeout(plain.t); c.world = null; build(tier); if (st.mode === 'act') { lesson.mend(c); ask(); } else { size(); go(st.i, true); } } });
+    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; clearTimeout(plain.t); plain.t = setTimeout(plain, 3000); } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { clearTimeout(plain.t); c.world = null; build(tier); if (st.mode === 'act') { const o = c.step; c.world.set(o.a, o.b, o.via); lesson.mend(c); ask(); } else { size(); go(st.i, true); } } });
   }
   tier = n; c.world = new World(gl, T.N, LIST); for (const k in pics) if (pics[k].ready) c.world.picture(k, pics[k]); cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q);
 }
@@ -138,7 +138,7 @@ function strum(x0, y0, x1, y1, tap) {
 // 손가락 하나만 따라가요. 잡고 있는 동안 다른 손가락이나 손바닥이 닿아도 흔들리지 않게
 let finger = null, seen = null; const off = (cut, lost) => (e) => { if (e.pointerId !== finger) return; finger = null; cross = null; lesson.input.up(e, cut && !lost); if (c.grab && !c.grab.key) up(cut); };
 hit.addEventListener('pointerdown', (e) => { if (e.button || (finger !== null && !e.isPrimary)) return; finger = e.pointerId; try { hit.setPointerCapture(e.pointerId); } catch (_) { /* */ } seen = e; if (st.mode === 'act') { wake(); lesson.input.down(e); return ask(); } down(e.clientX, e.clientY); });
-hit.addEventListener('pointermove', (e) => { if (st.mode === 'act') return lesson.input.move(e, e.pointerId === finger, finger === null); if (e.pointerId === finger) move(e.clientX, e.clientY); }); hit.addEventListener('pointerup', off()); hit.addEventListener('pointercancel', off(true)); hit.addEventListener('lostpointercapture', off(true, true)); // 붙든 것을 기기가 빼앗아 가도 굳지 않게 hit.addEventListener('contextmenu', (e) => e.preventDefault());
+hit.addEventListener('pointermove', (e) => { if (st.mode === 'act') return lesson.input.move(e, e.pointerId === finger, finger === null); if (e.pointerId === finger) move(e.clientX, e.clientY); }); hit.addEventListener('pointerup', off()); hit.addEventListener('pointercancel', off(true)); hit.addEventListener('lostpointercapture', off(true, true)); hit.addEventListener('contextmenu', (e) => e.preventDefault()); // lostpointercapture: 붙든 것을 기기가 빼앗아 가도 굳지 않게
 // 큰 단추와 스페이스: 누르고 있으면 그만큼 하고, 톡 누르면 끝까지 해요
 const TAP = 260, release = (t) => { if (c.grab && c.grab.key === 'hold') { if (performance.now() - t < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, thumb = null, held = false;
 const early = () => performance.now() - came < 400; // 걸음이 막 바뀌었을 때 두 번째로 누른 것은 받지 않아요. 같은 자리의 단추가 다른 일을 하게 됐으니까요

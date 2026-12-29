@@ -45,7 +45,7 @@ export function mine(c, base, to, on) {
   };
   const next = r.name.replace(/ \(.*/, '');
   return {
-    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 훑기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 실을 따라 밀어 올려 보세요',
+    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 실을 따라 밀어 올려 보세요',
     now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">다음 시간에 이 실을 이어서 당겨요.</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">끝에 닿으면 ‘${next}’부터 이어져요.</p>`, press: on.list,
     enter(c) { if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
