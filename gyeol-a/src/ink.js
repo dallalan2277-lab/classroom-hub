@@ -67,7 +67,7 @@ export class Ink {
     for (let o = -2; o <= 3; o++) { const j = M.mod(f.j, 3) + o * 3, main = j === f.j; if (!main && !live) continue; g.beginPath(); for (let t = S.t0; t <= S.t1; t += 1) { const p = A.field.col(t); g[t === S.t0 ? 'moveTo' : 'lineTo'](this.X(t), this.Y(M.at3(p, j))); } g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = main ? 10 : 6; g.stroke(); g.strokeStyle = CREAM; g.lineWidth = main ? 5.5 : 3; g.stroke(); }
     // 이 칸으로 들어올 때 꺾이는 줄: 옆으로 끌면 늦게·일찍 오게 할 수 있다
     if (f.span && !(D && D.k === 'pull')) { const P = A.comp.G.b[f.span - 1], Q = A.comp.G.b[f.span], l = S.c.late || [0, 0, 0]; for (let j = -2; j < 5; j++) { const i = M.mod(j, 3); if (P[i] === Q[i]) continue; const x = this.X(S.t0 + l[i]), y = this.Y((M.at3(P, j) + M.at3(Q, j)) / 2); g.fillStyle = CREAM; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6.5, 0, TAU); g.fill(); g.stroke(); } }
-    if (!live && A.focus) { const t = (S.t0 + S.t1) / 2, y = this.Y(M.at3(A.field.col(t), f.j)); this.label(this.X(t), y, M.solName(M.at3(A.comp.G.b[f.span], f.j), S.c, A.song.mode), { size: 15 }); }
+    if (!live && A.focus && S.t0 >= A.view.t0 && S.t1 <= A.view.t1) { const t = (S.t0 + S.t1) / 2, y = this.Y(M.at3(A.field.col(t), f.j)); this.label(this.X(t), y, M.solName(M.at3(A.comp.G.b[f.span], f.j), S.c, A.song.mode), { size: 15 }); }
   }
   // 고른 조각: 테두리와 이어 놓기 손잡이, 같은 조각들은 점선
   mark(p) {

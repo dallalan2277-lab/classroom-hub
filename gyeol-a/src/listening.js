@@ -38,7 +38,9 @@ export function inspect(s, c = M.compile(s)) {
     if (sameH && sameM) {
       if (a.has) pair.push(i);
     } else if (sameH || a.rhythm === b.rhythm) {
-      varied.push(i);
+      // 화음을 당긴 마디를 먼저 짚는다. 그 영향으로 이웃 마디의 멜로디도 움직일 수 있다.
+      if (sameH) varied.push(i);
+      else varied.unshift(i);
     }
   }
   const left = harmony.slice(bt, 3 * bt).some(x => x !== first);

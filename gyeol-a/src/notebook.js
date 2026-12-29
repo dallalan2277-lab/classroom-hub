@@ -30,7 +30,7 @@ export function notebook(A) {
   };
   const status = () => {
     const msg = !saved || A.store.none ? '기기 저장이 막혀 있어요. 창을 닫기 전에 따로 적어 두세요.'
-      : page.text.trim() ? '한 문장을 이 기기에 저장했어요. 선생님이 읽기 전이에요.' : '입력하면 이 기기에 자동으로 저장돼요.';
+      : page.text.trim() ? '한 문장을 이 기기에 저장했어요.' : '입력하면 이 기기에 자동으로 저장돼요.';
     if (id('saveNote').textContent !== msg) id('saveNote').textContent = msg;
   };
   const save = () => {

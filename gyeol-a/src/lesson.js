@@ -90,17 +90,22 @@ export function lesson(A, closePop, full) {
     A.hear(0, 4 * M.barTicks(A.song), true);
   };
   const extend = () => {
+    const running = A.sound.playing && A.sound.till == null;
+    if (!running) reset();
     A.do.longer('same');
     A.do.tool('pull');
+    if (running) A.sound.play(4 * M.barTicks(A.song));
+    A.jump(4 * M.barTicks(A.song));
     mark(5);
     A.say('5~8마디가 생겼어요. 여기서 한 줄을 당겨도 앞 네 마디는 그대로예요.');
   };
   const raise = bar => {
     A.do.tool('pull');
     A.scope = 'flow';
-    mark(bar);
-    const h = A.comp.G.sp[A.focus.span].c.h;
-    A.do.pull(h < M.H_MAX - 2 ? 1 : -1);
+    const h = A.song.h[bar][0].h, up = h < M.H_MAX;
+    // 사슬을 한 칸 옮길 때 실제로 소리가 변하는 줄을 고른다.
+    mark(bar, M.mod((up ? 2 : 0) - h, 3));
+    A.do.pull(up ? 1 : -1);
   };
   const openBook = () => {
     if (plan.open) plan.close();
@@ -110,12 +115,15 @@ export function lesson(A, closePop, full) {
     update();
     book.open(status);
   };
-  function update() {
+  function sync() {
     if (book.select()) {
       stop();
       if (record.open) record.close();
-      if (book.step === 2) A.tool = 'draw';
+      A.tool = book.step === 2 ? 'draw' : 'pull';
     }
+    }
+  function update() {
+    sync();
     if (snapshot !== A.comp) {
       snapshot = A.comp;
       status = inspect(A.song, A.comp);
@@ -125,7 +133,7 @@ export function lesson(A, closePop, full) {
       if (+el.dataset.step === k) el.setAttribute('aria-current', 'step');
       else el.removeAttribute('aria-current');
     }
-    text('next', ['다음 화음', '다음 멜로디', '다음 되풀이', '내 기록 열기'][k]);
+    text('next', ['2단계로', '3단계로', '4단계로', '내 기록 열기'][k]);
     const { left, home, notes, pair, varied, length } = status;
     if (A.idea || A.ab) {
       prompt(A.idea ? '바뀐 한 곳을 들어 봐요.' : '바꾸기 전 곡을 듣고 있어요.', '내 기록은 지금 만든 곡을 기준으로 해요.', '내 곡으로', () => { A.leaveAB(); A.refresh(); });
@@ -159,7 +167,7 @@ export function lesson(A, closePop, full) {
   steps.forEach(el => { el.onclick = () => choose(+el.dataset.step); });
   start.onclick = () => action();
   id('next').onclick = () => book.step < 3 ? choose(book.step + 1) : openBook();
-  id('order').onclick = () => { closePop(); plan.showModal(); };
+  id('smallOrder').onclick = id('order').onclick = () => { closePop(); plan.showModal(); };
   id('record').onclick = id('goRecord').onclick = openBook;
   document.querySelectorAll('[data-close]').forEach(el => {
     el.onclick = () => { stop(); el.closest('dialog').close(); };
@@ -172,11 +180,11 @@ export function lesson(A, closePop, full) {
   document.addEventListener('click', e => {
     if (!e.target.closest('#try, #book')) preview.stop();
     if (e.target.closest('[data-do="solo"]')) update();
-  }, true);
+  });
   document.addEventListener('pointerdown', e => { if (e.target.closest('main')) preview.stop(); }, true);
   document.addEventListener('keydown', e => { if (!e.target.closest('dialog, #try') && !e.metaKey) preview.stop(); }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   A.sound.addEventListener('halt', stop);
   A.sound.addEventListener('state', () => { if (A.sound.playing) { if (record.open) A.sound.stop(); else preview.stop(); } });
-  return { update, stop };
+  return { update, stop, sync };
 }
