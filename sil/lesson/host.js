@@ -2,7 +2,7 @@
 // 활동 파일(lesson/<차시>/<file>.js)은 { name, work, pal, hi, then, steps: [{ name, memo, keys, run(A, S) }] }를 내보내요. 여는 일과 닫는 일은 gate.js가 해요.
 import { Loom, Cam, FX, hex } from './loom.js';
 import { $, $$, esc, store, still, cl } from './ui.js';
-import { NOTE } from './submit.js';
+import { NOTE, bare } from './submit.js';
 
 const Q = new URLSearchParams(location.search), ROOT = document.documentElement; export const GUARD = 320;
 export const TEACH = !!(window.Classroom && window.Classroom.teacher);
@@ -72,7 +72,7 @@ export class App {
   pre(a, ...rest) { const go = (l) => this.S.warm(...l.filter((k) => !this.S.ready(k))); go([a]); this.later(4000, () => go(rest)); }
   later(ms, fn) { const t = setTimeout(() => { this.stir(); fn(); }, ms); this.off.push(() => clearTimeout(t)); return t; }
   on(t, e, f, o) { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }
-  leave() { this.gen++; this.oncut = null; this.onsize = null; this.keyUp = null; this.fit = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.pass = this.calm = false; this.passFn = null; this.clear = false; this.vw = null; this.wd = null; this.unmark(); this.skip(); this.strip(); this.play(); this.where(''); document.body.classList.remove('held'); }
+  leave() { this.gen++; this.eyed = false; this.oncut = null; this.onsize = null; this.keyUp = null; this.fit = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.pass = this.calm = false; this.passFn = null; this.clear = false; this.vw = null; this.wd = null; this.unmark(); this.skip(); this.strip(); this.play(); this.where(''); document.body.classList.remove('held'); }
   // 활동 하나를 열어요. row: 순서 파일의 줄, mod: 활동 파일
   open(row, mod, k) { this.row = row; this.cur = mod; this.ch = row.id; this.pal2 = mod.pal; this.scene = null; this.S.trim(); this.gt = this.gn = this.gs = 0; this.warm = false; this.seen0 = false; this.wall = hex(mod.pal.wall); this.live = true; this.go(row.id, k); this.seen0 = false; this.relay(); }
   close() { this.leave(); this.live = false; this.main(''); this.btn('#btPrev', ''); this.scene = null; $('#btMemo').hidden = true; }
@@ -80,12 +80,12 @@ export class App {
     if (ch !== this.ch) { this.up.open(ch, k); return; } this.leave(); $('#hit').setAttribute('aria-label', '실로 만든 조각'); this.stir(4000); const X = this.cur, s = X.steps[this.st = k = cl(k, 0, X.steps.length - 1)]; this.paint(X.pal); this.main(''); this.btn('#btPrev', k ? '이전' : '실로 돌아가기'); this['#btPrev'] = performance.now();
     this.D.at = [ch, k]; this.D.seen[ch] = Math.max(this.D.seen[ch] || 0, k + 1); store.save(); this.memo = s.memo; $('#btMemo').hidden = !(this.T && s.memo && s.memo.length); this.kh = s.keys || ''; this.tell(`${X.name}. ${this.kh}`); s.run(this, this.S); if (!document.body.classList.contains('wait')) this.el.focus({ preventScroll: true }); this.later(60000, () => { this.pass = true; this.side(); });
   }
-  next() { if (this.st + 1 < this.cur.steps.length) this.go(this.ch, this.st + 1); else { this.D.done[this.ch] = 1; store.save(); this.up.finish('done'); } }
+  next() { if (this.st + 1 < this.cur.steps.length) this.go(this.ch, this.st + 1); else { if (this.T || !bare(this, this.ch)) this.D.done[this.ch] = 1; store.save(); this.up.finish('done'); } }
   prev() { if (this.st) this.go(this.ch, this.st - 1); else this.up.finish('back'); }
   // 자리를 비우거나 전화가 오면 소리와 움직임을 함께 멈춰요
   cut() { this.cuts = (this.cuts || 0) + 1; this.S.hush(); this.S.stopTape(.03); this.seq && this.seq.stop(); this.oncut && this.oncut(); this.clip && this.clip.pause(); }
-  // 귀로 확인: 처음 고른 답이 기록에 남아요. 소리가 꺼진 채 그림을 보고 골랐으면 e에 적어 둬요
-  ear(id, ok, pick, x) { const e = this.D.ear[id]; if (!e) this.D.ear[id] = { ok: ok ? 1 : 0, a: pick, n: 1, ...(x ? { x } : {}), ...(this.mutely ? { eye: 1 } : {}) }; else e.n++; store.save(); }
+  // 귀로 확인: 처음 고른 답이 기록에 남아요. eye 1: 답이 보이는 그림을 보고 고름(eyed), 2: 고를 때 소리가 꺼져 있었음
+  ear(id, ok, pick, x) { const e = this.D.ear[id]; if (!e) this.D.ear[id] = { ok: ok ? 1 : 0, a: pick, n: 1, ...(x ? { x } : {}), ...(this.eyed ? { eye: 1 } : this.mutely ? { eye: 2 } : {}) }; else e.n++; store.save(); }
   // 소리가 나지 않는 상태인지: 껐거나, 소리 장치가 없거나
   get mutely() { return this.S.muted || !!this.S.deaf; }
   // ---- 한 장. keep: 먼저 칠한 바탕 위에, bg: 안개 색, fade: 조각의 진하기
@@ -104,7 +104,7 @@ export class App {
   }
   relay() { if (!this.live) return; const s = document.body.style; this.hh = $('#hud').offsetHeight; this.el.classList.toggle('more', this.el.scrollHeight > this.el.clientHeight + 3); s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); s.setProperty('--play', `${this.pl.childElementCount ? this.pl.offsetHeight : 0}px`); this.screen(); const F = this.short && !/open|form/.test(this.el.className) ? this.free().l : 0; document.body.classList.toggle('fold', F > 0); s.setProperty('--fold', `${Math.max(0, F - 4)}px`); if (this.wd) { this.wide(this.wd[0], this.wd[1]); this.fit && this.fit(); } else if (this.vw) this.view(this.vw); this.onsize && this.onsize(); }
   // ---- 소리가 안 날 때: 알리고, 켜 보거나 소리 없이 이어 갈 길을 줘요
-  quiet() { if (this.S.muted && !this.sq0) { this.strip('소리가 꺼져 있어요. 소리 없이 하면 실을 눈으로 따라가요.', [['소리 켜기', () => this.S.mute(false)]]); this.sq0 = true; } }
+  quiet() { if (this.S.muted && !this.sq0) { this.strip('소리가 꺼져 있어요.', [['소리 켜기', () => this.S.mute(false)]]); this.sq0 = true; } }
   nosound() { if (!this.live || this.sx0 || this.S.deaf) return; this.cut(); this.where(''); this.pass = true; this.calm = false; this.side(); this.strip('소리가 준비되지 않았어요. 기기 소리와 인터넷을 확인해 주세요.', [['다시 해 보기', () => { this.S.unlock(); this.go(this.ch, this.st); }], ['소리 없이 하기', () => { this.S.deafen(true); this.go(this.ch, this.st); }]]); this.sx0 = true; }
   bind() {
     const hit = (q, fn) => { $(q).onclick = () => { if (performance.now() - (this[q] || 0) > GUARD) fn(); }; }; hit('#btDo', () => { this.S.unlock(); this.doFn && this.doFn(); }); hit('#btSkip', () => this.skFn && this.skFn()); hit('#btPrev', () => this.prev());

@@ -100,11 +100,11 @@ export function gate(row, words = {}) {
 }
 
 // ---- 들어가기: 끝까지 당긴 실이 활동의 자리에 걸리고, 색이 번져요
-const look = (p) => { const b = document.body.classList; b.toggle('act', p === 'enter' || p === 'act'); b.toggle('wait', p === 'enter' || p === 'leave'); b.toggle('busy', p !== 'gate'); };
+const look = (p) => { const b = document.body.classList; b.remove('load'); b.toggle('act', p === 'enter' || p === 'act'); b.toggle('wait', p === 'enter' || p === 'leave'); b.toggle('busy', p !== 'gate'); };
 const phase = (p) => { G.ph = p; G.t = 0; look(p); };
 export async function enter(c, fast) {
-  const row = c.step.row, my = G.my = (G.my || 0) + 1; c.st.mode = 'act'; c.st.held = false; phase('enter'); c.quietly(); G.vis = false; G.hv = 0; G.fast = !!fast; G.mod = null; if (A) A.unmark(); const slow = setTimeout(() => { if (G.my === my && !G.mod) c.text(LOAD); }, 700); c.text('');
-  let m; try { m = await need(c, row); } catch (e) { clearTimeout(slow); if (G.my !== my) return; console.error('활동을 받지 못했어요', e); phase('gate'); c.go(c.st.i, true); c.text(LOST); return; } clearTimeout(slow); if (G.my !== my) return; c.text(''); G.wall = m.pal.col.wall; G.top = m.pal.col.top.slice(0, 3); seat(c); A.open(row, m, G.k); G.mod = m; G.zt = 1; G.t = 0; const W = A.scene; if (W && W.loop === 'hi') { W.lrTo = 0; W.lr = 0; }
+  const row = c.step.row, my = G.my = (G.my || 0) + 1; c.st.mode = 'act'; c.st.held = false; phase('enter'); c.quietly(); G.vis = false; G.hv = 0; G.fast = !!fast; G.mod = null; if (A) A.unmark(); const slow = setTimeout(() => { if (G.my === my && !G.mod) { document.body.classList.add('load'); c.text(LOAD); } }, 700); c.text('');
+  let m; try { m = await need(c, row); } catch (e) { clearTimeout(slow); if (G.my !== my) return; console.error('활동을 받지 못했어요', e); phase('gate'); c.go(c.st.i, true); c.text(LOST); return; } clearTimeout(slow); if (G.my !== my) return; c.text(''); document.body.classList.remove('load'); G.wall = m.pal.col.wall; G.top = m.pal.col.top.slice(0, 3); seat(c); A.open(row, m, G.k); G.mod = m; G.zt = 1; G.t = 0; const W = A.scene; if (W && W.loop === 'hi') { W.lrTo = 0; W.lr = 0; }
   if (fast) { G.z = 1; G.tint = 1; for (const s of X) s.x = 1; } (c.step.chord || []).slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 }));
 }
 // 활동이 그려질 캔버스와 그림 장치. WebGL2가 없으면 따로 얹은 평면 캔버스에
@@ -116,7 +116,7 @@ export const input = { down: (e) => { if (G.ph === 'enter') G.finger = e; else i
 
 // 하던 것을 그만두고 다른 자리로 갈 때
 export function stop() { G.my = (G.my || 0) + 1; if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two) up.flat(false); phase('gate'); }
-function begin() { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); A.el.focus({ preventScroll: true }); if (G.finger) { const e = G.finger; G.finger = null; A.quiet(); A.ev('down', e); } } // 들어오는 동안 이미 짚은 손은 잡은 것으로 쳐요
+function begin() { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); if (!document.querySelector('#index:not([hidden]), .cr-veil, dialog[open]')) A.el.focus({ preventScroll: true }); /* 들어오는 사이에 차례나 경고가 열렸으면 초점을 빼앗지 않아요 */ if (G.finger) { const e = G.finger; G.finger = null; A.quiet(); A.ev('down', e); } } // 들어오는 동안 이미 짚은 손은 잡은 것으로 쳐요
 // ---- 나오기: 조각이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
 function leave(c, how) {
   if (G.ph !== 'act') return; const W = A.scene; G.how = how; G.from = A.row.id; const k = A.cur.knot && how === 'done' ? A.cur.knot(A) : null; G.cut = k ? { d: k.d, t: k.t } : null; const sc = W, keepT = W && W.show; A.leave(); A.main(''); A.btn('#btPrev', ''); if (sc && sc.zh) Object.assign(sc, { held: false, run: false, live: false, lrTo: 0, showTo: keepT }); G.zt = 0; G.out = null; G.hold = null; G.old = how === 'done'; if (how !== 'done') G.c1 = G.c0; phase('leave'); (c.step.chord || []).slice().reverse().forEach((n, j) => c.note(n, .34 - j * .02, { t: c.S.now + .1 + j * .2, dur: 2.6 }));
@@ -145,4 +145,5 @@ export function frame(c, dt) {
   if (ph === 'leave' && (G.how !== 'done' || slot('part', c, dt)) && !A.scene && G.z <= 0 && (G.mv < .05 || G.t > 5)) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = !!world; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
-export const mend = (c) => { dye = null; if (A && G.mod) { A.L.P = null; A.L.cv = null; seat(c); A.stir(); } };
+// 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요
+export const mend = (c) => { dye = null; if (!A) return; A.L.P = null; A.L.cv = null; if (G.mod) { seat(c); A.stir(); } };

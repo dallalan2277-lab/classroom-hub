@@ -3,14 +3,17 @@
 //   나(고른 것) 훑기: 한 가닥에 지나온 색이 차례로 물들어 있어요. 구슬을 실을 따라 밀어 올리면 지나온 곡이 하나씩 울리고, 끝에 닿아 놓으면 하던 곳으로 들어가요
 //   가 당기기: 지나온 실이 색마다 한 가닥씩 나란히 걸려 있고, 빛나는 실을 당기면 이어 가요
 import { cl } from '../js/gl.js'; import { ORDER, RAW } from '../js/order.js';
-import { store } from './ui.js'; import { state as G, tug, rest, ground, plain, lit, before, enter, app, need, wrap } from './gate.js';
+import { store } from './ui.js'; import { did } from './submit.js'; import { state as G, tug, rest, ground, plain, lit, before, enter, app, need, wrap } from './gate.js';
 const lerp = (a, b, t) => a + (b - a) * t, WAY = /[?&]my=(가|%EA%B0%80|a)/i.test(location.search) ? '가' : '나';
+const real = () => { const C = window.Classroom; return !!(C && C.online && !C.teacher); }; // 정말 보내지는 화면인지(교사 모드와 연습 모드는 보내지 않아요)
 const first = ORDER.findIndex((r) => r.kind !== 'scene'), row = (id) => ORDER.findIndex((r) => r.id === id);
 
-// 어디서 이어 갈지. 프롤로그를 보던 중이면 처음부터 봐요(실 한 가닥에서 시작하지 않는 장면이라서). 마친 자리면 그다음부터
+// 어디서 이어 갈지. 프롤로그를 보던 중이면 처음부터 봐요(실 한 가닥에서 시작하지 않는 장면이라서). 마친 자리면 그 뒤에서 아직 안 한 첫 자리부터.
+// 제출은 정말 보냈을 때만 마친 것으로 쳐요. 남은 것이 없으면 마친 자리 가운데 맨 끝에 서서 end
 export function saved() {
-  const [id, k] = store.d.at; let n = row(id); if (n < first) return null; if (!store.d.done[id]) return { id, k };
-  while (++n < ORDER.length) if (ORDER[n].file) return { id: ORDER[n].id, k: 0 }; return { id, k: 0, end: true };
+  const D = store.d, [id, k] = D.at; let n = row(id); if (n < first) return null; if (!did(D, ORDER[n])) return { id, k };
+  while (++n < ORDER.length) if (ORDER[n].file && !did(D, ORDER[n])) return { id: ORDER[n].id, k: 0 };
+  const L = ORDER.filter((r, i) => i >= first && r.file && did(D, r)); return { id: (L.pop() || ORDER[row(id)]).id, k: 0, end: true };
 }
 // 지나온 자리: 프롤로그 하나와, 끝까지 한 곡마다 하나(제출과 귀로 확인처럼 색이 없는 자리는 실에 남지 않아요)
 const past = (id) => [{ id: 'one', name: '프롤로그', c: RAW }, ...ORDER.slice(first, row(id) + 1).filter((r) => r.color && store.d.done[r.id]).map((r) => ({ id: r.id, name: r.name, c: r.color }))];
@@ -29,7 +32,7 @@ export function mine(c, base, to, on) {
     ...tug, home: (c) => P(rest(c), T()), tie(c) { c.lead = []; }, down(c) { at = c.st.p; ring(Math.min(n - 1, Math.floor(at * n))); },
     move(c, dx, dy) { const q = rest(c), a = P(q, A0()), b = P(q, end()), x = b[0] - a[0], y = b[1] - a[1], l = x * x + y * y; c.st.tp = cl(at + (dx * x + dy * y) / l); c.hand.fx = c.hand.fy = 0; },
     press(c, dt) { c.st.tp = Math.min(1, c.st.tp + dt * (c.grab.key === 'full' ? .8 : .55)); if (c.grab.key === 'full' && c.st.p > .985) c.up(); },
-    up(c, cut) { if (!cut && c.st.p > .9) { c.st.p = c.st.tp = 1; leave(); } },
+    up(c, cut) { if (!cut && Math.max(c.st.p, c.st.tp) > .9) { c.st.p = c.st.tp = 1; leave(); } },
     run(c, dt) { const { st } = c; st.p += (st.tp - st.p) * (1 - Math.exp(-dt * 12)); if (Math.abs(st.tp - st.p) > .001) c.poke(); if (st.held) ring(Math.min(n - 1, Math.floor(st.p * n))); },
     beat: () => 0, far: () => false, path(c) { const q = rest(c), a = P(q, A0()), b = P(q, end()); return { dx: (b[0] - a[0]) * 1.02, dy: (b[1] - a[1]) * 1.02 }; },
     tipAt: (c, w) => { const [x, y] = [c.hand.x, c.hand.y]; return [x + (c.port() ? 24 : 34) + w / 2, y - 14]; },
@@ -46,7 +49,7 @@ export function mine(c, base, to, on) {
   };
   return {
     id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
-    now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">다음 시간에 이 실을 이어서 당겨요.</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
+    now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">' + (r.kind === 'send' && !did(store.d, r) && real() ? '아직 선생님께 보내지 않았어요.<br>차례에서 보낼 수 있어요.' : '다음 시간에 이 실을 이어서 당겨요.') + '</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
     enter(c) { if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
   };

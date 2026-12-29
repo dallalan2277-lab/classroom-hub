@@ -60,7 +60,7 @@ function stage(n) {
   if (gl && rough !== gl.rough) { const e = cv.cloneNode(); cv.replaceWith(e); const x = gl.getExtension('WEBGL_lose_context'); cv = e; if (x) x.loseContext(); gl = null; }
   if (!gl) {
     const set = { antialias: !rough, alpha: false, powerPreference: 'high-performance' }; gl = !/[?&](2d|gl1)\b/.test(location.search) && cv.getContext('webgl2', set); if (gl) shim(gl); else gl = cv.getContext('webgl', set); if (!gl) throw new Error('webgl'); gl.rough = rough; const me = cv;
-    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; clearTimeout(plain.t); plain.t = setTimeout(plain, 3000); } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { clearTimeout(plain.t); c.world = null; build(tier); if (st.mode === 'act') { const o = c.step; c.world.set(o.a, o.b, o.via); lesson.mend(c); ask(); } else { size(); go(st.i, true); } } });
+    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; clearTimeout(plain.t); plain.t = setTimeout(plain, 3000); } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { clearTimeout(plain.t); c.world = null; build(tier); if (st.mode === 'act') { const o = c.step; c.world.set(o.a, o.b, o.via); lesson.mend(c); ask(); } else { lesson.mend(c); size(); if (over && shown) my(shown); else go(st.i, true); } } });
   }
   tier = n; c.world = new World(gl, T.N, LIST); for (const k in pics) if (pics[k].ready) c.world.picture(k, pics[k]); cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q);
 }
@@ -81,7 +81,8 @@ function near() { for (const o of U.slice(st.i, st.i + 8)) { for (const k of [o.
 const weak = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
 let T = null; // 틀(차례, 기록)
 // 다시 열었을 때와 끝까지 했을 때: 지금까지 내 실
-function my(to) { const i = find(to.id); if (i < 0) return false; go(i, true, mine(c, U[i], to, { go: () => go(i), list: () => T.show(true), chord: (id) => (U.find((o) => o.row.id === id && o.chord) || { chord: [50, 57, 62] }).chord })); if (to.end) { st.mode = 'wait'; st.p = st.tp = 1; act.hidden = false; } return true; }
+let shown = null; // 보여 준 것(그림 장치가 끊겼다 돌아오면 같은 화면을 다시 세워요)
+function my(to) { const i = find(to.id); if (i < 0) return false; shown = to; go(i, true, mine(c, U[i], to, { go: () => go(i), list: () => T.show(true), chord: (id) => (U.find((o) => o.row.id === id && o.chord) || { chord: [50, 57, 62] }).chord })); if (to.end) { st.mode = 'wait'; st.p = st.tp = 1; act.hidden = false; } return true; }
 async function boot() {
   T = board({ S, c, open, away, app: () => lesson.need(c, U.find((o) => o.act).row).then(lesson.app) }); const to = ACTS && !location.hash ? saved() : null;
   await load(); await load(); const [hash, step] = location.hash.slice(1).split('/'), want = hash || (to && to.id); while (want && find(want) < 0 && await load());
@@ -95,7 +96,10 @@ function place() { const [x, y] = c.home(); hand.x = x; hand.y = y; hand.vx = ha
 function tie() { c.lead = []; if (!c.world || c.step.auto) return; c.world.look(cv.width, cv.height); c.H.tie(c); }
 
 // 다른 자리로 바로. k가 있으면 문을 지나지 않고 그 활동의 k번째 단계로
-function open(id, k) { const i = find(id); if (i < 0) return; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k); }
+async function open(id, k) {
+  if (find(id) < 0 && ORDER.some((r) => r.id === id)) { const at = st.i; while (find(id) < 0 && left) await load(); if (st.i !== at) return; if (find(id) < 0) { const t = '이 자리를 받지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.'; if (st.mode === 'act') lesson.app().where(t); else text(`<p class="b">${t}</p>`); return; } } // 아직 안 온 묶음이면 기다려요
+  const i = find(id); if (i < 0) return; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k);
+}
 // 자리를 비웠을 때: 잡고 있던 것을 놓고 소리를 멈춰요
 function away() { up(true); S.hush(); quiet(); if (st.mode === 'act') lesson.cut(); }
 // ---- 걸음 옮기기. jump: 이어서 가는 것이 아니라 바로 그 걸음에서 시작

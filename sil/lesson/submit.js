@@ -23,10 +23,14 @@ const uniq = (L) => L.filter((x, i) => L.findIndex((y) => y.join() === x.join())
 export const todo = (A, n) => uniq(ITEMS.slice(0, n).flat().filter(([id]) => !E(A, id)).map(([id]) => AT[id]));
 // 차례에 적을 말: 채점하는 단계를 다 했는지
 export const mark = (A, ch, st) => { const L = Object.keys(AT).filter((id) => AT[id][0] === ch && AT[id][1] === st); return L.length && L.every((id) => E(A, id)); };
+// [S3] 채점하는 것을 하나라도 안 한 자리인지(그냥 넘어간 활동은 '했어요'로 치지 않아요)
+export const bare = (A, ch) => Object.keys(AT).some((id) => AT[id][0] === ch && !E(A, id));
+// [S3] 마친 자리인지. 제출은 정말 보냈을 때만
+export const did = (D, r) => !!(r.kind === 'send' ? D.sent[r.lesson] : D.done[r.id]);
 const E = (A, id) => A.D.ear[id], good = (A, id) => !!(E(A, id) && E(A, id).ok);
 export function total(A, n) { const L = ITEMS.slice(0, n).flat(); return { score: L.filter(([id]) => good(A, id)).length, total: L.length, left: L.filter(([id]) => !E(A, id)).length }; }
 // 고른 답을 말로: 맞았으면 (맞음), 아니면 맞는 답을 함께
-const said = (A, [id, , f, right]) => { const e = E(A, id); return e ? `${f(e.a, e.x)} ${e.ok ? '(맞음)' : `(맞는 답: ${right})`}${e.eye ? ' (소리 없이 그림을 보고 고름)' : ''}` /* [S3] */ : ''; };
+const said = (A, [id, , f, right]) => { const e = E(A, id); return e ? `${f(e.a, e.x)} ${e.ok ? '(맞음)' : `(맞는 답: ${right})`}${e.eye ? (e.eye === 2 ? ' (고를 때 소리가 꺼져 있었음)' : ' (소리 없이 그림을 보고 고름)') : ''}` /* [S3] */ : ''; };
 // 1~n차시에 한 것을 보낼 모양으로
 export function pack(A, n) {
   const D = A.D, t = total(A, n), L = ITEMS.slice(0, n).flat(), a = { '제출 차시': `${n}차시까지`, '차시별 점수': ITEMS.slice(0, n).map((X, i) => { const no = X.filter(([id]) => !E(A, id)).length; return `${i + 1}차시 ${X.filter(([id]) => good(A, id)).length}/${X.length}${no ? `(안 함 ${no})` : ''}`; }).join(' · ') };
