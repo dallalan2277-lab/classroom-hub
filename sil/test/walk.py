@@ -30,7 +30,10 @@ CLOCK = r'''(() => {
   window.requestAnimationFrame = (f) => { R.set(id, f); return id++; }; window.cancelAnimationFrame = (i) => { R.delete(i); };
   K.tick = async (ms) => { const end = now + ms - .01; while (now < end) { while (K.busy) await turn(); now += 1000 / 60; // 소리 파일을 푸는 동안은 시계도 멈춰요
     for (const [i, o] of [...T].sort((a, b) => a[1].t - b[1].t)) if (o.t <= now && T.has(i)) { if (o.every) o.t = now + o.every; else T.delete(i); o.f(...o.a); }
-    const L = [...R.values()]; R = new Map(); for (const f of L) f(now); await turn(); } };
+    const L = [...R.values()]; R = new Map(); for (const f of L) f(now); K.promise(); await turn(); } };
+  // order.js의 약속: 자리가 시작하고 끝날 때 화면에 보이는 실이 모두 적힌 두 끝(화면 아래 끝과 위 끝을 지나는 자리)에 있는지. 다른 가닥 수와 가장 큰 어긋남(화면 높이에 견준 것)
+  K.ends = (want) => { const s = window.sil, W = s.world.W, r = innerWidth / innerHeight, A = [0, 0, 0], B = [0, 0, 0]; let n = 0, off = 0; for (let i = 0; i < s.world.N; i++) { if (W.lit(i) < .03) continue; W.ends(i, A, B); const [p, q] = [A, B].map((P) => { const c = s.world.spot(P); return [(c[0] - .5) * r, .5 - c[1]]; }), at = (y) => p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); n++; for (const [x, y] of want) off = Math.max(off, Math.abs(at(y) - x)); } return { n, off: +off.toFixed(3) }; };
+  let row = null; K.kept = []; K.promise = () => { const s = window.sil; if (!s || !s.world || !s.U[0].row) return; const o = s.U[s.st.i]; if (o.row === row) return; const was = row; row = o.row; if (Array.isArray(row.first)) K.kept.push({ at: (was ? was.id + ' → ' : '') + row.id, ...K.ends(row.first) }); };
   const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
     const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (at = 0, off = 0, d) { if (!K.quiet) K.log.push([+(now / 1000).toFixed(2), +(at - now / 1000).toFixed(3), +off.toFixed(2), +this.playbackRate.value.toFixed(4)]); return st.call(this, Math.max(0, at), off, ...(d == null ? [] : [d])); };
     const de = BA.prototype.decodeAudioData; BA.prototype.decodeAudioData = function (...a) { K.busy++; const p = de.apply(this, a); p.then(() => { K.sound++; K.busy--; }, () => { K.busy--; }); return p; }; }
@@ -89,19 +92,32 @@ class Walk:
         p.on('pageerror', lambda e: self.errors.append(str(e)[:200]))
         p.on('console', lambda m: self.errors.append(m.text[:200]) if m.type == 'error' and not (mode == 'mute' and 'ERR_FAILED' in m.text) else None)
         p.on('response', lambda r: self.errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
-        p.goto(f'{base}/sil/{"#" + hash if hash else ""}', wait_until='networkidle')
+        busy = set()
+        p.on('request', lambda r: busy.add(r))
+        for end in ('requestfinished', 'requestfailed'):
+            p.on(end, lambda r: busy.discard(r))
         out.mkdir(parents=True, exist_ok=True)
+        try:
+            p.goto(f'{base}/sil/{"#" + hash if hash else ""}', wait_until='load', timeout=60000)
+        except Exception as e:
+            self.errors.append(f'쪽이 열리지 않음: {str(e).splitlines()[0]} 덜 받은 것 {[r.url.split("/")[-1] for r in busy]}')
         self.open = self.until('!!(window.sil&&sil.st)')
+        t = time.time()
+        while busy and time.time() - t < 10:  # 그림과 소리 파일까지 받아 두고 시작해야 몇 번을 돌려도 같아요
+            p.wait_for_timeout(30)
 
     def until(self, js, fail='화면이 열리지 않음', sec=10):
         """쪽 안의 시계는 멈춰 있으니 바깥 시계로 기다려요"""
         end = time.time() + sec
-        while not self.p.evaluate(js):
-            if time.time() > end:
-                self.errors.append(fail)
-                return False
+        while time.time() < end:
+            try:
+                if self.p.evaluate(js):
+                    return True
+            except Exception:  # 쪽이 아직 열리는 중
+                pass
             time.sleep(.03)
-        return True
+        self.errors.append(fail)
+        return False
 
     def tick(self, ms):
         self.p.evaluate('ms=>__k.tick(ms)', ms)
@@ -117,6 +133,7 @@ class Walk:
             if png:
                 (self.out / f'{self.n:03d}.png').write_bytes(base64.b64decode(png))
             if whole:
+                self.until('[...document.images].every(i=>i.complete)', '그림이 받아지지 않음')
                 self.p.screenshot(path=str(self.out / f'full-{self.n:03d}.jpg'), type='jpeg', quality=86, animations='disabled')
         self.n += 1
 
@@ -194,6 +211,8 @@ class Walk:
                 self.tick(1200)
                 self.snap(f'{a["id"]} 기다림', True)
                 if a['last']:
+                    if self.p.evaluate('!!(sil.world&&sil.U[0].row&&Array.isArray(sil.c.step.row.last))'):
+                        self.p.evaluate("__k.kept.push({at:sil.c.step.row.id+' 끝',...__k.ends(sil.c.step.row.last)})")
                     self.finish(a)
                     self.seen = seen
                     return True
@@ -202,6 +221,10 @@ class Walk:
                 if self.mode == 'touch' and (a['goal'] or a['id'] == 'show'):
                     self.p.touchscreen.tap(*self.p.evaluate('(()=>{const s=sil.goal?sil.goal():(p=>[p[0]*innerWidth,p[1]*innerHeight])(sil.world.spot([1.35,-3.4,-5.4]));return s})()'))
                 elif self.mode == 'key':
+                    for _ in range(8):  # 단추까지 탭으로 가요
+                        if self.p.evaluate("document.activeElement&&document.activeElement.id==='act'"):
+                            break
+                        self.p.keyboard.press('Tab')
                     self.p.keyboard.press('Enter')
                 else:
                     self.p.click('#act')
@@ -306,7 +329,9 @@ def main():
                 said = f'세 바퀴 {", ".join(f"{x:.1f}" for x in mem)}MB, 늘어난 것 {grew:+.2f}MB(3 이하), 그래픽 장치에 만든 것 {gl[0]} → {gl[-1]}'
             else:
                 ok = w.lap()
-                said = f'{" → ".join(w.seen)}, 그림 {len(list(out.glob("[0-9]*.png")))}장'
+                kept = w.p.evaluate('__k.kept||[]')
+                w.errors += [f'첫 실·마지막 실이 order.js에 적은 자리와 달라요: {k}' for k in kept if k['off'] > .02 or not k['n']]
+                said = f'{" → ".join(w.seen)}, 그림 {len(list(out.glob("[0-9]*.png")))}장, 실의 두 끝 약속 {len(kept)}곳 확인'
             w.close()
             b.close()
         if mode != 'memory':

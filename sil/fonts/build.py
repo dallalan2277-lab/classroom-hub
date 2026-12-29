@@ -1,10 +1,11 @@
 """화면에 쓰는 글자만 담은 글꼴 만들기.  python fonts/build.py [--check]
 원본 글꼴(OFL)은 저장소 밖에 있어요: 환경 변수 SIL_FONTS 또는 ~/Documents/BlenderAI/baroque/fonts (wanted.ttf). 모이라이 원은 '바로크' 세 글자만 남긴 판을 그대로 둬요(원본 MoiraiOne-Regular.ttf)."""
-import os,re,sys
+import glob,os,re,sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(H);SRC=os.environ.get('SIL_FONTS') or os.path.expanduser('~/Documents/BlenderAI/baroque/fonts');OUT=H+'/wanted.woff2'
-T=''.join(open(os.path.join(R,f),encoding='utf8').read() for f in('index.html','js/main.js'));ch={c for c in T if ord(c)>31}|set(map(chr,range(32,127)))|set('‘’〈〉~·“”…')
+# 화면에 나오는 글: index.html, 엔진, 장면. 풀이(//)와 개발자 도구에만 나오는 오류 글은 화면에 안 나오니 빼요
+T=''.join(re.sub(r'(?m)(^|\s)//.*$|(console\.error|Error|bad)\(.*$','',open(f,encoding='utf8').read()) for f in[os.path.join(R,'index.html'),os.path.join(R,'js/main.js'),*sorted(glob.glob(os.path.join(R,'js/scenes/*.js')))]);ch={c for c in T if ord(c)>31}|set(map(chr,range(32,127)))|set('‘’〈〉~·“”…')
 if '--check' not in sys.argv:
     o=subset.Options();o.flavor='woff2';o.layout_features=['*'];f=subset.load_font(os.path.join(SRC,'wanted.ttf'),o);s=subset.Subsetter(o);s.populate(unicodes=[ord(c) for c in ch]);s.subset(f);subset.save_font(f,OUT,o)
 bad=0

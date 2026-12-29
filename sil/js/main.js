@@ -45,7 +45,7 @@ function link() {
 const find = (id) => { const i = U.findIndex((o) => o.id === id); return i < 0 ? U.findIndex((o) => o.row.id === id) : i; };
 
 // ---- 화면 하나. 느린 기기는 실을 줄이고, 가장 느린 기기는 모서리 다듬기도 꺼요(그것은 캔버스를 만들 때만 정할 수 있어 새 캔버스로 바꿔요)
-const TIER = [{ N: 2800 }, { N: 1700 }, { N: 1000, q: .7, rough: true }]; let tier = 0, gl = null; const pics = {};
+const TIER = [{ N: 2800 }, { N: 1700 }, { N: 1000, q: .7, rough: true }]; let tier = 0, gl = null; const pics = {}, fixed = /[?&]light=([012])/.exec(location.search); // ?light=0|1|2: 저절로 바뀌지 않게 붙들어 두기(시험용)
 function stage(n) {
   const T = TIER[n], rough = !!T.rough; if (T.q) c.q = Math.min(c.q, T.q);
   if (c.world) c.world.free(); c.world = null;
@@ -69,9 +69,9 @@ function near() { for (const o of U.slice(st.i, st.i + 8)) { const p = LIST[o.b]
 const weak = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
 async function boot() {
   await load(); await load(); const want = location.hash.slice(1); while (want && find(want) < 0 && await load());
-  try { stage(weak() ? 1 : 0); } catch (e) { c.world = null; c.still = true; cv.style.display = 'none'; $('#still').style.display = 'block'; }
+  try { stage(fixed ? +fixed[1] : weak() ? 1 : 0); } catch (e) { c.world = null; c.still = true; cv.style.display = 'none'; $('#still').style.display = 'block'; }
   size(); go(Math.max(0, find(want)), true); S.warm('hf'); window.sil = { st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
-  while (await load()) near();
+  while (await load()) near(); window.sil.all = true;
 }
 function size() { c.w = innerWidth; c.h = innerHeight; if (c.world) { cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q); } if (!st.held) place(); c.poke(.3); }
 function place() { const [x, y] = c.home(); hand.x = x; hand.y = y; hand.vx = hand.vy = hand.fx = hand.fy = 0; }
@@ -145,16 +145,19 @@ function frame(now) {
   // 가만히 두면 눈이 아주 천천히 움직이다가, 한참 손대지 않으면 멈춰 쉬어요
   if (now < live || (!calm && now < live + 16000 && st.mode !== 'auto')) ask(); inside = false; judge(gap, real && now < live);
 }
-// 느린 기기: 쉬지 않고 이어 그린 장 사이의 시간을 재요. 조금 느리면 선명도, 실의 수, 다시 선명도를 차례로 낮추고, 아주 느리면 바로 가장 가벼운 화면으로 가요.
-// 처음 켤 때 잠깐 끊기는 것에 속지 않게 가운데 값을 봐요. 아주 느리면 장을 다 모으기 전에 1.6초에서 정해요
-let slow = [], sum = 0;
+// 느린 기기: 쉬지 않고 이어 그린 장 사이의 시간을 재서(가운데 값) 가볍게 해요. 1초 20장에 못 미치는 일이 없게 하는 것이 목표예요.
+// 조금 느리면 선명도 → 실 1700 → 다시 선명도를 한 단계씩. 많이 느리면(1초 14장 아래) 선명도를 1로, 그래도 느리면 바로 가장 가벼운 화면으로
+// 느릴수록 27장을 다 모으는 데 오래 걸리니 1.6초가 지나면 정해요. 처음 켤 때 한두 번 끊기는 것에는 속지 않아요(넷 가운데 셋이 느려야 해요)
+let slow = [], sum = 0, before = 1e9;
 function judge(gap, real) {
-  if (!real || !c.world) { slow = []; sum = 0; return; } slow.push(gap); sum += gap; if (slow.length < 27 && !(sum > 1600 && slow.length > 5)) return; const m = slow.sort((a, b) => a - b)[slow.length >> 1]; slow = []; sum = 0; if (m <= 34) return;
-  if (m > 110 && tier < 2) lighten(2); else if (c.q > 1) c.q = Math.max(1, c.q * .72); else if (tier < 1) lighten(1); else if (c.q > .7) c.q *= .82; else if (tier < 2) lighten(2); else if (c.q > .5) c.q *= .85; else return;
+  if (!real || !c.world || fixed) { slow = []; sum = 0; return; } slow.push(gap); sum += gap; if (slow.length < 27 && (sum < 1600 || slow.length < 4)) return;
+  const m = slow.sort((a, b) => a - b)[(slow.length - 1) >> 1], was = before; slow = []; sum = 0; before = m; if (m <= 34) return; const far = m > 70;
+  if (c.q > 1) c.q = far ? 1 : Math.max(1, c.q * .72); else if (far && tier < 2) lighten(2); else if (tier < 1) lighten(1); else if (tier < 2 && c.q > .7) c.q *= .82; else if (m > 50 && tier < 2) lighten(2);
+  else if (m > 50 && c.q > .5 && m < was * .95) c.q *= .85; else return; // 가장 가벼운 화면에서는 낮춘 보람이 있을 때만 더 낮춰요
   cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q);
 }
 // 실의 수를 줄여 화면을 새로 만들어요. 지금 모양과 손짓은 그대로 이어져요
-function lighten(n) { const o = c.step, e = c.world.c, t = c.world.t; stage(n); const { world } = c; world.set(o.a, o.b, o.via); for (let i = 0; i < 90; i++) world.step(st.p, 1 / 60, true); world.c = e; world.t = t; tie(); ahead(); slow = []; sum = 0; }
+function lighten(n) { const o = c.step, e = c.world.c, t = c.world.t; stage(n); const { world } = c; world.set(o.a, o.b, o.via); for (let i = 0; i < 90; i++) world.step(st.p, 1 / 60, true); world.c = e; world.t = t; tie(); ahead(); before = 1e9; }
 // 3D를 못 쓰는 기기: 미리 그려 둔 그림을 한 만큼 겹쳐 넘겨요
 function flat(o) { const el = $('#still'); if (!el.firstChild) el.innerHTML = '<img alt=""><img alt="">'; const pic = (k) => { while (k > 0 && !LIST[k].still) k--; return LIST[k].still; }, [A, B] = el.children, a = pic(o.full ? o.b : o.a), b = pic(o.b); if (!A.src.endsWith(a)) A.src = a; if (!B.src.endsWith(b)) B.src = b; B.style.opacity = o.full || o.to == null ? 0 : cl(st.p); }
 boot();
