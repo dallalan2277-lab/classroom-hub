@@ -90,13 +90,13 @@ const key = (e, d) => { if (e.target.closest && e.target.closest('dialog,header,
 back.addEventListener('click', () => { let i = st.i - 1; while (i > 0 && U[i].auto) i--; S.stopTape(.3); fanfare.cut = true; setTimeout(() => { fanfare.cut = false; }, 200); go(i, true); if (id() === 'curtain') fanfare.n = fans = 1; });
 $('#snd').addEventListener('click', (e) => { muted = !muted; S.mute(muted); e.currentTarget.textContent = muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', muted); if (!muted) wake(); });
 $('#src').addEventListener('click', () => $('#credit').showModal()); $('#close').addEventListener('click', () => $('#credit').close());
-addEventListener('resize', () => { size(); tie(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { up(true); S.ctx && S.ctx.suspend(); } else { S.ctx && S.ctx.resume(); raf = 0; poke(1); } }); addEventListener('hashchange', () => { const n = IDX[location.hash.slice(1)]; if (n != null) go(n, true); });
+addEventListener('resize', () => { size(); tie(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { up(true); S.ctx && S.ctx.suspend(); } else { S.ctx && S.ctx.resume(); cancelAnimationFrame(raf); raf = 0; poke(1); } }); addEventListener('hashchange', () => { const n = IDX[location.hash.slice(1)]; if (n != null) go(n, true); });
 
 // ---- 매 장
 function frame(now) {
   raf = 0; const gap = now - last, dt = Math.min(.05, gap / 1000 || .016); last = now; T += dt; const o = u(), n = id(), L = (o.len || .3) * span(), k1 = 1 - Math.exp(-dt * 14);
   if (st.held && grab && grab.key) { if (one()) { hand.fx = Math.min(h * .2, hand.fx + h * .34 * dt); if (grab.key === 'full' && hand.fx >= h * .15) up(); } else { st.tp = Math.min(1.02, st.tp + dt * (grab.key === 'full' ? .85 : .6)); hand.fx = o.dir[0] * st.tp * L; hand.fy = o.dir[1] * st.tp * L; if (grab.key === 'full' && st.tp >= 1) up(); } poke(); }
-  if (st.mode === 'auto') { st.auto += dt / (calm ? .4 : o.auto); st.p = o.full ? 1 : n === 'end' ? 0 : cl(st.auto); poke(); if (st.auto >= 1) autoEnd(); }
+  if (st.mode === 'auto') { const a = u(); st.auto += dt / (calm ? .4 : a.auto); st.p = a.full ? 1 : a.id === 'end' ? 0 : cl(st.auto); poke(); if (st.auto >= 1) autoEnd(); }
   else if (st.mode === 'pull' && !one()) { st.p += ((st.held ? cl(st.tp) : 0) - st.p) * (1 - Math.exp(-dt * (st.held ? 9 : 5))); if (Math.abs(st.p - st.tp) > .002) poke(); }
   else if (st.mode === 'settle') { st.wait += dt; poke(); if ((world && world.W.rest < .012 && st.wait > .15) || st.wait > 2.4) go(st.i + 1); }
   // 당기는 만큼 한 음씩
