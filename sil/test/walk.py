@@ -124,7 +124,7 @@ class Walk:
             p.on(end, lambda r: busy.discard(r))
         out.mkdir(parents=True, exist_ok=True)
         try:
-            p.goto(f'{base}/sil/{"#" + hash if hash else ""}', wait_until='load', timeout=60000)
+            p.goto(f'{base}/sil/?teacher&acts=0{"#" + hash if hash else ""}', wait_until='load', timeout=60000)
         except Exception as e:
             self.errors.append(f'쪽이 열리지 않음: {str(e).splitlines()[0]} 덜 받은 것 {[r.url.split("/")[-1] for r in busy]}')
         self.open = self.until('!!(window.sil&&sil.st)')

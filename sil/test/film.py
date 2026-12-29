@@ -41,7 +41,7 @@ def main():
     with sync_playwright() as play:
         b = play.chromium.launch(channel='chrome', args=['--mute-audio'])
         p = b.new_page()
-        p.goto(f'{base}/sil/')
+        p.goto(f'{base}/sil/?teacher&acts=0')
         p.wait_for_function('window.sil&&sil.U.length')
         p.wait_for_function('sil.all')
         shot = lambda *a: Image.open(io.BytesIO(base64.b64decode(p.evaluate(SHOT, list(a))))).convert('RGB')

@@ -42,7 +42,7 @@ def main():
                 p.route('**/js/order.js', lambda r: r.fulfill(body=text, content_type='text/javascript; charset=utf-8'))
                 for id in add:
                     p.route(f'**/js/scenes/{id}.js', lambda r, q, id=id: (p.wait_for_timeout(late.get(id, 0)), r.fulfill(body=SCENE.replace('ID', 'x' + id).replace('PIC', pic), content_type='text/javascript; charset=utf-8')))
-            p.goto(f'{base}/sil/{light}#{hash}', wait_until='commit')
+            p.goto(f'{base}/sil/{light or "?"}&teacher&acts=0#{hash}', wait_until='commit')
             p.wait_for_function('window.sil&&sil.st', timeout=40000)
             return p
 
@@ -90,17 +90,15 @@ def main():
         p.wait_for_timeout(500)
         check("'처음부터'를 두 번 눌러도 첫 걸음에서 기다림", p.evaluate(now) == 'open' and not p.evaluate('sil.st.held'), p.evaluate(now))
 
-        p = page('end', ('air', 'ropes'), {'air': 6000})
-        p.wait_for_function("sil.st.mode==='wait'", timeout=15000)
-        word = p.inner_text('#act')
-        early = p.evaluate("!sil.all&&!sil.U.some((o)=>o.id==='xair')")  # 아직 받는 중에 눌러요
-        p.dblclick('#act')
+        p = page('end', ('ropes', 'dance'), {'ropes': 6000})
+        p.wait_for_timeout(3000)
+        early = p.evaluate("!sil.all&&!sil.U.some((o)=>o.id==='xropes')")  # 다음 장면을 아직 받는 중
         p.wait_for_function('sil.all', timeout=20000)
-        p.wait_for_timeout(300)
+        p.wait_for_function(f"{now}==='xropes'", timeout=8000)
         ids = p.evaluate('sil.U.slice(-5).map((o)=>o.id).join(" ")')
-        check('뒤의 장면이 늦게 와도 차례가 그대로이고 처음으로 안 돌아감', ids == 'end xair xairback xropes xropesback' and p.evaluate(now) == 'xair' and early and word == '이어 가기', f'{word}, 지금 {p.evaluate(now)}, {ids}')
+        check('뒤의 장면이 늦게 와도 기다렸다가 저절로 이어지고 처음으로 안 돌아감', ids == 'end xropes xropesback xdance xdanceback' and early, f'지금 {p.evaluate(now)}, {ids}')
 
-        p = page('xair', ('air',), pic="pic: { src: 'a/f2.jpg', at: [0, 0, 6, 6], gain: 1 },")  # 1440x810: 2의 거듭제곱이 아님
+        p = page('xropes', ('ropes',), pic="pic: { src: 'a/f2.jpg', at: [0, 0, 6, 6], gain: 1 },")  # 1440x810: 2의 거듭제곱이 아님
         p.wait_for_timeout(1200)
         check('크기가 2의 거듭제곱이 아닌 그림도 맺힘', p.evaluate("(()=>{const w=sil.world,g=w.gl;while(g.getError());return !!w.tx['a/f2.jpg']&&(w.draw(300,200),g.getError()===0)})()"))
         x, y = p.evaluate('[sil.hand.x,sil.hand.y]')
@@ -114,7 +112,7 @@ def main():
         check('한 가닥에도 매듭이 묶임', lead > 0, f'{lead}가닥')
         check('누른 채 끝나는 손짓이 한 번만 끝남', p.evaluate('window.dones') == 1, f'{p.evaluate("window.dones")}번, 누르는 동안 {still}')
         p.wait_for_timeout(2500)
-        check('저절로 끝나는 걸음이 맨 끝이면 처음으로 안 돌아가고 기다림', p.evaluate(now) == 'xairback' and p.evaluate('sil.st.mode') == 'wait', p.evaluate('sil.st.mode'))
+        check('저절로 끝나는 걸음이 맨 끝이면 처음으로 안 돌아가고 기다림', p.evaluate(now) == 'xropesback' and p.evaluate('sil.st.mode') == 'wait', p.evaluate('sil.st.mode'))
 
         p = page('raise')
         p.wait_for_timeout(500)
