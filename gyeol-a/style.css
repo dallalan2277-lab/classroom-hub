@@ -55,6 +55,8 @@ body.keys #stage:focus-within::after { content: ''; position: absolute; inset: 3
 #say { min-height: 1.45em; font-size: 17px; line-height: 1.45; font-weight: 600; text-wrap: pretty; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #acts { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px } #acts > * { flex: none }
 #acts.r { mask-image: linear-gradient(to left, transparent, #000 44px) } #acts.l { mask-image: linear-gradient(to right, transparent, #000 44px) } #acts.l.r { mask-image: linear-gradient(to right, transparent, #000 44px calc(100% - 44px), transparent) }
+body.keys #acts:focus-within { mask-image: none; scroll-padding-inline: 48px }
+body.keys #acts > button:focus-visible { outline-offset: -5px }
 #acts > button, .grid button, .list button, .x, .pad, dialog button, #fail button { border-color: var(--ink) }
 #acts .main { background: var(--ink); color: var(--paper) }
 .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: var(--r); overflow: hidden }

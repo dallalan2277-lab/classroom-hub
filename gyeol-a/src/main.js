@@ -22,14 +22,14 @@ A.store = new Store(); A.sound = new Sound('./'); A.sound.lite = A.lite;
 A.field = new Field($('#field'), { force2d: Q.has('2d') }); A.field.view = A.view; A.ink = new Ink($('#ink'), A); A.calm = () => calm.matches; A.field.onfresh = () => A.wake();
 
 /* ---------- 한 장씩 그리기: 바뀐 것이 없으면 쉰다 ---------- */
-let raf = 0, before = 0, slow = 0;
+let raf = 0, before = 0, slow = 0, previewMoved = false;
 A.wake = () => { if (!raf) { raf = requestAnimationFrame(frame); } };
 function frame(now) {
   raf = 0; const raw = before ? (now - before) / 1000 : .016, dt = Math.min(.05, raw); before = now; const S = A.sound, F = A.field; if (A.act) A.work();
   if (S.playing || F.moving || A.act) { slow = raw > .045 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14 && F.dpr > 1) { slow = 0; A.lite = true; size(); } } else before = 0;
   F.step(dt); const head = S.playing || S.q.length ? S.head() : null, v = A.view;
   if (A.fly && A.fly.on) { A.fly.draw(now / 1000, head); if (S.playing || S.q.length) A.wake(); return; }
-  if (head != null && S.playing && A.song.bars * M.barTicks(A.song) > v.t1 - v.t0 + 1 && !A.act && !A.mapping) follow(head);
+  if (head != null && S.playing && (S.till == null || !previewMoved) && A.song.bars * M.barTicks(A.song) > v.t1 - v.t0 + 1 && !A.act && !A.mapping) follow(head);
   if (A.glide != null) { const d = A.glide - v.t0, w = v.t1 - v.t0; if (Math.abs(d) < .2 || calm.matches) { v.t0 = A.glide; A.glide = null; } else v.t0 += d * Math.min(1, dt * 9); v.t1 = v.t0 + w; P.place(A); F.dirty = true; }
   F.playT = head == null ? -99 : head; const amp = S.playing && !calm.matches && F.gl && !A.lite ? 1 : 0; if (amp !== F.amp || amp) { F.amp = amp; F.dirty = true; } if (F.dirty || F.up) F.draw(now / 1000);
   A.ink.draw(head); if (S.playing || F.moving || A.act || A.glide != null || S.q.length) A.wake(); else before = 0;
@@ -58,6 +58,15 @@ A.refresh = () => { A.lesson?.sync(); if (pop && /rhythm|shape/.test(pop.name) &
 // 띠가 화면보다 길면 이어지는 쪽 끝을 흐리게 해 더 있음을 알린다
 function cue() { const e = $('#acts'), r = e.scrollWidth - e.clientWidth; e.classList.toggle('l', e.scrollLeft > 4); e.classList.toggle('r', r - e.scrollLeft > 4); }
 $('#acts').addEventListener('scroll', cue, { passive: true });
+// Tab으로 일부만 보이는 단추에 닿아도 글자와 초점선이 양끝의 흐린 영역 안에 남지 않게 한다.
+$('#acts').addEventListener('focusin', e => {
+  if (!document.body.classList.contains('keys')) return;
+  const host = e.currentTarget, box = host.getBoundingClientRect(), b = e.target.getBoundingClientRect();
+  const gap = Math.max(0, Math.min(48, (box.width - b.width) / 2));
+  if (b.left < box.left + gap) host.scrollLeft += b.left - box.left - gap;
+  else if (b.right > box.right - gap) host.scrollLeft += b.right - box.right + gap;
+  cue();
+});
 
 /* ---------- 듣기 ---------- */
 let touched = 0; A.touch = () => { touched = performance.now(); A.wraps = 0; const S = A.sound; return S.unlock().then(on => (on ? S.ready(A.song).then(() => { A.wake(); return true; }) : false)); };
@@ -65,7 +74,17 @@ A.freeze = () => { A.was = A.sound.playing && A.sound.till == null; A.base = A.c
 const barOf = t => Math.floor(t / M.barTicks(A.song)) * M.barTicks(A.song);
 A.resume = t => { if (!A.was) return; A.was = false; A.sound.play(t == null ? A.sound.pos : Math.max(0, barOf(t) - M.barTicks(A.song))); };
 // 바꾼 곳을 앞뒤와 함께 들려준다. 흐르던 중이었으면 한 마디 앞에서부터 계속 흐른다
-A.hear = async (t0, t1, short) => { const n = A.hn = (A.hn || 0) + 1; if (!A.sound.loaded()) await A.touch(); if (n !== A.hn || A.act || !A.sound.on) return; if (A.was) { A.resume(t0); return; } if (A.sound.playing && A.sound.till == null) return; const bt = M.barTicks(A.song); A.sound.play(short ? t0 : Math.max(0, barOf(t0) - bt), Math.min(A.comp.end, short ? t1 : Math.ceil(t1 / bt) * bt + (t1 < A.comp.end ? bt / 2 : 0))); };
+A.hear = async (t0, t1, short) => {
+  // 소리를 기다리는 동안 지도를 옮긴 경우에도 이번 미리듣기만 그 자리를 지킨다.
+  previewMoved = false;
+  const n = A.hn = (A.hn || 0) + 1;
+  if (!A.sound.loaded()) await A.touch();
+  if (n !== A.hn || A.act || !A.sound.on) return;
+  if (A.was) { A.resume(t0); return; }
+  if (A.sound.playing && A.sound.till == null) return;
+  const bt = M.barTicks(A.song);
+  A.sound.play(short ? t0 : Math.max(0, barOf(t0) - bt), Math.min(A.comp.end, short ? t1 : Math.ceil(t1 / bt) * bt + (t1 < A.comp.end ? bt / 2 : 0)));
+};
 A.poke = (t, v) => { const z = A.comp.G.at(t), n = A.comp.lead[v].find(n => n.t <= t && t < n.t + n.d); if (n) A.note(n.m, v, z); if (A.was) A.resume(t); };
 A.note = async (m, v = A.voice, z) => { const S = A.sound, n = A.hn = (A.hn || 0) + 1; if (!S.loaded()) await A.touch(); if (n !== A.hn || S.playing || A.act) return; if (z) S.chord(z.p, z.c); S.tone(m, v); clearTimeout(A.nt); A.nt = setTimeout(() => { if (!A.act) S.release(.3); }, 420); };
 A.tick = () => { if (navigator.vibrate && !calm.matches) try { navigator.vibrate(6); } catch (e) { /* 떨림이 없는 기기 */ } };
@@ -155,12 +174,17 @@ document.addEventListener('input', e => { if (e.target.id === 'tempo') { const v
 document.addEventListener('change', e => { if (e.target.id === 'tempo') { if (A.ab || A.idea) A.leaveAB(); const s = E.copy(A.song); s.tempo = +e.target.value; A.commit(s, `빠르기 ${s.tempo}`); } if (e.target.id === 'title') { const t = e.target.value; A.leaveAB(); e.target.value = t; const s = E.copy(A.song); s.title = e.target.value.trim().slice(0, 40); A.commit(s, `제목: ${s.title || '없음'}`); } });
 $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 { // 곡 지도: 전체 화음 띠에서 보는 창을 끌어 옮긴다
-  const mp = $('#map'), go = b => { const bt = M.barTicks(A.song), v = A.view, w = v.t1 - v.t0; A.glide = M.clamp(b * bt, 0, Math.max(0, A.comp.end - w)); A.wake(); }, at = e => { const r = mp.getBoundingClientRect(), v = A.view, bt = M.barTicks(A.song); go(Math.round(((e.clientX - r.left) / r.width * A.comp.end - (v.t1 - v.t0) / 2) / bt)); }; let on = false; const jump = () => { if (A.sound.playing && A.sound.till == null) A.sound.play(first()); };   // 흐르는 중에 옮기면 그 마디부터 흐른다
+  const mp = $('#map'), go = b => {
+    previewMoved = true;
+    const bt = M.barTicks(A.song), v = A.view, w = v.t1 - v.t0;
+    A.glide = M.clamp(b * bt, 0, Math.max(0, A.comp.end - w));
+    A.wake();
+  }, at = e => { const r = mp.getBoundingClientRect(), v = A.view, bt = M.barTicks(A.song); go(Math.round(((e.clientX - r.left) / r.width * A.comp.end - (v.t1 - v.t0) / 2) / bt)); }; let on = false; const jump = () => { if (A.sound.playing && A.sound.till == null) A.sound.play(first()); };   // 흐르는 중에 옮기면 그 마디부터 흐른다
   mp.addEventListener('pointerdown', e => { on = A.mapping = true; try { mp.setPointerCapture(e.pointerId); } catch (_) { /* 이미 놓음 */ } at(e); }); mp.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel']) mp.addEventListener(k, () => { if (!on) return; on = A.mapping = false; jump(); });
   mp.addEventListener('keydown', e => { const n = Math.round((A.view.t1 - A.view.t0) / M.barTicks(A.song)), d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: n, PageUp: -n, Home: -99, End: 99 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); go(Math.round((A.glide == null ? A.view.t0 : A.glide) / M.barTicks(A.song)) + d); jump(); });
 }
 $('#parts').addEventListener('wheel', e => { if (document.body.classList.contains('long')) { e.preventDefault(); scroll(e.deltaY + e.deltaX > 0 ? 1 : -1); } }, { passive: false });
-const scroll = d => { const v = A.view, bt = M.barTicks(A.song), w = v.t1 - v.t0; A.glide = M.clamp((A.glide == null ? v.t0 : A.glide) + d * bt * Math.max(1, Math.floor(w / bt / 2)), 0, Math.max(0, A.comp.end - w)); A.wake(); }; A.do.page = d => scroll(d);
+const scroll = d => { previewMoved = true; const v = A.view, bt = M.barTicks(A.song), w = v.t1 - v.t0; A.glide = M.clamp((A.glide == null ? v.t0 : A.glide) + d * bt * Math.max(1, Math.floor(w / bt / 2)), 0, Math.max(0, A.comp.end - w)); A.wake(); }; A.do.page = d => scroll(d);
 const gone = () => [...A.sound.lost].map(k => KO[k] || k).join(', ');
 // 받지 못한 악기가 있으면 위쪽에 한 줄로 알린다. 그 악기만 빼고 음악은 이어진다. 다시 받아지면 저절로 사라진다
 function missing() {
