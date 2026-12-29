@@ -21,6 +21,21 @@
 
 **공통 출처** — Hugh Alexander (Sandy) Robert Thorburn, *Seventeenth Century Venetian Opera: The Collaborative Context of a Commercial, Synaesthesic Art Form*, 토론토 대학교 음악학 박사논문, 2006. [토론토대 서지 주소를 수록한 목록](https://www.grafiati.com/en/literature-selections/seventeenth-century-opera/dissertation/)에서 저자와 제목을 찾을 수 있다. 아래 ‘소번’은 이 논문의 인쇄 쪽수다. 앞부분이 11쪽이어서 논문 195쪽은 PDF 206쪽이다. PDF 195쪽은 쪽 번호 184만 있는 면이다. 옛 기록을 논문에서 읽은 경우에는 원본을 직접 봤다고 표시하지 않았다. 현대 연구의 설명은 우리말로 풀어 썼다.
 
+## 이 자료를 쓰는 범위와 출처 확인
+
+**쓰는 범위** (2026-12-29 선생님). ‘작곡가와 장르’ 단계에서 오페라가 어떤 장르인지 알려 주는 데에만 쓴다. 〈디도의 탄식〉은 영국 오페라이므로 베네치아 이야기와 섞지 않는다. 곡에서 나올 때 한 문장이라는 길이를 지키고, 더 넣고 싶은 내용은 수업 메모로 보낸다. 다른 자리에 쓰려면 만들기 전에 선생님께 먼저 여쭌다.
+
+**확인한 방법** (2026-12-29 밤, 작업 브랜치에 합치면서). 34건에 달린 논문 쪽과 링크를 다시 열어, 적힌 말이 그 자리에 있는지 보았다. 항목마다 끝줄에 결과를 적었다. [읽음]과 [요약만]은 처음 조사할 때의 표시이므로, 둘이 다르면 끝줄의 ‘출처 확인’을 따른다.
+
+| 결과 | 건수 | 항목 |
+|---|---|---|
+| 확인됨 | 31 | 아래 세 건을 뺀 나머지. 30은 150도블레만 확인하지 못했다. |
+| 다르게 적혀 있음(일부) | 2 | 06, 21 |
+| 열지 못함(일부) | 1 | 11 |
+
+- 열지 못한 자료: 발리오니·살바토레(02), 존슨(04), 산 카시아노 극장 사업의 두 자료(05·12), 리바(11), 《메르퀴르 갈랑》(14), 스테파니(18·19·20·23), 기록보존소 목록(30). 서지만 본 유료 글은 슈웨이거(07)와 비안코니·워커(18)다. 이 자료에만 있는 내용은 화면에 쓰지 않는다.
+- ‘화면에 쓰지 말 것’은 확인하지 못했거나 말이 넘치는 부분이다. 지우지 않고 남겨 두었다.
+
 ## 1. 장면이 바뀔 때 무엇이 움직였나
 
 ### 01. 소년의 손이 한 일
@@ -29,6 +44,7 @@
 
 - [읽음] 소번 174쪽(소년의 나이와 인원) · [랑자노가 옮긴 비사초니의 글, 주 38](<https://www.italianisti.it/pubblicazioni/atti-di-congresso/la-letteratura-degli-italiani-4-i-letterati-e-la-scena/Langiano.pdf#page=12>)
 - [요약만] [볼로냐대 Corago의 1641년판 서지](<https://corago.unibo.it/libretto/DPC0000027>)
+- **출처 확인: 확인됨** — 소번 174쪽과 랑자노 주 38에 실린 1641년 글의 내용이 같다. 볼로냐대 서지에는 지은이가 머리글자로만 나온다. 화면에 쓰지 말 것: 소년이 서 있던 자리.
 
 ### 02. 옆자리에서 본 건물
 
@@ -36,6 +52,7 @@
 
 - [읽음] 소번 160쪽
 - [요약만] [포초의 원근법 도해](<https://www.gutenberg.org/files/56312/56312-h/56312-h.htm>) · [발리오니·살바토레의 도해 분석](<https://iris.uniroma1.it/retrieve/e383532c-f574-15e8-e053-a505fe0a3de9/Salvatore_Andrea-Pozzo_2021.pdf#page=23>)
+- **출처 확인: 확인됨** — 소번 160쪽, 포초의 도해 73–75. 포초 책에서 관객이 설 자리는 도해 74의 M이고, 도해 73의 O는 눈높이의 점이라 두 글자를 섞지 않는다. 발리오니·살바토레의 글은 열지 못했다.
 
 ### 03. 왕궁의 방과 다섯 아치
 
@@ -43,6 +60,7 @@
 
 - [읽음] 소번 152–153·178·305쪽
 - [요약만] [프랑스 국립미술사연구소의 1642년판 서지](<https://agorha.inha.fr/ark:/54721/9d2fd6d2-6353-4aa2-baa6-8a7a0797661c>) · [몰러의 다른 극장 장치 연구](<https://academic-journals.eu/pl/download?path=%2Fuploads%2FZm9sZGVycHVibWVkaWEzMw%3D%3D%2Fdocuments%2Fkronika-2021-11.pdf#page=14>)
+- **출처 확인: 확인됨** — 소번 305쪽에 옮겨진 3막 8장 설명, 프랑스 서지. 몰러의 글은 다른 극장을 다룬다. 화면에 쓰지 말 것: 어느 판끼리 줄로 이어졌는지.
 
 ### 04. 바다 위에 나타난 도시
 
@@ -50,6 +68,7 @@
 
 - [읽음] 소번 262·303·309쪽
 - [요약만] [로잰드, 134–136쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_134>) · [존슨의 노비시모 연구](<https://doi.org/10.2307/991620>)
+- **출처 확인: 확인됨** — 소번 303쪽, 로잰드 134–135쪽. 존슨의 연구는 열지 못했다. 화면에 쓰지 말 것: 도시가 솟아오르게 한 장치.
 
 ### 05. 별이 하나씩 사라지는 새벽
 
@@ -57,12 +76,14 @@
 
 - [읽음] 소번 168–169쪽, 주 25 · [Corago 초판 서지](<https://corago.unibo.it/libretto/DPC0000004>)
 - [요약만] [산 카시아노 복원 사업의 서문 자료](<https://www.teatrosancassiano.it/uploads/accordions/The%20first%20libretto%201637.pdf#page=1>)
+- **출처 확인: 확인됨** — 소번 168–169쪽에 실린 이탈리아어 글, 볼로냐대 서지. 산 카시아노 사업의 서문 자료는 열지 못했다. 화면에 쓰지 말 것: 빛을 어둡고 밝게 바꾼 방법.
 
 ### 06. 폭풍 뒤의 궁전
 
 1638년 《벼락 맞은 마녀》에서는 폭풍이 치고 마녀의 궁전이 연기처럼 사라진다. 대본의 장면 지시와 소번이 요약한 폭발 효과는 표현이 다르다. 실제 폭약을 썼다고 단정할 수 없다. **확실**
 
 - [읽음] 소번 170·302쪽 · [Corago 초판 서지](<https://corago.unibo.it/libretto/DPC0000006>) · [《La maga fulminata》 대본 전사](<https://librettidopera.it/magaful/rid.html>)
+- **출처 확인: 다르게 적혀 있음(일부)** — 폭발이라는 말은 소번이 요약하며 보탠 것이 아니다. 1638년판에 실린 인쇄인의 글에 무섭게 터지는 소리와 함께 궁전이 연기로 사라졌다고 나온다. 실제 폭약을 썼는지 모른다는 결론은 그대로다. 화면에 쓰지 말 것: 폭약을 썼다는 말, 연기를 낸 방법.
 
 ### 07. 막과 막 사이의 구경거리
 
@@ -70,12 +91,14 @@
 
 - [읽음] 소번 309쪽 · [Corago 공연 기록](<https://corago.unibo.it/evento/SSC0000023>)
 - [요약만] [슈웨이거의 산 모이세 연구](<https://doi.org/10.1093/earlyj/14.3.387>)
+- **출처 확인: 확인됨** — 소번 309쪽. 옛 대본을 모은 [마이크로필름 목록 3쪽](<https://assets.cengage.com/gale/psm/2054000R.pdf#page=3>)에도 1막 뒤의 지하 세계, 2막 뒤의 카르타고가 나온다. 슈웨이거의 글은 유료여서 서지만 보았다.
 
 ### 08. 설계자와 화가
 
 노비시모에서 토렐리는 장치와 무대를 설계했다. 1642년 《벨레로폰테》에서는 도메니코 브루니가 그림을 그리고 조반니 조르지가 판화를 만들었다. 설계자 이름만으로 그림을 그린 사람까지 정하면 안 된다. **확실**
 
 - [읽음] 소번 176쪽 · [비지의 토렐리 전기, 1642년 공연](<https://www.treccani.it/enciclopedia/giacomo-torelli_(Dizionario-Biografico)/>)
+- **출처 확인: 확인됨** — 로잰드 99쪽, 비지의 토렐리 전기.
 
 ### 09. 무대에 맞춰 쓴 대본
 
@@ -83,6 +106,7 @@
 
 - [읽음] 소번 22쪽, 주 13
 - [요약만] [로잰드, 줄거리책 99쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_99>) · [대본 서문 100쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_100>) · [부록 I.19의 전사문](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_417>)
+- **출처 확인: 확인됨** — 소번 22쪽, 로잰드 99·100·417쪽.
 
 ## 2. 극장과 객석은 어떻게 생겼나
 
@@ -92,12 +116,14 @@
 
 - [읽음] 소번 135쪽
 - [요약만] [비지의 토렐리 전기](<https://www.treccani.it/enciclopedia/giacomo-torelli_(Dizionario-Biografico)/>) · [참마이켈라의 임대 계약 연구](<https://disegno.unioneitalianadisegno.it/index.php/disegno/en/article/download/572/979/6412>)
+- **출처 확인: 확인됨** — 처음 깊이가 12m쯤이라는 점은 소번 135쪽과 비지의 전기가 같다. 늘린 해와 길이는 소번이 1641년 말 4.7m, 비지가 1642년 뒤 4m, 참마이켈라가 1643년 12피트로 서로 다르다. 화면에 쓰지 말 것: 늘린 해와 길이.
 
 ### 11. 다섯 층 도면의 날짜
 
 산티 조반니 에 파올로의 다섯 층 객석 도면은 토마소 베치가 1691–1693년 무렵 조사한 자료로 본다. 1665년에 스키폰이 본 극장과 시점이 다르다. 따라서 다섯 층 도면과 당시 목격담이 달라도 어느 한쪽이 틀렸다고 단정할 수 없다. **논쟁 중**
 
 - [읽음] 소번 132·301쪽 · [리바의 도면 연구, 그림 6과 해설](<https://air.iuav.it/retrieve/6379fde2-9c91-4ffb-9ec6-afb1da26a2ff/Liva-compresso.pdf#page=14>)
+- **출처 확인: 열지 못함(일부)** — 소번 132쪽은 이 도면을 1678년 뒤의 것으로 적는다. 1691–1693년이라는 해와 베치가 조사했다는 말은 리바의 연구를 열지 못해 확인하지 못했다. 화면에 쓰지 말 것: 도면을 그린 해와 사람, 다섯 층이라는 숫자.
 
 ### 12. 불을 두 번 겪은 극장
 
@@ -105,6 +131,7 @@
 
 - [읽음] 소번 123·124·126·301쪽
 - [요약만] [산 카시아노 극장 건물사](<https://www.teatrosancassiano.it/en/teatro-san-cassiano>)
+- **출처 확인: 확인됨** — 소번 123–124쪽, 알베르티의 극장사(1629년, 1633년 말). 산 카시아노 극장 건물사 화면은 열지 못했다.
 
 ### 13. 임대 계약이 정한 공연 종류
 
@@ -112,6 +139,7 @@
 
 - [읽음] 소번 134–135쪽
 - [요약만] [알베르티의 극장사](<https://www.treccani.it/enciclopedia/l-invenzione-del-teatro_(altro)/>) · [로잰드, 89쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_89>)
+- **출처 확인: 확인됨** — 소번 135쪽, 로잰드 89쪽, 알베르티가 옮겨 실은 계약 구절.
 
 ### 14. 관객이 나갈 때 다시 내려온 등
 
@@ -119,6 +147,7 @@
 
 - [읽음] 소번 142–143쪽
 - [요약만] [《메르퀴르 갈랑》 1683년 3월호](<https://obtic.huma-num.fr/obvil-web/corpus/mercure-galant/MG-1683-03>)
+- **출처 확인: 확인됨** — 소번 142–143쪽에 옮겨진 글로 확인했다. 잡지 원문은 열지 못했다.
 
 ## 3. 공연을 알린 책에 무엇이 적혀 있나
 
@@ -127,6 +156,7 @@
 《안드로메다》(1637)와 《벼락 맞은 마녀》(1638)의 음악은 프란체스코 마넬리, 대본은 베네데토 페라리가 맡았다. 《안드로메다》 배역표에 네투노 역의 프란체스코와 안드로메다 역의 마달레나 마넬리가 나온다. 소번 195쪽 주 19의 작곡가 표기와 230쪽의 대본가 부부 설명보다 두 판본과 배역표를 우선한다. **확실**
 
 - [읽음] 소번 195쪽 주 19 및 230쪽 · [Corago 1637년판](<https://corago.unibo.it/libretto/DPC0000004>) · [1638년판](<https://corago.unibo.it/libretto/DPC0000006>) · [1637년 배역표](<https://corago.unibo.it/evento/SSC0000004>)
+- **출처 확인: 확인됨** — 볼로냐대 서지 셋, 로잰드 82쪽. 소번 195쪽 주 19와 230쪽에는 실제로 다르게 적혀 있다.
 
 ### 16. 다음 공연까지 알린 줄거리책
 
@@ -134,6 +164,7 @@
 
 - [읽음] 소번 198쪽 · [Corago 줄거리책](<https://corago.unibo.it/libretto/DPC0000007>) · [공연 대본](<https://corago.unibo.it/libretto/DPC0000008>)
 - [요약만] [로잰드, 83–85쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_83>)
+- **출처 확인: 확인됨** — 소번 198쪽, 볼로냐대 서지 둘, 로잰드 81–82쪽. 줄거리책의 날짜는 1638년 11월 5일이다.
 
 ### 17. 2,000스쿠디는 어느 작품의 돈인가
 
@@ -141,6 +172,7 @@
 
 - [읽음] 소번 29쪽, 주 26 · [Corago 1638년판](<https://corago.unibo.it/libretto/DPC0000006>)
 - [요약만] [로잰드 부록 I.3b, 인쇄인의 글](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_407>)
+- **출처 확인: 확인됨** — 소번 29쪽, 로잰드 407쪽.
 
 ## 4. 한 번 보려면 얼마를 냈나
 
@@ -150,13 +182,15 @@
 
 - [읽음] 소번 36·38쪽, 주 51–52 및 306쪽, 부록 VI
 - [요약만] [비안코니·워커의 장부 연구, 226–227쪽](<https://doi.org/10.1017/S0261127900000450>) · [스테파니, 59쪽 주 22](<https://oajournals.fupress.net/index.php/drammaturgia/article/download/11623/11045/12971#page=5>)
+- **출처 확인: 확인됨** — 소번 38쪽과 306쪽. 스테파니의 글은 열지 못했고 비안코니·워커의 글은 유료여서 서지만 보았다. [스보보다의 연구 125쪽](<https://digilib.phil.muni.cz/sites/default/files/pdf/138334.pdf#page=8>)은 표와 의자를 더한 값이 일꾼의 하루 품삯보다 조금 많았다고 적는다. 저녁 한 번의 보수와 하루 품삯은 다른 것이다. 화면에 쓰지 말 것: ‘하루 품삯’, ‘이틀 치 일당’.
 
 ### 19. 반값이라는 표현을 조심할 이유
 
-1674년 산 모이세의 흥행사 프란체스코 산투리니가 극장 입구에서 받는 요금를 낮췄다. 소번 90쪽은 4리라에서 2리라로 설명하지만 이바노비치의 기록은 새 요금을 ¼두카토로 적는다. 소번의 화폐표를 적용하면 1두카토는 6리라 4솔디, 곧 124솔디다. 이 기준에서는 80솔디에서 31솔디로 내렸으므로 정확히 반값이라고 할 수 없다. **확실**
+1674년 산 모이세의 흥행사 프란체스코 산투리니가 극장 입구에서 받는 요금을 낮췄다. 소번 90쪽은 4리라에서 2리라로 설명하지만 이바노비치의 기록은 새 요금을 ¼두카토로 적는다. 소번의 화폐표를 적용하면 1두카토는 6리라 4솔디, 곧 124솔디다. 이 기준에서는 80솔디에서 31솔디로 내렸으므로 정확히 반값이라고 할 수 없다. **확실**
 
 - [읽음] 소번 37·39·90쪽 및 306쪽, 부록 VI · [트레카니에 실린 이바노비치 기록, 주 61](<https://www.treccani.it/enciclopedia/la-musica_res-4c15c9b8-0405-11e2-87e1-d5ce3506d72e_(Storia-di-Venezia)/>)
 - [요약만] [스테파니의 화폐 환산, 59쪽 주 22](<https://oajournals.fupress.net/index.php/drammaturgia/article/download/11623/11045/12971#page=5>)
+- **출처 확인: 확인됨** — 로잰드 433쪽과 트레카니 주 61에 실린 이바노비치의 글이 모두 절반 넘게 내렸다고 적는다. 31솔디는 소번의 화폐표로 셈한 값이다. 트레카니 본문은 같은 일을 1687년, 3분의 1이라고 적어 제 주와 어긋난다. 스테파니의 글은 열지 못했다. 화면에 쓰지 말 것: 31솔디, 몇 퍼센트라는 숫자.
 
 ## 5. 칸막이석의 권리와 공연 제작비
 
@@ -164,8 +198,9 @@
 
 1672–73년 산 모이세에서 칸막이석을 쓰는 사람은 입장료를 면제받고 친구 넷을 들일 표도 받았다는 편지가 있다. 칸막이석이 없는 사람은 표를 사야 했다. 이 특별 조건은 1674년 가격 인하와 다른 일이다. **확실**
 
-- [읽음] 소번 40·97·215·260쪽 · [로잰드 부록 III B에 실린 편지 전사](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_443>)
+- [읽음] 소번 40·97·215·260쪽 · [로잰드 부록 III B에 실린 편지 전사](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_442>)
 - [요약만] [스테파니, 60쪽 주 28–32](<https://oajournals.fupress.net/index.php/drammaturgia/article/download/11623/11045/12971#page=6>)
+- **출처 확인: 확인됨** — 표 네 장은 로잰드 442쪽에 실린 1672년 12월 30일 편지에 나온다. 443쪽으로 걸려 있던 링크를 고쳤다. 스테파니의 글은 열지 못했다.
 
 ### 21. 칸막이석을 샀다는 말의 뜻
 
@@ -173,12 +208,14 @@
 
 - [읽음] 소번 214쪽
 - [요약만] [트레카니, 이바노비치 기록 주 64–66](<https://www.treccani.it/enciclopedia/la-musica_res-4c15c9b8-0405-11e2-87e1-d5ce3506d72e_(Storia-di-Venezia)/>) · [로잰드, 80–81쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_80>)
+- **출처 확인: 다르게 적혀 있음(일부)** — 다시 세놓지 못한다는 조건은 계약서가 아니라 이바노비치가 책에 적은 관행이다. 남에게 빌려주는 것은 된다고 했다(소번 214쪽, 트레카니 주 64–66). 화면에 쓰지 말 것: 계약서에 그렇게 적혀 있었다는 말.
 
 ### 22. 한 작품을 올리는 비용
 
 1669년 산 살바토레에서 한 작품을 제작하는 데 든 총액은 62,966베네치아 리라로 집계됐다. 작품 전체에 들어간 비용이다. 한 번의 공연 수입이나 가수 한 명의 보수를 가리키지 않는다. **확실**
 
 - [읽음] 소번 213–214쪽 · [로잰드, 196–197쪽 및 도판 24](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_196>)
+- **출처 확인: 확인됨** — 소번 213쪽, 로잰드 196–197쪽. 이 작품은 《라르지아》다.
 
 ## 6. 흥행사와 관객에게 무슨 일이 있었나
 
@@ -188,6 +225,7 @@
 
 - [읽음] 소번 41–42쪽 및 65쪽, 주 34
 - [요약만] [스테파니의 계약·미수금 연구, 81–82쪽](<https://oajournals.fupress.net/index.php/drammaturgia/article/download/11623/11045/12971#page=27>) · [논문 정보](<https://doi.org/10.13128/dramma-11623>)
+- **출처 확인: 확인됨** — 소번 42쪽과 65쪽 주 34가 서로 어긋나는 것이 맞다. 주 34에는 1717년까지 일한 흔적도 있다고 적혀 있다. 스테파니의 글은 열지 못했다. 화면에 쓰지 말 것: 파산했다는 말과 그 해.
 
 ### 24. 외교관에게 필요했던 자리
 
@@ -195,6 +233,7 @@
 
 - [읽음] 소번 193쪽
 - [요약만] [영국 외교문서 초록집, 베네치아 제37권](<https://www.british-history.ac.uk/cal-state-papers/venice/vol37/pp140-159#mt1-18>) · [영국 왕립학회의 도딩턴 인물 자료](<https://makingscience.royalsociety.org/items/el_d1_16/letter-from-john-dodington-to-henry-oldenburg-dated-at-venice>)
+- **출처 확인: 확인됨** — 소번 193쪽. 영국 외교문서 초록집 152번(1672년 1월 26일)에 도딩턴의 이름이 나온다. 왕립학회 자료에는 1672년 4월까지 베네치아에 머문 외교관으로 나온다.
 
 ### 25. 첫날로 끝난 공연
 
@@ -202,6 +241,7 @@
 
 - [읽음] 소번 36쪽, 주 47
 - [요약만] [로잰드, 185쪽 주 65의 편지 전사](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#fnd0e13028>) · [Corago 공연 서지](<https://corago.unibo.it/libretto/DPC0000193>)
+- **출처 확인: 확인됨** — 로잰드 185쪽 주 65에 1661년 2월 20일 편지의 이탈리아어 글이 실려 있다. 관객이 대본을 태웠다는 말도 있다. ‘발을 구르며’는 소번 36쪽의 영어 번역을 따른 말이다.
 
 ## 7. 가수는 노래와 작품을 어떻게 바꿨나
 
@@ -211,6 +251,7 @@
 
 - [읽음] 소번 230–231쪽, 주 14
 - [요약만] [레비 재단의 1644년 자료 목록](<https://levidata.fondazionelevi.it/serie-item-detail?id_s=IT-LEVI-ST0001-003795>) · [스트로치의 글 전사](<https://www.taverner.org/voices>) · [로잰드 제8장](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html>)
+- **출처 확인: 확인됨** — 소번 231쪽, 로잰드 232쪽, 스트로치의 글 전사, 레비 재단 목록. 화면에 쓰지 말 것: 즉흥으로 불렀다는 말.
 
 ### 27. 무대에서 객석에 던진 질문
 
@@ -218,19 +259,22 @@
 
 - [읽음] 소번 237쪽, 주 27 · [《La finta pazza》 3막 대본](<https://librettidopera.it/fintapazza/a_04.html>)
 - [요약만] [로잰드, 116쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_116>)
+- **출처 확인: 확인됨** — 3막 5장 대본, 로잰드 116쪽. 객석에 말을 건다는 지문은 없고 대사를 그렇게 읽은 것이다. 화면에 쓰지 말 것: 관객이 대답했다는 말.
 
 ### 28. 가수가 고를 수 있던 노래
 
 페라리의 《일 파스토르 레조》(1640) 대본 여백에는 한 대목에서 가수가 원하는 아리아를 넣을 수 있다는 지시가 있다. 아리아는 여기서 한 사람이 부르는 노래를 말한다. 노래를 고를 권한이 주어진 특정 대목이다. **거의 확실**
 
 - [읽음] 소번 237쪽, 주 26
-- [요약만] [로잰드, 239쪽 주 52](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_239>) · [Corago 1640년판](<https://corago.unibo.it/libretto/DPC0000016>)
+- [요약만] [로잰드, 237쪽 주 52](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_237>) · [Corago 1640년판](<https://corago.unibo.it/libretto/DPC0000016>)
+- **출처 확인: 확인됨** — 소번 237쪽. 로잰드의 설명은 237쪽에 있어 239쪽으로 걸려 있던 링크를 고쳤다. 여백에 적힌 이탈리아어 지시문은 직접 보지 못했다. 화면에 쓰지 말 것: 가수가 실제로 고른 노래.
 
 ### 29. 주연 가수의 의견으로 바뀐 작품
 
 1666–67년 산티 조반니 에 파올로에서 줄리아 마소티와 후원자들이 배역에 불만을 보였다. 결국 준비하던 《메라스페》 대신 마소티가 전에 성공을 거둔 《라 도리》가 무대에 올랐다. 그보다 먼저 《라르지아》도 대안으로 거론됐다. 작품 교체의 근거는 소번의 출연료 설명보다 계약과 편지를 다룬 두 연구에 있다. **확실**
 
 - [읽음] 소번 229·232쪽 · [글릭슨 4.2–4.3절](<https://sscm-jscm.org/jscm-issues/volume-17-no-1/giulia-masotti-venice-and-the-rise-of-the-prima-donna/>) · [데 루카의 서신 분석](<https://sscm-jscm.org/jscm-issues/volume-17-no-1/the-power-of-the-prima-donna-giulia-masottis-repertory-of-choice/>)
+- **출처 확인: 확인됨** — 글릭슨은 극장이 고른 작품들이 불만이었다고 적는다. 배역이 시시하다는 불만은 데 루카가 옮긴 1666년 10월 20일 편지에 나온다.
 
 ### 30. 가수의 몸값을 한 숫자로 쓸 수 있을까
 
@@ -238,6 +282,7 @@
 
 - [읽음] 소번 243쪽 · [로잰드 제8장 주 8, 1659년 7월 18일 계약](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html>)
 - [요약만] [베네치아 국립기록보존소 목록 20번, 150도블레 표기](<https://www.archiviodistatovenezia.it/images/file-pdf/2012/carnevale2012_mostra_catalogo.pdf#page=18>) · [Corago 《엘레나》 서지](<https://corago.unibo.it/libretto/DPC0000172>)
+- **출처 확인: 확인됨** — 소번 243쪽, 로잰드 제8장 주 8. 로잰드의 주에는 가수의 성이 감바가 아니라 곰보로 적혀 있다. 150도블레는 기록보존소 목록을 열지 못해 확인하지 못했다. 화면에 쓰지 말 것: 150도블레, 하루 출연료로 바꾼 값.
 
 ## 8. 노래와 이야기를 잇는 방법
 
@@ -247,6 +292,7 @@
 
 - [읽음] 소번 290·309쪽
 - [요약만] [로잰드, 372쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_372>) · [이어지는 373쪽](<https://publishing.cdlib.org/ucpressebooks/public/book/opera-in-seventeenth-century-venice-the-creation-of-a-genre.html#JD_Page_373>)
+- **출처 확인: 확인됨** — 소번 290쪽, 로잰드 372–373쪽. 화면에 쓰지 말 것: 이런 탄식의 첫 곡이라는 말.
 
 ### 32. 살아남는 디도
 
@@ -254,6 +300,7 @@
 
 - [읽음] 소번 248–250쪽 · [부세넬로 대본의 머리말](<https://www.operalibretto.com/libretto-la-didone-cavalli/>)
 - [요약만] [Corago 작품 서지](<https://corago.unibo.it/opera/APC0004044>)
+- **출처 확인: 확인됨** — 대본 머리말과 볼로냐대 서지. 디도가 2막에 처음 나온다는 것은 소번 250쪽으로만 확인했다.
 
 ### 33. 인형의 노랫소리는 어디서 왔을까
 
@@ -261,12 +308,14 @@
 
 - [읽음] 소번 318쪽 · [몽펠리에대 PuppetPlays의 작품 해설](<https://puppetplays.eu/en/oeuvres/259712/damira-placata>)
 - [요약만] [Corago 공연 서지](<https://corago.unibo.it/evento/SSC0000457>)
+- **출처 확인: 확인됨** — 소번 318쪽, 몽펠리에대 해설, 볼로냐대 서지(1680년 1월 18일).
 
 ### 34. 서막은 베네치아, 본 이야기는 안파
 
 1644년 《오르민도》 서막에서는 조화를 상징하는 인물이 산마르코 광장에서 베네치아를 찬양한다. 1막의 첫 장소는 북아프리카의 도시 안파다. 대본에 적힌 장소는 알 수 있어도 그림판의 모양까지 복원할 수는 없다. **확실**
 
 - [읽음] 소번 262–263쪽 · [Corago의 서막과 1막 장면 목록](<https://corago.unibo.it/opera/APC0004069>)
+- **출처 확인: 확인됨** — 소번 262쪽, 볼로냐대 장면 목록. 목록에는 안파가 페스 왕국의 도시로 나온다. 화면에 쓰지 말 것: 그림판의 모양.
 
 ## 화면에 쓰면 안 되는 말
 
