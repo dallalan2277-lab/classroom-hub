@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>결 · 줄을 당겨 화음을, 선을 그어 멜로디를</title>
+<title>결 · 한 단계씩 내 곡 만들기</title>
 <meta name="description" content="화음을 이루는 줄을 잡아당기고 그 위에 선을 그어 곡을 만드는 음악 창작 실험실">
 <meta name="theme-color" content="#f7f2e7">
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=b2">
+<link rel="stylesheet" href="lesson.css?v=b2">
 </head>
 <body data-tool="pull">
 <header id="bar">
@@ -17,11 +18,19 @@
   <div class="g" role="group" aria-label="되돌리기">
     <button type="button" data-do="undo">되돌리기</button><button type="button" data-do="redo">다시 하기</button><button type="button" data-do="ab" aria-pressed="false">바꾸기 전 듣기</button>
   </div>
-  <div class="g end" role="group" aria-label="곡">
+  <button id="moreTools" type="button" aria-expanded="false" aria-controls="songTools">곡 메뉴</button>
+  <div id="songTools" class="g end" role="group" aria-label="곡">
     <button type="button" data-do="pop" data-v="songs" aria-haspopup="dialog" aria-expanded="false">들어볼 곡</button><button type="button" data-do="pop" data-v="set" aria-haspopup="dialog" aria-expanded="false">곡의 틀</button><button type="button" data-do="pop" data-v="log" aria-haspopup="dialog" aria-expanded="false">자라온 길</button><button type="button" data-do="pop" data-v="send" aria-haspopup="dialog" aria-expanded="false">내보내기</button>
   </div>
 </header>
 <div id="fail" role="alert" hidden></div>
+<section id="lesson" aria-label="한 단계씩 내 곡 만들기">
+  <button type="button" id="lessonMap" aria-haspopup="dialog"><strong id="levelName">0단계 계이름 익히기</strong><span id="levelCount">단계 보기</span></button>
+  <div id="prompt" role="status" aria-atomic="true"><strong id="goal"></strong><span id="earTip"></span></div>
+  <div id="practice"></div>
+  <button type="button" id="advance">다음 단계</button>
+  <button type="button" id="enterExam">평가판</button>
+</section>
 <main>
   <div id="cells" role="group" aria-label="마디마다의 화음"></div>
   <div id="stage"><canvas id="field" aria-hidden="true"></canvas><canvas id="ink" tabindex="0" role="application" aria-label="결" aria-describedby="how"></canvas></div>
@@ -35,8 +44,37 @@
   <div class="g end"><button type="button" data-do="idea">만약에…</button><button type="button" data-do="pop" data-v="band" aria-haspopup="dialog" aria-expanded="false">반주와 북</button><button type="button" data-do="solo" aria-pressed="false">멜로디만</button><button type="button" data-do="fly">펼쳐 보기</button></div>
 </footer>
 <div id="pop" role="dialog" aria-modal="false" hidden></div>
+<dialog id="syllabus" aria-labelledby="mapTitle" class="workbook">
+  <div class="bookHead"><h2 id="mapTitle">45분 작곡 수업</h2><button type="button" data-close>닫기</button></div>
+  <p id="mapHelp"></p>
+  <div id="route"></div>
+  <p>어느 단계든 바로 열 수 있어요. 곡은 그대로 이어져요.</p>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle" class="workbook">
+  <div class="bookHead"><h2 id="reportTitle">내 곡 평가</h2><button type="button" data-close>곡으로</button></div>
+  <p id="keep" role="status"></p>
+  <details id="checkList"><summary id="checkTitle"></summary><ol id="evidence"></ol></details>
+  <section id="ear" aria-labelledby="earTitle">
+    <h3 id="earTitle">귀로 찾기</h3>
+    <p>네 마디를 두 번 들어요. 두 번째 곡에서 멜로디가 달라진 마디는 어디일까요?</p>
+    <div class="hearButtons" role="group" aria-label="비교할 곡"><button type="button" data-listen="0">첫 곡 듣기</button><button type="button" data-listen="1">둘째 곡 듣기</button></div>
+    <div id="meter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    <p id="soundStatus" role="status"></p>
+    <fieldset id="choice"><legend class="sr">달라진 마디 선택</legend>
+      <label><input type="radio" name="answer" value="1">1마디</label><label><input type="radio" name="answer" value="2">2마디</label><label><input type="radio" name="answer" value="3">3마디</label><label><input type="radio" name="answer" value="4">4마디</label>
+    </fieldset>
+    <div class="resultLine"><button type="button" id="judgeEar">답 확인</button><strong role="status" id="resultEar"></strong></div>
+  </section>
+  <section aria-labelledby="whyTitle">
+    <h3 id="whyTitle"><label for="why">왜 그렇게 바꿨나요?</label></h3>
+    <p id="whyHelp">내 곡에서 바꾼 곳과 그 까닭을 한 문장으로 써요. 선생님이 읽고 판단해요.</p>
+    <textarea id="why" rows="2" maxlength="240" aria-describedby="whyHelp whySaved" placeholder="이름이나 학번은 쓰지 마세요."></textarea>
+    <p id="whySaved" role="status"></p>
+  </section>
+  <button type="button" class="finish" data-close>곡으로 돌아가기</button>
+</dialog>
 <p id="how" class="sr">화살표 키로 고르고 움직일 수 있어요. 1·2·3은 할 일 바꾸기, 스페이스는 들어 보기와 멈춤이에요. 멜로디 긋기에서는 엔터로 음을 놓고, 시프트와 엔터로 놓인 음을 고르고, 딜리트로 지워요.</p>
 <p id="live" class="sr" aria-live="polite"></p>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=b2"></script>
 </body>
 </html>

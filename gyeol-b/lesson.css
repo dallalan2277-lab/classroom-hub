@@ -1,0 +1,173 @@
+/* 종이 위 한 단. 위에는 지금의 규칙, 아래에는 손으로 바뀐 사실을 둔다. */
+body:not(.fly) { grid-template-rows: auto auto auto minmax(0,1fr) auto auto }
+body:not(.fly) main { grid-row: 4 }
+body:not(.fly) #strip { grid-row: 5 }
+body:not(.fly) #dock { grid-row: 6 }
+#moreTools, .exam [data-do=idea], .exam [data-do=names] { display: none }
+#lesson {
+  grid-row: 3; display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  background: var(--sheet); border-block: 1px solid var(--line); min-height: 89px;
+  font-variant-numeric: tabular-nums;
+}
+#lesson button { padding: 0 15px; border-color: var(--line) }
+#lesson #lessonMap { text-align: left; min-width: 206px; padding: 5px 12px }
+#levelName { font-size: 17px; line-height: 1.4; font-weight: 780 }
+#levelCount { display: block; font-size: 14px; line-height: 1.5; color: var(--soft); text-decoration: underline; text-underline-offset: .22em }
+#prompt { margin-inline: 10px auto; word-break: keep-all; flex: 1; min-width: 0; line-height: 1.5 }
+#goal { font-size: 20px; font-weight: 770; letter-spacing: -.02em; display: block }
+#earTip { color: var(--soft); font-size: 16px; display: block }
+#practice { display: flex; gap: 6px; align-items: center }
+#practice:empty { display: none }
+#lesson #practice button { border-color: var(--ink); min-width: 44px }
+#lesson #practice button:last-child:not(:nth-child(3)), #lesson #advance:not(:disabled), .workbook .finish, #judgeEar:enabled {
+  color: var(--paper); background: var(--ink); border-color: var(--ink)
+}
+#lesson:has(#advance:enabled) #practice button:last-child:not(:nth-child(3)) { background: none; color: var(--ink) }
+#lesson button:disabled { color: var(--soft); border-style: dashed }
+#lesson button:enabled:hover, .workbook button:enabled:hover { background: var(--wash) }
+#lesson #practice button:last-child:enabled:hover, #lesson #advance:enabled:hover, .workbook .finish:hover, #judgeEar:enabled:hover { background: #3a3024; color: var(--sheet) }
+#lesson #enterExam { border-color: transparent; text-decoration: underline; text-underline-offset: .25em }
+#cells button { justify-content: center; gap: 7px }
+#cells i { position: absolute; left: 8px; top: 1px; font-size: 13px }
+#cells span { font-size: 15px }
+#cells .tiny b { font-size: 17px }
+#cells .tiny i { left: 4px }
+#cells .tiny { padding-inline: 12px 2px }
+#bar input { caret-color: var(--ink) }
+#bar #title::placeholder { color: var(--soft) }
+#bar button:disabled { color: #726654 }
+.workbook {
+  background: var(--sheet); color: var(--ink); margin: auto; padding: 0 24px 22px;
+  border: 1.5px solid var(--ink); border-radius: 12px; width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain;
+  word-break: keep-all; font: inherit; scroll-padding-block: 72px 12px;
+}
+.workbook::backdrop { background: rgb(30 26 21 / .52) }
+.workbook .bookHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 1; background: var(--sheet); padding: 15px 0 10px }
+.workbook h2 { font: 800 25px/1.35 Hahmlet, HahmletMore, serif }
+.workbook h3, .workbook summary { font-size: 19px; font-weight: 800 }
+.workbook p, .workbook li span { font-size: 15px; color: var(--soft); margin-top: 3px; line-height: 1.5 }
+.workbook section, .workbook details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px }
+.workbook summary { cursor: pointer; padding: 7px 0; min-height: 44px }
+.workbook details { padding-top: 6px }
+.workbook ol { margin-top: 4px; padding-left: 1.3em; display: grid; gap: 9px }
+.workbook li span { display: block; margin: 1px 0 0 }
+.workbook #keep { margin: 0 }
+.workbook #route { display: grid; margin-block: 14px; gap: 6px }
+.workbook #route button { text-align: left; white-space: normal; padding: 10px 14px; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center }
+.workbook #route strong { font-size: 17px; font-weight: 760 }
+.workbook #route button[aria-current] { border-color: var(--ink); background: var(--wash) }
+.workbook #route button[aria-current] strong::after { content: ' · 지금'; font-weight: 500; font-size: 14px }
+.workbook #route small, .workbook #route span { font-size: 15px; font-weight: 500; color: var(--soft); grid-column: 1 / -1 }
+.workbook #route small { grid-column: 2 }
+.workbook #route span span { display: block; font-weight: 650; font-size: 14px }
+.hearButtons, .resultLine { display: flex; gap: 8px; align-items: center; margin-block: 10px 4px }
+.hearButtons button { flex: 1; padding: 0 6px }
+#judgeEar:disabled { color: var(--soft); border-color: var(--line); border-style: dashed }
+#choice, #meter { border: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; padding: 0; margin-top: 8px; min-width: 0 }
+#meter { gap: 2px; margin-top: 10px }
+#meter span { text-align: center; font-size: 14px; background: var(--wash); color: var(--soft); padding-block: 3px; font-variant-numeric: tabular-nums }
+#meter span.now { background: var(--ink); color: var(--sheet) }
+#choice label { display: flex; justify-content: center; align-items: center; border: 1px solid var(--line); border-radius: var(--r); min-height: 44px; gap: 6px; cursor: pointer; font-weight: 650 }
+#choice:disabled label { cursor: default; color: var(--soft) }
+#choice label:has(:checked) { border-color: var(--ink); background: var(--wash); color: var(--ink) }
+#choice input { margin: 0; width: 16px; height: 16px }
+#why { display: block; resize: vertical; min-height: 80px; padding: 11px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--paper); font: inherit; font-size: 16px; color: var(--ink); caret-color: var(--ink); margin: 10px 0 6px; width: 100% }
+#why::placeholder { color: var(--soft) }
+.workbook .finish { width: 100%; margin-top: 12px }
+@media (max-width: 1120px) {
+  #lesson { gap: 8px; padding: 8px 12px; min-height: 83px }
+  #lesson button { padding: 0 11px }
+  #lesson #lessonMap { min-width: 184px; padding-inline: 9px }
+  #prompt { margin-left: 4px }
+  #levelName { font-size: 16px }
+  #goal { font-size: 18px }
+  #earTip { font-size: 15px }
+  #cells span { font-size: 14px }
+}
+@media (max-width: 960px) {
+  #lesson { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px 10px; min-height: 0; padding-block: 6px 9px }
+  #lesson #lessonMap { grid-area: 1 / 1; min-width: 0; padding: 2px 8px }
+  #levelCount { font-size: 13px }
+  #prompt { grid-area: 2 / 1 / 3 / 3; margin: 0; min-height: 49px }
+  #practice { grid-area: 2 / 3 / 3 / 5; justify-content: flex-end }
+  #advance { grid-area: 1 / 4 }
+  #enterExam { grid-area: 1 / 3 }
+  #bar { flex-wrap: nowrap; padding: 3px 10px; gap: 4px; position: relative }
+  #bar #title { min-width: 34px; flex: 1 1 90px; font-size: 15px }
+  #bar h1 { margin-right: 2px }
+  #bar .g:not(.end) { display: contents }
+  #bar button { padding-inline: 9px }
+  #bar [data-do=ab] { order: 0; display: inline-block; flex: none }
+  #moreTools { display: block; border-color: var(--line) }
+  #bar #songTools { display: none; position: absolute; top: 100%; right: 10px; width: min(430px, calc(100vw - 20px)); padding: 8px; border: 1px solid var(--ink); border-radius: var(--r); background: var(--sheet); z-index: 8 }
+  .showTools #bar #songTools { display: flex; flex-wrap: wrap }
+  #songTools button { flex: auto }
+  #cells button:not(.tiny) span { display: inline }
+  #cells button:not(.tiny) { padding: 0 3px 0 14px; gap: 5px }
+  #cells button:not(.tiny) b { font-size: 17px }
+  #cells button:not(.tiny) i { left: 4px }
+}
+@media (max-width: 610px) and (min-height: 481px) {
+  #lesson { grid-template-columns: minmax(0,1fr) auto auto; gap: 5px; padding: 6px 10px 8px }
+  #lesson #lessonMap { grid-area: 1 / 1; min-height: 46px; padding-inline: 6px; border-color: transparent }
+  #lesson button { padding: 0 10px }
+  #lesson #enterExam { grid-area: 1 / 2; padding-inline: 4px }
+  #lesson #advance { grid-area: 1 / 3; font-size: 15px }
+  #levelName { font-size: 16px }
+  #levelCount { line-height: 1.4 }
+  #prompt { grid-area: 2 / 1 / 3 / -1; padding-left: 6px }
+  #practice { grid-area: 3 / 1 / 4 / -1; margin-top: 1px }
+  #practice button { flex: 1 }
+  #goal { font-size: 17px }
+  #earTip { font-size: 15px }
+  #bar button { padding-inline: 7px }
+  #bar [data-do=ab] { display: none }
+  .workbook { padding: 0 14px 16px }
+  .workbook .bookHead { padding-block: 10px 6px }
+  .workbook h2 { font-size: 22px }
+  .workbook #choice label { gap: 4px; font-size: 14px }
+  .workbook #choice input { width: 14px; height: 14px }
+  #dock { padding: 6px 10px }
+  #dock .tools button { padding: 0 6px; font-size: 15px; min-height: 45px }
+  #dock #play { min-width: 104px; min-height: 47px; font-size: 16px; padding-inline: 9px }
+  #dock .end button { padding: 0 5px; font-size: 14px }
+  #strip { padding: 4px 10px }
+  #map { margin: 0 10px }
+}
+@media (max-height: 740px) and (min-height: 481px) and (max-width: 860px) {
+  #strip { grid-template-rows: auto 46px; gap: 3px }
+  #acts { height: 46px; flex-flow: row nowrap; align-items: center }
+  #dock .end button { min-height: 42px }
+  #map { height: 32px }
+  #mapin { inset-block: 8px }
+  #win { inset-block: 2px }
+}
+@media (max-height: 480px) {
+  #lesson { display: flex; min-height: 0; padding: 4px 8px; gap: 6px; overflow-x: auto }
+  #lesson #lessonMap { padding: 1px 5px; min-width: 120px }
+  #lesson button { padding-inline: 7px; font-size: 14px; flex: none }
+  #levelName { font-size: 14px }
+  #levelCount { font-size: 13px }
+  #prompt { min-height: 0; min-width: 235px; line-height: 1.35 }
+  #goal { font-size: 15px }
+  #earTip { font-size: 14px }
+  #bar [data-do=ab] { display: none }
+  #dock .end { overflow-x: auto; scrollbar-width: none }
+  #bar { padding: 1px 9px }
+}
+@media (max-width: 364px) {
+  #lesson #lessonMap { padding-inline: 0 }
+  #levelName { font-size: 14px }
+  #bar { padding-inline: 5px }
+  #bar #title { min-width: 0 }
+  #bar button, #dock .tools button { padding-inline: 4px; font-size: 14px }
+  #dock #play { min-width: 92px; font-size: 15px }
+  #lesson #advance { padding-inline: 5px; font-size: 14px }
+  .workbook #choice label { flex-direction: column; padding: 4px }
+}
+@media (max-height: 550px) and (min-height: 481px), (max-height: 340px) {
+  body:not(.fly) { min-height: 540px }
+  html { overflow-y: auto }
+}
+@media print { body:not(.fly) { min-height: auto } }

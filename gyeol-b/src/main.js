@@ -12,6 +12,7 @@ import { ideas, diff } from './ideas.js';
 import { SONGS } from './songs.js';
 import { midiFile, musicXML } from './out.js';
 import { poster } from './poster.js';
+import { lesson } from './lesson.js';
 import { Fly } from './fly.js';
 
 const $ = P.$, Q = new URLSearchParams(location.search), T = M.TICKS;
@@ -53,7 +54,7 @@ const full = () => { A.sound.mute = {}; $('[data-do=solo]').setAttribute('aria-p
 const lineSay = (s, p, short) => { const c = M.compile(s), t = Say.line(c.lead[p.v], p, s.mode, c.G); return short ? `${Math.floor(p.t / M.barTicks(s)) + 1}마디 멜로디: ${t.split(' · ')[0]}` : t; };
 A.say = t => { const e = $('#say'); if (t != null) { e.textContent = e.title = t; A.live(t); } }; let lt = 0; A.live = t => { clearTimeout(lt); $('#live').textContent = ''; lt = setTimeout(() => { $('#live').textContent = t; }, 120); };   // 비웠다 채워야 같은 말도 다시 읽는다
 A.sayCell = () => { const f = A.focus; if (!f) return; const S = A.comp.G.sp[f.span], w = M.solName(M.at3(A.comp.G.b[f.span], f.j), S.c, A.song.mode); A.say(`${S.bar + 1}마디${S.half ? ' 뒤쪽' : ''} ${Say.cell(S.c, A.song.mode)}. 잡은 줄: ${w}`); };
-A.refresh = () => { if (pop && /rhythm|shape/.test(pop.name) && !A.song.parts[A.sel]) closePop(); P.cells(A); P.parts(A); P.place(A); P.strip(A); const st = A.store; $('[data-do=undo]').disabled = !st.can(-1); $('[data-do=redo]').disabled = !st.can(1); const ab = $('[data-do=ab]'); ab.disabled = !st.can(-1) && !A.ab; ab.setAttribute('aria-pressed', !!A.ab); if (document.activeElement !== $('#title')) $('#title').value = A.song.title || ''; document.body.dataset.tool = A.tool; for (const b of document.querySelectorAll('.tools button')) b.setAttribute('aria-pressed', b.dataset.v === A.tool); more(); cue(); A.wake(); };
+A.refresh = () => { if (pop && /rhythm|shape/.test(pop.name) && !A.song.parts[A.sel]) closePop(); P.cells(A); P.parts(A); P.place(A); P.strip(A); const st = A.store; $('[data-do=undo]').disabled = !st.can(-1); $('[data-do=redo]').disabled = !st.can(1); const ab = $('[data-do=ab]'); ab.disabled = !st.can(-1) && !A.ab; ab.setAttribute('aria-pressed', !!A.ab); if (document.activeElement !== $('#title')) $('#title').value = A.song.title || ''; document.body.dataset.tool = A.tool; for (const b of document.querySelectorAll('.tools button')) b.setAttribute('aria-pressed', b.dataset.v === A.tool); more(); cue(); A.lesson?.render(); A.wake(); };
 // 띠가 화면보다 길면 이어지는 쪽 끝을 흐리게 해 더 있음을 알린다
 function cue() { const e = $('#acts'), r = e.scrollWidth - e.clientWidth; e.classList.toggle('l', e.scrollLeft > 4); e.classList.toggle('r', r - e.scrollLeft > 4); }
 $('#acts').addEventListener('scroll', cue, { passive: true });
@@ -116,7 +117,7 @@ A.do = {
   longer: v => { const was = A.comp.end; edit(s => E.resize(s, v === 'cut' ? s.bars - 4 : v === 'same' ? s.bars + Math.min(8, s.bars, 32 - s.bars) : Math.min(32, s.bars + 4), v), v === 'cut' ? '뒤 네 마디를 뗐어요.' : v === 'same' ? '똑같이 한 번 더 이어 붙였어요. 뒤쪽은 따로 바뀌니 마음껏 고쳐 보세요.' : '빈 마디를 더했어요.', false); refill(); if (v !== 'cut' && A.comp.end > was) { A.glide = M.clamp(was, 0, Math.max(0, A.comp.end - (A.view.t1 - A.view.t0))); A.wake(); if (!A.sound.playing) A.hear(was, Math.min(A.comp.end, was + 2 * M.barTicks(A.song)), true); } },
   idea: () => { closePop(); if (A.ab) { A.ab = false; A.mark = null; A.show(A.store.song); } const L = ideas(A.store.song, A.sel); if (!L.length) { A.say('먼저 줄을 당기거나 선을 그어 보세요. 그다음에 한 가지씩 바꿔 들려줄게요.'); return; } ideaN = 0; A.idea = { list: L }; showIdea(); }, nextIdea: () => { ideaN++; showIdea(); }, dropIdea: () => dropIdea(), take: () => { const x = A.idea.list[ideaN % A.idea.list.length]; A.idea = A.mark = null; A.commit(E.copy(x.song), x.ask.replace('면?', '면 → 받았어요')); back(); },
   solo: (v, b) => { const on = !A.sound.mute.pad; if (on && !A.comp.lead.some(L => L.length)) { A.say('아직 멜로디가 없어요. ‘멜로디 긋기’로 먼저 선을 그어 보세요.'); return; } A.sound.mute = on ? { pad: 1, drum: 1 } : {}; b.setAttribute('aria-pressed', on); A.say(on ? '반주를 비웠어요. 멜로디만으로도 노래가 되나요?' : '반주가 돌아왔어요.'); if (!A.sound.playing || A.sound.till != null) A.do.play(); },
-  open: async v => { closePop(); A.leaveAB(); full(); const s = v === 'new' ? start() : clean(SONGS[+v].make()); A.sel = A.focus = null; A.sound.stop(); A.sound.pos = 0; A.commit(s, v === 'new' ? '빈 결에서 시작했어요.' : `${Say.J(`‘${SONGS[+v].name}’`, '을', '를')} 열었어요. ${SONGS[+v].try}`); if (v !== 'new') { await A.touch(); A.sound.play(0); } else A.invite = { t: 2.5 * M.barTicks(s), j: 0 }; A.wake(); },
+  open: async v => { closePop(); A.leaveAB(); full(); const s = v === 'new' ? start() : clean(SONGS[+v].make()); A.sel = A.focus = null; A.sound.stop(); A.sound.pos = 0; A.lesson.reset(); A.commit(s, v === 'new' ? '빈 결에서 시작했어요.' : `${Say.J(`‘${SONGS[+v].name}’`, '을', '를')} 열었어요. ${SONGS[+v].try}`); if (v !== 'new') { await A.touch(); A.sound.play(0); } else A.invite = { t: 1.5 * M.barTicks(s), j: 2 }; A.wake(); },
   back: v => { const s = A.store.to(+v); A.sel = null; A.show(s); A.say(`그때로 돌아왔어요: ${A.store.log[A.store.i].say || ''}`); fillPop(); },
   fly: () => { closePop(); A.leaveAB(); if (!A.fly) A.fly = new Fly(A); A.fly.open(); },
   link: async () => { const u = `${location.origin}${location.pathname}#g=${pack(A.song)}`; const box = $('#linkbox'); box.innerHTML = `<label>곡 주소<input readonly id="url" value="${P.esc(u)}"></label><div id="qr"></div>`; $('#url').select(); let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (_) { /* 손으로 복사 */ } } A.say(ok ? '주소를 복사했어요. 이 주소를 열면 곡이 그대로 나와요.' : '주소를 길게 눌러 복사해 주세요.'); qr(u); },
@@ -139,7 +140,7 @@ function tapPad() { const e = $('#tap'); if (!e) return; let L = []; const done 
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) { if (pop && !e.target.closest('#pop')) closePop(); return; } if (pop && !b.closest('#pop') && b.dataset.do !== 'pop') closePop(); A.keys = e.detail === 0; touched = performance.now(); A.wraps = 0; const f = A.do[b.dataset.do]; if (f) f(b.dataset.v != null && /^-?[\d.]+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v, b); });
 document.addEventListener('pointerdown', () => document.body.classList.remove('keys'), true);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Tab') document.body.classList.add('keys'); if (A.fly && A.fly.on) { if (e.key === 'Escape') A.fly.close(); else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); A.fly.toggle(); } return; }
+  if (e.key === 'Tab') document.body.classList.add('keys'); if (e.target.closest('dialog[open]')) return; if (A.fly && A.fly.on) { if (e.key === 'Escape') A.fly.close(); else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); A.fly.toggle(); } return; }
   const typing = /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range'; if (e.key === 'Escape') { if (pop) { closePop(); e.preventDefault(); return; } if (A.idea) { dropIdea(); return; } }
   if ((e.ctrlKey || e.metaKey) && !typing && /^[zyZY]$/.test(e.key)) { e.preventDefault(); A.do[e.key.toLowerCase() === 'y' || e.shiftKey ? 'redo' : 'undo'](); return; } if (typing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
   if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); A.do.play(); } else if ('123'.includes(e.key) && e.key) { document.body.classList.add('keys'); setTool(['pull', 'draw', 'breath'][e.key - 1]); $('#ink').focus({ preventScroll: true }); A.say(A.help()); }
@@ -177,12 +178,12 @@ function begin() {
   const over = (x, say) => { if (mine) { A.store.back = A.store.i < A.store.log.length - 1; A.store.commit(x, say); } else { A.store.start(x, say); if (h) A.store.save(); } return x; };
   if (h) { try { s = over(unpack(h[1]), '주소에 담긴 곡을 열었어요.'); msg = `주소에 담긴 곡을 열었어요.${mine ? ' 만들던 곡은 ‘자라온 길’에 있어요.' : ''}`; } catch (e) { msg = `곡 주소를 읽지 못했어요(${e.message}). `; } history.replaceState(null, '', location.pathname + location.search); }
   if (!s && mine && !(Q.has('new') && !had)) { s = A.store.song; msg = had ? `${msg}만들던 곡은 그대로 있어요.` : msg ? `${msg}지난번에 만들던 곡을 열었어요.` : '지난번에 만들던 곡이에요.'; }
-  if (!s) { s = over(start(), '평평한 여덟 마디에서 시작'); if (msg) msg += '새 곡으로 시작할게요.'; A.invite = { t: 2.5 * M.barTicks(s), j: 0 }; }
-  A.show(s, true); size(); A.refresh(); A.say(msg || '한 줄을 잡아 위나 아래로 당겨 보세요. 화음이 바뀌어요.');
+  if (!s) { s = over(start(), '평평한 여덟 마디에서 시작'); if (msg) msg += '새 곡으로 시작할게요.'; A.invite = { t: 1.5 * M.barTicks(s), j: 2 }; }
+  A.show(s, true); size(); A.refresh(); if (h || Q.has('new') && !had) A.lesson.reset(); A.say(msg || '한 줄을 잡아 위나 아래로 당겨 보세요. 화음이 바뀌어요.');
 }
 // 처음 온 사람에게: 한 줄이 살짝 들렸다 내려앉아 '잡아당길 수 있는 것'임을 보여 준다
 function nudge(n = 0) { const v = A.invite; if (!v || A.act || n > 5 || A.tool !== 'pull') return; const S = A.comp.G.sp[A.comp.G.idx(v.t)]; A.field.bend({ i: M.mod(v.j, 3), dy: .55, t0: S.t0, t1: S.t1 }); A.wake(); setTimeout(() => { if (!A.act) A.field.bend(null); A.wake(); setTimeout(() => nudge(n + 1), 2300); }, 420); }
-hands(A, $('#ink')); begin(); if (A.invite && !calm.matches) setTimeout(nudge, 900); new ResizeObserver(() => { size(); if (pop) placePop(); }).observe($('#stage')); addEventListener('hashchange', () => { if (/[#&]g=/.test(location.hash)) begin(); });
+A.lesson = lesson(A); hands(A, $('#ink')); begin(); A.lesson.start(); if (A.invite && !calm.matches) setTimeout(nudge, 900); new ResizeObserver(() => { size(); if (pop) placePop(); }).observe($('#stage')); addEventListener('hashchange', () => { if (/[#&]g=/.test(location.hash)) begin(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => A.wake());
 const later = window.requestIdleCallback || (f => setTimeout(f, 300)); later(() => A.sound.warm(['viola', 'bass'])); setTimeout(() => A.sound.warm(['violin']), 1500);
 document.documentElement.classList.add('ready'); void INKS; void PAPER;
