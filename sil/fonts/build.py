@@ -1,0 +1,13 @@
+"""화면에 쓰는 글자만 담은 글꼴 만들기.  python fonts/build.py [--check]
+원본 글꼴(OFL)은 저장소 밖에 있어요: 환경 변수 SIL_FONTS 또는 ~/Documents/BlenderAI/baroque/fonts (wanted.ttf). 모이라이 원은 '바로크' 세 글자만 남긴 판을 그대로 둬요(원본 MoiraiOne-Regular.ttf)."""
+import os,re,sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(H);SRC=os.environ.get('SIL_FONTS') or os.path.expanduser('~/Documents/BlenderAI/baroque/fonts');OUT=H+'/wanted.woff2'
+T=''.join(open(os.path.join(R,f),encoding='utf8').read() for f in('index.html','js/main.js'));ch={c for c in T if ord(c)>31}|set(map(chr,range(32,127)))|set('‘’〈〉~·“”…')
+if '--check' not in sys.argv:
+    o=subset.Options();o.flavor='woff2';o.layout_features=['*'];f=subset.load_font(os.path.join(SRC,'wanted.ttf'),o);s=subset.Subsetter(o);s.populate(unicodes=[ord(c) for c in ch]);s.subset(f);subset.save_font(f,OUT,o)
+bad=0
+for out,want in((OUT,ch),(H+'/moirai.woff2',set(''.join(re.findall(r'<p class="k">(.*?)</p>',T))))):
+    m=TTFont(out).getBestCmap();miss=sorted(c for c in want if ord(c) not in m and '가'<=c<='힣');print(os.path.basename(out),os.path.getsize(out)//1000,'KB 빠진 글자:',''.join(miss) or '없음');bad|=bool(miss)
+sys.exit(bad)

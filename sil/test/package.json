@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "실 프롤로그 시험 도구. 화면은 이것 없이도 열려요",
+  "dependencies": {
+    "gl": "8.1.6",
+    "jsdom": "31.3.0",
+    "pngjs": "7.0.0"
+  }
+}
