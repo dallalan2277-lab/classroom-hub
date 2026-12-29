@@ -31,9 +31,21 @@ CLOCK = r'''(() => {
   K.tick = async (ms) => { const end = now + ms - .01; while (now < end) { while (K.busy) await turn(); now += 1000 / 60; // 소리 파일을 받고 푸는 동안은 시계도 멈춰요
     for (const [i, o] of [...T].sort((a, b) => a[1].t - b[1].t)) if (o.t <= now && T.has(i)) { if (o.every) o.t = now + o.every; else T.delete(i); o.f(...o.a); }
     const L = [...R.values()]; R = new Map(); for (const f of L) f(now); K.promise(); await turn(); } };
-  // order.js의 약속: 자리가 시작하고 끝날 때 화면에 보이는 실이 모두 적힌 두 끝(화면 아래 끝과 위 끝을 지나는 자리)에 있는지. 다른 가닥 수와 가장 큰 어긋남(화면 높이에 견준 것)
-  K.ends = (want) => { const s = window.sil, W = s.world.W, r = innerWidth / innerHeight, A = [0, 0, 0], B = [0, 0, 0]; let n = 0, off = 0; for (let i = 0; i < s.world.N; i++) { if (W.lit(i) < .03) continue; W.ends(i, A, B); const [p, q] = [A, B].map((P) => { const c = s.world.spot(P); return [(c[0] - .5) * r, .5 - c[1]]; }), at = (y) => p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); n++; for (const [x, y] of want) off = Math.max(off, Math.abs(at(y) - x)); } return { n, off: +off.toFixed(3) }; };
-  let row = null; K.kept = []; K.promise = () => { const s = window.sil; if (!s || !s.world || !s.U[0].row) return; const o = s.U[s.st.i]; if (o.row === row) return; const was = row; row = o.row; if (Array.isArray(row.first)) K.kept.push({ at: (was ? was.id + ' → ' : '') + row.id, ...K.ends(row.first) }); };
+  // order.js의 약속: 자리가 시작하고 끝날 때 화면에 보이는 실이 모두 적힌 한 가닥에 겹쳐 있고 적힌 색인지
+  // n 보이는 가닥 수, off 적힌 두 끝(화면 아래 끝과 위 끝을 지나는 자리)에서 가장 크게 어긋난 정도(화면 높이에 견준 것), hue 적힌 색 want에서 가장 먼 실의 색, tint 그 차이(0~1)
+  K.ends = (s, two, want) => { const r = innerWidth / innerHeight, A = [0, 0, 0], B = [0, 0, 0], rgb = [1, 3, 5].map((k) => parseInt(want.slice(k, k + 2), 16) / 255); let n = 0, off = 0, tint = 0, hue = want;
+    for (let i = 0; i < s.N; i++) { if (s.lit(i) < .03) continue; n++; s.ends(i, A, B); const [p, q] = [A, B].map((P) => { const c = s.spot(P); return [(c[0] - .5) * r, .5 - c[1]]; }), at = (y) => p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]);
+      off = Math.max(off, Math.min(p[1], q[1]) + .5, .5 - Math.max(p[1], q[1]), ...two.map(([x, y]) => Math.abs(at(y) - x)));
+      const t = Math.min(1, Math.max(0, s.D[i * 4])), c = rgb.map((_, k) => s.A[i * 12 + 8 + k] * (1 - t) + s.B[i * 12 + 8 + k] * t), d = Math.max(...c.map((v, k) => Math.abs(v - rgb[k]))); if (d > tint) { tint = d; hue = '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join(''); } }
+    return { n, off: +off.toFixed(3), want, hue, tint: +tint.toFixed(3) }; };
+  // 자리가 시작할 때(end면 끝날 때) 실의 색. 사이에 아직 만들지 않은 자리가 있어도 order.js에 적힌 차례대로 세요
+  K.dye = (row, end) => { let c = K.raw; for (const r of K.order) { if (r === row && !end) break; c = r.color || c; if (r === row) break; } return c; };
+  // 다음 자리로 넘어간 장에는 앞 자리의 실이 이미 없어요. 그래서 장마다 실과 눈을 베껴 두고(past), 자리가 바뀌면 바로 앞 장의 것으로 앞 자리의 끝을 봐요
+  const live = (w) => ({ N: w.N, A: w.W.A, B: w.W.B, D: w.W.D, swirl: w.W.swirl, C: w.C, ends: w.W.ends, lit: w.W.lit, spot: w.spot }); let row = null, step = 0, past = null; K.kept = [];
+  K.promise = () => { const s = window.sil; if (!s || !s.world || !s.U[0].row || !K.order) return; const o = s.U[s.st.i], v = live(s.world);
+    if (o.row !== row) { if (row && s.st.i > step) K.last(row, past); if (Array.isArray(o.row.first)) K.kept.push({ at: `${o.row.id}의 처음`, ...K.ends(v, o.row.first, K.dye(o.row)) }); }
+    row = o.row; step = s.st.i; for (const k of ['A', 'B', 'D']) { const to = past && past[k].length === v[k].length ? past[k] : new Float32Array(v[k].length); to.set(v[k]); v[k] = to; } past = v; };
+  K.last = (r, v) => { if (Array.isArray(r.last)) K.kept.push({ at: `${r.id}의 끝`, ...K.ends(v, r.last, K.dye(r, true)) }); }; K.over = () => { if (row) K.last(row, past); K.promise = () => {}; }; // 끝까지 갔어요. 그 뒤에 처음으로 돌아가는 것은 세지 않아요
   const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
     // 소리가 끝났다는 알림도 우리 시계로(진짜 소리는 진짜 시간으로 흘러서, 컴퓨터가 바쁘면 다음 소리가 앞당겨져요)
     const AS = AudioScheduledSourceNode.prototype, SP = AudioBufferSourceNode.prototype, st = SP.start, sp = AS.stop; Object.defineProperty(AS, 'onended', { get() { return this.__f; }, set(f) { this.__f = f; } });
@@ -103,7 +115,8 @@ class Walk:
         p = self.p = self.cx.new_page()
         self.cdp = self.cx.new_cdp_session(p)
         p.on('pageerror', lambda e: self.errors.append(str(e)[:200]))
-        p.on('console', lambda m: self.errors.append(m.text[:200]) if m.type == 'error' and not (mode == 'mute' and 'ERR_FAILED' in m.text) else None)
+        # 3D 장치의 잘못된 부름(INVALID_ENUM 같은 것)은 크롬이 오류가 아니라 경고로 적어요
+        p.on('console', lambda m: self.errors.append(m.text[:200]) if (m.type == 'error' or 'INVALID_' in m.text) and not (mode == 'mute' and 'ERR_FAILED' in m.text) else None)
         p.on('response', lambda r: self.errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
         busy = set()
         p.on('request', lambda r: busy.add(r))
@@ -115,6 +128,8 @@ class Walk:
         except Exception as e:
             self.errors.append(f'쪽이 열리지 않음: {str(e).splitlines()[0]} 덜 받은 것 {[r.url.split("/")[-1] for r in busy]}')
         self.open = self.until('!!(window.sil&&sil.st)')
+        if self.open and p.evaluate('!!sil.U[0].row'):  # 차례 파일이 생기기 전의 커밋에는 약속이 없어요
+            p.evaluate("import('/sil/js/order.js').then((m)=>{__k.order=m.ORDER;__k.raw=m.RAW})")
         t = time.time()
         while busy and time.time() - t < 10:  # 그림과 소리 파일까지 받아 두고 시작해야 몇 번을 돌려도 같아요
             p.wait_for_timeout(30)
@@ -208,7 +223,7 @@ class Walk:
         self.tick(1200)
         first = not getattr(self, 'began', False)
         self.began = True
-        seen, still = [], 0
+        seen, still = self.seen, 0
         while still < limit:
             a = self.info()
             if a['id'] not in seen:
@@ -220,14 +235,13 @@ class Walk:
                 self.snap(f'{a["id"]} 쉼', True)
                 self.pull(a, first)
                 first = False
+                still += limit // 8  # 여덟 번 당겨도 그대로면 막힌 것
             elif a['mode'] == 'wait':
                 self.tick(1200)
                 self.snap(f'{a["id"]} 기다림', True)
                 if a['last']:
-                    if self.p.evaluate('!!(sil.world&&sil.U[0].row&&Array.isArray(sil.c.step.row.last))'):
-                        self.p.evaluate("__k.kept.push({at:sil.c.step.row.id+' 끝',...__k.ends(sil.c.step.row.last)})")
+                    self.p.evaluate('__k.over()')
                     self.finish(a)
-                    self.seen = seen
                     return True
                 if a['id'] == 'show' and self.mode == 'touch':
                     self.strum()
@@ -247,7 +261,6 @@ class Walk:
                 self.snap(f'{a["id"]} 가는 중')
             still += 1
         self.errors.append(f'막힘: {self.info()}')
-        self.seen = seen
         return False
 
     def strum(self):
@@ -297,13 +310,27 @@ class Walk:
         return way
 
     def heap(self):
+        """자바스크립트의 메모리와 배열의 메모리(MB). 실을 담는 Float32Array의 속은 자바스크립트 쪽 수에 들어 있지 않아서 따로 읽어요"""
         self.cdp.send('HeapProfiler.collectGarbage')
-        self.cdp.send('Performance.enable')
-        return {m['name']: m['value'] for m in self.cdp.send('Performance.getMetrics')['metrics']}['JSHeapUsedSize'] / 1048576
+        u = self.cdp.send('Runtime.getHeapUsage')
+        return u['usedSize'] / 1048576, u['backingStorageSize'] / 1048576
 
     def close(self):
         (self.out / 'rows.json').write_text(json.dumps({'mode': self.mode, 'size': self.size, 'rows': self.rows, 'sound': self.p.evaluate('__k.log')}, ensure_ascii=False, indent=0), 'utf8')
         self.cx.close()
+
+
+def broken(k):
+    """order.js의 약속과 다르면 그 까닭. 색은 실이 자리 잡는 끝의 작은 흔들림(1% 남짓)까지 봐줘요"""
+    why = []
+    if not k['n']:
+        why.append('보이는 실이 없어요')
+    if not k['off'] <= .02:
+        far = f'{k["off"]:.0%}' if k['off'] < 1 else '100% 넘게'
+        why.append(f'약속한 한 가닥에 모여 있지 않아요(보이는 실 {k["n"]}가닥, 화면 높이의 {far} 벗어남, 2% 이하)')
+    if not k['tint'] <= .03:
+        why.append(f'실의 색이 달라요(적힌 색 {k["want"]}, 화면의 색 {k["hue"]})')
+    return f'order.js의 약속과 다름, {k["at"]}: {", ".join(why)}' if why else ''
 
 
 def sheet(folder, cols=6):
@@ -344,34 +371,42 @@ def main():
         with sync_playwright() as play:
             b = play.chromium.launch(channel='chrome', args=['--mute-audio', *(SOFT if o.soft else [])])
             w = Walk(b, base, 'button' if mode == 'memory' else mode, tuple(map(int, size.split('x'))), out, o.hash, shots=mode != 'memory')
-            if mode == 'memory':
-                w.p.evaluate('__k.quiet=true')
-                mem, gl, ok = [], [], True
-                for k in range(3):
-                    ok = w.lap() and w.p.evaluate('!!sil.world') and ok
-                    w.rows.clear()
-                    mem.append(w.heap())
-                    gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
-                    w.p.click('#act')
-                grew = mem[-1] - mem[0]
-                ok = ok and grew <= 3 and gl[0] == gl[-1]
-                said = f'세 바퀴 {", ".join(f"{x:.1f}" for x in mem)}MB, 늘어난 것 {grew:+.2f}MB(3 이하), 그래픽 장치에 만든 것 {gl[0]} → {gl[-1]}'
-            else:
-                ok = w.lap()
-                kept, shot = w.p.evaluate('__k.kept||[]'), len(list(out.glob('[0-9]*.png')))
-                if mode != 'nogl' and not (w.p.evaluate('!!(window.sil&&sil.world)') and shot):
-                    w.errors.append('3D로 그려지지 않음(멈춘 그림으로 넘어갔어요)')
-                if mode != 'nogl' and not kept and w.p.evaluate('!!(window.sil&&sil.U[0].row)') and not o.hash:
-                    w.errors.append('첫 실·마지막 실의 약속을 한 곳도 보지 못함')
-                back = w.rewind() if mode in ('button', 'nogl') else []
-                w.errors += [f'첫 실·마지막 실이 order.js에 적은 자리와 달라요: {k}' for k in kept if k['off'] > .02 or not k['n']]
-                said = f'{" → ".join(w.seen)}, 그림 {shot}장, 실의 두 끝 약속 {len(kept)}곳 확인' + (f', 이전 장면 단추 {len(back)}번으로 처음까지' if back else '')
+            try:
+                if mode == 'memory':
+                    w.p.evaluate('__k.quiet=true')
+                    mem, gl, ok = [], [], True
+                    for k in range(3):
+                        ok = w.lap() and w.p.evaluate('!!sil.world') and ok
+                        w.rows.clear()
+                        mem.append(w.heap())
+                        gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
+                        w.p.click('#act')
+                    js, arrays = (b - a for a, b in zip(mem[0], mem[-1]))
+                    if js + arrays > 3:
+                        w.errors.append(f'메모리가 새요: 자바스크립트 {js:+.2f}MB, 배열 {arrays:+.2f}MB')
+                    if gl[0] != gl[-1]:
+                        w.errors.append('그래픽 장치에 만든 것을 지우지 않아요')
+                    said = f'세 바퀴 {", ".join(f"{a + b:.1f}" for a, b in mem)}MB(그 가운데 배열 {", ".join(f"{b:.1f}" for _, b in mem)}), 늘어난 것 {js + arrays:+.2f}MB(3 이하), 그래픽 장치에 만든 것 {gl[0]} → {gl[-1]}'
+                else:
+                    ok = w.lap()
+                    kept, shot = w.p.evaluate('__k.kept'), len(list(out.glob('[0-9]*.png')))
+                    ends = w.p.evaluate("!window.sil||!sil.world||!sil.U[0].row?0:[...new Set(sil.U.map((o)=>o.row))].flatMap((r)=>[r.first,r.last]).filter(Array.isArray).length")
+                    if mode != 'nogl' and not (w.p.evaluate('!!(window.sil&&sil.world)') and shot):
+                        w.errors.append('3D로 그려지지 않음(멈춘 그림으로 넘어갔어요)')
+                    if len(kept) != ends and not o.hash:
+                        w.errors.append(f'첫 실과 마지막 실의 약속 {ends}곳 가운데 {len(kept)}곳만 봄')
+                    back = w.rewind() if mode in ('button', 'nogl') else []
+                    w.errors += filter(None, map(broken, kept))
+                    said = f'{" → ".join(w.seen)}, 그림 {shot}장, 실의 두 끝과 색의 약속 {len(kept)}곳 확인' + (f', 이전 장면 단추 {len(back)}번으로 처음까지' if back else '')
+            except Exception as e:  # 장면에서 난 오류. 어느 걸음인지 적고, 다른 방법은 이어 가요
+                ok, said = False, ' → '.join(w.seen)
+                w.errors.append(f'{w.seen[-1] if w.seen else "첫 화면"}에서 멈춤: {str(e).splitlines()[0][:200]}')
             w.close()
             b.close()
         if mode != 'memory':
             sheet(out)
         ok = ok and not w.errors
-        print(f'{"통과" if ok else "실패"} {size} {NAMES[mode]}: {said}, 화면 오류 {w.errors or 0} ({time.time() - t:.0f}초)', flush=True)
+        print(f'{"통과" if ok else "실패"} {size} {NAMES[mode]}: {said}, 화면 오류 {list(dict.fromkeys(w.errors))[:8] or 0} ({time.time() - t:.0f}초)', flush=True)
         return ok
 
     with ThreadPoolExecutor(o.at_once) as pool:
