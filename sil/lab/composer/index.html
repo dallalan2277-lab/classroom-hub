@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>실 끝의 작곡가 시안</title>
+<meta name="claude:search" content="바로크 음악 수업 화면의 시안. 어두운 화면에서 빛나는 실 한 가닥을 당기면 반대쪽 끝에서 바흐나 퍼셀이 나타나 언제 누구를 위해 쓴 곡인지 두 문장으로 말하고, 곡에서 나올 때 무엇을 들으면 되는지 한 문장으로 알려 준다. 나타나는 방법 두 가지를 위쪽 단추로 바꿔 가며 견준다.">
+<meta name="robots" content="noindex">
+<meta name="description" content="바로크 '실' 제작 시안. 당긴 실의 반대쪽 끝에서 바흐와 퍼셀이 나타나 말을 건네는 두 가지 방법을 만져 보고 견준다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+<canvas id="gl" tabindex="0" role="button" aria-label="실 당기기. 스페이스를 누르고 있으면 당겨져요"></canvas>
+<img id="still" alt="" hidden>
+<i id="cord" hidden></i>
+<div id="tale"></div>
+<div id="voice" aria-hidden="true"></div>
+<p id="tip" aria-hidden="true"></p>
+<header id="top">
+  <div id="ways" class="pick" role="group" aria-label="나타나는 방법 고르기"><button type="button" data-way="fan"><b>가</b> 초상이 모여요</button><button type="button" data-way="near"><b>나</b> 걸어와 말해요</button></div>
+  <div id="songs" class="pick" role="group" aria-label="곡 고르기"><button type="button" data-song="air">바흐</button><button type="button" data-song="dido">퍼셀</button></div>
+  <button type="button" id="btMute" aria-pressed="false">소리 끄기</button>
+</header>
+<h1 class="vh">실 끝의 작곡가 시안</h1>
+<main id="act" tabindex="-1" hidden><h2>반대쪽 끝은<br>누가 잡고 있을까요?</h2><p>여기서 활동을 해요. 시안에서는 베이스가 내려가는 모습만 짧게 보여 드려요.</p></main>
+<nav id="hud"><button type="button" id="btDo" class="go"></button></nav>
+<div id="live" class="vh" aria-live="polite"></div>
+<noscript><p class="no">이 화면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
