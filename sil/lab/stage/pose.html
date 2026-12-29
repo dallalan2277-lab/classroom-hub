@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>자세</title><style>html,body{margin:0;background:#0b0a0a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="cv"></canvas>
+<script type="module">
+import { view, full, NOISE, mix } from './gl.js'; import { Theater } from './theater.js';
+const cv = document.querySelector('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }), T = new Theater(gl, /lite/.test(location.search));
+const BG = `precision highp float; varying vec2 u; uniform float ASP; uniform vec3 C; uniform vec2 O; ${NOISE} void main(){ vec2 p=(u-O)*vec2(ASP,1.); float g=exp(-dot(p,p)*2.6); vec3 c=vec3(.0032,.0030,.0036)+C*g*(.75+.5*fb(u*vec2(ASP,1.)*2.5)); gl_FragColor=vec4(film(c)+(h2(gl_FragCoord.xy)-.5)/255.*2.,1.); }`; const bg = full(gl, BG);
+window.pose = (o) => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; const w = cv.width, h = cv.height; Object.assign(T, { off: .16, under: 1, morph: 0, wind: 0, h: 1, house: 1, lamp: 1, beads: 1 }, o.set || {}); T.p.fill(0); T.ln.fill(o.link == null ? 1 : o.link); if (o.p != null) (Array.isArray(o.p) ? o.p : Array(16).fill(o.p)).forEach((v, j) => { T.p[j] = v; }); for (let i = 0; i < (o.n || 150); i++) T.step(1 / 60, false); if (o.jump) { T.mm = T.morph; T.ww = T.wind; } const C = view(o.eye, o.at, .74, w / h, h, { shift: o.sh || [0, 0] }); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); bg({ ASP: w / h, C: o.bg || [.013, .010, .008], O: [.6, .5] }); T.begin(); T.end({ VP: C.VP, RES: [w, h], PX: C.px, WM: o.wm || 1, FADE: 1 }); return T.N; };
+window.ready = 1;
+</script>

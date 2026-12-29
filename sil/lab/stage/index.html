@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>무대를 바꾸는 줄 손짓 시안</title>
+<meta name="description" content="중학교 음악 수업용 인터랙티브 다큐멘터리 '실'의 새 장면 '무대를 바꾸는 줄' 손짓 시안 둘. 실로 지은 바로크 극장에서 양옆 그림판을 한 장씩 밀어 보고 돌을 놓아 한꺼번에 바꾸거나, 줄을 따라 무대 밑을 지나 반대쪽 끝까지 올라가 신호에 맞춰 손을 놓는다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="팽팽한 실로 지은 바로크 극장의 무대"></canvas>
+<div id="hit" tabindex="0" role="button" aria-label="실 당기기"></div>
+<header><div id="ways" role="group" aria-label="시안 고르기"><button type="button" data-way="a">시안 가</button><button type="button" data-way="b">시안 나</button></div><div><button type="button" id="snd" aria-pressed="false">소리 끄기</button></div></header>
+<main aria-live="polite"><h1 class="vh">무대를 바꾸는 줄, 손짓 시안</h1><div id="say"></div></main>
+<p id="tip" aria-hidden="true"></p>
+<nav><button type="button" id="again" hidden>처음부터</button><button type="button" id="act">시작하기</button></nav>
+<noscript><p class="no">이 장면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
