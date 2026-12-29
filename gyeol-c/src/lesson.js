@@ -4,6 +4,7 @@ import { $ } from './panel.js';
 import { pack } from './store.js';
 import { puzzle, inspect, excerpt } from './lesson-model.js';
 import { listener } from './listen.js';
+import { pulled } from './say.js';
 
 const KEY = 'gyeol-c-lesson-v1';
 const steps = [...document.querySelectorAll('#steps button')];
@@ -15,6 +16,20 @@ const beats = [...document.querySelectorAll('#passes span')];
 const show = (e, text) => { if (e.textContent !== text) e.textContent = text; };
 const pairName = p => p[0] + '·' + p[1] + '마디';
 const name = (s, c, j) => M.solName(M.strandAt(c, j), c, s.mode);
+// 이 단추로는 고른 한 줄만 옮긴다. 앞뒤 마디와 다른 두 줄의 들어오는 때도 지킨다.
+function stepOne(s, f) {
+  const c = E.getCell(s, f.span);
+  for (const dir of [1, -1]) {
+    const v = M.pullOne(c, f.j, M.strandAt(c, f.j) + dir);
+    if (!v) continue;
+    if (c.late) v.late = [...c.late];
+    const next = E.copy(s);
+    E.setCell(next, f.span, v);
+    if (JSON.stringify(s.h.map(b => b.map(x => x.late))) !== JSON.stringify(next.h.map(b => b.map(x => x.late)))) continue;
+    return { next, c, v, dir };
+  }
+  return null;
+}
 const changedBar = (a, b) => {
   if (!a || a.bars !== b.bars || a.beats !== b.beats) return -1;
   const changed = b.h.map((x, i) => JSON.stringify(a.h[i]) === JSON.stringify(x) ? -1 : i).filter(i => i >= 0);
@@ -93,6 +108,7 @@ export function lesson(A) {
     const intro = mode === 1, back = previousBar >= 0;
     const f = A.focus || { span: 0, j: -1 }, cell = A.comp.G.sp[f.span] || A.comp.G.sp[0];
     const label = name(s, cell.c, f.j), bar = cell.bar + 1;
+    change.disabled = false;
     let title, hint, action, other;
     if (intro) {
       if (back) {
@@ -117,7 +133,9 @@ export function lesson(A) {
         hint = checks.same.length
           ? '네 마디 뒤 한 곳은 그대로, 한 곳은 같은 리듬에 다른 높이로 들리게 해 보세요.'
           : '1마디와 5마디처럼 네 마디 차이로 멜로디가 같은 곳을 남겨요.';
-        action = bar + '마디 ' + label + ' 올리기';
+        const step = stepOne(s, f);
+        change.disabled = !step;
+        action = step ? bar + '마디 ' + label + ' 줄만 ' + (step.dir > 0 ? '올리기' : '내리기') : '다른 줄을 고르세요';
       } else {
         title = '되풀이한 곳과 바꾼 곳이 들리나요?';
         hint = pairName(checks.same[0]) + '는 같은 멜로디예요. ' + pairName(checks.changed[0]) + '는 리듬이 같고 높이가 달라요.';
@@ -170,6 +188,13 @@ export function lesson(A) {
         compareClips(pair.map(n => excerpt(A.song, n - 1)), pair.map(n => n + '마디'));
         return;
       }
+      if (!A.focus) select(0);
+      const step = stepOne(A.song, A.focus);
+      if (!step) { A.say('다른 줄을 고르세요.'); return; }
+      const x = A.comp.G.sp[A.focus.span];
+      A.commit(step.next, pulled(step.c, step.v, x.bar, A.song.mode, x.half));
+      if (!A.sound.playing) A.hear(x.t0, x.t1);
+      return;
     }
     if (!A.focus) select(0);
     A.do.pull(1);
@@ -274,6 +299,21 @@ export function lesson(A) {
     record.scrollTop = 0;
   }
   reason.addEventListener('input', () => write(false));
+  function keepWritingVisible() {
+    if (!record.open || document.activeElement !== reason) return;
+    requestAnimationFrame(() => {
+      if (!record.open || document.activeElement !== reason) return;
+      const rect = reason.getBoundingClientRect(), view = window.visualViewport;
+      const height = view?.height || innerHeight;
+      const top = Math.max(record.getBoundingClientRect().top, view?.offsetTop || 0);
+      const bottom = Math.min(record.getBoundingClientRect().bottom, (view?.offsetTop || 0) + height);
+      if (rect.top < top + 8 || rect.bottom > bottom - 8)
+        record.scrollTop += rect.top - top - Math.max(8, (bottom - top - rect.height) / 2);
+    });
+  }
+  reason.addEventListener('focus', keepWritingVisible);
+  window.addEventListener('resize', keepWritingVisible);
+  window.visualViewport?.addEventListener('resize', keepWritingVisible);
   saveNote.onclick = () => write(true);
   for (const dialog of [ea, record]) {
     dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
