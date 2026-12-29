@@ -31,7 +31,7 @@ export function mine(c, base, to, on) {
     up(c, cut) { if (!cut && c.st.p > .9) { c.st.p = c.st.tp = 1; leave(); } },
     run(c, dt) { const { st } = c; st.p += (st.tp - st.p) * (1 - Math.exp(-dt * 12)); if (Math.abs(st.tp - st.p) > .001) c.poke(); if (st.held) ring(Math.min(n - 1, Math.floor(st.p * n))); },
     beat: () => 0, far: () => false, path(c) { const q = rest(c), a = P(q, A0()), b = P(q, end()); return { dx: (b[0] - a[0]) * 1.02, dy: (b[1] - a[1]) * 1.02 }; },
-    tipAt: (c, w) => { const [x, y] = [c.hand.x, c.hand.y]; return c.port() ? [Math.max(w / 2 + 14, x - 8), y + 40] : [x + 34 + w / 2, y + 10]; },
+    tipAt: (c, w) => { const [x, y] = [c.hand.x, c.hand.y]; return [x + (c.port() ? 24 : 34) + w / 2, y - 14]; },
   };
   const marks = (A, xy) => { L.forEach((s, i) => { const m = A.mark('s' + i, short(c, s.name), { cls: 'my' }); m.at = () => { const [x, y] = xy(i), o = { px: [x, y] }; o.length = 4; o[3] = WAY === '나' ? lerp(.72, 1, cl(c.st.p * n - i + .4)) : .85; return o; }; }); };
   const draw = (c, W, Z) => {
@@ -45,7 +45,7 @@ export function mine(c, base, to, on) {
   };
   const next = r.name.replace(/ \(.*/, '');
   return {
-    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 실을 따라 밀어 올려 보세요',
+    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
     now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">다음 시간에 이 실을 이어서 당겨요.</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">끝에 닿으면 ‘${next}’부터 이어져요.</p>`, press: on.list,
     enter(c) { if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,

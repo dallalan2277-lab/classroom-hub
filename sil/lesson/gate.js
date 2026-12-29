@@ -81,7 +81,7 @@ export const tug = {
   beat: (c) => { const k = Math.round(c.st.p * 6); if (k !== G.ks) { G.ks = k; if (!c.calm) for (const s of X) s.vib = Math.max(s.vib, .012); } return k; },
   far: (c) => c.st.p > .16,
   knot(c, x, y, on) { const { world, st, hand } = c; world.knot = [hand.x / c.w, hand.y / c.h, (st.held ? 46 : 40 + 5 * Math.sin(c.T * 2)) * (up.cv().width / c.w), (st.held ? .9 : .75) * G.hand * on]; },
-  tipAt: (c, w) => (c.hand.x + 34 + w < c.w - 12 ? [c.hand.x + 34 + w / 2, c.hand.y - 14] : [c.hand.x, c.hand.y + 34]),
+  tipAt: (c, w) => (c.hand.x + 24 + w < c.w - 10 ? [c.hand.x + (c.port() ? 24 : 34) + w / 2, c.hand.y - 14] : [c.hand.x, c.hand.y + 34]),
   path: (c) => ({ dx: reach(c) * 1.02 * .95, dy: reach(c) * 1.02 * .31 }),
 };
 

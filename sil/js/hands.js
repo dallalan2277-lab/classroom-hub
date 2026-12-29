@@ -49,7 +49,8 @@ export const pull = {
     for (const l of lead) { world.W.ends(l.i, A, B); l.P = A.map((a, m) => a + (B[m] - a) * l.e); z += world.depth(l.P) / lead.length; }
     const K = world.at(hand.x / c.w, hand.y / c.h, Math.max(2, z)); lead.forEach((l, j) => { l.v *= Math.exp(-c.dt * 3); world.W.lead(j, K, l.P, .30 + .5 * l.s ** 3, [1, .84, .58], -1.2, l.v); }); world.W.ln = lead.length; world.knot = [hand.x / c.w, hand.y / c.h, (c.st.held ? 58 : 48 + 5 * Math.sin(c.T * 2)) * q, hand.a];
   },
-  tipAt: (c) => [c.hand.x, c.hand.y + 34],
+  // 안내 글은 실이 지나가지 않는 오른쪽에. 자리가 없으면 아래에
+  tipAt: (c, w) => (document.body.classList.contains('door') && c.hand.x + 24 + w < c.w - 10 ? [c.hand.x + 24 + w / 2, c.hand.y - 14] : [c.hand.x, c.hand.y + 34]),
   path: (c) => ({ dx: way(c)[0] * reach(c) * 1.02, dy: way(c)[1] * reach(c) * 1.02 }),
 };
 
@@ -77,6 +78,6 @@ export const pluck = {
     if (!on) return; const { world, hand, st, grab, w, h, q } = c, t = onLine(c, grab && st.held ? grab.v : y / h), u = [t[0] / w, t[1] / h]; if (!st.held) { world.knot = [u[0], u[1], (40 + 5 * Math.sin(c.T * 2)) * q, .75 * hand.a]; return; }
     const D = world.depth([0, 0, 0]), P = world.at(u[0], u[1], D), Q = world.at(u[0] + hand.fx / w, u[1] + hand.fy / h, D); world.grab = [Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]; world.t0 = cl((P[1] / .986 + 5.4) / 10.8, .02, .98); world.knot = [u[0] + hand.fx / w, u[1] + hand.fy / h, 46 * q, .9 * hand.a];
   },
-  tipAt: (c, w) => c.hand.x + w + 42 < c.w ? [c.hand.x + w / 2 + 30, c.hand.y - 14] : [c.hand.x, c.hand.y + 34],
+  tipAt: (c, w) => c.hand.x + w + 34 < c.w ? [c.hand.x + w / 2 + (c.port() ? 24 : 30), c.hand.y - 14] : [c.hand.x, c.hand.y + 34],
   path: (c) => ({ dx: .16 * c.h, dy: .03 * c.h }),
 };

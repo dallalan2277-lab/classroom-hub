@@ -105,7 +105,7 @@ function go(i, jump, o0 = null) {
     const same = world.a === o.a && world.b === o.b; if (jump || !same) world.set(o.a, o.b, o.via, !jump && world.a === o.a); if (o.full && jump) for (let n = 0; n < 160; n++) world.step(1, 1 / 60, true);
     world.grab = [0, 0, 0]; if (jump) { st.fade = 0; world.c = o.full ? 1 : 0; }
   }
-  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2 || !!o.solo; act.hidden = !!o.auto; body.classList.toggle('door', !!o.act || !!o.solo); act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
+  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2 || !!o.solo; act.hidden = !!o.auto; body.classList.toggle('door', !!o.act || !!o.solo || (!o.auto && !!LIST[o.a] && LIST[o.a].still === 'a/f0.jpg')); /* door: 실 한 가닥만 서 있는 걸음 */ act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
   hand.a = 0; if (o.enter) o.enter(c, jump); place(); tie(); near(); if (!made) ahead(); c.poke(12);
 }
 // 저절로 넘어가던 걸음이 맨 끝이면(self) 처음으로 돌아가지 않고 단추를 기다려요
@@ -152,7 +152,7 @@ addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen
 back.addEventListener('click', () => { let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 $('#snd').addEventListener('click', () => { S.mute(!S.muted); if (!S.muted) wake(); }); S.addEventListener('mute', () => { const b = $('#snd'); b.textContent = S.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-pressed', S.muted); });
 for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running' && !document.hidden) S.unlock(); }, { capture: true, passive: true }); // 멈춘 소리 장치는 다음에 만질 때 다시 켜요
-$('#src').addEventListener('click', () => $('#credit').showModal()); $('#close').addEventListener('click', () => $('#credit').close());
+$('#src').addEventListener('click', () => { $('#credit').showModal(); $('#credit').scrollTop = 0; }); $('#close').addEventListener('click', () => $('#credit').close());
 addEventListener('resize', () => { if (window.sil) { size(); tie(); } }); addEventListener('hashchange', () => { const [id, k] = location.hash.slice(1).split('/'); if (window.sil && id) open(id, k ? +k : null); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { up(true); if (st.mode === 'act') lesson.cut(); if (S.ctx) S.ctx.suspend(); } else { if (S.ctx) S.ctx.resume(); cancelAnimationFrame(raf); raf = 0; if (window.sil) c.poke(1); } });
 
