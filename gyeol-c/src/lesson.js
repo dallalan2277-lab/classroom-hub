@@ -2,7 +2,7 @@ import * as M from './music.js';
 import * as E from './edit.js';
 import { $ } from './panel.js';
 import { pack } from './store.js';
-import { starter, puzzle, inspect, excerpt } from './lesson-model.js';
+import { puzzle, inspect, excerpt } from './lesson-model.js';
 import { listener } from './listen.js';
 
 const KEY = 'gyeol-c-lesson-v1';
@@ -144,8 +144,6 @@ export function lesson(A) {
       } else {
         sync();
         if (kind === 'error') A.say('소리를 준비하지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
-        if (kind === 'complete' && clips.length === 2 && mode === 1)
-          A.say('어떤 음이 움직였나요? ‘귀로 찾기’에서는 컴퓨터가 한 곳을 바꿔요.');
       }
     });
   }
@@ -213,7 +211,7 @@ export function lesson(A) {
       show(status, kind === 'error' ? '소리가 준비되지 않았어요. 인터넷 연결을 확인한 뒤 다시 시도하세요.'
         : !done ? '듣기를 멈췄어요. 두 연주를 끝까지 들어 보세요.'
         : answered ? '답을 확인했어요.' : '두 번째 연주에서 높아진 곳을 고르세요.');
-    }, true);
+    }, challenge.answer);
   }
   function judge(choice) {
     if (!done || answered || answer.disabled) return;

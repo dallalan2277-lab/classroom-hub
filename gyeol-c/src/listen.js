@@ -2,6 +2,27 @@
 // AudioContext의 재생 시계로 마디를 짚고, 마지막 소리가 실제로 끝날 때만 완료를 알린다.
 import * as M from './music.js';
 
+// 같은 음을 두 번 연주해도 녹음 표본과 잔향이 미세하게 다르다. 듣기 문제는 첫 연주를
+// 그대로 복제하고 답인 마디 안에서만 연주를 바꾼다. 양 끝 12ms도 해당 마디 안에서 잇는다.
+function blindPair(ctx, buffers, song, answer) {
+  const [a, b] = buffers, rate = a.sampleRate, lead = Math.round(.05 * rate);
+  const bar = rate * 60 * song.beats / song.tempo;
+  const from = Math.round((answer - 1) * bar), to = Math.round(answer * bar);
+  const len = Math.round(song.bars * bar + rate * .6);
+  const clips = [0, 1].map(() => ctx.createBuffer(a.numberOfChannels, len, rate));
+  for (let ch = 0; ch < a.numberOfChannels; ch++) {
+    const one = clips[0].getChannelData(ch), two = clips[1].getChannelData(ch), other = b.getChannelData(ch);
+    one.set(a.getChannelData(ch).subarray(lead, lead + len));
+    two.set(one);
+    for (let k = from; k < to; k++) {
+      const mix = Math.min(1, (k - from) / (rate * .012), (to - k - 1) / (rate * .012));
+      two[k] = one[k] * (1 - mix) + other[k + lead] * mix;
+    }
+  }
+  if (!clips[1].getChannelData(0).subarray(from, to).some((v, i) => Math.abs(v - clips[0].getChannelData(0)[from + i]) > .001)) throw Error();
+  return clips;
+}
+
 export function listener(A) {
   let run;
   function stop() {
@@ -17,7 +38,7 @@ export function listener(A) {
     old.state('stop');
   }
 
-  async function play(button, clips, state, melodyOnly = false) {
+  async function play(button, clips, state, answer = 0) {
     const again = run?.button === button;
     stop();
     if (again) return;
@@ -35,21 +56,21 @@ export function listener(A) {
         if (current !== run) return;
         if (!await S.ready(song)) throw Error();
         if (current !== run) return;
-        const buffer = await S.render(song, comp, 24000, melodyOnly ? { pad: 1, drum: 1 } : {});
-        if (melodyOnly && !buffer.getChannelData(0).some(v => Math.abs(v) > .0001)) throw Error();
+        const buffer = await S.render(song, comp, 24000, answer ? { pad: 1, drum: 1 } : {});
+        if (answer && !buffer.getChannelData(0).some(v => Math.abs(v) > .0001)) throw Error();
         buffers.push(buffer);
       }
       if (current !== run) return;
       if (!S.on || document.hidden) throw Error();
-      const times = [];
+      const times = [], playback = answer ? blindPair(S.ctx, buffers, clips[0][0], answer) : buffers;
       let at = S.now + .06;
       for (let i = 0; i < clips.length; i++) {
         const [song, comp] = clips[i], source = S.ctx.createBufferSource();
         const sec = 60 / song.tempo / M.TICKS, duration = sec * comp.end;
-        source.buffer = buffers[i];
+        source.buffer = playback[i];
         source.connect(S.ctx.destination);
         current.sources.push(source);
-        times.push({ start: at + .05, bar: sec * M.barTicks(song), bars: song.bars });
+        times.push({ start: at + (answer ? 0 : .05), bar: sec * M.barTicks(song), bars: song.bars });
         source.start(at, 0, duration + .6);
         at += duration + .72;
       }
@@ -73,11 +94,11 @@ export function listener(A) {
       if (current === run) { stop(); state('error'); }
     }
   }
-    A.sound.addEventListener('halt', stop);
-    A.sound.addEventListener('state', () => { if (A.sound.playing) stop(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-    document.addEventListener('pointerdown', e => {
-      if (run && !run.button.contains(e.target) && e.target.closest('#ink,#cells,#parts')) stop();
-    }, true);
+  A.sound.addEventListener('halt', stop);
+  A.sound.addEventListener('state', () => { if (A.sound.playing) stop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  document.addEventListener('pointerdown', e => {
+    if (run && !run.button.contains(e.target) && e.target.closest('#ink,#cells,#parts')) stop();
+  }, true);
   return { stop, play, get button() { return run?.button; } };
 }
