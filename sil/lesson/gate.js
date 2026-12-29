@@ -78,11 +78,12 @@ export const tug = {
 };
 
 // ---- 문이 서는 자리
+const said = {}; // 활동을 마치고 나왔을 때의 글
 export function gate(row, words = {}) {
-  const c0 = before(row), t = words[row.id] || {};
+  const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
     enter(c, jump) {
-      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; c.h0 = 0; if (!jump && G.how === 'back') c.text(BACK); G.how = '';
+      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from]) c.text(said[G.from]); G.how = '';
       if (A) { A.paint(G.dark, true); if (G.cut) A.mark('my', G.cut.t, { cls: 'my', at: () => ({ px: G.knot || [-99, -99] }) }); }
     },
     // 매 장: 당긴 만큼 곡의 색이 실에 물들고, 벽에 조금 스며요
@@ -103,12 +104,14 @@ export function seat() { if (!A) return; const gl = up.gl(), two = !(gl && gl.tw
 export const direct = (c, k = 0) => { G.k = k; return enter(c, true); };
 export const cut = () => { if (A) A.cut(); };
 export const idle = (now) => (A && G.ph === 'act' ? A.gap(now) : 0);
-export const input = { down: (e) => G.ph === 'act' && (A.quiet(), A.ev('down', e)), move: (e) => G.ph === 'act' && A.ev('move', e), up: (e, x) => A && A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e), key: (e) => A && G.ph === 'act' && A.key(e), keyUp: (k) => A && A.keyUp && A.keyUp(k) };
+export const input = { down: (e) => { if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => A && G.ph === 'act' && A.key(e), keyUp: (k) => A && A.keyUp && A.keyUp(k) };
 
-function begin(c) { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); A.el.focus({ preventScroll: true }); void c; }
+// 하던 것을 그만두고 다른 자리로 갈 때
+export function stop() { G.my = (G.my || 0) + 1; if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two) up.flat(false); phase('gate'); }
+function begin() { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); A.el.focus({ preventScroll: true }); if (G.finger) { const e = G.finger; G.finger = null; A.quiet(); A.ev('down', e); } } // 들어오는 동안 이미 짚은 손은 잡은 것으로 쳐요
 // ---- 나오기: 조각이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
 function leave(c, how) {
-  if (G.ph !== 'act') return; const W = A.scene; G.how = how; const k = A.cur.knot && how === 'done' ? A.cur.knot(A) : null; G.cut = k ? { d: k.d, t: k.t } : null; const sc = W, keepT = W && W.show; A.leave(); A.main(''); A.btn('#btPrev', ''); if (sc && sc.zh) Object.assign(sc, { held: false, run: false, live: false, lrTo: 0, showTo: keepT }); G.zt = 0; G.out = null; G.hold = null; G.old = how === 'done'; if (how !== 'done') G.c1 = G.c0; phase('leave'); (c.step.chord || []).slice().reverse().forEach((n, j) => c.note(n, .34 - j * .02, { t: c.S.now + .1 + j * .2, dur: 2.6 }));
+  if (G.ph !== 'act') return; const W = A.scene; G.how = how; G.from = A.row.id; const k = A.cur.knot && how === 'done' ? A.cur.knot(A) : null; G.cut = k ? { d: k.d, t: k.t } : null; const sc = W, keepT = W && W.show; A.leave(); A.main(''); A.btn('#btPrev', ''); if (sc && sc.zh) Object.assign(sc, { held: false, run: false, live: false, lrTo: 0, showTo: keepT }); G.zt = 0; G.out = null; G.hold = null; G.old = how === 'done'; if (how !== 'done') G.c1 = G.c0; phase('leave'); (c.step.chord || []).slice().reverse().forEach((n, j) => c.note(n, .34 - j * .02, { t: c.S.now + .1 + j * .2, dur: 2.6 }));
 }
 
 // ---- 들어가기, 활동, 나오기의 한 장
@@ -125,7 +128,7 @@ export function frame(c, dt) {
   if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]) || 1; dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } } else dir = strands(c, dt, ph === 'enter' ? E : G.hold, HA, ph === 'enter' ? 1 : G.out != null && G.out > .3 ? 0 : 1);
   plain(gl); const dark = G.z < 1 || calm || !G.vis; if (dark || G.two) ground(c, from, dir, ph === 'enter' ? w * (.05 + .75 + 8 * cl((G.z - .17) * 4)) : w * 9);
   // 활동의 조각
-  let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(c); } }
+  let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(); } }
   if (ph === 'leave') { const u = ez(cl(G.t / .95)), v = ez(cl((G.t - .7) / .55)); if (weave && !sc.veil) { sc.fold = u; sc.key = ''; if (sc.webA != null) { sc.webA *= 1 - u * .2; sc.web0 = Math.max(.001, sc.web0 * (1 - u * .2)); } } fade = 1 - v; if (E && G.out == null && G.t > (calm ? .1 : .7)) { G.out = 0; G.hold = E; G.tint = 1; for (const s of X) { s.x = 1; s.v = 0; s.vib = 0; } } if (calm && G.t > .15) fade = 0; }
   if (G.mod && (G.vis || ph === 'leave') && A.scene) { if (G.two) L.cv.style.opacity = ph === 'act' ? 1 : (fade * cl(G.z * 1.6)).toFixed(3); A.draw(dt, { keep: !G.two && dark, bg: G.z >= 1 || G.two ? A.wall : NIGHT.map((x, i) => (i < 3 ? lerp(x, G.wall[i], cl(G.z)) : 1)), fade: G.two ? 1 : fade, run: ph === 'act' }); if (ph === 'act') { A.pin(); if (A.gap(performance.now())) A.gt = A.gn = 0; else A.gauge(dt); } }
   if (ph === 'leave' && G.out != null) { G.out += dt; if (G.out > .6 && A.scene) { A.scene = null; if (!calm) for (const s of X) s.vib = .02; } }

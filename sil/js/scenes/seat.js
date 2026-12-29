@@ -12,7 +12,7 @@ export default {
   shapes: { last: { ...thread, lift: .16 }, thread },
   steps: [
     { id: 'sit', to: 'last', auto: 5, lag: (i, T, A) => 1 - Math.hypot(x(A, i), y(A, i) + 2, (z(A, i) + 14) * .5) / 14, spread: 1.4 },
-    { id: 'end', from: 'thread', auto: 2.4, stay: true, hand: pluck, tip: '실을 다시 뜯어 보세요', plucked: answer,
-      now: '<p class="b">객석의 불이 꺼지고<br>실 한 가닥이 남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p><p class="w">여기서 1차시가 이어져요. 프롤로그 시제품은 여기까지예요.</p>' },
+    { id: 'end', from: 'thread', auto: 2.4, hand: pluck, tip: '실을 다시 뜯어 보세요', plucked: answer,
+      now: '<p class="b">객석의 불이 꺼지고<br>실 한 가닥이 남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p>' },
   ],
 };

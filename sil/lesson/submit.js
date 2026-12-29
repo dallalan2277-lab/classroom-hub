@@ -18,6 +18,7 @@ export const ITEMS = [ // [S3] 차시마다 네 묶음. '에어도 걸릴까'(no
 export const EXTRA = [[], [['nofit', '에어도 몇 박 뒤에 겹치면 어울리나', (a) => (a === 0 ? '맞는 폭이 없다' : `${a}박`), '맞는 폭이 없다']], [], []]; // [S3] 점수 없이 고른 답만 함께 보내요
 // 채점하는 것이 있는 자리: [장, 단계]
 const AT = { home: ['dido', 0], who1: ['ear1', 0], who2: ['ear1', 0], who3: ['ear1', 0], seam: ['seam', 0], ring: ['canon', 0], bell: ['marks', 0], why: ['mine', 1], ans: ['fugue', 0], catch: ['fugue', 1], tutti: ['tutti', 0], un1: ['unheard', 0], un2: ['unheard', 0], un3: ['unheard', 0] }; // [S3] 순서 파일의 id
+export const WHERE = { 'dido 0': '버티기', 'ear1 0': '귀로 확인', 'seam 0': '돌아오는 자리', 'canon 0': '고리 폭 찾기', 'marks 0': '표시한 음', 'mine 1': '내 멜로디 짓기', 'fugue 0': '주제와 응답', 'fugue 1': '주제 붙잡기', 'tutti 0': '귀로 가려듣기', 'unheard 0': '처음 듣는 곡' }; // [S3] 아직 안 한 것으로 가는 단추의 이름
 const uniq = (L) => L.filter((x, i) => L.findIndex((y) => y.join() === x.join()) === i);
 export const todo = (A, n) => uniq(ITEMS.slice(0, n).flat().filter(([id]) => !E(A, id)).map(([id]) => AT[id]));
 // 차례에 적을 말: 채점하는 단계를 다 했는지

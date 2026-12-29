@@ -1,0 +1,14 @@
+// 귀로 확인: 색도 숫자도 없이 듣고 골라요. baroque/src/ch/check.js의 listen을 옮겨 왔어요(커밋 4c05e02의 것). [S3] 표시가 붙은 곳만 달라요. 1차시와 4차시가 함께 써요
+import { Hum, ask, lock, load, quiet, play, events } from './act.js';
+import { $ } from './ui.js';
+
+export const listen = (items, title, note, memo) => ({ name: '귀로 확인', check: true, memo, run(A, S) {
+  let k = items.findIndex((x) => !A.D.ear[x.id]); if (k < 0) k = 0; const next = () => { A.seq && A.seq.stop(); if (k + 1 < items.length) { k++; one(); } else A.next(); }; A.passFn = next;
+  const one = () => {
+    const q = items[k]; A.unmark(); A.where(''); A.strip(); A.scene = new Hum(A, A.pal2.col, { y: .1 }); A.view({ at: [0, 0, 0], w: 8, h: 4.6 }); A.say(`<h2>${title}</h2><p>${note}</p><p>${items.length}개 가운데 ${k + 1}번째예요. 처음 고른 답이 점수가 돼요.</p>`);
+    const P = ask(A, q.id, '', q.opts, q.ans, () => show(q), { why: q.hint || {} }), b = document.createElement('button'), L = q.end * (q.rep || 1), open = q.from || q.end * .7; let free = false, X = null; /* [S3] X: 소리 없이 할 때 보여 주는 그림 */ b.type = 'button'; b.className = 'opt snd'; b.textContent = '듣기'; P.prepend(b); lock(P, true); A.where('먼저 듣기를 누르세요. 조금 들으면 고를 수 있어요.', false);
+    const stop = () => { A.seq && A.seq.stop(); b.classList.remove('run'); b.textContent = '다시 듣기'; }; b.onclick = () => { if (A.seq && A.seq.run) { stop(); return; } A.where(''); if (A.mutely && !X && q.show) { X = q.show(A, S, q); A.where('소리가 나지 않아서 그림으로 보여 줘요. 처음 고른 답에 소리 없이 골랐다고 함께 적혀요.', false); } b.classList.add('run'); b.textContent = '멈추기'; quiet(load(A, ...q.banks).then(() => play(A, { bpm: q.bpm, loop: q.rep ? [0, q.end] : null, end: L, events: events(q.parts), onend: stop }).start(0))); };
+    A.tick = () => { if (!free && A.seq && A.seq.run && A.seq.raw > open) { free = true; lock(P, false); A.tell('이제 고를 수 있어요.'); } if (X && A.seq && A.seq.run) { const p = X(A.seq.beat); A.mark('now', '', { cls: 'pin', at: () => p }); } }; A.oncut = stop; A.main('다음', next, false); if (A.T) A.skip('건너뛰기', next); else A.skip();
+  };
+  const show = (q) => { A.say(`<h2>${A.D.ear[q.id].ok ? '처음에 바로 알아들었어요.' : '이제 들렸어요.'}</h2><p>${q.why}</p>`); A.seq && A.seq.stop(); const X = q.show(A, S, q), R = A.play('<button type="button" class="opt snd">그림 보며 듣기</button>'), b = $('.snd', R), stop = () => { A.seq && A.seq.stop(); b.classList.remove('run'); b.textContent = '그림 보며 듣기'; A.mark('now', null); }; b.onclick = () => { if (A.seq && A.seq.run) { stop(); return; } b.classList.add('run'); b.textContent = '멈추기'; quiet(load(A, ...q.banks).then(() => play(A, { bpm: q.bpm, end: q.end, events: events(q.parts), onend: stop }).start(0))); }; A.oncut = stop; A.tick = () => { if (A.seq && A.seq.run && X) { const p = X(A.seq.beat); A.mark('now', '', { cls: 'pin', at: () => p }); } }; A.skip(); A.main(k + 1 < items.length ? '다음 문제' : '다음', next); }; one();
+} });

@@ -1,0 +1,16 @@
+// 제출: 1~n차시에 한 것을 선생님께 보내요. baroque/src/ch/check.js의 send를 옮겨 왔어요(커밋 4c05e02의 것). [S3] 표시가 붙은 곳만 달라요. 네 차시가 함께 써요
+import { $, $$, esc } from './ui.js';
+import { total, submit, flying, sign, todo, LESSON, WHERE } from './submit.js';
+import { met } from './words.js';
+
+// ask 한 문장으로 답할 물음, pic(A) 제출 화면에 걸 오늘의 조각
+export const send = (n, { ask, pic, memo }) => ({ name: '제출', check: true, memo, run(A) {
+  const s = n - 1, t = total(A, n); pic(A);
+  const state = () => { const x = $('#st'), o = A.D.sent[n]; if (x) x.textContent = !o ? '' : o === sign(A, n) ? '선생님께 보냈어요.' : '보낸 뒤에 고친 내용이 있어요. 다시 보내기를 눌러 주세요.'; };
+  A.say(`<h2>${LESSON[s]} <br>여기까지 했어요.</h2><p class="sc"><b>${t.score}</b> / ${t.total} <span>귀로 맞힌 것</span></p><p>처음 고른 답으로 세었어요. ${t.left ? '' : '모두 해 보았어요.'}</p><label class="fld"><span>${ask}</span><textarea id="note" maxlength="300" placeholder="한 문장이면 충분해요">${esc(A.D.note[n] || '')}</textarea></label><p id="st" role="status"></p>${t.left ? `<p class="todo">아직 안 한 것: ${todo(A, n).map((x) => `<button type="button" data-w="${x.join(' ')}">${esc(WHERE[x.join(' ')])}</button>`).join(' ')}</p>` : ''}<details class="met"><summary>지금까지 만난 말</summary>${met(n)}</details>`, { cls: 'form' }); $$('[data-w]').forEach((b) => { const [c, k] = b.dataset.w.split(' '); b.onclick = () => A.go(c, +k); }); const x = $('#note'); x.oninput = () => { A.D.note[n] = x.value; A.store.save(); state(); }; state();
+  const nx = () => { A.skip('다시 보내기', go); A.main('이어서 하기', () => A.next()); }, first = () => { A.main('선생님께 보내기', go); A.skip('나중에 보내기', () => A.next()); };
+  const go = (again) => {
+    const g = A.gen; let fin = false; A.skip(); A.where(''); A.main('보내는 중', () => {}, false); const late = A.later(25000, () => { if (!fin && A.gen === g) { A.where('답이 늦어요. 잠시 뒤 다시 보내 보세요.'); A.main('다시 보내기', () => go(true)); A.skip('나중에 보내기', () => A.next()); } });
+    submit(A, n, again === true).then((r) => { fin = true; clearTimeout(late); if (A.gen !== g) return; state(); if (r.ok) { nx(); A.where(r.teacher ? '교사 모드라 보내지 않았어요. 학생 화면에서는 선생님께 보내져요.' : r.offline ? '연습 화면이라 보내지 않았어요. 답은 이 기기에만 남아 있어요.' : ''); } else { A.main('다시 보내기', go); A.skip('나중에 보내기', () => A.next()); A.where(r.error || '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); } });
+  }; if (flying(n)) go(); else if (A.D.sent[n]) nx(); else first();
+} });
