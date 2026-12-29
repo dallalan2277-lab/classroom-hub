@@ -11,7 +11,7 @@
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
 | `fonts/wanted.woff2` | 원티드 산스 | [wanteddev/wanted-sans](https://github.com/wanteddev/wanted-sans) | OFL 1.1 (`fonts/OFL.txt`) |
 
-- 진주, 벽, 극장, 막, 쳄발로, 의자는 자료 사진 없이 `js/forms.js`에서 셈해 그린다.
+- 진주, 벽, 극장, 막, 쳄발로, 의자는 자료 사진 없이 `js/scenes/`의 장면 파일에서 셈해 그린다.
 - 하프시코드와 팡파르의 출처와 조건은 이 저장소의 `baroque/src/credits.js`, `baroque-book/`, `pop-museum/CREDITS.md`에 적힌 것을 따랐다. 원래 배포 페이지에서 다시 확인하지는 않았다.
 - `a/`의 그림과 소리에는 만든 도구를 밝히는 꼬리표(콘텐츠 자격 증명)가 들어 있을 수 있다. 개인 정보는 아니다.
 
