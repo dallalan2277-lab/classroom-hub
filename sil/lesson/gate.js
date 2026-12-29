@@ -22,6 +22,12 @@ export const state = G, app = () => A;
 // 엔진이 처음 한 번 건네는 것 { gl(), cv(), flat() 활동용 평면 캔버스, open(id, k), next() }
 export const wire = (x) => { up = x; };
 
+// 들어갈 때와 나올 때 끼울 자리(작곡가와 장르를 알리는 짧은 글이 올 곳). 활동 파일의 meet, part에 적으면 그 활동에서만 불러요
+//   meet(c, dt, G)  벽이 물드는 동안 매 장. false를 돌려주면 활동을 시작하지 않고 기다려요
+//   part(c, dt, G)  색이 빠지는 동안 매 장. false를 돌려주면 다음 자리로 넘어가지 않고 기다려요
+// G에서 볼 것: t 이 토막에 들어온 뒤의 초, z 번진 정도(0~1), G.ends { near 잡은 끝, far 반대쪽으로 가는 방향 } 화면의 점
+const slot = (k, c, dt) => { const f = G.mod && G.mod[k]; return !f || f(c, dt, G) !== false; };
+
 // ---- 활동 받기: 앞 장면에서 미리 받아 둬요
 const get = (row) => mods[row.id] || (mods[row.id] = import(`./${row.lesson}/${row.file}.js`).catch(() => import(`./${row.lesson}/${row.file}.js?2`)).then((m) => m.default, (e) => { delete mods[row.id]; throw e; }));
 const ready = (c) => host || (host = import('./host.js').then((m) => { A = new m.App(c.S, { open: (id, k) => up.open(id, k), finish: (how) => leave(c, how) }); G.dark = m.DARK; A.paint(m.DARK, true); return A; }, (e) => { host = null; throw e; }));
@@ -127,13 +133,14 @@ export function frame(c, dt) {
   const weave = !!(sc && sc.zh), HA = ph === 'enter' ? (G.vis ? 1 - cl(G.hv / .35) : 1) : ph === 'leave' ? cl(G.out == null ? 0 : G.out / .25) : 0; let dir = [-1, 0], from = [H.x, H.y];
   if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]) || 1; dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } } else dir = strands(c, dt, ph === 'enter' ? E : G.hold, HA, ph === 'enter' ? 1 : G.out != null && G.out > .3 ? 0 : 1);
   plain(gl); const dark = G.z < 1 || calm || !G.vis; if (dark || G.two) ground(c, from, dir, ph === 'enter' ? w * (.05 + .75 + 8 * cl((G.z - .17) * 4)) : w * 9);
+  G.ends = { near: from, far: dir };
   // 활동의 조각
-  let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(); } }
+  let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : slot('meet', c, dt) && G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(); } }
   if (ph === 'leave') { const u = ez(cl(G.t / .95)), v = ez(cl((G.t - .7) / .55)); if (weave && !sc.veil) { sc.fold = u; sc.key = ''; if (sc.webA != null) { sc.webA *= 1 - u * .2; sc.web0 = Math.max(.001, sc.web0 * (1 - u * .2)); } } fade = 1 - v; if (E && G.out == null && G.t > (calm ? .1 : .7)) { G.out = 0; G.hold = E; G.tint = 1; for (const s of X) { s.x = 1; s.v = 0; s.vib = 0; } } if (calm && G.t > .15) fade = 0; }
   if (G.mod && (G.vis || ph === 'leave') && A.scene) { if (G.two) L.cv.style.opacity = ph === 'act' ? 1 : (fade * cl(G.z * 1.6)).toFixed(3); A.draw(dt, { keep: !G.two && dark, bg: G.z >= 1 || G.two ? A.wall : NIGHT.map((x, i) => (i < 3 ? lerp(x, G.wall[i], cl(G.z)) : 1)), fade: G.two ? 1 : fade, run: ph === 'act' }); if (ph === 'act') { A.pin(); if (A.gap(performance.now())) A.gt = A.gn = 0; else A.gauge(dt); } }
   if (ph === 'leave' && G.out != null) { G.out += dt; if (G.out > .6 && A.scene) { A.scene = null; if (!calm) for (const s of X) s.vib = .02; } }
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
-  if (ph === 'leave' && !A.scene && G.z <= 0 && (G.mv < .05 || G.t > 5)) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = !!world; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && (G.how !== 'done' || slot('part', c, dt)) && !A.scene && G.z <= 0 && (G.mv < .05 || G.t > 5)) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = !!world; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 export const mend = (c) => { dye = null; if (A && G.mod) { A.L.P = null; A.L.cv = null; seat(c); A.stir(); } };
