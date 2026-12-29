@@ -8,6 +8,7 @@ body{color:var(--ink);font:600 18px/1.5 Wanted,'Apple SD Gothic Neo','Malgun Got
 header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:4px;padding:10px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
 header div{display:flex;gap:4px}button{font:inherit;color:inherit;background:none;border:0;border-radius:18px;min-height:46px;padding:0 14px;cursor:pointer}
 header button{font-size:16px;font-weight:700;pointer-events:auto;text-shadow:0 0 4px #000,0 0 12px #000}
+#ways[hidden]{display:none}#ways span{align-self:center;padding:0 6px 0 2px;font-size:16px;font-weight:700;text-shadow:0 0 4px #000,0 0 12px #000}
 #ways button[aria-pressed=true]{background:var(--a);color:var(--on);text-shadow:none}
 button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 body::before{content:'';position:fixed;left:0;bottom:0;width:58vw;height:74vh;background:radial-gradient(ellipse 100% 100% at 0 100%,rgba(6,5,5,.90),rgba(6,5,5,.62) 40%,transparent 72%);pointer-events:none;z-index:0}

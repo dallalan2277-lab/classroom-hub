@@ -1,0 +1,61 @@
+// 껍질 둘. 새 실을 더하지 않아요. 무대 옆으로 밀려난 궁전의 실이 자리를 옮겨 껍질이 돼요.
+// inner: 무대를 둘러싸는 칸막이 객석과 천장(프롤로그의 극장과 같은 자리). outer: 무대 둘레를 덮는 물결치는 겉면(프롤로그의 휜 벽과 같은 법).
+// k=0이면 반듯하고 1이면 휘어요. 실의 차례는 k가 달라도 같아요.
+import { cl, mix, sm, N3 } from './gl.js';
+const PI = Math.PI, rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const L = N3([-.55, .60, .58]), IVORY = [1, .90, .74], GOLD = [1, .74, .40], AMB = [1, .56, .26], CANDLE = [1, .80, .50], RED = [.92, .085, .05];
+const tone = (b) => mixc(AMB, IVORY, cl(.12 + b * 1.15)), lit = (n, p = 2.2) => Math.max(0, dot(n, L)) ** p;
+// u: 껍질을 따라 걸어 들어올 때 멈출 자리(말굽의 각, 또는 겉면의 가로 자리). 없으면 o에서 자라나요. lag: 늦게 떠나는 만큼
+class Bag { constructor() { this.a = []; this.u = null; this.o = null; this.lag = 0; } t(P, Q, b, c, g = 0, w = .018, u = this.u) { this.a.push({ P, Q, b, c, g, w, u, o: u === null ? this.o : null, lag: this.lag }); }
+  // 꼭 n가닥으로: 남으면 고르게 덜고, 모자라면 있는 실에 겹쳐 둬요
+  fit(n) { const a = this.a, m = a.length, o = []; for (let i = 0; i < n; i++) { const e = a[m >= n ? Math.floor((i + .5) * m / n) : i < m ? i : Math.floor(rnd(i, 3) * m)]; o.push(m >= n || i < m ? e : { ...e, b: e.b * .25 }); } return o; } }
+
+// 안쪽 껍질: 말굽꼴로 감싸는 다섯 층
+const TIER = [.95, 3.15, 5.35, 7.55, 9.75], HZ = 8.35; export const U0 = 1.16, U1 = .34;
+export const horse = (u, r = 0) => { const a = u * 1.98; return [(7.9 + r) * Math.sin(a), HZ + (8.2 + r) * Math.cos(a)]; };
+export function inner(n, k, q = 1) {
+  const B = new Bag(), W = (u) => k * .34 * sm(.40, .62, Math.abs(u)) * Math.cos(Math.abs(u) * PI * 9), V = (u) => k * .10 * Math.cos(Math.abs(u) * PI * 9 + .6), at = (u, y, r = 0) => { const p = horse(u, r - W(u)); return [p[0], y + V(u), p[1]]; };
+  const side = (m, f) => { m = Math.round(m * q); for (let i = 0; i < m; i++) { const s = i & 1 ? 1 : -1, v = (Math.floor(i / 2) + .5) / Math.ceil(m / 2); f(s, mix(U1, 1.13, v), i, v); } }, face = (s, u) => { const e = .01, a = at(s * (u - e), 0), c = at(s * (u + e), 0), t = N3([c[0] - a[0], 0, c[2] - a[2]]); return N3([-s * Math.abs(t[2]) * 1.0 , .25, Math.abs(t[0]) * .9 + .15]); };
+  TIER.forEach((y, l) => { B.lag = l * .055;
+    // 난간: 말굽 곡선을 스치는 실과, 그 사이를 채운 얇은 빛의 막. 칸마다 앞으로 불룩해요
+    for (const [dy, b, m] of [[0, .60, 60], [.62, .46, 54]]) side(m, (s, u, i, v) => { const e = .008, p = at(s * u, y + dy), a = at(s * (u - e), y + dy), c = at(s * (u + e), y + dy), t = N3([c[0] - a[0], c[1] - a[1], c[2] - a[2]]), r = mix(.62, .52, v) / Math.sqrt(q); B.t(p.map((x, h) => x - t[h] * r), p.map((x, h) => x + t[h] * r), b * 1.75 * (.40 + .60 * v) * sm(-.06, .16, v), mixc(GOLD, IVORY, dy ? .1 : .4), 2.0, .023 / Math.sqrt(q), s * u); });
+    side(92, (s, u, i, v) => { const p = at(s * u, y + .60), d = at(s * u, y + .02, -.10 * k), li = .10 + 1.25 * lit(face(s, u), 1.5); B.t(p, d, mix(.5, li, .4 + .6 * k) * (.32 + .58 * v) * sm(-.03, .2, v), mixc(AMB, GOLD, .3 + .7 * v), -.9, .050 / q, s * u); });
+    // 칸막이 기둥과 칸마다의 촛불
+    const K = 12; for (let c = 0; c < K; c++) for (const s of [-1, 1]) { const u = mix(.40, 1.10, (c + .5) / K), y1 = l < 4 ? TIER[l + 1] : 11.6; for (let j = 0; j < 3; j++) { const e = u + (j - 1) * .0055; B.t(at(s * e, y + .62), at(s * e, y1), .45 * mix(.35, 1, sm(0, .22, c / K)), GOLD, -.9, .019 / q, s * u); } const m = horse(s * (u + .026), -.55); B.t([m[0], y + .55, m[1] - .2], [m[0], y + 1.30, m[1] - .2], 4.6, CANDLE, 7, .036, s * u); } });
+  // 무대 틀에 더하는 장식: 바깥 기둥, 겹처마, 가운데 메달리온. 가장 먼저 서요
+  const Z = .6; B.lag = 0; for (const s of [-1, 1]) { const m = Math.round(38 * q); B.o = [s * 7.05, 3.8, Z]; for (let i = 0; i < m; i++) { const h = i / m * 2 * PI, tw = mix(.3, 2.3, k) * -s, a = [Math.cos(h), Math.sin(h)], b = [Math.cos(h + tw), Math.sin(h + tw)], v = lit(N3([a[0] + b[0], .2, a[1] + b[1]]), 1.6), r = .40; B.t([s * 7.05 + r * a[0], .1, Z + r * a[1]], [s * 7.05 + r * b[0], 7.5, Z + r * b[1]], .08 + 1.7 * v, tone(.3 + v), 0, .024 / q); } }
+  B.lag = .30; for (const [y, h, b] of [[8.35, .62, .75], [8.80, .72, .50]]) { const m = Math.round(34 * q); for (let i = 0; i < m; i++) { const x = ((i + .5) / m - .5) * 15.4, f = (v) => y + h * Math.cos(v * PI / 7.7) * .5 + k * .20 * Math.cos(v * PI / 1.9), sl = (f(x + .05) - f(x - .05)) / .1; B.o = [Math.sign(x) * 7.4, y, Z]; B.t([x - .85, f(x) - sl * .85, Z + .3], [x + .85, f(x) + sl * .85, Z + .3], b, mixc(GOLD, IVORY, .5), 2.2, .022); } }
+  B.lag = .45; { const cy = 9.75; B.o = [0, cy, Z + .5]; for (const [rx, ry, b, m] of [[1.15, .86, 1.3, 46], [.86, .62, .7, 30]]) { const c = Math.round(m * q); for (let i = 0; i < c; i++) { const a = i / c * 2 * PI, x = rx * Math.cos(a), y = ry * Math.sin(a), t = N3([-rx * Math.sin(a), ry * Math.cos(a), 0]), l = .34 + .14 * k, v = b * (.3 + 1.0 * Math.max(0, Math.cos(a) * L[0] + Math.sin(a) * L[1] + .35)); B.t([x - t[0] * l, cy + y - t[1] * l, Z + .5], [x + t[0] * l, cy + y + t[1] * l, Z + .5], v, tone(v), 1.6, .022); } }
+    // 천장: 메달리온에서 부챗살처럼 펴져요
+    B.lag = .55; const n1 = Math.round(130 * q); for (let i = 0; i < n1; i++) { const a = i / n1 * 2 * PI, w = 1 + k * .05 * Math.cos(a * 8), o = [7.8 * w * Math.cos(a), HZ + .5 + 8.6 * w * Math.sin(a)], c = [1.7 * Math.cos(a + .55 + .5 * k), HZ + 1.9 * Math.sin(a + .55 + .5 * k)]; B.t([c[0], 12.9, c[1]], [o[0], 11.9, o[1]], .26, GOLD, -2.0, .020); } const m = Math.round(56 * q); for (let i = 0; i < m; i++) { const a = i / m * 2 * PI, o = [7.9 * Math.cos(a), HZ + .5 + 8.7 * Math.sin(a)], t = N3([-7.9 * Math.sin(a), 0, 8.7 * Math.cos(a)]); B.t([o[0] - t[0] * 1.5, 11.9, o[1] - t[2] * 1.5], [o[0] + t[0] * 1.5, 11.9, o[1] + t[2] * 1.5], .34, GOLD, 2.4, .020); } }
+  return B.fit(n);
+}
+
+// 바깥 껍질: 가운데가 크게 열린 두 층짜리 겉면. 열린 곳으로 무대가 보이고, 양옆은 돌과 긴 줄을, 아래의 계단은 굴대를 가려요
+export const GATE = { w: 5.0, y: 5.15, h: 1.75, z: 3.2 }, FX = 9.7;
+const gate = (x) => Math.abs(x) < GATE.w ? GATE.y + GATE.h * Math.sqrt(1 - (x / GATE.w) ** 2) : 0;
+const LOW = (x) => 1.15 * Math.cos(x * PI / 6.6) * (1 - .2 * sm(8, 10, Math.abs(x))), UPP = (x) => -.75 * Math.cos(x * PI / 3.3) + .1, G0 = -3.9, C0 = -.18, C1 = 7.45, C2 = 10.6;
+export function outer(n, k, q = 1) {
+  const B = new Bag(), low = (x) => GATE.z + LOW(x) * k, upp = (x) => GATE.z + UPP(x) * k, nr = (f, x) => N3([-(f(x + .04) - f(x - .04)) / .08, .10, 1]), gain = mix(.55, 1.4, k);
+  const pool = (x) => mix(.45 + .55 * Math.exp(-(((x + 3.2) / 7) ** 2)), .34 + .85 * Math.exp(-(((x + 3.0) / 7) ** 2)), k);
+  const arch = (u, w, y0, h) => { const v = Math.abs(u) / w; return v >= 1 ? 0 : y0 + h + w * Math.sqrt(1 - v * v); };
+  // 벽: 넓고 옅은 실이 겹쳐 빛의 막이 돼요. 처마 밑이 가장 밝아요
+  const sheet = (m, x0, x1, y0, y1, f0, f1, b, win, top) => { m = Math.round(m * q); for (let i = 0; i < m; i++) { const x = mix(x0, x1, (i + .5) / m), a = (.78 + .36 * rnd(i, 23)) * b * gain * pool(x), W = .098 / q; let ya = y0; if (win) { const t = arch(x - win[0], win[1], win[2], win[3]); if (t) ya = t; } if (Math.abs(x) < GATE.w && f0 !== upp && y0 < 7) ya = Math.max(ya, gate(x) + .28); if (ya > y1 - .1) ya = y1 - .1; const s = (ya - y0) / (y1 - y0), v = a * (.04 + 1.5 * lit(nr((z) => mix(f0(z), f1(z), .5), x), 2.4)); B.lag = top ? .22 : Math.abs(x) < 5 ? .10 : 0; B.t([x, y1, f1(x)], [x, ya, mix(f0(x), f1(x), s)], v, tone(v * 1.3), top ? -1.0 : -1.3, W, x); } };
+  for (const s of [-1, 1]) { sheet(104, s * 5.05, s * (FX - .1), C0 + .3, C1 - .3, low, low, 1.45, [s * 7.35, .62, 2.3, 1.7]); sheet(78, s * 1.75, s * (FX - .1), C1 + .75, C2 - .1, upp, upp, 1.4, [s * 6.2, .55, C1 + 1.35, .7], true); }
+  sheet(92, -5.0, 5.0, 5.2, C1 - .3, low, low, 1.35); sheet(40, -1.7, 1.7, C1 + .75, C2 - .1, upp, upp, 1.3, null, true);
+  // 아래: 앞으로 불룩하게 흘러내리는 계단
+  for (let r = 0; r < 9; r++) { B.lag = .10 + r * .025; const m = Math.round(22 * q), y = mix(C0, G0, r / 8), f = (x) => low(x) + .3 + r * .42 * mix(.5, 1, .5 + .5 * Math.cos(x * PI / 11)) ; for (let i = 0; i < m; i++) { const x = ((i + .5) / m - .5) * 2 * (FX + .1), sl = (f(x + .05) - f(x - .05)) / .1, l = .95, v = gain * pool(x) * (.10 + .75 * lit(N3([-sl, .9, 1]), 1.3)) * mix(1, .35, r / 8); B.t([x - l, y, f(x) - sl * l], [x + l, y, f(x) + sl * l], v, tone(v), 1.8, .034 / q, x); } }
+  // 기둥: 벽이 휠 때 함께 비틀려 허리가 잘록해지고, 모인 허리에서 빛이 나요
+  const col = (cx, y0, y1, r, f, m, top) => { B.lag = top ? .22 : 0; m = Math.round(m * q); const z = f(cx) + .62, tw = mix(0, 2.42 * Math.sign(cx), k), r1 = r * mix(.76, 1.1, k), g = mix(.6, 1, k) * (.5 + .5 * pool(cx)); for (let i = 0; i < m; i++) { const h = i / m * 2 * PI, a = [Math.cos(h), Math.sin(h)], b = [Math.cos(h + tw), Math.sin(h + tw)], mm = N3([a[0] + b[0], 0, a[1] + b[1]]), v = lit(mm, 1.7), e = (.05 + 1.2 * v + 1.7 * v ** 7) * (.3 + .7 * sm(-.5, .35, mm[2])) * g * mix(1.6, 2.5, k), P = [cx + r1 * a[0], y0, z + r1 * a[1]], Q = [cx + r1 * b[0], y1, z + r1 * b[1]]; if (top) B.t(P, Q, e, tone(e), -.5, .044 / q, cx); else B.t(Q, P, e, tone(e), -.8, .046 / q, cx); } };
+  for (const x of [5.55, 9.2]) for (const s of [-1, 1]) { col(s * x, C0 + .05, C1 - .5, .56, low, 50); col(s * x, C1 + .62, C2 - .25, .46, upp, 38, true); } for (const s of [-1, 1]) col(s * 2.2, C1 + .62, C2 - .25, .42, upp, 34, true);
+  // 처마: 휠 때 곧은 실의 끝이 물결 밖으로 뻗어 나가요
+  for (const [y, f, z0] of [[C1, low, 0], [C2 + .2, upp, 0]]) for (const [dy, dz, w, m] of [[-.34, .60, .5, 30], [.0, .95, .5, 32], [.34, 1.35, 1.1, 42]]) { const M = Math.round(m * q); B.lag = f === upp ? .28 : .12; for (let i = 0; i < M; i++) { const c = ((i + .5) / M - .5) * 2 * (FX + .2), l = Math.min(mix(1.7, 2.0, k), .5 + .5 * k + (FX + .6 - Math.abs(c))), sl = (f(c + .05) - f(c - .05)) / .1, z = f(c) + dz, e = (rnd(i, 7 + dy) - .5) * .12, v = w * 2.2 * (.10 + 1.05 * lit(N3([-sl, .4 + dy, 1]), 1.5)) * (.45 + .55 * pool(c)) * mix(.75, 1.6, k); B.t([c - l, y + dy + e, z - sl * l], [c + l, y + dy - e, z + sl * l], v, tone(v), 1.8, mix(.028, .040, k), c); } }
+  // 가운데 문틀, 꼭대기의 타원 메달리온과 난간
+  B.lag = .06; for (const [d, b, m] of [[.10, 1.5, 54], [.46, .7, 40]]) { const M = Math.round(m * q); for (let i = 0; i < M; i++) { const a = (i + .5) / M * PI, x = (GATE.w + d) * Math.cos(a), y = GATE.y + (GATE.h + d) * Math.sin(a), t = N3([-(GATE.w + d) * Math.sin(a), (GATE.h + d) * Math.cos(a), 0]), l = .62, v = b * mix(.7, 1.15, k) * (.35 + .9 * Math.max(0, Math.cos(a) * L[0] + Math.sin(a) * L[1] + .2)); B.t([x - t[0] * l, y - t[1] * l, low(x - t[0] * l) + .3], [x + t[0] * l, y + t[1] * l, low(x + t[0] * l) + .3], v, tone(v), 1.7, .034, x); } }
+  { const cy = C2 + 1.75; B.lag = .5; B.o = [0, cy, GATE.z + 1]; for (const [rx, ry, b, m] of [[1.15, 1.45, 1.2, 60], [.86, 1.12, .6, 40]]) { const M = Math.round(m * q); for (let i = 0; i < M; i++) { const a = i / M * 2 * PI, x = rx * Math.cos(a), y = ry * Math.sin(a), t = N3([-rx * Math.sin(a), ry * Math.cos(a), 0]), l = .5 + .16 * k, v = b * mix(.7, 1.1, k) * (.22 + 1.1 * Math.max(0, Math.cos(a) * L[0] + Math.sin(a) * L[1] + .35)); B.t([x - t[0] * l, cy + y - t[1] * l, GATE.z + 1 + .3 * k], [x + t[0] * l, cy + y + t[1] * l, GATE.z + 1 + .3 * k], v, tone(v), 1.6, .030); } } const M = Math.round(64 * q); for (let i = 0; i < M; i++) { const x = ((i + .5) / M - .5) * 2 * (FX - .3); if (Math.abs(x) < 1.6) continue; const v = (.12 + .6 * lit(nr(upp, x))) * pool(x); B.t([x, C2 + .72, upp(x) + 1.1], [x, C2 + 1.3, upp(x) + 1.1], v, tone(v), -2.2, .030, x); } }
+  return B.fit(n);
+}
+// 겉면 뒤의 어둠: 가려져야 할 것(돌, 긴 줄, 굴대)이 비치지 않게, 열린 문만 남기고 덮어요
+export function dark(n) { const o = []; for (let i = 0; i < n; i++) { const x = ((i + .5) / n - .5) * 2 * (FX - .15), w = 2 * FX / n * 2.8; o.push({ P: [x, Math.abs(x) < GATE.w + .1 ? gate(x) + .1 : C0, GATE.z - .3], Q: [x, C2 + .3, GATE.z - .3], w, u: x }); } return o; }
+// 궁전의 실과 껍질의 실을 짝지어요. from과 to는 실마다의 [첫째 차례, 둘째 차례]. 이웃한 실이 이웃한 자리로 가야 가는 길도 고와요
+export function pair(A, B) { const n = A.length, C = Math.round(Math.sqrt(n) * .8), sort = (K) => { const I = [...Array(n).keys()].sort((a, b) => K[a][0] - K[b][0]); for (let c = 0; c < C; c++) { const s = Math.floor(c * n / C), e = Math.floor((c + 1) * n / C), p = I.slice(s, e).sort((a, b) => K[a][1] - K[b][1]); for (let j = s; j < e; j++) I[j] = p[j - s]; } return I; }, a = sort(A), b = sort(B), m = new Uint16Array(n); for (let i = 0; i < n; i++) m[a[i]] = b[i]; return m; }

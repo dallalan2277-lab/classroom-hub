@@ -1,4 +1,4 @@
-// 손짓 시안 둘. 가: 한 장씩 밀어 보고, 줄을 모두 걸어 돌을 놓아요. 나: 줄을 따라 무대 밑으로 내려갔다가 반대쪽 끝에서 손을 놓아요.
+// 손짓 시안. 정해진 것은 가이고, 나는 주소에 ?way=b를 붙이면 열려요. 가: 한 장씩 밀어 보고, 줄을 모두 걸어 돌을 놓아요. 나: 줄을 따라 무대 밑으로 내려갔다가 반대쪽 끝에서 손을 놓아요.
 import { cl, mix, ez, sm } from './gl.js'; import { Scene, EYES, along, mixE } from './scene.js'; import { AX, ROPE, STONE, slot, IVORY, CANDLE, MOON } from './theater.js'; import { Sound, Seq } from './sound.js'; import { Works } from './noise.js';
 const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, cv = $('#cv'), hit = $('#hit'), say = $('#say'), tipEl = $('#tip'), act = $('#act'), again = $('#again'), body = document.body, BASE = window.SIL_BASE || '../../';
 const Q = new URLSearchParams(location.search);
@@ -24,7 +24,7 @@ const px = (P) => { const s = scene.spot(P); return [s[0] * w, s[1] * h]; };
 // 눈 옮기기: 지금 자리에서 E로 sec초 동안
 function camTo(E, sec) { G.cam = calm ? { a: E, b: E, t: 1, d: 1 } : { a: scene.E, b: E, t: 0, d: sec }; if (calm) { scene.fade = 0; } }
 const now = () => steps[G.i] || {};
-function go(i) { G.i = i; G.x = {}; const o = now(); G.held = null; body.classList.remove('pull'); if (o.enter) o.enter(G.x); if (o.say) text(o.say); G.tip = o.tip || ''; act.hidden = !o.btn; if (o.btn) act.textContent = o.btn; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. 스페이스를 누르고 있어도 돼요'); again.hidden = i < 1; poke(12); }
+function go(i) { G.i = i; G.x = {}; const o = now(); G.held = null; body.classList.remove('pull'); if (o.enter) o.enter(G.x); if (o.say) text(o.say); G.tip = o.tip || ''; act.hidden = !o.btn || !!o.late; if (o.btn) act.textContent = o.btn; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. 스페이스를 누르고 있어도 돼요'); again.hidden = i < 1; again.textContent = '처음부터'; poke(12); }
 const next = () => go(G.i + 1), after = (sec, f) => { const at = G.i, way = G.way, run = G.run; setTimeout(() => { if (G.i === at && G.way === way && G.run === run) f(); }, sec * 1000); };
 const NUM = ['', '한', '두', '세'];
 
@@ -34,7 +34,11 @@ function falling(x, dt) { const t = T(); x.t += dt; const f = cl(x.t / .62); t.h
 // 끝의 글. 사실의 근거는 .project/facts/stage.md 1, 2, 5, 6번
 const END = [
   { btn: '이어서', enter: () => { W.roll(0); }, say: '<p class="b">신호가 들리자 한 사람이 돌을 놓았어요.</p><p class="s">1665년 베네치아의 극장을 찾은 여행자가 그렇게 적어 두었어요. 1641년의 다른 극장을 자랑하는 책에는, 열다섯 살 소년 한 명이 장면 하나를 바꾸었다고 적혀 있어요.</p>', click: () => next() },
-  { btn: '다시 해 보기', enter: () => { T().dimT = .10; [43, 42, 41, 40, 39, 38, 34, 36, 38, 31].forEach((m, k) => { if (k < 6) note(m, .62, { t: S.now + 1.0 + k * 1.05, dur: 1.5 }); }); hush(); }, say: '<p class="b">반대쪽 끝에는<br>신호를 기다리던 사람이 있었어요.</p><p class="s">객석에는 표를 산 사람들이 있었고요. 그 실도 한 가닥 남았어요.</p><p class="w">퍼셀의 오페라 〈디도와 에네아스〉도 마지막 막이 배가 있는 곳에서 시작해요. 베네치아가 아니라 런던에서 공연된 오페라예요.</p>', click: () => start(G.way) }];
+  { btn: '다시 해 보기', enter: () => { T().dimT = .10; [43, 42, 41, 40, 39, 38, 34, 36, 38, 31].forEach((m, k) => { if (k < 6) note(m, .62, { t: S.now + 1.0 + k * 1.05, dur: 1.5 }); }); hush(); }, say: '<p class="b">반대쪽 끝에는<br>신호를 기다리던 사람이 있었어요.</p><p class="s">객석에는 표를 산 사람들이 있었고요. 그 실도 한 가닥 남았어요.</p><p class="w">퍼셀의 오페라 〈디도와 에네아스〉도 마지막 막이 배가 있는 곳에서 시작해요. 베네치아가 아니라 런던에서 공연된 오페라예요.</p>', click: () => G.way === 'a' ? ending() : start(G.way) }];
+
+// ---- 껍질: 마지막 손짓 뒤에 무대를 감싸는 것. in 안쪽(객석), out 바깥(건물의 겉), 빈 값이면 없이
+const SHELL = { in: '<p class="b">객석이<br>무대를 둘러쌌어요.</p><p class="s">작은 칸막이 자리가 여러 층으로 높이 쌓여 있었어요. 객석에서는 장면이 갑자기 바뀌는 것이 보였고, 그것을 움직이는 굴대는 무대 밑에 있었어요.</p><p class="w">난간의 물결과 천장은 상상으로 그렸어요.</p>', out: '<p class="b">무대 둘레에<br>바로크의 겉모습이 덮였어요.</p><p class="s">지금 보이는 겉모습은 상상으로 그린 거예요. 그때 이탈리아의 극장은 대개 겉모습보다 안쪽이 더 중요했어요.</p>' };
+G.shell = { in: 'in', out: 'out', none: '' }[Q.get('shell')]; if (G.shell === undefined) G.shell = 'in';
 
 // ---- 시안 가
 const SHOW = [1, 0, 3]; // 손으로 밀어 볼 자리
@@ -56,11 +60,14 @@ const A = [
     up: (x) => { if (x.n >= 9 && x.n < 16) { let d = 0; for (let j = 0; j < 16; j++) if (!T().ln[j]) after(.12 * ++d, () => now().hook && now().hook(x, j)); } }, press: (x, dt) => { x.k += dt; while (x.k > .11 && x.n < 16) { x.k -= .11; let j = 0; while (T().ln[j]) j++; now().hook(x, j); } return x.n > 15; },
     ghost: (x) => { const u = (time * .32) % 1.35; if (u > 1) return null; const a = px([-6.4, -1.75, -.6]), b = px([6.4, -1.75, -.6]); return [mix(a[0], b[0], ez(u)), mix(a[1], b[1], u), 40, .55 * Math.sin(Math.PI * u)]; } },
   { btn: '줄 당기기', tip: '긴 줄을 아래로 당겨 보세요', say: '<p class="b">열여섯 자리가 모두<br>굴대에 걸렸어요.</p><p class="s">긴 줄을 당기면 무거운 돌이 올라가요.</p>',
-    enter: (x) => { x.w = 0; x.wait = 0; silver = false; T().beads = 0; play(); }, knot: () => [ROPE.x, 5.4, ROPE.z], cord: true,
+    enter: (x) => { x.w = 0; x.wait = 0; silver = false; T().beads = 0; if (G.shell) T().wear(G.shell); play(); }, knot: () => [ROPE.x, 5.4, ROPE.z], cord: true,
     down: (x) => { x.w = 0; }, drag: (x, dx, dy) => { if (!x.on) x.w = cl(Math.hypot(Math.max(0, dy), dx * .4) / (span() * .34)); }, press: (x, dt) => { x.w = cl(x.w + dt * .8); return x.go; },
     up: (x) => { if (x.on) return; const t = T(); if (t.hs > .55) { drop(x, !silver); G.tip = ''; act.hidden = true; } else { x.w = 0; if (t.hs > .08) after(.18, () => { W.thud(.5); if (!calm) t.ropeA = .08; }); } },
-    tick: (x, dt) => { const t = T(); if (x.on) { falling(x, dt); if (x.t > .95 && !x.cam) { x.cam = true; camTo(EYES.sea, 2.6); t.morph = 1; text(x.early ? '<p class="b">신호보다 먼저 놓았어요.</p><p class="s">그래도 그림판 열여섯 장은 한꺼번에 바뀌었어요.</p>' : '<p class="b">손을 놓자<br>궁전이 항구가 됐어요.</p><p class="s">그림판 열여섯 장이 한꺼번에 미끄러졌고, 음악은 멈추지 않았어요.</p>'); } if (x.t > 1.5) { t.under = 1 - ez((x.t - 1.5) / 1.4); t.house = t.under; t.off = mix(.34, 0, ez((x.t - 1.5) / 1.4)); } if (x.t > 2.3) t.wind = 1; if (x.t > 6.4) next(); return; }
+    tick: (x, dt) => { const t = T(); if (x.on) { falling(x, dt); if (x.t > .95 && !x.cam) { x.cam = true; camTo(EYES.sea, 2.6); t.morph = 1; text(x.early ? '<p class="b">신호보다 먼저 놓았어요.</p><p class="s">그래도 그림판 열여섯 장은 한꺼번에 바뀌었어요.</p>' : '<p class="b">손을 놓자<br>궁전이 항구가 됐어요.</p><p class="s">그림판 열여섯 장이 한꺼번에 미끄러졌고, 음악은 멈추지 않았어요.</p>'); } if (x.t > 1.5) { t.under = 1 - ez((x.t - 1.5) / 1.4); t.house = t.under; t.off = mix(.34, 0, ez((x.t - 1.5) / 1.4)); } if (x.t > 2.3) t.wind = 1; if (x.t > (G.shell ? 4.6 : 6.4)) go(G.shell ? 4 : 5); return; }
       const up = t.h; t.h += cl(x.w - t.h, -3 * dt, .95 * dt); if (Math.abs(t.h - up) > 1e-5) { poke(); if (G.held) { const k = Math.floor(t.h * 7); if (k !== x.k) { x.k = k; note([41, 45, 48, 53, 57, 60, 65, 69][k], .35, { dur: 1.2 }); } } } if (G.held && t.hs > .93) { x.wait += dt; poke(); if (!silver) G.tip = '꼭 잡고 신호를 기다리세요'; if (x.wait > 2.2) { bell(); G.tip = '지금 손을 놓으세요'; if (G.held.key === 'full' && x.wait > 2.8) x.go = true; } } else if (!G.held && !x.on) { x.wait = 0; silver = false; G.tip = now().tip; } } },
+  // 마지막 손짓 뒤: 옆으로 밀려난 궁전의 실이 무대를 감싸는 껍질이 돼요. 손은 쉬고, 앞자락이 지나갈 때마다 화음이 한 음씩 올라가요
+  { btn: '이어서', late: true, enter: (x) => { x.k = 0; const t = T(); t.wear(G.shell); t.spT = 1; W.roll(0); camTo(G.shell === 'in' ? EYES.hall : EYES.face, 5.4); }, click: () => { if (G.x.ok) next(); },
+    tick: (x, dt) => { const t = T(); if (x.k < 6 && t.sp >= [.16, .28, .40, .52, .64, .80][x.k]) { const c = SEA[Math.floor((tune && tune.run ? tune.beat : 0) / 3) % 8]; note([c[0], c[1], c[2], c[3], c[1] + 12, c[2] + 12][x.k], .55, { dur: 2.4 }); if (x.k === 5) note(c[0] - 12 < 29 ? c[0] : c[0] - 12, .6, { dur: 3 }); x.k++; } if (t.sp > .74 && !x.said) { x.said = true; text(SHELL[G.shell]); } if (t.sp >= 1 && !x.ok) { x.ok = true; act.hidden = false; } if (!x.ok) { act.hidden = true; poke(); } else poke(.2); } },
   ...END];
 
 // ---- 시안 나
@@ -82,18 +89,23 @@ const B = [
       ride(dt); t.h = G.held ? 1 : .94; if (G.held) { x.wait += dt; poke(); if (x.wait > .35 && !silver) G.tip = '꼭 잡고 신호를 기다리세요'; if (x.wait > 2.9) { bell(); G.tip = '지금 손을 놓으세요'; if (G.held.key === 'full' && x.wait > 3.5) x.go = true; } } } },
   ...END];
 
-function start(way, idle) { G.way = way; G.run = (G.run || 0) + 1; sea = false; silver = false; if (tune) tune.stop(false); W.roll(0); veil(18000); const t = T(); t.reset(); t.cord = null; scene.E = way === 'a' ? EYES.front : EYES.rope; G.cam = null; scene.fade = 0; for (const b of document.querySelectorAll('#ways button')) b.setAttribute('aria-pressed', b.dataset.way === way); steps = way === 'a' ? A : B; if (idle) { G.i = -1; Object.assign(t, { off: way === 'a' ? .34 : .1, under: 0, house: 0, beads: 0 }); t.ln.fill(way === 'a' ? 0 : 1); t.lp.fill(way === 'a' ? 0 : 1); text('<p class="b">무대를 바꾸는 줄</p><p class="s">소리를 켜고 시작해 주세요.</p>'); act.hidden = false; act.textContent = '시작하기'; again.hidden = true; G.tip = ''; poke(6); return; } go(0); }
+function start(way, idle) { G.way = way; G.run = (G.run || 0) + 1; sea = false; silver = false; if (tune) tune.stop(false); W.roll(0); veil(18000); const t = T(); t.reset(); t.cord = null; scene.E = way === 'a' ? EYES.front : EYES.rope; G.cam = null; scene.fade = 0; $('#ways').hidden = way !== 'a'; marks(); steps = way === 'a' ? A : B; if (idle) { G.i = -1; Object.assign(t, { off: way === 'a' ? .34 : .1, under: 0, house: 0, beads: 0 }); t.ln.fill(way === 'a' ? 0 : 1); t.lp.fill(way === 'a' ? 0 : 1); text('<p class="b">무대를 바꾸는 줄</p><p class="s">소리를 켜고 시작해 주세요.</p>' + (way === 'a' ? '<p class="w">마지막에 무대를 감싸는 껍질은 위에서 고를 수 있어요.</p>' : '')); act.hidden = false; act.textContent = '시작하기'; again.hidden = way !== 'a'; again.textContent = '마지막만 해 보기'; G.tip = ''; poke(6); return; } go(0); }
+
+const marks = () => { for (const b of document.querySelectorAll('#ways button')) b.setAttribute('aria-pressed', b.dataset.shell === G.shell); };
+// 마지막 손짓만: 줄을 모두 걸어 둔 채로 긴 줄부터
+function ending() { start('a'); const t = T(); t.ln.fill(1); t.lp.fill(1); Object.assign(t, { under: 1, house: 1, off: .34 }); go(3); scene.E = EYES.whole; G.cam = null; }
 
 // ---- 손: 누르고 끌고 놓기, 단추와 자판
 function down(x, y, key) { const o = now(), X = G.x; if (G.held || G.i < 0 || X.on || X.done || !(o.drag || o.move || o.press)) return; G.held = { x, y, lx: x, ly: y, key, t: performance.now() }; body.classList.add('pull'); if (o.down) o.down(X); if (o.move && !key) o.move(X, [x, y], [x, y]); poke(); }
 function move(x, y) { const H = G.held, o = now(); if (!H || H.key) return; if (o.move) o.move(G.x, [H.lx, H.ly], [x, y]); if (o.drag) o.drag(G.x, x - H.x, y - H.y); H.lx = x; H.ly = y; poke(); }
 function up() { const H = G.held; if (!H) return; G.held = null; body.classList.remove('pull'); const o = now(); if (o.up) o.up(G.x); poke(3); }
 hit.addEventListener('pointerdown', (e) => { if (e.button) return; try { hit.setPointerCapture(e.pointerId); } catch (_) { /* */ } down(e.clientX, e.clientY); }); hit.addEventListener('pointermove', (e) => move(e.clientX, e.clientY)); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up); hit.addEventListener('contextmenu', (e) => e.preventDefault());
-const click = async () => { if (G.i < 0) { act.textContent = '소리 받는 중'; const a = wake(); await Promise.race([a, new Promise((r) => setTimeout(r, 4000))]); start(G.way); a.then(() => { if (G.i === 0 && !G.x.stop) play(); }); return true; } const o = now(); if (o.click) { o.click(); return true; } return false; };
+const begin = async (f) => { if (G.busy) return; G.busy = true; act.textContent = '소리 받는 중'; const a = wake(); await Promise.race([a, new Promise((r) => setTimeout(r, 4000))]); G.busy = false; f(); a.then(() => { if ((G.i === 0 && !G.x.stop) || G.i === 3) play(); }); };
+const click = async () => { if (G.i < 0) { await begin(() => start(G.way)); return true; } const o = now(); if (o.click) { o.click(); return true; } return false; };
 let pt = 0; act.addEventListener('pointerdown', (e) => { if (e.button || G.i < 0 || now().click) return; pt = performance.now(); down(0, 0, 'hold'); }); addEventListener('pointerup', () => { if (!pt) return; const d = performance.now() - pt; pt = 0; if (G.held && G.held.key === 'hold') { if (d < 260) G.held.key = 'full'; else up(); } });
 act.addEventListener('click', async (e) => { if (await click()) return; if (e.detail === 0 && !G.held) down(0, 0, 'full'); });
 const key = (e, d) => { if (e.target.closest && e.target.closest('button')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); if (e.repeat) return; if (d) { if (G.i < 0 || now().click) { click(); return; } down(0, 0, 'hold'); } else if (G.held && G.held.key === 'hold') { if (performance.now() - G.held.t < 260) G.held.key = 'full'; else up(); } }; addEventListener('keydown', (e) => key(e, true)); addEventListener('keyup', (e) => key(e, false));
-$('#snd').addEventListener('click', (e) => { muted = !muted; S.mute(muted); e.currentTarget.textContent = muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', muted); }); again.addEventListener('click', () => start(G.way)); for (const b of document.querySelectorAll('#ways button')) b.addEventListener('click', () => start(b.dataset.way, G.i < 0));
+$('#snd').addEventListener('click', (e) => { muted = !muted; S.mute(muted); e.currentTarget.textContent = muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', muted); }); again.addEventListener('click', () => { if (G.i < 0) begin(ending); else start(G.way); hit.focus({ preventScroll: true }); }); for (const b of document.querySelectorAll('#ways button')) b.addEventListener('click', () => { G.shell = b.dataset.shell; marks(); if (G.i > 3) { ending(); hit.focus({ preventScroll: true }); } });
 addEventListener('resize', size); document.addEventListener('visibilitychange', () => { if (document.hidden) { up(); S.ctx && S.ctx.suspend(); } else { S.ctx && G.i >= 0 && S.ctx.resume(); cancelAnimationFrame(raf); raf = 0; last = performance.now(); poke(1); } });
 function size() { w = innerWidth; h = innerHeight; cv.width = Math.round(w * q); cv.height = Math.round(h * q); poke(.4); }
 
@@ -115,5 +127,5 @@ let ga = 0; function frame(ts) {
   if (ts < live && !raf) raf = requestAnimationFrame(frame);
 }
 function boot() { try { gl = cv.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw 0; scene = new Scene(gl, weak); } catch (e) { text('<p class="b">이 기기에서는 시안을 그릴 수 없어요.</p>'); act.hidden = true; return; } size(); start(Q.get('way') === 'b' ? 'b' : 'a', true); S.warm('hf'); }
-window.lab = { ropeAt, knot: () => px(now().knot(G.x)), G, S, start, go, get T() { return T(); }, get scene() { return scene; }, get q() { return q; }, px, slot, slow: () => slow, get tune() { return tune; } };
+window.lab = { ending, ropeAt, knot: () => px(now().knot(G.x)), G, S, start, go, get T() { return T(); }, get scene() { return scene; }, get q() { return q; }, px, slot, slow: () => slow, get tune() { return tune; } };
 boot();
