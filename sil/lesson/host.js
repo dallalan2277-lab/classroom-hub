@@ -75,7 +75,7 @@ export class App {
   open(row, mod, k) { this.row = row; this.cur = mod; this.ch = row.id; this.pal2 = mod.pal; this.scene = null; this.S.trim(); this.gt = this.gn = this.gs = 0; this.warm = false; this.seen0 = false; this.wall = hex(mod.pal.wall); this.live = true; this.go(row.id, k); this.seen0 = false; this.relay(); }
   close() { this.leave(); this.live = false; this.main(''); this.btn('#btPrev', ''); this.scene = null; $('#btMemo').hidden = true; }
   go(ch, k = 0) {
-    if (ch !== this.ch) { this.up.open(ch, k); return; } this.leave(); this.stir(4000); const X = this.cur, s = X.steps[this.st = k = cl(k, 0, X.steps.length - 1)]; this.paint(X.pal); this.main(''); this.btn('#btPrev', k ? '이전' : '실로 돌아가기'); this['#btPrev'] = performance.now();
+    if (ch !== this.ch) { this.up.open(ch, k); return; } this.leave(); $('#hit').setAttribute('aria-label', '실로 만든 조각'); this.stir(4000); const X = this.cur, s = X.steps[this.st = k = cl(k, 0, X.steps.length - 1)]; this.paint(X.pal); this.main(''); this.btn('#btPrev', k ? '이전' : '실로 돌아가기'); this['#btPrev'] = performance.now();
     this.D.at = [ch, k]; this.D.seen[ch] = Math.max(this.D.seen[ch] || 0, k + 1); store.save(); this.memo = s.memo; $('#btMemo').hidden = !(this.T && s.memo && s.memo.length); this.kh = s.keys || ''; this.tell(`${X.name}. ${this.kh}`); s.run(this, this.S); if (!document.body.classList.contains('wait')) this.el.focus({ preventScroll: true }); this.later(60000, () => { this.pass = true; this.side(); });
   }
   next() { if (this.st + 1 < this.cur.steps.length) this.go(this.ch, this.st + 1); else { this.D.done[this.ch] = 1; store.save(); this.up.finish('done'); } }

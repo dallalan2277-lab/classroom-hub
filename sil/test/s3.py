@@ -61,11 +61,12 @@ class Pupil:
             time.sleep(.75)
         self.finger('up')
     def prologue(self):
-        for _ in range(60):
+        end = time.time() + 90
+        while time.time() < end:
             if self.js("sil.c.step.id") == 'air' and self.js('sil.st.mode') == 'pull': return
             if self.js("sil.st.mode") in ('pull', 'wait'): self.pull()
             time.sleep(.25)
-        raise AssertionError('프롤로그가 끝나지 않음')
+        raise AssertionError('프롤로그가 끝나지 않음: ' + self.js("sil.c.step.id+' '+sil.st.mode"))
     # 활동 안에서 조각을 잡기와 놓기
     def grab(self):
         if self.mode == 'key': self.js("document.querySelector('#hit').focus()"); self.g.keyboard.down(' ')

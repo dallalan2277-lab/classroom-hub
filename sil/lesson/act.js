@@ -6,7 +6,7 @@ import { Batch, mix, al, hex } from './loom.js';
 
 // 붙들기: label이 null이면 큰 단추를 건드리지 않아요. off(p, cut)의 cut은 스스로 놓은 것이 아니라 자리 비움·전화·차례로 끊긴 것. 조각 아무 데나 누르고 있으면 잡은 것. 단추·스페이스로는 '잡아 두기'가 돼요(선생님, 손을 오래 대기 힘든 학생)
 export function hold(A, { on, off, move, label = ['실 잡기', '실 놓기'], keys }) {
-  const h = { held: false, latch: false, stop() { if (h.held) up(null, true); A.ptr = null; A.keyFn = null; } };
+  const h = { held: false, latch: false, stop() { if (h.held) up(null, true); A.ptr = null; A.keyFn = null; $('#hit').setAttribute('aria-label', '실로 만든 조각'); } };
   const down = (p, latch) => { if (h.held) return; h.held = true; h.latch = latch; A.S.unlock(); document.body.classList.add('held'); on && on(p); draw(); }, up = (p, cut = false) => { if (!h.held) return; h.held = false; h.latch = false; document.body.classList.remove('held'); draw(); off && off(p, cut); };
   let kt = 0; const space = () => { if (h.held) { up(); kt = 0; } else { down(null, true); kt = performance.now(); } }; A.keyUp = (k) => { if (k !== ' ' || !kt) return; const d = performance.now() - kt; kt = 0; if (d > 320 && h.held) up(); };
   const press = () => (h.held ? up() : down(null, true)), draw = () => { if (label) A.main(h.held ? label[1] : label[0], press); };
@@ -15,7 +15,7 @@ export function hold(A, { on, off, move, label = ['실 잡기', '실 놓기'], k
     // 초점이 큰 단추에 있을 때 스페이스도 똑같이: 누르고 있으면 잡고, 떼면 놓아요
     A.on(bt, 'keydown', (e) => { if (e.key !== ' ' || A.doFn !== press) return; e.preventDefault(); if (!e.repeat) space(); }); A.on(bt, 'keyup', (e) => { if (e.key === ' ' && A.doFn === press) e.preventDefault(); }); }
   A.ptr = { down: (p) => { if (h.held && h.latch) { move && move(p); return; } down(p, false); move && move(p); }, move: (p) => { if (h.held) move && move(p); }, hover: null, up: (p) => { if (h.held && !h.latch) up(p); }, cancel: () => h.cut() };
-  A.keyFn = (k, e) => { if (k === ' ') { if (!e.repeat) space(); return false; } if (keys && h.held && keys(k) === false) return false; }; A.off.push(() => { document.body.classList.remove('held'); A.ptr = null; A.keyFn = null; }); h.draw = draw; h.cut = () => { if (h.held) up(null, true); }; draw(); return h;
+  A.keyFn = (k, e) => { if (k === ' ') { if (!e.repeat) space(); return false; } if (keys && h.held && keys(k) === false) return false; }; A.off.push(() => { document.body.classList.remove('held'); A.ptr = null; A.keyFn = null; }); h.draw = draw; h.cut = () => { if (h.held) up(null, true); }; draw(); $('#hit').setAttribute('aria-label', `${(label || ['실 잡기'])[0]}. 스페이스를 누르고 있으면 잡고, 떼면 놓아요`); return h;
 }
 // 아닌 보기: 줄을 긋고 '아님'이라고 적어요. 끄지 않아서 키보드 초점이 그 자리에 남아요
 export const nope = (b) => { if (b.classList.contains('no')) return; b.classList.add('no'); b.setAttribute('aria-disabled', 'true'); b.insertAdjacentHTML('beforeend', '<i>아님</i>'); };
