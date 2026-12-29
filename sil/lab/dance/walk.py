@@ -1,4 +1,4 @@
-# 시안을 처음부터 끝까지 만져 봐요: python walk.py a|b [너비 높이] [그림 폴더] [--keys | --btn | --calm | --lite | --dead 소리 파일 없음]
+# 시안을 처음부터 끝까지 만져 봐요: python walk.py a|b [너비 높이] [그림 폴더] [--keys | --btn | --calm | --lite | --dead 소리 파일 없음 | --noshell]
 import sys, json
 from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding='utf-8'); A = [x for x in sys.argv[1:] if not x.startswith('--')]; way = A[0]; W, H = (int(A[1]), int(A[2])) if len(A) > 2 else (1280, 720); OUT = A[3] if len(A) > 3 else None; has = lambda k: '--' + k in sys.argv
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         wait(hold)
         if not keep: pg.mouse.up()
     press = lambda: pg.click('#act') if BTN else pg.keyboard.press(' ')
-    pg.goto(f'http://localhost:8774/sil/lab/dance/?way={way}' + ('&lite' if has('lite') else '')); until('!!window.lab', 8000); wait(1300); shot('start'); pg.click('#act'); until('lab.G.i===0', 9000); wait(3600 if way == 'b' else 1500); shot('first'); say('처음')
+    pg.goto(f'http://localhost:8774/sil/lab/dance/?way={way}' + ('&lite' if has('lite') else '') + ('&shell=none' if has('noshell') else '')); until('!!window.lab', 8000); wait(1300); shot('start'); pg.click('#act'); until('lab.G.i===0', 9000); wait(3600 if way == 'b' else 1500); shot('first'); say('처음')
     if way == 'a':
         for j in range(4):
             if KEYS: press(); wait(1800); shot(f'pull{j}')
@@ -32,7 +32,16 @@ with sync_playwright() as p:
         until('lab.G.i===1'); wait(900)
         if KEYS: press()
         else: drag(0, -span * .5, 18, 30, 100, True); shot('rise'); pg.mouse.up()
-        until('lab.G.i===2'); wait(1500); shot('figure'); wait(6000); shot('figure2')
+        until('lab.G.i===2'); wait(1500); shot('figure')
+        if not has('noshell'):
+            pg.click('#act'); until('lab.G.i===3'); wait(900); shot('ring'); say('껍질 앞')
+            if KEYS: press(); wait(900); shot('grow')
+            else:
+                drag(-span * .12, 0, 8, 25, 500); wait(400); print('안쪽으로 끌면', pg.evaluate('+lab.G.x.uT.toFixed(2)')); m = 0
+                x, y = pg.evaluate('lab.knot()'); pg.mouse.move(x, y); pg.mouse.down()
+                for i in range(1, 7): X2 = min(W - 4, x + span * .32 * i / 6); pg.mouse.move(X2, y - (span * .32 * i / 6 - (X2 - x)) * 1.2); wait(420); shot(f'grow{i}')
+                pg.mouse.up()
+            until('lab.G.i===4', 9000); wait(500); shot('stand'); wait(2600); shot('hall'); say('껍질')
     else:
         for j in range(4):
             until(f'lab.G.x.c==={j}&&document.querySelector("#act").hidden===false'); wait([200, 3000, 200, 1500][j])
