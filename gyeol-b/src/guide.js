@@ -81,12 +81,12 @@ export function coach(A, r, index) {
   }
   if (index === 1) {
     if (done) return use('세 가지 이상의 화음이 이어졌어요.', '처음과 끝의 화음이 같을 때 어떤 느낌인가요?', listen(A, 0, 3 * bt));
-    if (r.first !== r.last) return use('마지막을 첫 화음으로 끝내요.', '끝에서 처음의 소리가 돌아오는지 들어요.', ['첫 화음으로 끝내기', () => {
+    if (r.first !== r.last) return use('마지막 ' + s.bars + '마디를 첫 화음으로 끝내요.', '끝에서 처음의 소리가 돌아오는지 들어요.', ['첫 화음으로 끝내기', () => {
       const x = E.copy(s), c = { ...s.h[0][0] }; delete c.late; E.setCell(x, spans.length - 1, c);
       A.jump(end - bt); A.commit(x, '처음과 같은 화음으로 끝나요.'); A.hear(end - 2 * bt, end, true);
     }]);
     const k = third, c = showChord(A, k, 0, -1), d = showChord(A, k, 1);
-    return use('3마디를 바꿔 화음 세 가지를 이어요.', '마지막은 첫 화음으로 돌아오게 해요.', c?.button, d?.button);
+    return use('3마디를 바꿔 화음 세 가지를 이어요.', '마지막 ' + s.bars + '마디는 첫 화음으로 돌아오게 해요.', c?.button, d?.button);
   }
   if (index === 2 || index === 5) {
     const last = index === 5;
@@ -96,14 +96,14 @@ export function coach(A, r, index) {
     if (done && last) return use('이제 내 방식으로 자유롭게 고쳐요.', '처음부터 듣고, 끝을 이렇게 만든 까닭을 생각해요.',
       ['처음부터 듣기', () => { A.sound.stop(); A.jump(0); A.hear(0, end, true); }]);
     if (done) return use('두 높이가 한 조각에 담겼어요.', '조금 더 이어요. 위로 가면 어떤 느낌일까요?', ...notes);
-    return use(last ? '끝 마디에 내 멜로디를 남겨요.' : '한 조각에 다른 높이 두 음을 넣어요.',
+    return use(last ? '마지막 ' + s.bars + '마디에 내 멜로디를 남겨요.' : '한 조각에 다른 높이 두 음을 넣어요.',
       notes.length ? '선을 긋거나 계이름을 눌러요. 높이 차이를 들어요.' : '멜로디 선을 잡아 휘어 보고 들어요.', ...notes);
   }
   if (index === 3) {
     if (done) return use(r.repeat[0].name + ' 조각을 한 번 더 썼어요.', '같은 모양이 되돌아오는 순간을 들어요.',
       listen(A, r.repeat[0].p.t, E.endOf(s, r.repeat[1].p)));
     const item = r.pieces.find(x => x.p === s.parts[A.sel] && x.pitches > 1) || r.melody;
-    return use(item.name + ' 조각을 같은 모양으로 한 번 더 써요.', '화음이 달라도 같은 조각으로 들릴까요?', ['한 번 더 놓기', () => copyPart(A, item, 0)]);
+    return use(item.name + ' 조각을 같은 모양으로 한 번 더 써요.', '처음 조각이 끝나고 되풀이가 시작되는 순간을 들어요.', ['한 번 더 놓기', () => copyPart(A, item, 0)]);
   }
   if (done) return use('같은 조각을 다르게 되풀이했어요.', '어디에서 낯선 느낌이 드나요?', listen(A, r.repeat[1].p.t, E.endOf(s, r.variant.p)));
   const item = r.repeat[1];

@@ -3,7 +3,7 @@ body:not(.fly) { grid-template-rows: auto auto auto minmax(0,1fr) auto auto }
 body:not(.fly) main { grid-row: 4 }
 body:not(.fly) #strip { grid-row: 5 }
 body:not(.fly) #dock { grid-row: 6 }
-#moreTools, .exam [data-do=idea], .exam [data-do=names] { display: none }
+#moreTools, .exam #bar [data-v=songs], .exam [data-do=idea], .exam [data-do=names] { display: none }
 #lesson {
   grid-row: 3; display: flex; align-items: center; gap: 12px; padding: 12px 18px;
   background: var(--sheet); border-block: 1px solid var(--line); min-height: 89px;
@@ -223,5 +223,12 @@ body.fly #solfa { display: none }
   #cells .tiny span { display: inline; font-size: 13px }
   #cells .tiny { gap: 3px }
   #cells .tiny b { font-size: 14px }
+}
+#acts button:focus-visible { scroll-margin-block: 18px 76px }
+#confirmReason { margin-top: 6px }
+#report { overflow-anchor: none }
+@media (max-height: 480px) {
+  #report .bookHead { padding-block: 5px }
+  #report { padding-bottom: 14px }
 }
 @media print { body:not(.fly) { min-height: auto } }

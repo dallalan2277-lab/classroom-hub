@@ -3,7 +3,7 @@ import * as M from './music.js';
 const GRID = M.GRID;
 const KEY = 'gyeol-b-v1', MAX = 120;
 export class Store {
-  constructor() { this.log = []; this.i = -1; }
+  constructor(key = KEY) { this.key = key; this.log = []; this.i = -1; }
   start(song, say) { this.log = [{ j: JSON.stringify(song), say, n: Date.now() }]; this.i = 0; }
   get song() { return JSON.parse(this.log[this.i].j); }
   // 바뀐 것이 없으면 남기지 않는다
@@ -13,8 +13,8 @@ export class Store {
   go(d) { if (!this.can(d)) return null; this.i += d; this.save(); return this.song; }
   to(i) { this.i = M.clamp(i, 0, this.log.length - 1); this.back = this.i < this.log.length - 1; this.save(); return this.song; }
   save() { const L = this.log.length, keep = this.log.map((x, k) => k).filter(k => !k || k === this.i || k >= L - 60);   // 처음, 지금, 마지막 60개
-    try { localStorage.setItem(KEY, JSON.stringify({ i: keep.indexOf(this.i), back: this.back ? 1 : 0, log: keep.map(k => this.log[k]) })); this.full = false; } catch (e) { this.full = true; try { localStorage.setItem(KEY, JSON.stringify({ i: 0, log: [this.log[this.i]] })); } catch (_) { this.none = true; /* 저장이 막힌 기기 */ } } }
-  load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !Array.isArray(d.log) || !d.log.length) return null; const L = d.log.map(x => ({ j: JSON.stringify(clean(JSON.parse(x.j))), say: String(x.say || ''), n: +x.n || 0 })); this.log = L; this.i = M.clamp(d.i | 0, 0, L.length - 1); this.back = !!d.back; return this.song; } catch (e) { return null; } }
+    try { localStorage.setItem(this.key, JSON.stringify({ i: keep.indexOf(this.i), back: this.back ? 1 : 0, log: keep.map(k => this.log[k]) })); this.full = false; } catch (e) { this.full = true; try { localStorage.setItem(this.key, JSON.stringify({ i: 0, log: [this.log[this.i]] })); } catch (_) { this.none = true; /* 저장이 막힌 기기 */ } } }
+  load() { try { const d = JSON.parse(localStorage.getItem(this.key) || 'null'); if (!d || !Array.isArray(d.log) || !d.log.length) return null; const L = d.log.map(x => ({ j: JSON.stringify(clean(JSON.parse(x.j))), say: String(x.say || ''), n: +x.n || 0 })); this.log = L; this.i = M.clamp(d.i | 0, 0, L.length - 1); this.back = !!d.back; return this.song; } catch (e) { return null; } }
 }
 /* 밖에서 온 곡(저장·주소)은 모양과 범위를 다시 확인한다 */
 const int = (v, a, b, d) => (Number.isFinite(+v) ? M.clamp(Math.round(+v), a, b) : d);
