@@ -24,8 +24,8 @@ export class App {
   get scene() { return this._sc || null; }
   set scene(x) { const o = this._sc; if (o && o !== x) for (const b of [...this.L.VA.keys()]) this.L.free(b); this._sc = x; }
   // 가벼운 화면으로 열지: 주소의 ?lite(끄려면 ?lite=0) → 이 기기에서 고른 것 → 기기의 기억 용량과 셈 장치 수 → 그림 장치 이름 → 그려 보고 느리면(gauge)
-  weak() { this.lp = Q.has('lite') ? Q.get('lite') !== '0' : null; try { if (this.lp == null && localStorage.sil_lite) this.lp = localStorage.sil_lite === '1'; if (this.lp == null && sessionStorage.sil_lite) return true; } catch (e) { /* */ } if (this.lp != null) return this.lp; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; }
-  setLite(on, mine) { FX.lite = this.S.lite = on; FX.bare = false; this.L.q = on ? 1.25 : 2; this.gz = false; this.gb = null; this.gt = this.gn = this.gs = 0; this.stir(); try { if (mine) { this.lp = on; localStorage.sil_lite = on ? '1' : '0'; } else sessionStorage.sil_lite = 1; } catch (e) { /* */ } }
+  weak() { this.lp = Q.has('lite') ? Q.get('lite') !== '0' : null; try { const v = localStorage.getItem('sil_lite'); if (this.lp == null && v) this.lp = v === '1'; if (this.lp == null && sessionStorage.getItem('sil_lite')) return true; } catch (e) { /* */ } if (this.lp != null) return this.lp; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; }
+  setLite(on, mine) { FX.lite = this.S.lite = on; FX.bare = false; this.L.q = on ? 1.25 : 2; this.gz = false; this.gb = null; this.gt = this.gn = this.gs = 0; this.stir(); try { if (mine) { this.lp = on; localStorage.setItem('sil_lite', on ? '1' : '0'); } else sessionStorage.setItem('sil_lite', '1'); } catch (e) { /* */ } }
   get lite() { return FX.lite; }
   // 무언가 움직이기 시작하면 잠깐은 매끄럽게 그려요. 만지지도 소리가 나지도 않을 때는 덜 그려서 기기가 뜨거워지지 않게 해요
   stir(ms = 1800) { this.hot = Math.max(this.hot, performance.now() + ms); }

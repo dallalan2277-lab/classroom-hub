@@ -10,11 +10,11 @@ export function perform(A, { rec, live, from = 0, end, bpm = 60, tempo, parts, d
   const P = slot || A.play(`<button type="button" class="opt snd">${esc(label)}</button>${live && R.yt ? `<button type="button" class="opt alt">${V ? '영상 없이 듣기' : '영상으로 듣기'}</button>` : ''}<p class="who">${esc(by())}</p>`), b = P.querySelector('.snd'), alt = P.querySelector('.alt'), who = P.querySelector('.who');
   let on = false, tape = null, last = from; if (F && !V) S.fetchRec(rec);
   const mine = () => A.clip && A.clip.own === h, set = (x) => { on = x; if (b) { b.classList.toggle('run', x); b.textContent = x ? '멈추기' : label; } };
-  const stop = (fin) => { if (!on) return; set(false); if (mine()) { if (A.short || (fin && A.port)) A.clip.free(); else A.clip.pause(); } tape && tape.stop(.2); tape = null; A.seq && A.seq.stop(); if (fin) { done && done(); last = from; } };
+  const stop = (fin) => { if (!on) return; set(false); if (mine()) { if (A.clip.wait) { A.clip.wait = false; A.where('', false); } /* 여는 중에 멈추면 '여는 중' 글도 지워요 */ if (A.short || (fin && A.port)) A.clip.free(); else A.clip.pause(); } tape && tape.stop(.2); tape = null; A.seq && A.seq.stop(); if (fin) { done && done(); last = from; } };
   const plain = () => { V = null; if (who) who.textContent = by(); if (alt) alt.textContent = '영상으로 듣기'; if (A.clip) A.clip.free(); };
   const film = () => {
-    if (!A.clip || A.clip.id !== V.id) { if (A.clip) A.clip.free(); A.clip = new Clip(A, V.id, V.who); } const c = A.clip; c.own = h; A.where('연주 영상을 여는 중이에요', false);
-    c.play({ from: secAt(V.map, last), to: secAt(V.map, end), on: (x) => { if (!mine()) return; if (x) { A.where('', false); if (!on) set(true); } else if (on) set(false); }, end: () => { if (mine()) stop(true); }, alt: () => { set(false); A.noVid = true; plain(); A.where(''); start(last); }, fail: () => { const w = on; set(false); A.noVid = true; plain(); A.where('영상을 열 수 없어서 화면 소리로 들려줘요.'); if (w) start(last); } });
+    if (!A.clip || A.clip.id !== V.id) { if (A.clip) A.clip.free(); A.clip = new Clip(A, V.id, V.who); } const c = A.clip; c.own = h; c.wait = true; A.where('연주 영상을 여는 중이에요', false);
+    c.play({ from: secAt(V.map, last), to: secAt(V.map, end), on: (x) => { if (!mine()) return; if (x) { c.wait = false; A.where('', false); if (!on) set(true); } else if (on) set(false); }, end: () => { if (mine()) stop(true); }, alt: () => { c.wait = false; set(false); A.noVid = true; plain(); A.where(''); start(last); }, fail: () => { c.wait = false; const w = on; set(false); A.noVid = true; plain(); A.where('영상을 열 수 없어서 화면 소리로 들려줘요.'); if (w) start(last); } });
   };
   const start = async (at = last) => {
     set(true); if (focus) setTimeout(() => { const d = document.querySelector('#btDo'); if (d && !d.disabled && document.activeElement === b) d.focus({ preventScroll: true }); }, 400); last = at >= end - .1 ? from : at; S.unlock(); const gen = A.gen; A.quiet();

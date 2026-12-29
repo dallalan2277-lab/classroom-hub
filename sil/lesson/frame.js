@@ -33,8 +33,8 @@ export function frame(E) {
   if (T) setTimeout(() => modules(acts).then((x) => { mods = x; }).catch(() => {}), 5000); // 자판으로 바로 인쇄해도 메모가 나오게 미리 받아 둬요
   addEventListener('beforeprint', () => { const n = Math.max(1, ...ORDER.map((r) => (D().seen[r.id] && r.lesson) || 0)); $('#print').innerHTML = T ? plan(acts.filter((r) => mods[r.id]).map((r) => ({ name: r.name, lesson: r.lesson, steps: mods[r.id].steps }))) : report({ D: D(), T }, n); });
   $('#credit2').innerHTML = CREDITS.map(([a, t]) => `<dt>${esc(a)}</dt><dd>${esc(t).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</dd>`).join('');
-  const lt = $('#btLite'), lite = () => { let on = false; try { on = app() ? app().lite : localStorage.sil_lite === '1'; } catch (e) { /* */ } lt.setAttribute('aria-pressed', on); lt.textContent = on ? '가벼운 화면 끄기' : '가벼운 화면 켜기'; return on; };
-  lt.onclick = () => { const on = !lite(); try { localStorage.sil_lite = on ? '1' : '0'; } catch (e) { /* */ } E.app().then((A) => { A.setLite(on, true); lite(); }).catch(() => {}); };
+  const lt = $('#btLite'), lite = () => { let on = false; try { on = app() ? app().lite : localStorage.getItem('sil_lite') === '1'; } catch (e) { /* */ } lt.setAttribute('aria-pressed', on); lt.textContent = on ? '가벼운 화면 끄기' : '가벼운 화면 켜기'; return on; };
+  lt.onclick = () => { const on = !lite(); try { localStorage.setItem('sil_lite', on ? '1' : '0'); } catch (e) { /* */ } E.app().then((A) => { A.setLite(on, true); lite(); }).catch(() => {}); };
   const nx = $('#btNext'); nx.hidden = !T; let at = 0; nx.onclick = () => { if (!at) { at = performance.now(); nx.textContent = '한 번 더 누르면 이 기기의 기록을 지우고 처음으로 가요'; setTimeout(() => { at = 0; nx.textContent = '다음 반 준비하기'; }, 7000); return; } if (performance.now() - at < GUARD) return; at = 0; nx.textContent = '다음 반 준비하기'; wipe(); show(false, false); E.open(ORDER[0].id); };
   // ---- 학생. 공용 classroom.js가 학번 창, 자리 비움, 보내기를 맡아요
   const wipe = () => { store.wipe(); if (app()) app().D = store.d; };
