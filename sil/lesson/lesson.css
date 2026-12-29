@@ -19,7 +19,7 @@ body.wait :is(#lsay, #play, #hud) { visibility: hidden; }
 /* 위 줄 */
 #top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); pointer-events: none; transition: color .5s; color: var(--ink); }
 #top button, #top .cr-chip { pointer-events: auto; }
-#top button { min-height: 48px; padding: 0 12px; font-size: calc(16px * var(--k)); font-weight: 700; white-space: nowrap; }
+#top button { min-height: 48px; min-width: 48px; padding: 0 12px; font-size: calc(16px * var(--k)); font-weight: 700; white-space: nowrap; }
 #top button:hover, #btPrev:hover, #btSkip:hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1.5px; }
 #top button[aria-pressed=true]:not(#snd) { background: var(--ink); color: var(--wall); border-radius: 14px; }
 .tools { display: flex; align-items: center; gap: 2px; flex: none; }
@@ -41,7 +41,7 @@ body .cr-chip { position: static !important; box-shadow: none !important; backgr
 #lsay b, #play b { font-weight: 800; }
 .hl { font-weight: 800; text-decoration: underline 3px var(--a); text-underline-offset: .26em; }
 .term { display: block; margin-top: .7em; }
-.term dt { font-weight: 900; font-size: 1.25em; color: var(--a); } .term dd { margin: .1em 0 0; }
+.term dt { font-weight: 900; font-size: 1.25em; color: var(--a); color: color-mix(in srgb, var(--a) 68%, var(--ink)); } .term dd { margin: .1em 0 0; }
 
 /* 조작 단추: 실로 두른 듯한 한 줄 테두리 */
 #play:empty { display: none; }
@@ -69,7 +69,7 @@ textarea::placeholder { color: var(--ink); opacity: .78; }
 
 /* 조각에 붙는 이름 */
 .mk { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; will-change: transform; }
-.mk.num { font-size: calc(clamp(84px, 11vw, 190px) * var(--k)); font-weight: 900; line-height: 1; letter-spacing: -.04em; }
+.mk.num { font-size: calc(clamp(84px, 11vw, 190px) * var(--k)); font-weight: 900; line-height: 1; letter-spacing: -.04em; text-shadow: 0 0 .1em var(--wall), 0 0 .22em var(--wall), 0 0 .4em var(--wall); }
 .mk.n2 { font-size: calc(clamp(26px, 2.6vw, 44px) * var(--k)); font-weight: 900; line-height: 1; }
 .mk.nt { font-size: calc(17px * var(--k)); }
 .mk.n3 { font-size: calc(clamp(34px, 4.4vw, 72px) * var(--k)); font-weight: 900; line-height: 1; }
@@ -196,3 +196,5 @@ summary { list-style: none; font-weight: 800; cursor: pointer; text-decoration: 
 /* 세로 화면에서 안내 글은 실 오른쪽에 두 줄로. 활동의 귀띔은 뒤로 지나가는 실에 가리지 않게 */
 @media (max-aspect-ratio: 95/100) { body.door #tip { white-space: normal; width: max-content; max-width: 36vw; text-wrap: balance; line-height: 1.4; } #where:not(:empty) { background: var(--wall); border-radius: 10px; } }
 @media (max-aspect-ratio: 95/100) { body.door:not(.act) #top button { background: #12100f; border-radius: 12px; } }
+/* 휴대폰에서는 이름표에 학번과 이름만(자리 비움 횟수는 넓은 화면에서) */
+@media (max-width: 480px) { body .tools .cr-chip:not(.cr-teacher) { display: flex; align-items: center; } body .tools .cr-chip:not(.cr-teacher) b { overflow: hidden; text-overflow: ellipsis; } body .tools .cr-chip:not(.cr-teacher) span:last-of-type:not(.cr-dot) { display: none; } body .tools .cr-chip:not(.cr-teacher) { font-size: 0 !important; } body .tools .cr-chip b { font-size: 14px; } }

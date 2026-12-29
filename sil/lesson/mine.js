@@ -21,6 +21,7 @@ export function mine(c, base, to, on) {
   const r = base.row, L = past(to.id), n = L.length, isAct = !!base.act, P = (q, t) => [lerp(q.lo[0], q.hi[0], t), lerp(q.lo[1], q.hi[1], t)], vib = L.map(() => 0); let at = 0, last = -1, up = null;
   // 훑는 길: 화면 높이로 정해요(글과 단추를 피해 아래에서 위로)
   const AT = (y) => { const q = rest(c); return cl((y * c.h - q.lo[1]) / (q.hi[1] - q.lo[1] || 1)); }, A0 = () => AT(c.port() ? .66 : .74), step = () => Math.min(.17, (AT(.15) - A0()) / n), end = () => A0() + step() * n, T = () => lerp(A0(), end(), cl(c.st.p));
+  const next = r.name.replace(/ \(.*/, '');
   const leave = () => { if (to.end) return; const A = app(); if (A) A.unmark(); if (isAct) { G.k = to.k || 0; enter(c); } else on.go(); };
   const ring = (i) => { if (i < 0 || i >= n || i === last) return; last = i; if (!c.calm) vib[i] = .06; on.chord(L[i].id).forEach((m, k) => c.note(m, .5, { t: c.S.now + k * .07, dur: 2.6 })); }; // 그 곡의 문에서 울리던 화음
   // ---- 나: 훑기
@@ -39,14 +40,13 @@ export function mine(c, base, to, on) {
     if (WAY === '가') { G.tint = G.c1 ? cl((st.p - .06) / .62) : 0; ground(c, [hand.x, hand.y], G.dir || [-1, 0], w * (.05 + .75 * st.p)); k = world.W.ln; const gap = Math.min(h * .085, (w * .5 - 40) / n); L.forEach((s, i) => { const d = (n - i) * gap; world.W.lead(k++, pt([q.lo[0] - d, q.lo[1]]), pt([q.hi[0] - d, q.hi[1]]), .75, lit(s.c), 0, vib[i]); }); if (A && !up) { up = 1; marks(A, (i) => { const g = Math.min(c.h * .085, (c.w * .5 - 40) / n), z = P(rest(c), .80 - (i % 4) * .1); return [z[0] - (n - i) * g - 14, z[1]]; }); } } else {
       G.z = 0; ground(c, [hand.x, hand.y], [0, 1], 1); const a0 = A0(), sp = step();
       L.forEach((s, i) => { const a = i ? a0 + sp * i : 0, b = a0 + sp * (i + 1), col = lit(i ? s.c : null), g = st.p * n > i ? 1 : .62; for (let j = -2; j < 3; j++) { const e = j * .8; world.W.lead(k++, pt([P(q, a)[0] + e, P(q, a)[1]]), pt([P(q, b)[0] + e, P(q, b)[1]]), g, col, 0, vib[i]); } vib[i] *= Math.exp(-c.dt * 2.1); if (vib[i] > .002) c.poke(); k = wrap(world.W, k, pt, P(q, b), Math.max(6, h * .009), col, 1.1); });
-      world.W.lead(k++, pt(P(q, end())), pt(q.hi), .2, lit(null), 0, 0); if (A && !up) { up = 1; marks(A, (i) => { const z = P(rest(c), A0() + step() * (i + .5)); return [z[0] - 6, z[1]]; }); }
+      world.W.lead(k++, pt(P(q, end())), pt(q.hi), .2, lit(null), 0, 0); if (A && !up) { up = 1; marks(A, (i) => { const z = P(rest(c), A0() + step() * (i + .5)); return [z[0] - 6, z[1]]; }); } if (A && up === 1) { up = 2; if (!to.end) A.mark('to', next, { cls: 'my', at: () => { const z = P(rest(c), end()); return { px: [z[0] + (c.port() ? 0 : 4), z[1] - 2] }; } }); }
     }
     world.W.ln = k; world.fade = G.main * st.fade; world.hand = G.hand * st.fade; world.threads(W, Z); if (A) A.pin();
   };
-  const next = r.name.replace(/ \(.*/, '');
   return {
     id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
-    now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">다음 시간에 이 실을 이어서 당겨요.</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">끝에 닿으면 ‘${next}’부터 이어져요.</p>`, press: on.list,
+    now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">다음 시간에 이 실을 이어서 당겨요.</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
     enter(c) { if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
   };
