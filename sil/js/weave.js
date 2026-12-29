@@ -18,6 +18,7 @@ export class Weave {
     const { gl, N, A, B, D, v } = this; A.set(a); B.set(b); for (let i = 0; i < N; i++) { const o = i * F; if (A[o + 4] * B[o + 4] + A[o + 5] * B[o + 5] + A[o + 6] * B[o + 6] < 0) { for (let c = 4; c < 7; c++) B[o + c] = -B[o + c]; if (B[o + 11] < 0) B[o + 11] -= 20; } D[i * 4 + 2] = a.w ? a.w[i] : 0; D[i * 4 + 3] = b.w ? b.w[i] : 0; D[i * 4] = 0; v[i] = 0; if (!keep) D[i * 4 + 1] = 0; }
     this.dl.set(dl); this.sp = sp; this.swirl = swirl; up(gl, this.ab, A); up(gl, this.bb, B); this.rest = 1;
   }
+  free() { const { gl } = this; for (const b of [this.cb, this.ab, this.bb, this.db, this.lb, this.ldb]) gl.deleteBuffer(b); gl.deleteProgram(this.P.p); }
   // p까지 당겨졌을 때 한 걸음. 뻣뻣한 줄이라 조금 지나쳤다가 제자리로 와요
   step(p, dt, calm) {
     const { N, D, v, dl, w, sp } = this; let mv = 0; const n = Math.max(1, Math.ceil(dt / .017)), h = dt / n, z = calm ? 2 : 1.35, fade = Math.exp(-dt * 2.1);
@@ -38,12 +39,15 @@ export class Weave {
   }
 }
 const VS = `precision highp float; attribute vec2 c; attribute vec4 D,A0,A1,A2,B0,B1,B2; uniform mat4 VP; uniform vec2 RES; uniform float PX,T0; uniform vec2 WD; uniform vec3 GV; uniform vec4 SW; varying vec4 vc; varying vec3 vq; varying vec4 vs; varying float vf,vd; varying vec3 vx; varying vec4 vn; uniform vec2 KW,KK; uniform float DM;
-// 고르지 않은 진주의 반지름. forms.js의 lump와 같은 식
+// 고르지 않은 진주의 반지름. scenes/pearl.js의 lump와 같은 식
 float lump(vec3 d,float k){ return 1.72*(1.+k*(-.10+.24*exp((dot(d,vec3(.64,.70,.32))-1.)*4.2)+.34*exp((dot(d,vec3(-.36,-.90,.25))-1.)*4.6)-.26*exp((dot(d,vec3(.84,-.22,.50))-1.)*5.)-.14*exp((dot(d,vec3(-.90,.16,.40))-1.)*6.))); }
 void main(){ float x=D.x, xc=clamp(x,0.,1.); vec3 m=mix(A0.xyz,B0.xyz,x), d=normalize(mix(A1.xyz,B1.xyz,x)+vec3(1e-6)); float h=max(0.,mix(A0.w,B0.w,x));
   if(SW.w!=0.){ float r=SW.w*sin(3.14159*xc),co=cos(r),si=sin(r); m.xz-=SW.xz; m.xz=vec2(m.x*co+m.z*si,-m.x*si+m.z*co)+SW.xz; d.xz=vec2(d.x*co+d.z*si,-d.x*si+d.z*co); }
   float t=c.x<.5?c.x*2.*T0:T0+(c.x-.5)*2.*(1.-T0); vec3 P=m+d*h*(2.*t-1.), dw=d*2.*h; float g=1.-xc; float tri=t<T0?t/T0:(1.-t)/(1.-T0); P+=GV*tri*g; dw+=GV*g*(c.x<.5?1./T0:c.x>.5?-1./(1.-T0):0.);
-  vn=vec4(0.); float kw=mix(KW.x*step(A0.w,2.),KW.y*step(B0.w,2.),smoothstep(.0,1.,xc)); if(kw>.001){ float k=mix(KK.x,KK.y,xc); vec3 r=P-vec3(0.,.05,0.); float rr=length(r); vec3 n=r/max(rr,1e-4), t1=normalize(cross(n,vec3(.31,.95,.1))), t2=cross(n,t1); float R=lump(n,k), e=.03; vec3 g1=t1*(lump(normalize(n+t1*e),k)-R)/e+t2*(lump(normalize(n+t2*e),k)-R)/e; vn=vec4(normalize(n*R-g1), kw*exp(-abs(rr-R)*9.)); P-=n*(rr-R)*kw*.92*smoothstep(1.4,.3,rr-R); } 
+  vn=vec4(0.); float kw=mix(KW.x*step(A0.w,2.),KW.y*step(B0.w,2.),smoothstep(.0,1.,xc));
+  // 빛이 하나도 없는 실은 그리지 않아요. 첫 실에서는 2800가닥 가운데 10가닥만 남아요
+  if(mix(A1.w,B1.w,xc)<=0.&&kw<=.001){ gl_Position=vec4(2.,2.,2.,1.); return; }
+  if(kw>.001){ float k=mix(KK.x,KK.y,xc); vec3 r=P-vec3(0.,.05,0.); float rr=length(r); vec3 n=r/max(rr,1e-4), t1=normalize(cross(n,vec3(.31,.95,.1))), t2=cross(n,t1); float R=lump(n,k), e=.03; vec3 g1=t1*(lump(normalize(n+t1*e),k)-R)/e+t2*(lump(normalize(n+t2*e),k)-R)/e; vn=vec4(normalize(n*R-g1), kw*exp(-abs(rr-R)*9.)); P-=n*(rr-R)*kw*.92*smoothstep(1.4,.3,rr-R); } 
   vec4 q=VP*vec4(P,1.), dq=VP*vec4(dw,0.); vec2 s=(dq.xy*q.w-q.xy*dq.w)*RES; float l=length(s); s=l>1e-6?s/l:vec2(0.,1.); s*=sign(q.w);
   float w=max(q.w,.05), wd=mix(D.z>0.?D.z:A0.w>2.?.0112:WD.x,D.w>0.?D.w:B0.w>2.?.0112:WD.y,xc), px=wd*PX/w, amp=D.y*sin(3.14159*t)*PX/w; float vis=max(px,.95); vs=vec4(t*2.-1.,c.y,amp/vis,px/vis*vis/(vis+amp)); float hw=vis*.5+amp+.5; q.xy+=vec2(-s.y,s.x)*c.y*hw/RES*2.*q.w; vq=P; vc=vec4(mix(A2.rgb,B2.rgb,xc),mix(A1.w,B1.w,xc)); vx=vec3(A2.w,B2.w,xc); vd=1.-DM*pow(sin(3.14159*xc),.6); vf=smoothstep(.016,.034,wd); gl_Position=q; }`;
 const FS = `precision highp float; varying vec4 vc,vs; varying vec3 vq; varying float vf,vd; varying vec3 vx; varying vec4 vn; uniform vec3 EY; uniform float PA,PB,FADE,MX,PG; uniform sampler2D TX; uniform vec4 PR;

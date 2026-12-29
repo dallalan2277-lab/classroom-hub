@@ -1,0 +1,326 @@
+"""프롤로그를 진짜 크롬으로 처음부터 끝까지 지나가며 그림을 찍고, 오류와 메모리를 재요. 준비: pip install playwright pillow numpy, 크롬.
+
+  python sil/test/walk.py                         여섯 가지로 지나가기 + 메모리(세 바퀴). 결과는 sil/test/out/now/
+  python sil/test/walk.py --mode touch,key        고른 것만: touch 터치, button 단추, key 키보드만, mute 소리 없이, calm 움직임 줄이기, nogl 3D 없이, memory
+  python sil/test/walk.py --size 820x1180         화면 크기. 여러 개는 쉼표로
+  python sil/test/walk.py --ref 0e02151 --mode touch    그 커밋의 sil/을 꺼내 똑같이 지나가요(out/0e02151/). 견주기는 same.py
+  python sil/test/walk.py --soft                  그래픽 장치 없이(CPU로만) 그리기
+
+시각과 무작위를 고정해서 몇 번을 돌려도 같은 그림이 나와요. 그래서 속도는 재지 않아요(속도는 speed.py와 test/perf_check.py).
+"""
+import argparse, base64, functools, http.server, io, json, re, shutil, subprocess, sys, tarfile, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+SIL, ROOT, OUT = HERE.parent, HERE.parent.parent, HERE / 'out'
+SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+NAMES = {'touch': '터치', 'button': '단추', 'key': '키보드만', 'mute': '소리 없이', 'calm': '움직임 줄이기', 'nogl': '3D 없이', 'memory': '메모리'}
+
+# 시계, 무작위, 소리의 시각을 손으로 돌려요. K.tick(ms)만큼만 시간이 가요
+CLOCK = r'''(() => {
+  const ch = new MessageChannel(), wait = []; ch.port1.onmessage = () => wait.shift()(); const turn = () => new Promise((r) => { wait.push(r); ch.port2.postMessage(0); });
+  let now = 1000, id = 1, seed = 7; const T = new Map(); let R = new Map();
+  const K = window.__k = { log: [], quiet: false, sound: 0, busy: 0, gl: {}, seen: '' }; for (const n of ['pointerdown', 'pointermove', 'pointerup']) window.addEventListener(n, (e) => { K.seen = n + Math.round(e.clientX) + ',' + Math.round(e.clientY); }, true);
+  performance.now = () => now; Date.now = () => 1.767e12 + now; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  window.setTimeout = (f, ms, ...a) => { T.set(id, { t: now + Math.max(0, +ms || 0), f, a }); return id++; };
+  window.setInterval = (f, ms, ...a) => { T.set(id, { t: now + ms, f, a, every: Math.max(4, +ms || 0) }); return id++; };
+  window.clearTimeout = window.clearInterval = (i) => { T.delete(i); };
+  window.requestAnimationFrame = (f) => { R.set(id, f); return id++; }; window.cancelAnimationFrame = (i) => { R.delete(i); };
+  K.tick = async (ms) => { const end = now + ms - .01; while (now < end) { while (K.busy) await turn(); now += 1000 / 60; // 소리 파일을 푸는 동안은 시계도 멈춰요
+    for (const [i, o] of [...T].sort((a, b) => a[1].t - b[1].t)) if (o.t <= now && T.has(i)) { if (o.every) o.t = now + o.every; else T.delete(i); o.f(...o.a); }
+    const L = [...R.values()]; R = new Map(); for (const f of L) f(now); await turn(); } };
+  const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
+    const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (at = 0, off = 0, d) { if (!K.quiet) K.log.push([+(now / 1000).toFixed(2), +(at - now / 1000).toFixed(3), +off.toFixed(2), +this.playbackRate.value.toFixed(4)]); return st.call(this, Math.max(0, at), off, ...(d == null ? [] : [d])); };
+    const de = BA.prototype.decodeAudioData; BA.prototype.decodeAudioData = function (...a) { K.busy++; const p = de.apply(this, a); p.then(() => { K.sound++; K.busy--; }, () => { K.busy--; }); return p; }; }
+  const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { const g = gc.call(this, t, { ...o, preserveDrawingBuffer: true }); if (g && !g.__k && /webgl/.test(t)) { g.__k = 1; for (const n of ['Buffer', 'Texture', 'Program']) { const c = g['create' + n].bind(g), d = g['delete' + n].bind(g); K.gl[n] = K.gl[n] || 0; g['create' + n] = () => { K.gl[n]++; return c(); }; g['delete' + n] = (x) => { if (x) K.gl[n]--; return d(x); }; } } return g; };
+  // 지금 어디인지, 여기서 할 손짓은 무엇인지
+  K.info = () => { const s = window.sil, o = s.U[s.st.i], w = innerWidth, h = innerHeight, L = (o.len || .3) * Math.min(w, h * 1.1);
+    const path = s.path ? s.path() : o.k === 0 ? { dx: .16 * h, dy: .03 * h } : { dx: o.dir ? o.dir[0] * L * 1.02 : 0, dy: o.dir ? o.dir[1] * L * 1.02 : 0 };
+    return { i: s.st.i, id: o.id, mode: s.st.mode, last: s.st.i === s.U.length - 1, x: s.hand.x, y: s.hand.y, path, goal: s.goal ? s.goal() : null, N: s.world ? s.world.N : 0 }; };
+  K.look = () => { const $ = (q) => document.querySelector(q), t = $('#tip'), y = $('#say'), a = $('#act'); return { say: y.classList.contains('off') ? '' : y.innerHTML, tip: +t.style.opacity ? t.textContent + ' ' + t.style.transform : '', act: a.hidden ? '' : a.textContent, back: !$('#back').hidden, aria: $('#hit').getAttribute('aria-label') }; };
+  K.shot = () => { const c = document.querySelector('canvas'); return c && c.offsetParent !== undefined && c.style.display !== 'none' && c.width ? c.toDataURL('image/png').split(',')[1] : ''; };
+})()'''
+NOGL = "HTMLCanvasElement.prototype.getContext=()=>null;"
+NOSOUND = "window.AudioContext=window.webkitAudioContext=undefined;"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.mjs': 'text/javascript'}
+
+    def log_message(self, *a):
+        pass
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # 여러 창이 한꺼번에 받으러 와도 놓치지 않게
+
+
+def serve(folder):
+    s = Server(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s, f'http://127.0.0.1:{s.server_port}'
+
+
+def checkout(ref):
+    """그 커밋의 sil/을 out/ 아래에 꺼내요(저장소는 건드리지 않아요)"""
+    to = OUT / f'src-{ref}'
+    if not to.exists():
+        data = subprocess.run(['git', '-C', str(ROOT), 'archive', ref, 'sil'], capture_output=True, check=True).stdout
+        tarfile.open(fileobj=io.BytesIO(data)).extractall(to)
+    return to
+
+
+class Walk:
+    def __init__(self, browser, base, mode, size, out, hash='', shots=True):
+        self.mode, self.size, self.out, self.shots, self.n, self.rows, self.errors = mode, size, out, shots, 0, [], []
+        w, h = size
+        self.cx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, reduced_motion='reduce' if mode == 'calm' else 'no-preference')
+        self.cx.add_init_script(CLOCK + (';' + NOGL if mode == 'nogl' else '') + (';' + NOSOUND if mode == 'mute' else ''))
+        if mode == 'mute':
+            self.cx.route(re.compile(r'\.mp3'), lambda r: r.abort())
+        p = self.p = self.cx.new_page()
+        self.cdp = self.cx.new_cdp_session(p)
+        p.on('pageerror', lambda e: self.errors.append(str(e)[:200]))
+        p.on('console', lambda m: self.errors.append(m.text[:200]) if m.type == 'error' and not (mode == 'mute' and 'ERR_FAILED' in m.text) else None)
+        p.on('response', lambda r: self.errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
+        p.goto(f'{base}/sil/{"#" + hash if hash else ""}', wait_until='networkidle')
+        out.mkdir(parents=True, exist_ok=True)
+        self.open = self.until('!!(window.sil&&sil.st)')
+
+    def until(self, js, fail='화면이 열리지 않음', sec=10):
+        """쪽 안의 시계는 멈춰 있으니 바깥 시계로 기다려요"""
+        end = time.time() + sec
+        while not self.p.evaluate(js):
+            if time.time() > end:
+                self.errors.append(fail)
+                return False
+            time.sleep(.03)
+        return True
+
+    def tick(self, ms):
+        self.p.evaluate('ms=>__k.tick(ms)', ms)
+
+    def info(self):
+        return self.p.evaluate('__k.info()')
+
+    def snap(self, name, whole=False):
+        look = self.p.evaluate('__k.look()')
+        self.rows.append({'n': self.n, 'name': name, **look})
+        if self.shots:
+            png = self.p.evaluate('__k.shot()')
+            if png:
+                (self.out / f'{self.n:03d}.png').write_bytes(base64.b64decode(png))
+            if whole:
+                self.p.screenshot(path=str(self.out / f'full-{self.n:03d}.jpg'), type='jpeg', quality=86, animations='disabled')
+        self.n += 1
+
+    def finger(self, kind, x=0, y=0):
+        """진짜 터치. 브라우저가 손짓을 모아 두었다 보내기도 해서, 쪽에 닿은 것을 보고 나서 시계를 돌려요"""
+        x, y = round(x), round(y)
+        self.cdp.send('Input.dispatchTouchEvent', {'type': 'touch' + kind, 'touchPoints': [] if kind == 'End' else [{'x': x, 'y': y}]})
+        want, end = 'pointerup' if kind == 'End' else ('pointerdown' if kind == 'Start' else 'pointermove') + f'{x},{y}', time.time() + .25
+        while not self.p.evaluate('__k.seen').startswith(want) and time.time() < end:
+            pass
+
+    def sound(self):
+        """첫 손짓에 소리를 푸는 데 진짜 시간이 걸려요. 다 풀릴 때까지 시계를 세워 둬요"""
+        if self.mode != 'mute':
+            self.until('__k.sound>0', '소리가 풀리지 않음')
+
+    def pull(self, a, first):
+        """지금 장면의 손짓을 한 번. 넘어가는 중간도 찍어요"""
+        m, name, path = self.mode, a['id'], a['path']
+        if m in ('button', 'key', 'mute', 'nogl'):
+            if m == 'key':
+                self.p.keyboard.press('Space', delay=30)
+            elif m == 'button' or m == 'nogl':
+                self.p.click('#act')
+            else:
+                b = self.p.locator('#act').bounding_box()
+                self.p.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+                self.p.mouse.down()
+            if first:
+                self.sound()
+            for k in range(3):
+                self.tick(400)
+                self.snap(f'{name} 당김{k + 1}')
+            if m == 'mute':
+                self.tick(900)
+                self.p.mouse.up()
+        else:
+            x, y, n = a['x'], a['y'], 30
+            self.finger('Start', x, y)
+            if first:
+                self.sound()
+            hold = path.get('hold', 0)
+            for k in range(1, n + 1):
+                if not hold:
+                    self.finger('Move', x + path['dx'] * k / n, y + path['dy'] * k / n)
+                self.tick(max(33, hold * 1000 / n))
+                if k in (10, 20, 30):
+                    self.snap(f'{name} 당김{k // 10}')
+            self.finger('End')
+        for k in range(5):
+            self.tick(180)
+            self.snap(f'{name} 놓은 뒤{k + 1}')
+
+    def lap(self, limit=400):
+        """처음부터 끝까지. 끝에 닿으면 True"""
+        self.seen = []
+        if not self.open:
+            return False
+        self.tick(1200)
+        first = not getattr(self, 'began', False)
+        self.began = True
+        seen, still = [], 0
+        while still < limit:
+            a = self.info()
+            if a['id'] not in seen:
+                seen.append(a['id'])
+                still = 0
+            if a['mode'] == 'pull':
+                self.tick(900)
+                a = self.info()
+                self.snap(f'{a["id"]} 쉼', True)
+                self.pull(a, first)
+                first = False
+            elif a['mode'] == 'wait':
+                self.tick(1200)
+                self.snap(f'{a["id"]} 기다림', True)
+                if a['last']:
+                    self.finish(a)
+                    self.seen = seen
+                    return True
+                if a['id'] == 'show' and self.mode == 'touch':
+                    self.strum()
+                if self.mode == 'touch' and (a['goal'] or a['id'] == 'show'):
+                    self.p.touchscreen.tap(*self.p.evaluate('(()=>{const s=sil.goal?sil.goal():(p=>[p[0]*innerWidth,p[1]*innerHeight])(sil.world.spot([1.35,-3.4,-5.4]));return s})()'))
+                elif self.mode == 'key':
+                    self.p.keyboard.press('Enter')
+                else:
+                    self.p.click('#act')
+                self.tick(50)
+            else:
+                self.tick(300)
+                self.snap(f'{a["id"]} 가는 중')
+            still += 1
+        self.errors.append(f'막힘: {self.info()}')
+        self.seen = seen
+        return False
+
+    def strum(self):
+        c = self.p.evaluate('sil.world?(p=>[p[0]*innerWidth,p[1]*innerHeight])(sil.world.spot([-1,-2.2,-15.2])):null')
+        if not c:
+            return
+        x, y = c[0], c[1] - 40
+        self.finger('Start', x, y)
+        for k in range(12):
+            self.finger('Move', x + k * 2, y + k * 8)
+            self.tick(33)
+        self.snap('show 줄 뜯기')
+        self.finger('End')
+        self.tick(400)
+
+    def finish(self, a):
+        """마지막 실을 뜯고 대답을 기다려요"""
+        if self.mode in ('touch', 'calm'):
+            self.finger('Start', a['x'], a['y'])
+            for k in range(1, 12):
+                self.finger('Move', a['x'] + k * 8, a['y'] + k)
+                self.tick(33)
+            self.snap('끝 당김')
+            self.finger('End')
+        elif self.mode == 'key':
+            self.p.evaluate("document.activeElement&&document.activeElement.blur()")
+            self.p.keyboard.press('Space', delay=30)
+        self.tick(260)
+        self.snap('끝 떨림')
+        self.tick(1500)
+        self.snap('끝 대답')
+
+    def heap(self):
+        self.cdp.send('HeapProfiler.collectGarbage')
+        self.cdp.send('Performance.enable')
+        return {m['name']: m['value'] for m in self.cdp.send('Performance.getMetrics')['metrics']}['JSHeapUsedSize'] / 1048576
+
+    def close(self):
+        (self.out / 'rows.json').write_text(json.dumps({'mode': self.mode, 'size': self.size, 'rows': self.rows, 'sound': self.p.evaluate('__k.log')}, ensure_ascii=False, indent=0), 'utf8')
+        self.cx.close()
+
+
+def sheet(folder, cols=6):
+    """글과 단추까지 보이는 그림을 한 장으로"""
+    from PIL import Image
+    L = sorted(folder.glob('full-*.jpg'))
+    if not L:
+        return None
+    I = [Image.open(x).convert('RGB') for x in L]
+    w = 480 if I[0].width > I[0].height else 260
+    h = round(w * I[0].height / I[0].width)
+    cols = min(cols, len(I)) if I[0].width < I[0].height else min(4, len(I))
+    a = Image.new('RGB', (cols * w, -(-len(I) // cols) * h))
+    for i, m in enumerate(I):
+        a.paste(m.resize((w, h), Image.LANCZOS), (i % cols * w, i // cols * h))
+    a.save(folder / 'sheet.jpg', quality=88)
+    return folder / 'sheet.jpg'
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8')
+    A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    A.add_argument('--mode', default='touch,button,key,mute,calm,nogl,memory')
+    A.add_argument('--size', default='1280x720')
+    A.add_argument('--ref', default='')
+    A.add_argument('--soft', action='store_true')
+    A.add_argument('--name', default='')
+    A.add_argument('--hash', default='')
+    A.add_argument('--at-once', type=int, default=4)
+    o = A.parse_args()
+    name = o.name or o.ref or 'now'
+    server, base = serve(checkout(o.ref) if o.ref else ROOT)
+    jobs = [(size, mode) for size in o.size.split(',') for mode in o.mode.split(',')]
+
+    def job(size, mode):
+        t, out = time.time(), OUT / name / f'{mode}-{size}'
+        shutil.rmtree(out, ignore_errors=True)
+        with sync_playwright() as play:
+            b = play.chromium.launch(channel='chrome', args=['--mute-audio', *(SOFT if o.soft else [])])
+            w = Walk(b, base, 'button' if mode == 'memory' else mode, tuple(map(int, size.split('x'))), out, o.hash, shots=mode != 'memory')
+            if mode == 'memory':
+                w.p.evaluate('__k.quiet=true')
+                mem, gl, ok = [], [], True
+                for k in range(3):
+                    ok = w.lap() and ok
+                    w.rows.clear()
+                    mem.append(w.heap())
+                    gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
+                    w.p.click('#act')
+                grew = mem[-1] - mem[0]
+                ok = ok and grew <= 3 and gl[0] == gl[-1]
+                said = f'세 바퀴 {", ".join(f"{x:.1f}" for x in mem)}MB, 늘어난 것 {grew:+.2f}MB(3 이하), 그래픽 장치에 만든 것 {gl[0]} → {gl[-1]}'
+            else:
+                ok = w.lap()
+                said = f'{" → ".join(w.seen)}, 그림 {len(list(out.glob("[0-9]*.png")))}장'
+            w.close()
+            b.close()
+        if mode != 'memory':
+            sheet(out)
+        ok = ok and not w.errors
+        print(f'{"통과" if ok else "실패"} {size} {NAMES[mode]}: {said}, 화면 오류 {w.errors or 0} ({time.time() - t:.0f}초)', flush=True)
+        return ok
+
+    with ThreadPoolExecutor(o.at_once) as pool:
+        good = list(pool.map(lambda j: job(*j), jobs))
+    print('그리는 장치:', '소프트웨어(CPU)' if o.soft else '이 PC의 그래픽 장치', '| 결과:', (OUT / name).relative_to(ROOT).as_posix())
+    server.shutdown()
+    sys.exit(0 if all(good) else 1)
+
+
+if __name__ == '__main__':
+    main()
