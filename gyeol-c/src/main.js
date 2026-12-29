@@ -30,7 +30,9 @@ function frame(now) {
   if (S.playing || F.moving || A.act) { slow = raw > .045 ? slow + 1 : Math.max(0, slow - .5); if (slow > 14 && F.dpr > 1) { slow = 0; A.lite = true; size(); } } else before = 0;
   F.step(dt); const head = S.playing || S.q.length ? S.head() : null, v = A.view;
   if (A.fly && A.fly.on) { A.fly.draw(now / 1000, head); if (S.playing || S.q.length) A.wake(); return; }
-  if (head != null && S.playing && A.song.bars * M.barTicks(A.song) > v.t1 - v.t0 + 1 && !A.act && !A.mapping) follow(head);
+  // 지도를 직접 옮긴 뒤에는 그 짧은 미리듣기(A.hn)만 화면을 다시 끌고 가지 않는다.
+  const manual = S.till != null && A.manualPreview != null && A.manualPreview === A.hn;
+  if (head != null && S.playing && A.song.bars * M.barTicks(A.song) > v.t1 - v.t0 + 1 && !A.act && !A.mapping && !manual) follow(head);
   if (A.glide != null) { const d = A.glide - v.t0, w = v.t1 - v.t0; if (Math.abs(d) < .2 || calm.matches) { v.t0 = A.glide; A.glide = null; } else v.t0 += d * Math.min(1, dt * 9); v.t1 = v.t0 + w; P.place(A); F.dirty = true; }
   F.playT = head == null ? -99 : head; const amp = S.playing && !calm.matches && F.gl && !A.lite ? 1 : 0; if (amp !== F.amp || amp) { F.amp = amp; F.dirty = true; } if (F.dirty || F.up) F.draw(now / 1000);
   A.ink.draw(head); if (S.playing || F.moving || A.act || A.glide != null || S.q.length) A.wake(); else before = 0;
@@ -157,7 +159,7 @@ document.addEventListener('input', e => { if (e.target.id === 'tempo') { const v
 document.addEventListener('change', e => { if (e.target.id === 'tempo') { if (A.ab || A.idea) A.leaveAB(); const s = E.copy(A.song); s.tempo = +e.target.value; A.commit(s, `빠르기 ${s.tempo}`); } if (e.target.id === 'title') { const t = e.target.value; A.leaveAB(); e.target.value = t; const s = E.copy(A.song); s.title = e.target.value.trim().slice(0, 40); A.commit(s, `제목: ${s.title || '없음'}`); } });
 $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 { // 곡 지도: 전체 화음 띠에서 보는 창을 끌어 옮긴다
-  const mp = $('#map'), go = b => { const bt = M.barTicks(A.song), v = A.view, w = v.t1 - v.t0; A.glide = M.clamp(b * bt, 0, Math.max(0, A.comp.end - w)); A.wake(); }, at = e => { const r = mp.getBoundingClientRect(), v = A.view, bt = M.barTicks(A.song); go(Math.round(((e.clientX - r.left) / r.width * A.comp.end - (v.t1 - v.t0) / 2) / bt)); }; let on = false; const jump = () => { if (A.sound.playing && A.sound.till == null) A.sound.play(first()); };   // 흐르는 중에 옮기면 그 마디부터 흐른다
+  const mp = $('#map'), go = b => { const bt = M.barTicks(A.song), v = A.view, w = v.t1 - v.t0; A.manualPreview = A.hn; A.glide = M.clamp(b * bt, 0, Math.max(0, A.comp.end - w)); A.wake(); }, at = e => { const r = mp.getBoundingClientRect(), v = A.view, bt = M.barTicks(A.song); go(Math.round(((e.clientX - r.left) / r.width * A.comp.end - (v.t1 - v.t0) / 2) / bt)); }; let on = false; const jump = () => { if (A.sound.playing && A.sound.till == null) A.sound.play(first()); };   // 흐르는 중에 옮기면 그 마디부터 흐른다
   mp.addEventListener('pointerdown', e => { on = A.mapping = true; try { mp.setPointerCapture(e.pointerId); } catch (_) { /* 이미 놓음 */ } at(e); }); mp.addEventListener('pointermove', e => { if (on) at(e); }); for (const k of ['pointerup', 'pointercancel']) mp.addEventListener(k, () => { if (!on) return; on = A.mapping = false; jump(); });
   mp.addEventListener('keydown', e => { const n = Math.round((A.view.t1 - A.view.t0) / M.barTicks(A.song)), d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: n, PageUp: -n, Home: -99, End: 99 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); go(Math.round((A.glide == null ? A.view.t0 : A.glide) / M.barTicks(A.song)) + d); jump(); });
 }

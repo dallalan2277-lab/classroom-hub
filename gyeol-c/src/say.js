@@ -17,6 +17,13 @@ export function pulled(a, b, bar, mode, half) {
   for (let i = 0; i < 3; i++) { const x = M.strandAt(a, i), y = M.strandAt(b, i), n = M.solName(x, a, mode), m = M.solName(y, b, mode), d = M.midi(y, b, S0(mode)) - M.midi(x, a, S0(mode)); (d > 0 ? up : d < 0 ? down : stay).push(d ? [n, m, x === y] : m); }
   const mv = (L, w) => L.map(([n, m, half]) => `${J(n, '이', '가')} ${ro(m)}${half ? ' 반음' : ''}`).join(', ') + ' ' + w, k = chord(b, mode);
   const s = [up.length ? mv(up, '올라갔어요') : '', down.length ? mv(down, '내려갔어요') : ''].filter(Boolean).join(', ');
+  // 위의 줄과 같은 이름의 낮은 음이 남을 때는 두 역할을 구분해 준다.
+  const bass = M.solName(M.bassStep(b), b, mode);
+  if (M.midi(M.bassStep(a), a, S0(mode)) === M.midi(M.bassStep(b), b, S0(mode))
+    && tones(a, mode).includes(bass) && !tones(b, mode).includes(bass)) {
+    const kept = stay.length ? J(list(stay), '과', '와') + ' ' : '';
+    return `${bar + 1}마디${half ? ' 뒤쪽' : ''}에서 ${s}. ${kept}베이스의 낮은 ${J(bass, '은', '는')} 그대로예요.`;
+  }
   return `${bar + 1}마디${half ? ' 뒤쪽' : ''}: ${s || '제자리예요'}${stay.length && stay.length < 3 ? `. ${list(stay)}${has(stay[stay.length - 1]) ? '은' : '는'} 그대로` : ''} → ${list(k.tones)}, ${k.extra ? k.rn : `${k.ko} ${k.rn}`}${k.inv ? `(베이스는 ${k.inv})` : ''}`;
 }
 export const why = (c, mode) => { const r = M.rootOf(c.h); return HOME[r] || ''; };
