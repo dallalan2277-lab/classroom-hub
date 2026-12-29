@@ -68,6 +68,8 @@ export class App {
   mark(key, html, { cls = '', at, dx = 0, dy = 0, fs } = {}) { let m = this.marks.get(key); if (html == null) { if (m) { m.el.remove(); this.marks.delete(key); } return null; } if (!m) { m = { el: document.createElement('span') }; $('#marks').append(m.el); this.marks.set(key, m); this.stir(); } if (m.html !== html) m.el.innerHTML = m.html = html; m.el.className = 'mk ' + cls; if (at) m.at = at; m.dx = dx; m.dy = dy; m.fs = fs; return m; }
   unmark(re) { for (const k of [...this.marks.keys()]) if (!re || re.test(k)) this.mark(k, null); }
   // ---- 시간과 정리
+  // 소리 파일 미리 받기: 첫째는 지금, 나머지는 첫 화면이 뜬 뒤에. 그 전에 실을 잡으면 load가 바로 받아요(프롤로그를 지나왔으면 hf는 이미 있어요)
+  pre(a, ...rest) { const go = (l) => this.S.warm(...l.filter((k) => !this.S.ready(k))); go([a]); this.later(4000, () => go(rest)); }
   later(ms, fn) { const t = setTimeout(() => { this.stir(); fn(); }, ms); this.off.push(() => clearTimeout(t)); return t; }
   on(t, e, f, o) { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }
   leave() { this.gen++; this.oncut = null; this.onsize = null; this.keyUp = null; this.fit = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.pass = this.calm = false; this.passFn = null; this.clear = false; this.vw = null; this.wd = null; this.unmark(); this.skip(); this.strip(); this.play(); this.where(''); document.body.classList.remove('held'); }

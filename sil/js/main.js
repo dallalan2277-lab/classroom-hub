@@ -87,7 +87,7 @@ async function boot() {
   await load(); await load(); const [hash, step] = location.hash.slice(1).split('/'), want = hash || (to && to.id); while (want && find(want) < 0 && await load());
   build(fixed ? +fixed[1] : weak() ? 1 : 0);
   lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); while (st.i + 1 >= U.length && left) await load(); if (ended()) my({ id: c.step.row.id, k: 0, end: true }); else next(true); }, again: () => { size(); go(st.i); } });
-  size(); if (!to || !my(to)) go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); S.warm('hf'); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
+  size(); if (!to || !my(to)) go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); else S.warm('hf'); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
   while (await load()) near(); window.sil.all = true;
 }
 function size() { c.w = innerWidth; c.h = innerHeight; if (c.world) { cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q); } if (!st.held) place(); c.poke(.3); }
