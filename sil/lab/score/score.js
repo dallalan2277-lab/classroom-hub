@@ -18,7 +18,7 @@ export const RAW = {
   59: { up: 'r/8 C5/8 C5/16 D5/16 C5/8 r/8 A4/8 A4/16 Bb4/16 A4/8', in: '(C5 A5 F5 A5)x4', pd: '(F3)x8' },
   60: { up: 'r/8 A5/8 A5/16 Bb5/16 A5/8 r/8 F5/8 F5/16 G5/16 F5/8', in: '(Bb4 A5 F5 A5)x4', pd: '(D4)x8' },
   61: { up: 'r/8 D5/8 D5/16 E5/16 D5/8 r/8 Bb4/8 Bb4/16 C5/16 Bb4/8', in: '(Bb4 G5 D5 G5)x4', pd: '(G3)x8' },
-  62: { up: 'A4/4 r/8 {O} E5/8 E5/8 D5/8 G#5/8 D5/8', in: 'C#5/8 A4/8 r/8 {O} E4+A4/8 E4+B4/2', lh: 'r/4 r/8 A3+C#4/8 G#3+D4/2', pd: 'A3/8 A2/8 C#3/8 A2/8 E3/2' },
+  62: { up: 'A4/4 r/8 {O} E5/8 E5/8 D5/8 G#5/8 D5/8', in: 'C#5/8 A4/8 r/8 {O} E4+A4/8 E4+B4/2', lh: 'r/4 r/8 {O} A3+C#4/8 G#3+D4/2', pd: 'A3/8 A2/8 C#3/8 {O} A2/8 E3/2' },
 };
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }; export const midi = (s) => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(s); if (!m) throw new Error('음 ' + s); return PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (+m[3] + 1); };
 const dur = (s) => { const d = s.endsWith('.'), n = 4 / +s.replace('.', ''); return d ? n * 1.5 : n; };

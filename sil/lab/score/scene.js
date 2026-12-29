@@ -6,8 +6,8 @@ const BG = `precision highp float; varying vec2 u; uniform float ASP; uniform ve
 export const mixE = (A, B, t) => { const o = {}; for (const k in A) o[k] = Array.isArray(A[k]) ? A[k].map((v, i) => mix(v, B[k][i], t)) : mix(A[k], B[k], t); return o; };
 export class Scene {
   constructor(gl, lite) { this.gl = gl; this.H = new World(gl, lite); this.bg = full(gl, BG); this.kp = program(gl, KV, KF, ['q']); this.kb = buf(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); this.E = null; this.t = 0; this.fade = 1; this.knots = []; }
-  // need: 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn: 세로 화면에서의 비, psh: 세로 화면에서 옮길 자리
-  look(w, h, calm) { const E = this.E, asp = w / h, port = asp < .95, fit = port ? E.pn / asp : Math.max(1, E.need / asp), s = port ? E.psh : E.sh, a = calm ? 0 : .08 * Math.sin(this.t * .23), b = calm ? 0 : .04 * Math.sin(this.t * .31); return this.C = view([0, 1, 2].map((i) => E.at[i] + (E.eye[i] - E.at[i]) * fit + (i === 0 ? a : i === 1 ? b : 0)), E.at, .74, asp, h, { shift: s }); }
+  // need: 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn: 세로 화면에서의 비, pa: 이보다 넓은 세로 화면에서는 높이에 맞춤(아래 글에 가리지 않게), psh: 세로 화면에서 옮길 자리
+  look(w, h, calm) { const E = this.E, asp = w / h, port = asp < .95, fit = port ? E.pn / Math.min(asp, E.pa) : Math.max(1, E.need / asp), s = port ? E.psh : E.sh, a = calm ? 0 : .08 * Math.sin(this.t * .23), b = calm ? 0 : .04 * Math.sin(this.t * .31); return this.C = view([0, 1, 2].map((i) => E.at[i] + (E.eye[i] - E.at[i]) * fit + (i === 0 ? a : i === 1 ? b : 0)), E.at, .74, asp, h, { shift: s }); }
   spot(P) { return spot(this.C, P); }
   at(u, v, d) { const c = this.C, a = (u * 2 - 1 - c.shift[0]) / c.f * c.asp, b = (1 - v * 2 - c.shift[1]) / c.f; return [0, 1, 2].map((i) => c.eye[i] + d * (c.x[i] * a + c.y[i] * b - c.z[i])); }
   depth(P) { const c = this.C; return -((P[0] - c.eye[0]) * c.z[0] + (P[1] - c.eye[1]) * c.z[1] + (P[2] - c.eye[2]) * c.z[2]); }

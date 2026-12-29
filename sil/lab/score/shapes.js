@@ -59,7 +59,7 @@ export function organ(L, d = 1) {
   for (const s of [-1, 1]) post(s * 1.72, 0, 2.86, .95, .09, .55);
   for (let i = 0; i < n(26); i++) { const x = ((i + .5) / n(26) * 2 - 1) * 6.4; T(L, [x * .9, .0, 1.0], [x * 1.5, .0, 6.0], .13 * Math.exp(-((x / 4.2) ** 2)), AMB, -2.0, .07, 'case', .25); }
   // 모두가 함께 울릴 때만 켜지는 빛살: 넓고 옅은 실이 오르간 뒤 한 점에서 겹쳐 퍼져요
-  const G = n(44, 22); for (let i = 0; i < G; i++) { const h = mix(-.32, PI + .32, (i + .5) / G) + .05 * (rnd(i, 9) - .5), a = 1.0 + rnd(i, 4) * .8, b = 8.4 + 3.6 * rnd(i, 6); T(L, [a * Math.cos(h) * 1.5, 4.5 + a * Math.sin(h) * .7, -1.4], [b * Math.cos(h) * 1.25, 4.5 + b * Math.sin(h) * .8, -1.6], 0, mixc(GOLD, AMB, rnd(i, 2)), 1.6, .30 + .34 * rnd(i, 8), 'glory', .10 + .13 * rnd(i, 7)); }
+  const G = n(84, 40); for (let i = 0; i < G; i++) { const h = mix(-.36, PI + .36, (i + .5) / G) + .16 * (rnd(i, 9) - .5), a = 1.0 + rnd(i, 4) * .8, b = 8.4 + 3.6 * rnd(i, 6); T(L, [a * Math.cos(h) * 1.5, 4.5 + a * Math.sin(h) * .7, -1.4], [b * Math.cos(h) * 1.25, 4.5 + b * Math.sin(h) * .8, -1.6], 0, mixc(GOLD, AMB, rnd(i, 2)), 1.6, .62 + .6 * rnd(i, 8), 'glory', (.10 + .13 * rnd(i, 7)) * .36 * 84 / G); }
   return feet;
 }
 // ---- 악보 한 쪽(가로 1, 세로 1.3): 옅은 종이와 다섯 줄 여섯 단
