@@ -1,10 +1,13 @@
 import { earTask, playback } from './listening.js';
+import { pack } from './store.js';
 
 const id = v => document.getElementById(v);
 const saveKey = 'gyeol-a-listen-v1';
 const number = i => Number.isInteger(i) && i >= 0 && i < 4;
 const entry = x => x.book || x.n;
 const earKey = s => JSON.stringify([s.mode, s.tonic, s.band, ...s.h.slice(0, 4).map(bar => bar[0])]);
+// 제목을 고치거나 원래 음악으로 돌아온 경우에는 다시 확인할 필요가 없다.
+const musicKey = s => pack({ ...s, title: '' });
 
 // 한 곡의 여러 편집 이력은 기록을 공유한다. 새 곡·예시·곡 주소에는 별도의 기록을 둔다.
 export function notebook(A) {
@@ -23,13 +26,18 @@ export function notebook(A) {
     page = records[songId] = {
       step: number(data.step) ? data.step : 0,
       text: typeof data.text === 'string' ? data.text.slice(0, 320) : '',
+      confirmed: typeof data.confirmed === 'string' ? data.confirmed : '',
       result: number(data.result?.index) && number(data.result?.pick) ? data.result : null,
     };
     problem = null;
     return true;
   };
   const status = () => {
+    const changed = page.text.trim() && page.confirmed !== musicKey(A.song);
+    id('acceptReason').hidden = !changed;
+    id('toReason').textContent = changed ? '까닭 다시 확인하기' : page.text.trim() ? '내 글 보기' : '까닭 쓰기';
     const msg = !saved || A.store.none ? '기기 저장이 막혀 있어요. 창을 닫기 전에 따로 적어 두세요.'
+      : changed ? '글을 쓴 뒤 곡이 바뀌었어요. 지금 곡과 맞는지 확인하거나 글을 고쳐 주세요.'
       : page.text.trim() ? '한 문장을 이 기기에 저장했어요.' : '입력하면 이 기기에 자동으로 저장돼요.';
     if (id('saveNote').textContent !== msg) id('saveNote').textContent = msg;
   };
@@ -121,10 +129,36 @@ export function notebook(A) {
       page.result = { key: earKey(A.song), index: problem.index, pick };
       save();
       display();
-      retry.focus({ preventScroll: true });
+      id('toReason').focus({ preventScroll: true });
+      id('toReason').scrollIntoView({ block: 'nearest' });
     };
   });
-  why.addEventListener('input', () => { page.text = why.value; save(); });
+  const confirmReason = () => {
+    page.text = why.value;
+    page.confirmed = page.text.trim() ? musicKey(A.song) : '';
+    save();
+  };
+  why.addEventListener('input', confirmReason);
+  id('acceptReason').onclick = () => { confirmReason(); id('backWork').focus({ preventScroll: true }); };
+  // 휴대폰 자판으로 보이는 높이가 바뀌면 문서 대신 기록 창 안에서 입력칸만 보이게 한다.
+  let frame;
+  const reveal = () => {
+    if (document.activeElement !== why) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (!box.open || document.activeElement !== why) return;
+      const view = window.visualViewport;
+      box.style.setProperty('--key-room', Math.max(185, (view?.height || innerHeight) - 24) + 'px');
+      const area = why.getBoundingClientRect(), rect = box.getBoundingClientRect();
+      const top = Math.max(box.querySelector('.lessonHead').getBoundingClientRect().bottom, view?.offsetTop || 0) + 8;
+      const bottom = Math.min(rect.bottom, view ? view.offsetTop + view.height : innerHeight) - 12;
+      box.scrollTop += area.top - Math.max(top, (top + bottom - area.height) / 2);
+    });
+  };
+  id('toReason').onclick = () => { why.focus({ preventScroll: true }); reveal(); };
+  why.addEventListener('focus', reveal);
+  window.addEventListener('resize', reveal);
+  window.visualViewport?.addEventListener('resize', reveal);
   const open = state => {
     select();
     why.value = page.text;

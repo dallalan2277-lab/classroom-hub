@@ -73,18 +73,22 @@
     </details>
   </section>
   <section id="ear"><h3>귀로 찾기</h3>
-    <p>내 곡의 첫 네 마디에서 맨 앞 화음만 짧게 두 번 들려줘요. 두 번째에 어느 마디가 바뀌었나요?</p>
+    <p>1~4마디의 첫 화음을 차례로 두 번 들어요. 두 번째에 어느 마디가 바뀌었나요?</p>
     <div class="listenRow"><button type="button" id="examPlay">두 번 듣기</button><span id="count" role="status"></span></div>
     <div id="guess" role="group" aria-label="바뀐 마디 고르기">
       <button type="button" disabled>1마디</button><button type="button" disabled>2마디</button><button type="button" disabled>3마디</button><button type="button" disabled>4마디</button>
     </div>
     <p id="answer" role="status"></p>
-    <button type="button" id="retry" hidden>새 문제 듣기</button>
+    <div class="reasonActions">
+      <button type="button" id="retry" hidden>새 문제 듣기</button>
+      <button type="button" id="toReason" aria-controls="why">까닭 쓰기</button>
+    </div>
   </section>
   <section><h3><label for="why">어느 마디를 왜 바꿨나요?</label></h3>
     <p>어떻게 들리길 바랐는지 한 문장으로 써요. 선생님이 읽고 생각을 살펴봐요.</p>
     <textarea id="why" maxlength="320" rows="3" placeholder="곡을 바꾼 까닭을 내 말로 적어 보세요." aria-describedby="private saveNote"></textarea>
     <p id="saveNote" role="status"></p>
+    <button type="button" id="acceptReason" hidden>지금 곡에도 이 글이 맞아요</button>
     <p id="private">이름과 학번은 쓰지 마세요. 내 기록은 이 기기에만 남고 선생님께 전송되지 않아요.</p>
   </section>
   <button type="button" id="backWork" data-close>닫고 작곡하기</button>

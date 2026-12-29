@@ -166,7 +166,10 @@ button:disabled { color: #726958 }
 #guess button:disabled { border-color: var(--line) }
 #guess [aria-pressed=true] { background: var(--ink); color: var(--paper) }
 #book #answer { color: var(--ink); font-weight: 700 }
-#retry { margin-top: 8px }
+.reasonActions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px }
+#toReason, #acceptReason { background: var(--ink); color: var(--paper) }
+#acceptReason { margin-top: 8px; white-space: normal }
+#book:has(#why:focus) { max-height: min(calc(100% - 32px), var(--key-room, 100dvh)) }
 #why { font: inherit; color: var(--ink); background: var(--paper); padding: 10px 12px; margin-top: 12px; width: 100%; border: 1px solid var(--ink); border-radius: var(--r); min-height: 95px; resize: vertical; scroll-margin-top: 95px }
 #why::placeholder { color: var(--soft) }
 #book #saveNote { font-weight: 700; font-size: .95rem }
@@ -272,12 +275,13 @@ button:disabled { color: #726958 }
 @media (max-height: 750px), (max-width: 900px) {
   html { overflow-y: auto }
   body:not(.fly) { min-height: 100%; height: 100dvh; overflow-y: auto }
-  body:not(.fly) { grid-template-rows: auto auto auto minmax(194px, 1fr) auto auto }
-  body.two:not(.fly) { grid-template-rows: auto auto auto minmax(266px, 1fr) auto auto }
+  /* 높이가 부족하면 바깥을 스크롤한다. 46+48+42를 빼도 줄을 잡을 210px은 남긴다. */
+  body:not(.fly) { grid-template-rows: auto auto auto minmax(346px, 1fr) auto auto }
+  body.two:not(.fly) { grid-template-rows: auto auto auto minmax(392px, 1fr) auto auto }
 }
 @media (max-height: 480px) and (min-width: 510px) {
-  body:not(.fly) { grid-template-rows: auto auto auto minmax(146px, 1fr) auto auto }
-  body.two:not(.fly) { grid-template-rows: auto auto auto minmax(196px, 1fr) auto auto }
+  body:not(.fly) { grid-template-rows: auto auto auto minmax(296px, 1fr) auto auto }
+  body.two:not(.fly) { grid-template-rows: auto auto auto minmax(324px, 1fr) auto auto }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 @media print { body > :not(#staff) { display: none !important } html, body { overflow: visible; height: auto; display: block } #staff { position: static; width: 100%; max-height: none; border: 0 } #staff button { display: none } }
