@@ -12,7 +12,10 @@ export class World {
   free() { const { gl } = this; this.W.free(); this.bg.free(); gl.deleteProgram(this.kp.p); gl.deleteBuffer(this.kb); gl.deleteTexture(this.blank); for (const k in this.tx) gl.deleteTexture(this.tx[k]); }
   tex(fill) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); fill(); return t; }
   // 실에 맺힐 그림. src는 모양의 pic.src와 같은 이름
-  picture(src, im) { if (this.tx[src]) return; const gl = this.gl; this.tx[src] = this.tex(() => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }); }
+  // WebGL1의 작은 그림 묶음(mipmap)은 가로와 세로가 1024처럼 2의 거듭제곱일 때만 돼요. 아니면 그 크기로 옮겨 그려요
+  picture(src, im) {
+    if (this.tx[src]) return; const gl = this.gl, two = (n) => 2 ** Math.min(11, Math.round(Math.log2(n))), w = two(im.width), h = two(im.height); if (w !== im.width || h !== im.height) { const e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d').drawImage(im, 0, 0, w, h); im = e; }
+    this.tx[src] = this.tex(() => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }); }
   // k번째 모양. 앞 모양의 실과 짝지어(match) 다시 줄 세워요. match를 적지 않으면 앞 모양과 같은 차례(휘기 전과 후처럼 짝인 모양), fresh면 새로 시작해요
   get(k) {
     const { f, m, list, N } = this; if (f[k]) return f[k]; const s = list[k], before = s.fresh || !k ? null : this.get(k - 1), raw = s.make(N);

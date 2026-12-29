@@ -50,6 +50,7 @@ def main():
                 to = SIL / name
                 if not name or (to.exists() if o.still == 'new' else to.stem not in o.still.split(',')):
                     continue
+                to.parent.mkdir(parents=True, exist_ok=True)
                 shot(a, c, id, 0, .4, 2880, 1620, 2800).resize((1440, 810), Image.LANCZOS).save(to, quality=80, optimize=True, progressive=True)
                 print(f'{name} {to.stat().st_size // 1000}KB')
         W, H = map(int, o.size.split('x'))

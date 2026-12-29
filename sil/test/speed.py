@@ -5,7 +5,8 @@
   python sil/test/speed.py --gpu               이 PC의 그래픽 장치. 보통 기기는 가벼워지지 않아야 해요
   python sil/test/speed.py --hash enter,house  고른 걸음만
 
-기준: 마지막에 한 장이 50ms 이하(1초 20장). 0.2초 넘게 걸리던 기기도 스스로 가벼워져야 해요.
+통과: 마지막에 한 장이 50ms 이하(1초 20장). '가장 가벼운 화면': 더 줄일 것이 없는 데까지 스스로 가벼워졌지만 50ms를 넘어요(1초 20장 기준은 test/perf_check.py가 봐요).
+실패: 느린데도 가벼워지지 않았거나, --gpu에서 보통 기기가 가벼워졌거나, 화면 오류.
 """
 import argparse, ctypes, os, sys, time
 from pathlib import Path
@@ -45,7 +46,7 @@ def quiet(wait):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     A = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    A.add_argument('--hash', default='open,pearl,raise,bend,enter,light,house,curtain,show,end')
+    A.add_argument('--hash', default='', help='적지 않으면 손짓이 있는 걸음 모두')
     A.add_argument('--slow', type=float, default=1)
     A.add_argument('--gpu', action='store_true')
     A.add_argument('--ref', default='')
@@ -60,10 +61,18 @@ def main():
     print('실의 수 / 선명도 / 한 장 ms(가운데 값, 가장 긴 것)')
     with sync_playwright() as play:
         b = play.chromium.launch(channel='chrome', args=['--mute-audio', *([] if o.gpu else SOFT)])
-        for name in o.hash.split(','):
+        names = o.hash.split(',')
+        if not o.hash:
+            p = b.new_page()
+            p.goto(f'{base}/sil/?light=2')
+            p.wait_for_function("window.sil&&(sil.all||!('all' in sil))")  # 나누기 전의 판에는 all이 없어요
+            names = p.evaluate('sil.U.filter((o)=>!o.auto||o.stay).map((o)=>o.id)')
+            p.close()
+        for name in names:
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=o.ratio)
             p, bad = c.new_page(), []
             p.on('pageerror', lambda e: bad.append(str(e)[:120]))
+            p.on('console', lambda m: bad.append(m.text[:120]) if m.type == 'error' else None)
             if o.slow > 1:
                 c.new_cdp_session(p).send('Emulation.setCPUThrottlingRate', {'rate': o.slow})
             p.add_init_script(f'({GAPS})()')
@@ -73,9 +82,12 @@ def main():
             for k in range(o.sec):
                 p.wait_for_timeout(max(0, (t + k + 1 - time.time()) * 1000))
                 rows.append(p.evaluate(NOW))
-            ok = 0 < rows[-1][2] <= 50 and not bad and (not o.gpu or rows[-1][:2] == [2800, min(2, o.ratio)])
+            n, q, m, _ = rows[-1]
+            if not n or not p.evaluate('name=>{const o=sil.U[sil.st.i];return o.id===name||!!o.row&&o.row.id===name||sil.U.some((x)=>x.id===name)}', name):
+                bad.append('3D로 그려지지 않았거나 그런 걸음이 없어요')
+            ok = not bad and m > 0 and ([n, q] == [2800, min(2, o.ratio)] and m <= 50 if o.gpu else m <= 50 or n == 1000)
             good &= ok
-            print('통과' if ok else '실패', f'{name:8}', '  '.join(f'{n}/{q}/{m}({x})' for n, q, m, x in rows), bad or '', noisy, flush=True)
+            print(('통과' if m <= 50 else '가장 가벼운 화면') if ok else '실패', f'{name:8}', '  '.join(f'{n}/{q}/{m}({x})' for n, q, m, x in rows), bad or '', noisy, flush=True)
             c.close()
         b.close()
     server.shutdown()

@@ -3,9 +3,9 @@
 // 손짓은 아래 함수를 가진 물건 하나예요. 모두 c(main.js가 건네는 도구)를 받고, 필요한 것만 적으면 나머지는 pull의 것을 써요.
 //   home(c)          매듭이 쉬는 자리 [x, y] (화면의 점)
 //   tie(c)           걸음이 시작될 때 매듭에 묶일 실을 골라 c.lead에 담기
-//   down(c, x, y)    잡았을 때(단추나 자판이면 x, y가 없어요)
+//   down(c, x, y)    잡았을 때. 단추나 자판이면 x, y가 0이니 c.grab.key가 있는지로 가려요
 //   move(c, dx, dy)  잡은 채 움직였을 때, 잡은 자리에서 간 거리
-//   press(c, dt)     단추나 자판으로 하고 있는 동안 매 장. c.grab.key가 'full'이면 톡 누른 것이니 끝까지 하고 c.up()
+//   press(c, dt)     단추나 자판으로 하고 있는 동안 매 장(손가락으로 할 때는 안 불려요. 둘 다면 run에서 c.st.held를 봐요). c.grab.key가 'full'이면 톡 누른 것이니 끝까지 하고 c.up()
 //   up(c, cut)       놓았을 때. cut이면 다른 탭으로 가는 것처럼 끊긴 것
 //   run(c, dt)       쉬거나 잡고 있는 동안 매 장. c.st.p(0~1)를 움직이면 실이 다음 모양으로 가요
 //   beat(c)          몇 번째 음까지 왔는지. 바뀔 때마다 걸음의 chord에서 그 음이 울려요
@@ -13,7 +13,7 @@
 //   knot(c, x, y, on)매 장 매듭과 묶인 실 그리기
 //   tipAt(c, w)      안내 글의 자리 [가운데 x, y]. w는 안내 글의 너비
 //   path(c)          시험이 따라 할 손짓 { dx, dy } 또는 { hold: 초 }
-//   always           끝까지 간 뒤 쉬는 걸음(stay)에서도 할 수 있는지
+//   always           끝까지 간 뒤 쉬는 걸음(stay)에서도 할 수 있는지. 뜯기처럼 c.st.p와 c.lead를 쓰지 않는 손짓만 돼요. 이때는 goal 대신 손짓의 up에서 할 일을 해요
 import { cl } from './gl.js'; import { F } from './weave.js';
 
 const reach = (c) => (c.step.len || .3) * c.span(), way = (c) => c.step.dir || [1, 0]; // 끝까지 당기는 거리와 쪽
@@ -22,14 +22,14 @@ const reach = (c) => (c.step.len || .3) * c.span(), way = (c) => c.step.dir || [
 // 걸음에 적는 것: rest·port 가로·세로 화면의 매듭 자리, dir 당기는 쪽, len 거리(화면의 짧은 변 기준), any 어느 쪽으로든, both 반대쪽으로도, along 매듭을 실의 끝이 아니라 실의 중간에 묶기
 export const pull = {
   home(c) { const o = c.step, r = (c.port() ? o.port : o.rest) || [.7, .6]; return [r[0] * c.w, r[1] * c.h]; },
-  // 지금 모양에서 매듭 가까이 있는 실 몇 가닥의 끝을 매듭에 묶어요
-  tie(c) {
-    const { world, w, h, step } = c, [hx, hy] = c.home(), A = [0, 0, 0], B = [0, 0, 0], L = [], N = world.N;
-    for (let j = 0; j < 420; j++) {
-      const i = Math.floor(((j * .618034 + c.st.i * .37) % 1) * N), o = i * F; if (world.W.A[o + 3] > 3 && !step.along) continue; if (world.W.A[o + 7] < .03) continue; world.W.ends(i, A, B);
-      for (let e of step.along ? [.45, .55, .65, .75, .85] : [0, 1]) { if (step.along) e += .1 * ((j * .77) % 1); const s = world.spot(A.map((a, m) => a + (B[m] - a) * e)), d = Math.hypot((s[0] * w - hx), (s[1] * h - hy)); if (s[0] > 0 && s[0] < 1 && s[1] > 0 && s[1] < 1) L.push([d + 60 * ((j * .37) % 1), i, e]); }
+  // 지금 모양에서 매듭 가까이 있는 실 몇 가닥의 끝을 매듭에 묶어요. 화면 안에 끝이 하나도 없으면(한 가닥처럼) 보이는 실을 모두 살펴 그 중간을 묶어요
+  tie(c, along = c.step.along, all = false) {
+    const { world, w, h } = c, [hx, hy] = c.home(), A = [0, 0, 0], B = [0, 0, 0], L = [], N = world.N;
+    for (let j = 0; j < (all ? N : 420); j++) {
+      const i = all ? j : Math.floor(((j * .618034 + c.st.i * .37) % 1) * N), o = i * F; if (world.W.A[o + 3] > 3 && !along) continue; if (world.W.A[o + 7] < .03) continue; world.W.ends(i, A, B);
+      for (let e of along ? [.45, .55, .65, .75, .85] : [0, 1]) { if (along) e += .1 * ((j * .77) % 1); const s = world.spot(A.map((a, m) => a + (B[m] - a) * e)), d = Math.hypot((s[0] * w - hx), (s[1] * h - hy)); if (s[0] > 0 && s[0] < 1 && s[1] > 0 && s[1] < 1) L.push([d + 60 * ((j * .37) % 1), i, e]); }
     }
-    L.sort((a, b) => a[0] - b[0]); c.lead = L.slice(0, 26).map((x, j) => ({ i: x[1], e: x[2], v: 0, s: ((j * .618) % 1) }));
+    if (!L.length && !all) return this.tie(c, true, true); L.sort((a, b) => a[0] - b[0]); c.lead = L.slice(0, 26).map((x, j) => ({ i: x[1], e: x[2], v: 0, s: ((j * .618) % 1) }));
   },
   down() { /* 잡은 것만으로는 아무 일도 없어요 */ },
   move(c, dx, dy) {

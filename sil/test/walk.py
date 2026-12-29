@@ -28,14 +28,22 @@ CLOCK = r'''(() => {
   window.setInterval = (f, ms, ...a) => { T.set(id, { t: now + ms, f, a, every: Math.max(4, +ms || 0) }); return id++; };
   window.clearTimeout = window.clearInterval = (i) => { T.delete(i); };
   window.requestAnimationFrame = (f) => { R.set(id, f); return id++; }; window.cancelAnimationFrame = (i) => { R.delete(i); };
-  K.tick = async (ms) => { const end = now + ms - .01; while (now < end) { while (K.busy) await turn(); now += 1000 / 60; // 소리 파일을 푸는 동안은 시계도 멈춰요
+  K.tick = async (ms) => { const end = now + ms - .01; while (now < end) { while (K.busy) await turn(); now += 1000 / 60; // 소리 파일을 받고 푸는 동안은 시계도 멈춰요
     for (const [i, o] of [...T].sort((a, b) => a[1].t - b[1].t)) if (o.t <= now && T.has(i)) { if (o.every) o.t = now + o.every; else T.delete(i); o.f(...o.a); }
     const L = [...R.values()]; R = new Map(); for (const f of L) f(now); K.promise(); await turn(); } };
   // order.js의 약속: 자리가 시작하고 끝날 때 화면에 보이는 실이 모두 적힌 두 끝(화면 아래 끝과 위 끝을 지나는 자리)에 있는지. 다른 가닥 수와 가장 큰 어긋남(화면 높이에 견준 것)
   K.ends = (want) => { const s = window.sil, W = s.world.W, r = innerWidth / innerHeight, A = [0, 0, 0], B = [0, 0, 0]; let n = 0, off = 0; for (let i = 0; i < s.world.N; i++) { if (W.lit(i) < .03) continue; W.ends(i, A, B); const [p, q] = [A, B].map((P) => { const c = s.world.spot(P); return [(c[0] - .5) * r, .5 - c[1]]; }), at = (y) => p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); n++; for (const [x, y] of want) off = Math.max(off, Math.abs(at(y) - x)); } return { n, off: +off.toFixed(3) }; };
   let row = null; K.kept = []; K.promise = () => { const s = window.sil; if (!s || !s.world || !s.U[0].row) return; const o = s.U[s.st.i]; if (o.row === row) return; const was = row; row = o.row; if (Array.isArray(row.first)) K.kept.push({ at: (was ? was.id + ' → ' : '') + row.id, ...K.ends(row.first) }); };
   const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
-    const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (at = 0, off = 0, d) { if (!K.quiet) K.log.push([+(now / 1000).toFixed(2), +(at - now / 1000).toFixed(3), +off.toFixed(2), +this.playbackRate.value.toFixed(4)]); return st.call(this, Math.max(0, at), off, ...(d == null ? [] : [d])); };
+    // 소리가 끝났다는 알림도 우리 시계로(진짜 소리는 진짜 시간으로 흘러서, 컴퓨터가 바쁘면 다음 소리가 앞당겨져요)
+    const AS = AudioScheduledSourceNode.prototype, SP = AudioBufferSourceNode.prototype, st = SP.start, sp = AS.stop; Object.defineProperty(AS, 'onended', { get() { return this.__f; }, set(f) { this.__f = f; } });
+    AS.stop = function (t = 0) { this.__e = Math.min(this.__e || 1e9, Math.max(t, now / 1000)); return sp.call(this, t); };
+    const look = (n) => { if (now / 1000 >= n.__e) { if (n.__f) n.__f(new Event('ended')); } else window.setTimeout(() => look(n), 100); }, as = AS.start; // 오실레이터처럼 파일이 아닌 소리는 stop에 적힌 때에 끝나요
+    AS.start = function (at = 0) { const s = now / 1000; if (!K.quiet) K.log.push([+s.toFixed(2), +(at - s).toFixed(3), 'made', this.frequency ? +this.frequency.value.toFixed(2) : 0]); this.__e = this.__e || 1e9; window.setTimeout(() => look(this), 100); return as.call(this, Math.max(0, at)); };
+    SP.start = function (at = 0, off = 0, d) { const r = this.playbackRate.value, s = now / 1000; if (!K.quiet) K.log.push([+s.toFixed(2), +(at - s).toFixed(3), +off.toFixed(2), +r.toFixed(4)]);
+      const all = this.loop ? 1e9 : (this.buffer ? this.buffer.duration : 0) - off; this.__e = Math.min(this.__e || 1e9, Math.max(at, s) + Math.min(all, d == null ? 1e9 : d) / r); window.setTimeout(() => look(this), 100);
+      return st.call(this, Math.max(0, at), off, ...(d == null ? [] : [d])); };
+    const slow = (o, k) => { const f = o[k]; o[k] = function (...a) { K.busy++; const p = f.apply(this, a), end = () => { K.busy--; }; p.then(end, end); return p; }; }; slow(window, 'fetch'); slow(Response.prototype, 'arrayBuffer');
     const de = BA.prototype.decodeAudioData; BA.prototype.decodeAudioData = function (...a) { K.busy++; const p = de.apply(this, a); p.then(() => { K.sound++; K.busy--; }, () => { K.busy--; }); return p; }; }
   const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { const g = gc.call(this, t, { ...o, preserveDrawingBuffer: true }); if (g && !g.__k && /webgl/.test(t)) { g.__k = 1; for (const n of ['Buffer', 'Texture', 'Program']) { const c = g['create' + n].bind(g), d = g['delete' + n].bind(g); K.gl[n] = K.gl[n] || 0; g['create' + n] = () => { K.gl[n]++; return c(); }; g['delete' + n] = (x) => { if (x) K.gl[n]--; return d(x); }; } } return g; };
   // 지금 어디인지, 여기서 할 손짓은 무엇인지
@@ -63,6 +71,10 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128  # 여러 창이 한꺼번에 받으러 와도 놓치지 않게
 
+    def handle_error(self, request, client_address):  # 창이 먼저 닫혀 끊긴 것은 알리지 않아요
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
 
 def serve(folder):
     s = Server(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
@@ -72,6 +84,7 @@ def serve(folder):
 
 def checkout(ref):
     """그 커밋의 sil/을 out/ 아래에 꺼내요(저장소는 건드리지 않아요)"""
+    ref = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--short=10', ref + '^{commit}'], capture_output=True, check=True, text=True).stdout.strip()
     to = OUT / f'src-{ref}'
     if not to.exists():
         data = subprocess.run(['git', '-C', str(ROOT), 'archive', ref, 'sil'], capture_output=True, check=True).stdout
@@ -106,7 +119,7 @@ class Walk:
         while busy and time.time() - t < 10:  # 그림과 소리 파일까지 받아 두고 시작해야 몇 번을 돌려도 같아요
             p.wait_for_timeout(30)
 
-    def until(self, js, fail='화면이 열리지 않음', sec=10):
+    def until(self, js, fail='화면이 열리지 않음', sec=40):
         """쪽 안의 시계는 멈춰 있으니 바깥 시계로 기다려요"""
         end = time.time() + sec
         while time.time() < end:
@@ -267,6 +280,22 @@ class Walk:
         self.tick(1500)
         self.snap('끝 대답')
 
+    def rewind(self):
+        """'이전 장면' 단추로 처음까지 돌아가요"""
+        way = []
+        self.p.evaluate('__k.quiet=true')  # 견줄 소리 기록에는 넣지 않아요
+        for _ in range(60):
+            if self.p.evaluate("document.querySelector('#back').hidden"):
+                return way
+            self.p.click('#back')
+            self.tick(500)
+            i = self.p.evaluate('sil.st.i')
+            if way and i >= way[-1]:
+                break
+            way.append(i)
+        self.errors.append(f'이전 장면으로 돌아가다 막힘: {way}')
+        return way
+
     def heap(self):
         self.cdp.send('HeapProfiler.collectGarbage')
         self.cdp.send('Performance.enable')
@@ -303,7 +332,7 @@ def main():
     A.add_argument('--soft', action='store_true')
     A.add_argument('--name', default='')
     A.add_argument('--hash', default='')
-    A.add_argument('--at-once', type=int, default=4)
+    A.add_argument('--at-once', type=int, default=3)
     o = A.parse_args()
     name = o.name or o.ref or 'now'
     server, base = serve(checkout(o.ref) if o.ref else ROOT)
@@ -319,7 +348,7 @@ def main():
                 w.p.evaluate('__k.quiet=true')
                 mem, gl, ok = [], [], True
                 for k in range(3):
-                    ok = w.lap() and ok
+                    ok = w.lap() and w.p.evaluate('!!sil.world') and ok
                     w.rows.clear()
                     mem.append(w.heap())
                     gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
@@ -329,9 +358,14 @@ def main():
                 said = f'세 바퀴 {", ".join(f"{x:.1f}" for x in mem)}MB, 늘어난 것 {grew:+.2f}MB(3 이하), 그래픽 장치에 만든 것 {gl[0]} → {gl[-1]}'
             else:
                 ok = w.lap()
-                kept = w.p.evaluate('__k.kept||[]')
+                kept, shot = w.p.evaluate('__k.kept||[]'), len(list(out.glob('[0-9]*.png')))
+                if mode != 'nogl' and not (w.p.evaluate('!!(window.sil&&sil.world)') and shot):
+                    w.errors.append('3D로 그려지지 않음(멈춘 그림으로 넘어갔어요)')
+                if mode != 'nogl' and not kept and w.p.evaluate('!!(window.sil&&sil.U[0].row)') and not o.hash:
+                    w.errors.append('첫 실·마지막 실의 약속을 한 곳도 보지 못함')
+                back = w.rewind() if mode in ('button', 'nogl') else []
                 w.errors += [f'첫 실·마지막 실이 order.js에 적은 자리와 달라요: {k}' for k in kept if k['off'] > .02 or not k['n']]
-                said = f'{" → ".join(w.seen)}, 그림 {len(list(out.glob("[0-9]*.png")))}장, 실의 두 끝 약속 {len(kept)}곳 확인'
+                said = f'{" → ".join(w.seen)}, 그림 {shot}장, 실의 두 끝 약속 {len(kept)}곳 확인' + (f', 이전 장면 단추 {len(back)}번으로 처음까지' if back else '')
             w.close()
             b.close()
         if mode != 'memory':

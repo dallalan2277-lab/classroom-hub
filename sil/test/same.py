@@ -25,20 +25,26 @@ def main():
         return print(__doc__)
     A, B = OUT / sys.argv[1], OUT / sys.argv[2]
     good, worst = True, []
-    for fa in sorted(A.glob('*/rows.json')):
+    first = sorted(f for f in A.glob('*/rows.json') if not f.parent.name.startswith('memory'))
+    if not first:
+        sys.exit(f'실패: {A}에 견줄 결과가 없어요. walk.py를 먼저 돌리세요')
+    for fa in first:
         fb = B / fa.parent.name / 'rows.json'
         if not fb.exists():
+            good = False
+            print(f'실패 {fa.parent.name}: {sys.argv[2]}에 이 방법의 결과가 없어요')
             continue
         a, b = (json.loads(f.read_text('utf8')) for f in (fa, fb))
         ra, rb = ({r['name'] + '#' + str(sum(q['name'] == r['name'] for q in x['rows'][:i])): r for i, r in enumerate(x['rows'])} for x in (a, b))
         same = [k for k in ra if k in rb]
         words = [k for k in same if any(ra[k][f] != rb[k][f] for f in ('say', 'tip', 'act', 'back', 'aria'))]
-        top = []
+        top, half = [], 0
         for k in same:
             pa, pb = (f.parent / f"{r['n']:03d}.png" for f, r in ((fa, ra[k]), (fb, rb[k])))
-            if not pa.exists():  # 3D 없이: 캔버스가 없으니 화면 전체를 찍은 것으로
+            if not pa.exists() and not pb.exists():  # 3D 없이: 캔버스가 없으니 화면 전체를 찍은 것으로
                 pa, pb = (p.with_name('full-' + p.stem + '.jpg') for p in (pa, pb))
             if not pa.exists() or not pb.exists():
+                half += pa.exists() or pb.exists()
                 continue
             x, y = (np.asarray(Image.open(p).convert('RGB')).astype(np.int16) for p in (pa, pb))
             if x.shape != y.shape:
@@ -48,9 +54,9 @@ def main():
             top.append((float(d.mean()), float(cells(d)), k, pa, pb))
         mean, cell = max((t[0] for t in top), default=0), max((t[1] for t in top), default=0)
         lost = sorted(set(ra) ^ set(rb))
-        ok = mean <= 1 and cell <= 8 and not words and not lost and a['sound'] == b['sound']
+        ok = mean <= 1 and cell <= 8 and not words and not lost and a['sound'] == b['sound'] and len(top) > 0 and not half
         good &= ok
-        print(f'{"통과" if ok else "실패"} {fa.parent.name}: 그림 {len(top)}장, 평균 차이 가장 큰 것 {mean:.3f}(1 이하), 칸 차이 가장 큰 것 {cell:.3f}(8 이하), 글과 단추가 다른 곳 {len(words)}, 소리 {len(a["sound"])}번 {"같음" if a["sound"] == b["sound"] else "다름"}', *(['한쪽에만 있는 것', lost[:6]] if lost else []))
+        print(f'{"통과" if ok else "실패"} {fa.parent.name}: 그림 {len(top)}장, 평균 차이 가장 큰 것 {mean:.3f}(1 이하), 칸 차이 가장 큰 것 {cell:.3f}(8 이하), 글과 단추가 다른 곳 {len(words)}, 소리 {len(a["sound"])}번 {"같음" if a["sound"] == b["sound"] else "다름"}', *(['한쪽에만 있는 것', lost[:6]] if lost else []), *([f'한쪽에만 있는 그림 {half}장'] if half else []))
         for k in words[:4]:
             print('   ', k, [(f, ra[k][f][:90], rb[k][f][:90]) for f in ('say', 'tip', 'act', 'back', 'aria') if ra[k][f] != rb[k][f]])
         if a['sound'] != b['sound']:

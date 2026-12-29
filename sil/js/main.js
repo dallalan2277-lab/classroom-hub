@@ -20,20 +20,23 @@ const c = {
   ring: (a) => { const { world } = c; if (!world || calm) return; for (let i = 0; i < world.N; i += 40) world.W.pluck(i, a * (.45 + .55 * ((i * .0137) % 1))); },
   text, strum, up, done, next, go,
 };
-let live = 0, raf = 0, last = 0, chain = false, inside = false, beat = 0, cross = null, lastNote = 0;
+let live = 0, raf = 0, last = 0, chain = false, inside = false, beat = 0, cross = null, lastNote = 0, going = false, came = 0; // cross 실을 스치는 손가락의 자리, going 다음 장면을 받는 중, came 이 걸음에 온 시각
 const ask = () => { if (!raf && !document.hidden) { raf = requestAnimationFrame(frame); chain = inside; } };
 function text(html) { if (say.dataset.t === (html || '')) return; say.dataset.t = html || ''; say.classList.add('off'); clearTimeout(text.t); text.t = setTimeout(() => { say.innerHTML = html || ''; say.classList.remove('off'); }, say.innerHTML ? (calm ? 0 : 260) : 0); }
 async function wake() { try { await S.unlock(); if (S.on && !S.ready('hf')) await S.bank('hf'); } catch (e) { /* 소리 없이도 이어 가요 */ } }
 
 // ---- 차례대로 받기. 실 한 가닥에서 시작하는 자리마다 새 묶음이에요. 앞의 두 묶음만 받으면 시작하고 나머지는 뒤에서 받아요
 const parts = []; for (const r of ORDER.filter((r) => r.file)) if (!parts.length || r.first !== ALL) parts.push([r]); else parts[parts.length - 1].push(r);
-let part = 0;
-async function load() {
-  const rows = parts.shift(); if (!rows) return false; const url = (r) => `./scenes/${r.file}.js`, got = await Promise.all(rows.map((r) => import(url(r)).catch(() => import(url(r) + '?2')).then((m) => m.default, (e) => { console.error(`장면을 받지 못해 건너뛰어요: ${r.file}`, e); })));
+let part = 0, left = parts.length, line = Promise.resolve(); // left 아직 차례에 이어 붙이지 않은 묶음의 수(받는 중인 것도)
+// 앞의 것을 다 받은 뒤에 다음 것을 받아요. 늦게 온 장면이 차례를 바꾸지 않게
+const load = () => (line = line.then(take, take));
+async function take() { const rows = parts.shift(); if (!rows) return false; try { await add(rows); } finally { left--; } return true; }
+async function add(rows) {
+  const url = (r) => `./scenes/${r.file}.js`, got = await Promise.all(rows.map((r) => import(url(r)).catch(() => import(url(r) + '?2')).then((m) => m.default, (e) => { console.error(`장면을 받지 못해 건너뛰어요: ${r.file}`, e); })));
   got.forEach((sc, n) => {
     if (!sc) return; const at = {}, row = rows[n], bad = (o, why) => new Error(`scenes/${row.file}.js의 걸음 ${o.id}: ${why}`); for (const k in sc.shapes) { at[k] = LIST.length; LIST.push({ ...sc.shapes[k], name: `${row.id}.${k}`, part }); }
     sc.steps.forEach((o) => { for (const k of ['from', 'to']) if (o[k] && !(o[k] in at)) throw bad(o, `${k}에 적은 모양 '${o[k]}'이 shapes에 없어요`); if (U.some((x) => x.id === o.id)) throw bad(o, '같은 이름의 걸음이 이미 있어요'); U.push({ hand: pull, ...o, scene: sc, row, part, from: o.from ? at[o.from] : null, to: o.to ? at[o.to] : null }); });
-  }); part++; link(); return true;
+  }); part++; link();
 }
 // 걸음마다 물릴 두 모양 a → b. from이 있으면 거기서, 없으면 앞 걸음이 끝난 모양에서 시작해요. to가 있으면 지금 모양에서 to로 가고, 없으면 그 자리에 머물러요. 손짓 없이 머무는 걸음(auto)은 앞 걸음이 도착한 그대로 두어 실이 흔들리지 않아요
 function link() {
@@ -52,10 +55,13 @@ function stage(n) {
   if (gl && rough !== gl.rough) { const e = cv.cloneNode(); cv.replaceWith(e); const x = gl.getExtension('WEBGL_lose_context'); cv = e; if (x) x.loseContext(); gl = null; }
   if (!gl) {
     gl = cv.getContext('webgl', { antialias: !rough, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('webgl'); gl.rough = rough; const me = cv;
-    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { c.world = null; stage(tier); size(); go(st.i, true); } });
+    me.addEventListener('webglcontextlost', (e) => { if (me === cv) { e.preventDefault(); c.world = null; clearTimeout(plain.t); plain.t = setTimeout(plain, 3000); } }); me.addEventListener('webglcontextrestored', () => { if (me === cv) { clearTimeout(plain.t); c.world = null; build(tier); size(); go(st.i, true); } });
   }
   tier = n; c.world = new World(gl, T.N, LIST); for (const k in pics) if (pics[k].ready) c.world.picture(k, pics[k]); cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q);
 }
+// 3D를 못 쓰거나 쓰다가 끊겨 3초 안에 돌아오지 않으면 멈춘 그림으로 넘어가요. 돌아오면 다시 3D로
+function plain(on = true) { c.still = !!on; cv.style.display = on ? 'none' : ''; $('#still').style.display = on ? 'block' : ''; if (on) { c.world = null; c.poke(1); } }
+function build(n) { try { stage(n); if (c.still) plain(false); } catch (e) { plain(); } }
 // 앞으로 쓸 것을 미리: 모양은 틈틈이 하나씩 만들고, 그림과 녹음은 일곱 걸음 앞에서 받아요
 let made = 0;
 function ahead(ms = 700) {
@@ -64,12 +70,13 @@ function ahead(ms = 700) {
   }, ms);
 }
 const asked = new Set();
-function near() { for (const o of U.slice(st.i, st.i + 8)) { const p = LIST[o.b].pic; if (p && !pics[p.src]) { const im = pics[p.src] = new Image(); im.onload = () => { im.ready = true; if (c.world) c.world.picture(p.src, im); c.poke(); }; im.src = p.src; } if (o.scene.need && !asked.has(o.scene)) { asked.add(o.scene); o.scene.need(c); } } }
+let again = 0; // 그림을 못 받아 다시 받아 본 횟수
+function near() { for (const o of U.slice(st.i, st.i + 8)) { for (const k of [o.a, o.b]) { const p = LIST[k].pic; if (p && !pics[p.src]) { const im = pics[p.src] = new Image(); im.onload = () => { im.ready = true; if (c.world) c.world.picture(p.src, im); c.poke(); }; im.onerror = () => { delete pics[p.src]; if (again++ < 5) setTimeout(near, 3000); }; im.src = p.src; } } if (o.scene.need && !asked.has(o.scene)) { asked.add(o.scene); o.scene.need(c); } } }
 
 const weak = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
 async function boot() {
   await load(); await load(); const want = location.hash.slice(1); while (want && find(want) < 0 && await load());
-  try { stage(fixed ? +fixed[1] : weak() ? 1 : 0); } catch (e) { c.world = null; c.still = true; cv.style.display = 'none'; $('#still').style.display = 'block'; }
+  build(fixed ? +fixed[1] : weak() ? 1 : 0);
   size(); go(Math.max(0, find(want)), true); S.warm('hf'); window.sil = { st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
   while (await load()) near(); window.sil.all = true;
 }
@@ -84,13 +91,18 @@ function go(i, jump) {
     const same = world.a === o.a && world.b === o.b; if (jump || !same) world.set(o.a, o.b, o.via, !jump && world.a === o.a); if (o.full && jump) for (let n = 0; n < 160; n++) world.step(1, 1 / 60, true);
     world.grab = [0, 0, 0]; if (jump) { st.fade = 0; world.c = o.full ? 1 : 0; }
   }
-  if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2; act.hidden = !!o.auto; act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
+  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2; act.hidden = !!o.auto; act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
   hand.a = 0; if (o.enter) o.enter(c, jump); place(); tie(); near(); if (!made) ahead(); c.poke(12);
 }
-async function next() { if (st.i + 1 >= U.length && parts.length) { const i = st.i; await load(); if (st.i !== i) return; } if (st.i + 1 < U.length) go(st.i + 1); else go(0, true); }
+// 저절로 넘어가던 걸음이 맨 끝이면(self) 처음으로 돌아가지 않고 단추를 기다려요
+const ended = () => st.i + 1 >= U.length && !left;
+async function next(self) {
+  const i = st.i; if (i + 1 >= U.length && left) { if (going) return; going = true; try { while (i + 1 >= U.length && left) await load(); } finally { going = false; } if (st.i !== i) return; }
+  if (i + 1 < U.length) go(i + 1); else if (self) arrive(); else go(0, true);
+}
 // 끝까지 했을 때: 소리와 글이 먼저 오고, 실이 다 자리 잡으면 다음 걸음을 물려요
-function done() { const o = c.step; if (o.chord) c.strike(.55, .045); if (o.done) o.done(c); st.p = 1; st.mode = 'settle'; st.wait = 0; if (o.then) text(o.then); act.hidden = true; if (c.still) next(); }
-function arrive() { const o = c.step; if (!o.stay) { st.mode = 'settle'; st.wait = 0; if (c.still) next(); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.textContent = o.button || (st.i + 1 < U.length || parts.length ? '이어 가기' : '처음부터'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
+function done() { if (st.mode === 'settle') return; const o = c.step; st.held = false; body.classList.remove('pull'); if (o.chord) c.strike(.55, .045); if (o.done) o.done(c); st.p = 1; st.mode = 'settle'; st.wait = 0; if (o.then) text(o.then); act.hidden = true; if (c.still) next(true); }
+function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
 const press = () => { if (c.step.press) c.step.press(c); else next(); };
 const quiet = () => { S.stopTape(.3); if (c.step.scene.hush) c.step.scene.hush(c); };
 
@@ -109,13 +121,20 @@ function strum(x0, y0, x1, y1, tap) {
   if (!out.length) return; c.poke(2.5); const now = performance.now(); if (now - lastNote < 55) return; lastNote = now; const SC = [50, 53, 57, 60, 62, 65, 69, 72, 74, 77, 81]; const [i, l] = out[out.length >> 1], k = cl(1 - Math.log(l / h * 3 + .12) / 2.2 - .75), m = SC[Math.round(cl(k * .7 + ((i * .618) % 1) * .3) * (SC.length - 1))]; c.note(m, .42, { dur: 1.8 });
 }
 
-hit.addEventListener('pointerdown', (e) => { if (e.button) return; try { hit.setPointerCapture(e.pointerId); } catch (_) { /* */ } down(e.clientX, e.clientY); });
-hit.addEventListener('pointermove', (e) => move(e.clientX, e.clientY)); hit.addEventListener('pointerup', () => up()); hit.addEventListener('pointercancel', () => up(true)); hit.addEventListener('contextmenu', (e) => e.preventDefault());
+// 손가락 하나만 따라가요. 잡고 있는 동안 다른 손가락이나 손바닥이 닿아도 흔들리지 않게
+let finger = null; const off = (cut) => (e) => { if (e.pointerId !== finger) return; finger = null; cross = null; if (c.grab && !c.grab.key) up(cut); };
+hit.addEventListener('pointerdown', (e) => { if (e.button || (finger !== null && !e.isPrimary)) return; finger = e.pointerId; try { hit.setPointerCapture(e.pointerId); } catch (_) { /* */ } down(e.clientX, e.clientY); });
+hit.addEventListener('pointermove', (e) => { if (e.pointerId === finger) move(e.clientX, e.clientY); }); hit.addEventListener('pointerup', off()); hit.addEventListener('pointercancel', off(true)); hit.addEventListener('contextmenu', (e) => e.preventDefault());
 // 큰 단추와 스페이스: 누르고 있으면 그만큼 하고, 톡 누르면 끝까지 해요
-const TAP = 260, release = (t) => { if (c.grab && c.grab.key === 'hold') { if (performance.now() - t < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, held = false;
-act.addEventListener('pointerdown', (e) => { held = false; if (e.button || st.mode !== 'pull') return; pt = performance.now(); down(0, 0, 'hold'); }); addEventListener('pointerup', () => { if (!pt) return; held = performance.now() - pt >= TAP; release(pt); pt = 0; }); addEventListener('pointercancel', () => { if (pt) { pt = 0; up(true); } });
-act.addEventListener('click', (e) => { const skip = held && e.detail; held = false; if (skip) return; if (st.mode === 'wait') return press(); if (st.mode === 'pull' && !st.held) down(0, 0, 'full'); });
-const key = (e, d) => { if (e.target.closest && e.target.closest('dialog,header,#back,#act')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat) return; if (!d) release(c.grab ? c.grab.t : 0); else if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); }; addEventListener('keydown', (e) => key(e, true)); addEventListener('keyup', (e) => key(e, false));
+const TAP = 260, release = (t) => { if (c.grab && c.grab.key === 'hold') { if (performance.now() - t < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, thumb = null, held = false;
+const early = () => performance.now() - came < 400; // 걸음이 막 바뀌었을 때 두 번째로 누른 것은 받지 않아요. 같은 자리의 단추가 다른 일을 하게 됐으니까요
+act.addEventListener('pointerdown', (e) => { held = false; if (e.button || pt || st.mode !== 'pull' || early()) return; pt = performance.now(); thumb = e.pointerId; down(0, 0, 'hold'); }); addEventListener('pointerup', (e) => { if (!pt || e.pointerId !== thumb) return; held = performance.now() - pt >= TAP; release(pt); pt = 0; }); addEventListener('pointercancel', (e) => { if (pt && e.pointerId === thumb) { pt = 0; up(true); } });
+act.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
+act.addEventListener('click', (e) => { const skip = held && e.detail; held = false; if (skip || early()) return; if (st.mode === 'wait') return press(); if (st.mode === 'pull' && !st.held) down(0, 0, 'full'); });
+let typed = ''; // 누르고 있는 글쇠
+addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,header,#back,#act')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
+addEventListener('keyup', (e) => { if (e.key !== typed) return; typed = ''; e.preventDefault(); release(c.grab ? c.grab.t : 0); });
+addEventListener('blur', () => { typed = ''; pt = 0; finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요
 back.addEventListener('click', () => { let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 let muted = false; $('#snd').addEventListener('click', (e) => { muted = !muted; S.mute(muted); e.currentTarget.textContent = muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', muted); if (!muted) wake(); });
 $('#src').addEventListener('click', () => $('#credit').showModal()); $('#close').addEventListener('click', () => $('#credit').close());
@@ -125,10 +144,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { up(
 // ---- 매 장
 function frame(now) {
   raf = 0; inside = true; const o = c.step, real = chain, gap = now - last, dt = c.dt = Math.min(.05, gap / 1000 || .016), { w, h } = c; last = now; c.T += dt;
-  if (st.held && c.grab && c.grab.key) { c.H.press(c, dt); c.poke(); }
+  if (st.held) { if (c.grab && c.grab.key) c.H.press(c, dt); c.poke(); }
   if (st.mode === 'auto') { const a = c.step; st.auto += dt / (calm ? .4 : a.auto); st.p = a.full ? 1 : a.to == null ? 0 : cl(st.auto); c.poke(); if (st.auto >= 1) arrive(); }
   else if (free()) c.H.run(c, dt);
-  else if (st.mode === 'settle') { st.wait += dt; c.poke(); if ((c.world && c.world.W.rest < .012 && st.wait > .15) || st.wait > 2.4) next(); }
+  else if (st.mode === 'settle') { st.wait += dt; c.poke(); if ((c.world && c.world.W.rest < .012 && st.wait > .15) || st.wait > 2.4) next(true); }
   const { world, H } = c;
   // 하는 만큼 한 음씩
   if (st.held && o.chord) { const k = H.beat(c); if (k !== beat) { beat = k; if (!calm) c.lead.forEach((l) => { l.v = Math.max(l.v, .02); }); c.note(o.chord[cl(k, 0, 6)], .5); } }
@@ -147,17 +166,23 @@ function frame(now) {
 }
 // 느린 기기: 쉬지 않고 이어 그린 장 사이의 시간을 재서(가운데 값) 가볍게 해요. 1초 20장에 못 미치는 일이 없게 하는 것이 목표예요.
 // 조금 느리면 선명도 → 실 1700 → 다시 선명도를 한 단계씩. 많이 느리면(1초 14장 아래) 선명도를 1로, 그래도 느리면 바로 가장 가벼운 화면으로
+// 선명도를 낮추고 실까지 줄였는데도 그대로이고 1초 22장은 넘으면, 화면이 원래 그만큼만 그리는 것(24·25Hz 전자칠판)이니 처음대로 되돌려요. 되돌리기는 한 번뿐이라 오락가락하지 않아요
 // 느릴수록 27장을 다 모으는 데 오래 걸리니 1.6초가 지나면 정해요. 처음 켤 때 한두 번 끊기는 것에는 속지 않아요(넷 가운데 셋이 느려야 해요)
-let slow = [], sum = 0, before = 1e9;
+let slow = [], sum = 0, before = 1e9, limit = 34, from = null; // from 낮추기 시작한 때의 걸음, 단계, 선명도, 한 장의 시간
 function judge(gap, real) {
   if (!real || !c.world || fixed) { slow = []; sum = 0; return; } slow.push(gap); sum += gap; if (slow.length < 27 && (sum < 1600 || slow.length < 4)) return;
-  const m = slow.sort((a, b) => a - b)[(slow.length - 1) >> 1], was = before; slow = []; sum = 0; before = m; if (m <= 34) return; const far = m > 70;
+  const m = slow.sort((a, b) => a - b)[(slow.length - 1) >> 1], gain = m < before * .95, far = m > 70; slow = []; sum = 0; before = m;
+  if (m <= limit || (from && from.i !== st.i)) from = null; if (m <= limit) return;
+  if (limit === 34 && from && tier > from.tier && m < 46 && m > from.m * .95) { limit = 50; c.q = from.q; lighten(from.tier); from = null; return paint(); }
+  from = from || { i: st.i, tier, q: c.q, m };
   if (c.q > 1) c.q = far ? 1 : Math.max(1, c.q * .72); else if (far && tier < 2) lighten(2); else if (tier < 1) lighten(1); else if (tier < 2 && c.q > .7) c.q *= .82; else if (m > 50 && tier < 2) lighten(2);
-  else if (m > 50 && c.q > .5 && m < was * .95) c.q *= .85; else return; // 가장 가벼운 화면에서는 낮춘 보람이 있을 때만 더 낮춰요
-  cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q);
+  else if (m > 50 && c.q > .5 && gain) c.q *= .85; else return; // 가장 가벼운 화면에서는 낮춘 보람이 있을 때만 더 낮춰요
+  paint();
 }
+// 캔버스의 크기를 바꾸면 그림이 지워지니 같은 장에서 바로 다시 그려요
+function paint() { const { world } = c; if (!world) return; cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q); world.look(cv.width, cv.height); world.fade = st.fade; world.draw(cv.width, cv.height); }
 // 실의 수를 줄여 화면을 새로 만들어요. 지금 모양과 손짓은 그대로 이어져요
-function lighten(n) { const o = c.step, e = c.world.c, t = c.world.t; stage(n); const { world } = c; world.set(o.a, o.b, o.via); for (let i = 0; i < 90; i++) world.step(st.p, 1 / 60, true); world.c = e; world.t = t; tie(); ahead(); before = 1e9; }
+function lighten(n) { const o = c.step, e = c.world.c, t = c.world.t; build(n); const { world } = c; if (!world) return; world.set(o.a, o.b, o.via); for (let i = 0; i < 90; i++) world.step(st.p, 1 / 60, true); world.c = e; world.t = t; tie(); ahead(); }
 // 3D를 못 쓰는 기기: 미리 그려 둔 그림을 한 만큼 겹쳐 넘겨요
 function flat(o) { const el = $('#still'); if (!el.firstChild) el.innerHTML = '<img alt=""><img alt="">'; const pic = (k) => { while (k > 0 && !LIST[k].still) k--; return LIST[k].still; }, [A, B] = el.children, a = pic(o.full ? o.b : o.a), b = pic(o.b); if (!A.src.endsWith(a)) A.src = a; if (!B.src.endsWith(b)) B.src = b; B.style.opacity = o.full || o.to == null ? 0 : cl(st.p); }
 boot();

@@ -19,6 +19,9 @@ export function line(N) { const o = new Float32Array(N * F), d = N3([.17, 1, 0])
 // 실 한 가닥만 남은 모양. 자리는 order.js의 ONE과 같아요. 장면이 한 가닥에서 시작하거나 끝날 때 shapes에 그대로 넣어요
 export const thread = { make: line, fresh: true, still: 'a/f0.jpg', lift: 0, cam: { d: 9, a: .10, e: 0, at: [0, .05, 0], sh: [0, 0], bg: [.010, .008, .007], fit: [1, 1] } };
 
+// 물들인 한 가닥. 색은 order.js에 적는 것과 같은 '#086b63' 꼴
+export const dyed = (hex) => { const v = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255); return { ...thread, make: (N) => { const o = line(N); for (let i = 0; i < N; i++) o.set(v, i * F + 8); return o; } }; };
+
 // 앞 모양의 실과 다음 모양의 실을 짝지어요. 이웃한 실이 이웃한 자리로 가야 가는 길도 곡면이에요
 export function match(A, B, key) { const N = A.length / F, ia = [...Array(N).keys()], ib = [...Array(N).keys()], C = Math.round(Math.sqrt(N) * .8); const [ka, kb, ka2, kb2] = key; const sort = (I, S, k, k2) => { I.sort((a, b) => k(S, a) - k(S, b)); if (k2) for (let c = 0; c < C; c++) { const s = Math.floor(c * N / C), e = Math.floor((c + 1) * N / C), p = I.slice(s, e).sort((a, b) => k2(S, a) - k2(S, b)); for (let j = s; j < e; j++) I[j] = p[j - s]; } }; sort(ia, A, ka, ka2); sort(ib, B, kb, kb2); const m = new Uint16Array(N); for (let i = 0; i < N; i++) m[ia[i]] = ib[i]; return m; }
 export function perm(S, m) { const o = new Float32Array(S.length); for (let i = 0; i < m.length; i++) o.set(S.subarray(m[i] * F, m[i] * F + F), i * F); if (S.tag) { o.tag = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) o.tag[i] = S.tag[m[i]]; } if (S.w) { o.w = new Float32Array(m.length); for (let i = 0; i < m.length; i++) o.w[i] = S.w[m[i]]; } return o; }
