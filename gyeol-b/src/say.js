@@ -10,7 +10,16 @@ export const tones = (c, mode) => [0, 1, 2].map(i => M.solName(M.strandAt(c, i),
 export function chord(c, mode) { const n = M.chordName(c, mode), P = [...(c.d && M.bassPc(c) === n.root ? [M.bassStep(c)] : []), ...[0, 1, 2].map(i => M.strandAt(c, i))].filter((s, i, L) => L.findIndex(x => M.mod(x - s, 7) === 0) === i).sort((a, b) => M.mod(a - n.root, 7) - M.mod(b - n.root, 7)); return { ...n, tones: P.map(s => M.solName(s, c, mode)) }; }
 const HOME = { 0: '집처럼 느껴지는 화음이에요', 4: '흔히 집(으뜸화음)으로 돌아가고 싶게 들려요', 3: '집에서 한 걸음 나온 느낌이 나요' };
 export function cell(c, mode) { const k = chord(c, mode); return `${k.extra ? k.rn : `${k.ko} ${k.rn}`} (${list(k.tones)}${k.inv ? `, 베이스 ${k.inv}` : ''})`; }
-export function note(n, L, G, mode) { const i = L.indexOf(n), z = G.at(n.t), w = M.solAt(n.s, z, mode), k = M.motion(L, i); return k === 'chord' ? `${w}: ${NOTE.chord}. 결 위에 앉아 있어요.` : `${w}: ${NOTE[k]}`; }
+export const location = (s, t) => (Math.floor(t / M.barTicks(s)) + 1) + '마디 ' + when(t, s);
+export function logText(A, i) {
+  // 예전 버전에서 남긴 설명도 평가 기록에서 답의 단서가 되지 않게 한다.
+  const entry = A.store.log[i];
+  if (!A.lesson?.exam) return entry.say || '고쳤어요';
+  if (i === 0) return '평가 시작';
+  return i + '번째 편집 · ' + new Date(entry.n).toLocaleTimeString('ko-KR');
+}
+export function note(n, L, G, mode, examSong = null) {
+  if (examSong) return location(examSong, n.t) + ' · ' + M.solAt(n.s, G.at(n.t), mode) + ' 선택.'; const i = L.indexOf(n), z = G.at(n.t), w = M.solAt(n.s, z, mode), k = M.motion(L, i); return k === 'chord' ? `${w}: ${NOTE.chord}. 결 위에 앉아 있어요.` : `${w}: ${NOTE[k]}`; }
 const S0 = mode => ({ tonic: 0, mode });
 export function pulled(a, b, bar, mode, half) {
   const up = [], down = [], stay = [];
@@ -26,9 +35,10 @@ export const beats = t => { const n = Math.abs(t) / M.TICKS, k = Math.floor(n); 
 export const when = (t, s) => { const k = M.mod(t, M.barTicks(s)); return `${ORD[Math.floor(k / M.TICKS)]} 박${k % M.TICKS ? ' 뒤쪽' : ''}`; };
 // 한 줄씩 다른 때에 오는 화음: 실제로 저장된 값으로, 움직이는 줄만 부른다
 const HANG = { sus: '앞 화음의 소리가 남아 부딪쳤다가 풀려요(걸림음)', up: '앞 화음의 소리가 남아 부딪쳤다가 올라가며 풀려요', clash: '앞 화음의 소리가 남아 잠깐 부딪쳐요', '': '앞 화음의 소리가 조금 더 남아요' };
-export function late(a, b, mode) {
+export function late(a, b, mode, neutral = false) {
   const l = b.late || [0, 0, 0], I = [0, 1, 2].filter(i => l[i]).sort((x, y) => Math.abs(l[x]) - Math.abs(l[y]) || x - y), nm = i => M.solName(M.strandAt(b, i), b, mode); if (!I.length) return '세 줄이 모두 제때 움직여요';
   const say = L => { const by = []; for (const i of L) { const g = by.find(x => l[x[0]] === l[i]); if (g) g.push(i); else by.push([i]); } return by.map(g => `${J(list(g.map(nm)), '이', '가')} ${beats(l[g[0]])}`).join(', '); }, A = I.filter(i => l[i] > 0), B = I.filter(i => l[i] < 0), H = A.map(i => M.hangs(a, b, i, mode)), h = ['sus', 'up', 'clash', ''].find(x => H.includes(x));
+  if (neutral) return [A.length ? say(A) + ' 늦게' : '', B.length ? say(B) + ' 일찍' : ''].filter(Boolean).join(', ') || '제때';
   return [A.length ? `${say(A)} 늦게 따라와요. ${HANG[h]}` : '', B.length ? `${say(B)} 먼저 움직여요. 다음 화음의 소리가 미리 들려요(앞당김음)` : ''].filter(Boolean).join('. ');
 }
 // 조각 하나의 음을 말로. all = 그 목소리 전체(조각의 끝 음도 다음 조각과 이어서 본다)
