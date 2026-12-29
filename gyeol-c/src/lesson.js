@@ -224,6 +224,7 @@ export function lesson(A) {
     answer.disabled = true;
     show(result, (ok ? '맞아요. ' : choice + '마디를 골랐어요. ') + '두 번째 연주의 ' + actual + '마디가 더 높아요.' +
       (!saved ? ' 이 기기에서는 저장할 수 없어요.' : ''));
+    show(status, '다시 들을 때는 ' + actual + '마디의 첫 음을 비교해 보세요.');
     $('#again').hidden = false;
     show($('#toSong'), '내 곡 만들기');
     (ok ? $('#toSong') : $('#again')).focus({ preventScroll: true });
