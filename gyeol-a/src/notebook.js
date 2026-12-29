@@ -106,7 +106,7 @@ export function notebook(A) {
     if (audio.active) { audio.stop(); display(); return; }
     if (!problem) {
       // 정답의 위치만 섞는다. 창작 중인 곡이나 저장된 소리에는 영향이 없다.
-      const idx = result()?.index ?? (crypto.getRandomValues(new Uint8Array(1))[0] % 4);
+      const idx = result()?.index ?? (window.crypto.getRandomValues(new Uint8Array(1))[0] % 4);
       problem = earTask(A.song, idx);
     }
     audio.play(A.song, [problem.base, problem.changed], () => { heard = true; display(); })

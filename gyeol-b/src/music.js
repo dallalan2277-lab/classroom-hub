@@ -7,7 +7,7 @@
 //     h :  -3    -2   -1   0   1    2    3   4 …
 //        vii°    V   iii   I   vi   IV   ii  vii° …          (3도씩 이어진 화음 사슬)
 //  그래서 집(I)을 평지로 놓으면 버금딸림 쪽(vi·IV·ii)은 결이 올라가고, 딸림 쪽(iii·V)은 내려간다.
-//  가락은 음 이름이 아니라 '결 자리'(phi: 몇 번째 줄과 줄 사이 어디쯤)로 적어 둔다. 결이 움직이면 그 위에 그은 가락도 함께 움직인다.
+//  멜로디은 음 이름이 아니라 '결 자리'(phi: 몇 번째 줄과 줄 사이 어디쯤)로 적어 둔다. 결이 움직이면 그 위에 그은 멜로디도 함께 움직인다.
 //
 // 곡(song)
 //  { v, title, tonic(-5…6), mode(0 장 · 1 단), beats(3|4), tempo, bars, pull(0…1 끌림),
@@ -22,7 +22,7 @@ const SCALE = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]];     // 장음계
 const CHAIN = [0, 5, 3, 1, 6, 4, 2];                                  // h = 0…6 의 밑음(도=0)
 export const TICKS = 4;                                               // 한 박을 넷으로 나눈다(16분음표)
 export const GRID = 16;                                               // 손이 그은 높이를 적는 눈금(줄과 줄 사이의 1/16)
-export const LO = -6, HI = 13;                                        // 가락이 쓸 수 있는 칸(낮은 레 … 높은 시)
+export const LO = -6, HI = 13;                                        // 멜로디이 쓸 수 있는 칸(낮은 레 … 높은 시)
 export const H_MIN = -9, H_MAX = 9;
 
 /* ---------- 결 ---------- */
@@ -166,7 +166,7 @@ export function weight(s, t) {
   return k % 2 === 0 ? .3 : .18;
 }
 
-/* ---------- 가락 ---------- */
+/* ---------- 멜로디 ---------- */
 // 같은 선에 다른 리듬: 마디 안에서 소리가 시작되는 틱과 길이. 0번은 그은 대로(선이 가파르면 빠르고 평평하면 길다)
 export const RHY = [
   { id: 'free', name: '그은 대로' },
@@ -264,7 +264,7 @@ export function voiceNotes(s, v, G = new Ground(s)) {
 }
 
 /* ---------- 소리 낼 것 전부 ---------- */
-export const PAD = [-2, -1, 0];                               // 화음을 소리 내는 줄(가락 아래)
+export const PAD = [-2, -1, 0];                               // 화음을 소리 내는 줄(멜로디 아래)
 export function compile(s) {
   const G = new Ground(s), end = total(s), bt = barTicks(s), sp = splitAt(s);
   const lead = [voiceNotes(s, 0, G), voiceNotes(s, 1, G)];

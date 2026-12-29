@@ -12,11 +12,17 @@ Delegated by the teacher ("구체적인 구현 방법과 탐색 과정은 너의
 ## Users
 Korean middle-school students (age 12-15), many of whom cannot read staff notation, in a 45-minute music class with a school PC, tablet or phone, sometimes low-end, and one teacher driving the same page on the classroom board. Composing for the first time, or bored by filling blanks.
 
+## This classroom trial
+
+나 · 지킬 규칙이 늘어난다. 계이름에서 자유 작곡까지 연습한 뒤 빈 네 마디로 독립 평가를 시작한다. 0~5단계에서는 조건을 한 가지씩 더한다. 단계는 직접 선택할 수도 있다. 평가 곡·편집 기록은 연습과 분리하고 정답을 유도하는 단추와 해설은 숨긴다.
+
+화면에서 확인할 수 있는 것은 곡의 조건과 듣기 응답이다. 까닭 한 문장은 선생님이 읽는다. 곡의 아름다움은 채점하지 않는다. 판정 기준과 45분 운영은 이 폴더의 HANDOFF.md에 있다. 로그인·전송·배포는 없다.
+
 ## Product Purpose
 A place to compose by touching. Harmony is a sheet of strands (the chord tones in every octave); pulling one strand one step makes the others follow by voice leading and a new chord appears. A melody is drawn straight on that sheet and rides on it. One idea is echoed, bent, turned and given new rhythms until it is a piece. Success: within a minute a student who knows no theory has made a progression and a melody that sound like music, and within a lesson an 8-32 bar piece they can explain in their own words, take home, and see as staff notation.
 
 ## Positioning
-Nothing is refused and nothing is random. In the two earlier programs (나도 작곡가, SongDrawer) the student picks a chord from a permitted list, then fills four permitted slots per bar, then presses play. Here the student moves sound itself while it sounds, and names come afterwards.
+Editing is open. Listening questions vary the target bar. In the two earlier programs (나도 작곡가, SongDrawer) the student picks a chord from a permitted list, then fills four permitted slots per bar, then presses play. Here the student moves sound itself while it sounds, and names come afterwards.
 
 ## Operating Context
 Independent experiment beside the live worksheets. Not connected to the class hub, no login, nothing sent anywhere. Any learning goal, required activity or release is the teacher's decision.
@@ -24,9 +30,9 @@ Independent experiment beside the live worksheets. Not connected to the class hu
 ## Capabilities and Constraints
 - Original programs stay untouched.
 - Every visible thing is computed from the piece; no illustration drawn in code; no decoration without a musical meaning.
-- No score, badge, verdict or "wrong note". Say what happened, not whether it was right.
+- No aesthetic score or badge. Explain edits, report task evidence, and check a listening answer only after playback.
 - Recorded instruments only for pitched sounds, with an open licence and a credit. Synthetic strings are not acceptable to the teacher.
-- Say '멜로디', not '가락'. Korean, easy words.
+- Use '멜로디' throughout. Korean, easy words.
 - Non-chord tones are normal; conventions are described as habits ("흔히"), never as laws.
 - Must work on low-end tablets and on PCs without a GPU.
 
