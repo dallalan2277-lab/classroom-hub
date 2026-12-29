@@ -12,6 +12,7 @@ function addNote(A, t, y) {
   A.cur = { t, d: M.TICKS, y };
   A.jump(t);
   A.commit(s, null, p);
+  if (A.sound.playing && A.sound.till != null) A.sound.stop();
   A.poke(t, v);
 }
 function copyPart(A, item, delta) {
@@ -76,7 +77,7 @@ export function coach(A, r, index) {
     const c = showChord(A, where, 2, 1) || showChord(A, where, 2, -1);
     if (!c) return use('2마디의 밝은 줄을 당겨요.', '화음은 여러 음이 함께 울리는 소리예요.');
     return use('2마디의 ‘' + c.a + '’ 줄을 ' + (c.button[0].includes('올리기') ? '위' : '아래') + '로 한 칸 당겨요.',
-      c.a + '이 ' + c.b + '로 바뀔 때, 다른 두 음도 움직일까요?', ['먼저 듣기', () => A.hear(spans[where].t0, spans[where].t1, true)], c.button);
+      Say.J(c.a, '이', '가') + ' ' + Say.ro(c.b) + ' 바뀔 때, 다른 두 음도 움직일까요?', ['먼저 듣기', () => A.hear(spans[where].t0, spans[where].t1, true)], c.button);
   }
   if (index === 1) {
     if (done) return use('세 가지 이상의 화음이 이어졌어요.', '처음과 끝의 화음이 같을 때 어떤 느낌인가요?', listen(A, 0, 3 * bt));

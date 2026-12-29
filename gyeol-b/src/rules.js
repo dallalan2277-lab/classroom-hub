@@ -18,6 +18,7 @@ function chordKey(cell, song) {
 }
 export function assess(s, c = M.compile(s)) {
   const bt = M.barTicks(s), bar = t => Math.floor(t / bt) + 1;
+  const position = t => bar(t) + '마디 ' + (1 + (t % bt) / M.TICKS) + '박';
   const chords = c.G.sp.map(x => chordKey(x.c, s)), count = new Set(chords).size;
   const first = chords[0], last = chords[chords.length - 1];
   const change = c.G.sp.find((x, i) => chords[i] !== first);
@@ -62,8 +63,8 @@ export function assess(s, c = M.compile(s)) {
     change ? '화음 ' + count + '종 · ' + (change.bar + 1) + '마디에서 처음 바뀜' : '지금은 화음 한 가지',
     '화음 ' + count + '종 · 첫 화음과 끝 화음이 ' + (first === last ? '같음' : '다름'),
     melody ? melody.name + ' 조각 · ' + melody.pitches + '가지 높이' : '두 높이를 담은 조각 없음',
-    repeat ? repeat[0].name + ' 조각 · ' + repeat.map(x => x.bar + '마디').join(', ') : '같은 모양의 되풀이 없음',
-    variant ? variant.name + ' 조각 · ' + variant.bar + '마디에서 달라짐' : '되풀이 뒤에 달라진 조각 없음',
+    repeat ? repeat[0].name + ' 조각 · ' + repeat.map(x => position(x.p.t)).join(', ') : '같은 모양의 되풀이 없음',
+    variant ? variant.name + ' 조각 · ' + position(variant.p.t) + '에서 달라짐' : '되풀이 뒤에 달라진 조각 없음',
     s.bars + '마디 · 끝 마디에 멜로디 ' + (ending ? '있음' : '없음'),
   ];
   return { flags, proof, count, first, last, pieces, melody, repeat, variant, ending, change };

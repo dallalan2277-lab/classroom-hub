@@ -29,10 +29,64 @@ export function lesson(A) {
     $('whySaved').textContent = !data.why.trim() ? '아직 쓰지 않았어요.' : saved ? '이 기기에 문장을 저장했어요.' : '문장이 이 화면에만 남아 있어요.';
   };
   const ear = hearing(A.sound, book, data, save);
+  const scale = $('noteRow');
+  for (let y = 0; y < 7; y++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => {
+      const z = A.comp.G.at(solfaTick());
+      const label = M.solAt(y, z, A.song.mode);
+      if (A.sound.playing) A.sound.stop();
+      A.note(M.midiAt(y, z, A.song), 0);
+      A.say(label + ' 소리예요. ' + (z.pcs.includes(y) ? '지금 이 화음에서 함께 울리는 음이에요.' : '이 화음과는 다른 음이에요.'));
+    };
+    scale.append(b);
+  }
+  function solfaTick() {
+    const x = A.focus ? A.comp.G.sp[A.focus.span] : A.comp.G.sp.find(s => s.bar === 1);
+    return Math.floor((x.t0 + x.t1) / 2);
+  }
+  function solfa() {
+    const hide = data.level !== 0 || A.song.parts.length > 0 || A.tool !== 'pull' || !!A.idea || !!A.ab;
+    $('solfa').hidden = hide;
+    if (hide) return;
+    const t = solfaTick(), z = A.comp.G.at(t);
+    $('solfaInfo').textContent = '밑줄은 ' + (1 + Math.floor(t / M.barTicks(A.song))) + '마디에서 함께 울리는 음이에요.';
+    [...scale.children].forEach((b, y) => {
+      const name = M.solAt(y, z, A.song.mode), on = z.pcs.includes(y);
+      b.textContent = name;
+      b.classList.toggle('member', on);
+      b.setAttribute('aria-label', name + ' 듣기' + (on ? ', 화음을 이루는 음' : ''));
+    });
+  }
   $('why').addEventListener('input', e => { data.why = e.target.value; save(); });
   $('moreTools').addEventListener('click', () => {
     const open = document.body.classList.toggle('showTools');
     $('moreTools').setAttribute('aria-expanded', open);
+  });
+  // 작은 화면에서도 같은 단추를 그대로 옮겨 비교·반주·내보내기를 유지한다.
+  const compact = matchMedia('(max-height:740px) and (min-height:481px) and (max-width:610px)');
+  const small = matchMedia('(max-width:610px), (max-height:480px) and (max-width:960px)');
+  const extra = document.querySelector('#dock .end'), tools = [...extra.children];
+  const compare = document.querySelector('[data-do=ab]'), history = compare.parentElement;
+  function moveTools() {
+    (compact.matches ? $('songTools') : extra).append(...tools);
+    (small.matches ? $('songTools') : history).append(compare);
+  }
+  for (const q of [small, compact]) q.addEventListener('change', moveTools);
+  moveTools();
+  function closeTools() {
+    if (!document.body.classList.contains('showTools')) return;
+    document.body.classList.remove('showTools');
+    $('moreTools').setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#songTools,#moreTools,#pop')) closeTools();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('pop').hidden && document.body.classList.contains('showTools')) {
+      closeTools(); $('moreTools').focus();
+    }
   });
   function quiet() {
     A.do.close(); A.leaveAB();
@@ -152,6 +206,7 @@ export function lesson(A) {
       lastSong = A.song;
     }
     if (!r) return;
+    solfa();
     const flags = r.flags.slice(0, i + 1), pending = flags.indexOf(false), all = pending < 0;
     document.body.classList.toggle('exam', exam);
     $('levelName').textContent = exam ? '힌트 없는 평가판' : i + '단계 ' + LEVELS[i][0];

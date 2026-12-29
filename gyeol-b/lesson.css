@@ -35,6 +35,20 @@ body:not(.fly) #dock { grid-row: 6 }
 #cells .tiny { padding-inline: 12px 2px }
 #bar input { caret-color: var(--ink) }
 #bar #title::placeholder { color: var(--soft) }
+#solfa:not([hidden]) {
+  grid-row: 3; grid-column: 1; display: flex; align-items: center; justify-content: center; gap: 16px;
+  overflow-x: auto; min-width: 0; scrollbar-width: none; background: var(--sheet);
+}
+#parts { grid-area: 3 / 1 }
+#parts:empty { pointer-events: none }
+#solfa strong { color: var(--soft); font-size: 15px; font-weight: 700; white-space: nowrap }
+#solfaInfo { font-size: 14px; color: var(--soft) }
+#noteRow { display: flex; gap: 2px }
+#noteRow button { padding: 0; min-width: 46px; font-size: 17px; font-weight: 550 }
+#noteRow .member { font-weight: 800; text-decoration: underline 2px; text-underline-offset: .26em }
+#noteRow button:active { color: var(--sheet); background: var(--ink) }
+#noteRow button:focus-visible { outline-offset: -4px }
+body.fly #solfa { display: none }
 #bar button:disabled { color: #726654 }
 .workbook {
   background: var(--sheet); color: var(--ink); margin: auto; padding: 0 24px 22px;
@@ -86,6 +100,7 @@ body:not(.fly) #dock { grid-row: 6 }
   #cells span { font-size: 14px }
 }
 @media (max-width: 960px) {
+  #solfaInfo { display: none }
   #lesson { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px 10px; min-height: 0; padding-block: 6px 9px }
   #lesson #lessonMap { grid-area: 1 / 1; min-width: 0; padding: 2px 8px }
   #levelCount { font-size: 13px }
@@ -109,6 +124,10 @@ body:not(.fly) #dock { grid-row: 6 }
   #cells button:not(.tiny) i { left: 4px }
 }
 @media (max-width: 610px) and (min-height: 481px) {
+  #solfa:not([hidden]) { gap: 5px }
+  #solfa strong { font-size: 14px }
+  #noteRow { gap: 0 }
+  #noteRow button { min-width: 44px }
   #lesson { grid-template-columns: minmax(0,1fr) auto auto; gap: 5px; padding: 6px 10px 8px }
   #lesson #lessonMap { grid-area: 1 / 1; min-height: 46px; padding-inline: 6px; border-color: transparent }
   #lesson button { padding: 0 10px }
@@ -144,6 +163,7 @@ body:not(.fly) #dock { grid-row: 6 }
   #win { inset-block: 2px }
 }
 @media (max-height: 480px) {
+  #solfa:not([hidden]) { display: none }
   #lesson { display: flex; min-height: 0; padding: 4px 8px; gap: 6px; overflow-x: auto }
   #lesson #lessonMap { padding: 1px 5px; min-width: 120px }
   #lesson button { padding-inline: 7px; font-size: 14px; flex: none }
@@ -166,8 +186,42 @@ body:not(.fly) #dock { grid-row: 6 }
   #lesson #advance { padding-inline: 5px; font-size: 14px }
   .workbook #choice label { flex-direction: column; padding: 4px }
 }
-@media (max-height: 550px) and (min-height: 481px), (max-height: 340px) {
-  body:not(.fly) { min-height: 540px }
+@media (max-width: 389px) { #solfa strong { display: none } }
+/* 키보드가 올라오거나 세로 공간이 모자라도 줄은 잡을 수 있게 둔다. */
+@media (max-height: 840px) {
   html { overflow-y: auto }
+  body:not(.fly) { height: auto; min-height: 100%; overflow: visible }
+  body:not(.fly) main { min-height: 289px }
+  body.long:not(.fly) main { min-height: 328px }
+  body.two:not(.fly) main { min-height: 374px }
+}
+@media (max-height: 740px) and (min-height: 481px) and (max-width: 610px) {
+  body.long:not(.fly) main { min-height: 295px }
+  body.long.two:not(.fly) main { min-height: 341px }
+  #dock { position: sticky; bottom: 0; background: var(--paper); z-index: 3 }
+  #dock .end { display: none }
+  #say { line-height: 1.35; min-height: 2.7em }
+  #earTip { font-size: 14px }
+  #lesson { padding-block: 3px 6px; gap: 3px }
+  #lesson #lessonMap { min-height: 42px }
+  #prompt { min-height: 45px }
+  #strip { padding-bottom: 10px }
+}
+@media (max-height: 480px) {
+  body:not(.fly) main, body.long:not(.fly) main { min-height: 199px }
+  body.two:not(.fly) main { min-height: 227px }
+  #lesson { scrollbar-width: thin }
+}
+#bar #songTools [data-do=ab] { display: inline-block }
+@media (max-width: 960px) {
+  #songTools { max-height: 65dvh; overflow: auto }
+}
+@media (max-width: 389px) and (min-height: 481px) {
+  #cells button:not(.tiny) i { font-size: 12px }
+}
+@media (max-width: 380px) and (min-height: 481px) {
+  #cells .tiny span { display: inline; font-size: 13px }
+  #cells .tiny { gap: 3px }
+  #cells .tiny b { font-size: 14px }
 }
 @media print { body:not(.fly) { min-height: auto } }
