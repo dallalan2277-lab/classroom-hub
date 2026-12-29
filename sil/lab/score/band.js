@@ -1,0 +1,39 @@
+// 악단: 진짜 바이올린 녹음과 오르간 낱음을 같은 박자표 위에서 울려요. 녹음의 박마다 때를 재어 두어서 마디 가운데에서도 서로 이어받을 수 있어요.
+import { mix, cl } from './gl.js'; import { read } from './score.js';
+// 원래 녹음에서 박(4분음표)마다의 때(초). 잰 방법은 .project/stages/S8.md
+const A = [35.77, 36.293, 36.827, 37.338, 37.86, 38.383, 38.917, 39.451, 39.938, 40.472, 40.995, 41.575, 42.109, 42.655, 43.178, 43.723, 44.257, 44.791, 45.349, 45.859, 46.417, 46.928, 47.485, 47.996, 48.553, 49.11, 49.679, 50.19, 50.805, 51.351, 51.839, 52.361, 52.872, 53.429, 53.928, 54.42];
+const B = [115.763, 116.274, 116.796, 117.319, 117.83, 118.364, 118.909, 119.443, 119.978, 120.512, 121.046, 121.556, 122.091, 122.613, 123.159, 123.693, 124.192, 124.726, 125.237, 125.759, 126.27, 126.816, 127.338, 127.872, 128.383, 128.894, 129.428, 129.95, 130.45, 130.984, 131.553, 132.087, 132.62];
+export const PART = { A: { id: 'va', cut: 35.60, t: A, N: read(17, 25), bar: 17 }, B: { id: 'vb', cut: 115.60, t: B, N: read(55, 62), bar: 55 } };
+const tm = (P, b) => { const i = Math.max(0, Math.min(P.t.length - 2, Math.floor(b))); return mix(P.t[i], P.t[i + 1], b - i); };
+// 자리마다 쓰는 관의 묶음: 오른손, 왼손, 발 / 혼자인 대목의 손(S), 모두인 대목의 손(O)과 발(F)
+const REG = { r: [['o8', .62], ['o4', .26]], l: [['o8', .44]], f: [['of', .52], ['o8', .30]], S: [['o8', .50], ['o4', .12]], O: [['of', .42], ['o8', .34], ['o4', .30]], F: [['of', .66], ['o8', .40]] };
+const LOUD = 1.38; // 녹음과 오르간의 평균 크기를 재어 맞춘 값
+export const low = (m) => { while (m > 62) m -= 12; return m; }; // 발건반은 가온 다 위의 레까지예요
+export class Band {
+  constructor(S) { this.S = S; this.q = []; this.loop = null; this.seat = () => null; this.tape = false; this.buf = {}; this.vio = 1; this.far = 0; this.run = false; S.from = {}; }
+  async load() { const S = this.S; await Promise.all([...['o8', 'of', 'o4', 'hf'].map((k) => S.bank(k).catch(() => {})), ...['va', 'vb'].map(async (k) => { try { this.buf[k] = await S.rec(k); } catch (e) { /* 녹음이 없으면 화면만 가요 */ } })]); }
+  now(ear) { return this.use ? (ear ? this.S.heard : this.S.now) : performance.now() / 1000; }
+  // segs: [부분, 첫 박, 끝 박] 여럿. loop: 다 끝나면 되풀이할 자리
+  play(segs, { loop = null, tape = false, onend = null, lead = .14 } = {}) { this.stop(); Object.assign(this, { loop, tape, onend, use: this.S.on && this.S.ready('o8') }); this.nodes(); let t = this.now() + lead; for (const s of segs) t = this.push(s, t); this.run = true; this.tm = setInterval(() => this.tick(), 40); this.tick(); }
+  nodes() { if (this.g || !this.S.ctx) return; const C = this.S.ctx; this.g = C.createGain(); this.g.gain.value = this.vio * LOUD; this.f = C.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 18000; this.p = C.createStereoPanner ? C.createStereoPanner() : null; this.g.connect(this.f); if (this.p) { this.f.connect(this.p); this.p.connect(this.S.out); } else this.f.connect(this.S.out); }
+  push([k, a, z], t) { const P = PART[k], s = { k, P, a, z, t0: t, i: P.N.findIndex((e) => e.b >= a - 1e-6), notes: [], at: (b) => t + tm(P, b) - tm(P, a) }; s.t1 = s.at(z); this.q.push(s); if (this.tape && this.use) this.roll(s); return s.t1; }
+  roll(s) { const C = this.S.ctx, b = this.buf[s.P.id]; if (!b) return; const n = C.createBufferSource(), g = C.createGain(), t = Math.max(s.t0, C.currentTime + .005); n.buffer = b; n.connect(g); g.connect(this.g); g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .02); n.start(t, tm(s.P, s.a) - s.P.cut); s.src = { n, g }; this.trim(s); }
+  trim(s) { if (!s.src) return; const { n, g } = s.src, z = s.t1; try { g.gain.setTargetAtTime(0, z - .01, .03); n.stop(z + .25); } catch (e) { /* 이미 끝남 */ } }
+  // 다음 마디 첫 박에서 다른 자리로 옮겨 가요
+  jump(segs, { loop = null, onend = null } = {}) { const n = this.now(), c = this.q.find((s) => s.t1 > n + .28) || this.q[this.q.length - 1]; let z = c.a; while (z < c.z && c.at(z) < n + .28) z = (Math.floor(z / 4) + 1) * 4; z = Math.min(z, c.z); c.z = z; c.t1 = c.at(z); this.trim(c); for (const s of this.q.splice(this.q.indexOf(c) + 1)) this.kill(s); this.loop = loop; this.onend = onend; let t = c.t1; for (const s of segs) t = this.push(s, t); this.tick(); return c.t1; }
+  tick() {
+    if (!this.run) return; const n = this.now(), lim = n + .24;
+    for (const s of this.q) { if (s.t0 > lim) break; const N = s.P.N; while (s.i < N.length && N[s.i].b < s.z - 1e-6 && s.at(N[s.i].b) <= lim) this.sing(N[s.i++], s); }
+    const l = this.q[this.q.length - 1]; if (this.loop && l.t1 < n + .7) this.push(this.loop, l.t1); else if (!this.loop && l.t1 < n - .05) { this.stop(false); const f = this.onend; this.onend = null; if (f) f(); return; } while (this.q.length > 1 && this.q[0].t1 < n - 1.5) this.q.shift();
+  }
+  sing(e, s) { const k = this.seat(e, s); if (!k || !this.use) return; const t = s.at(e.b), z = s.at(Math.min(e.b + e.d, s.z)), m = k === 'f' || k === 'F' ? low(e.m) : e.m, len = (z - t) * (e.d <= .25 ? .96 : .9); for (const [id, v] of REG[k]) { const n = this.S.play(id, m, { t, dur: len, v: v * .82, bus: 'org' }); if (n) s.notes.push(n); } }
+  kill(s, t = .06) { for (const n of s.notes) n.stop(0, true); if (s.src) { try { s.src.g.gain.cancelScheduledValues(0); s.src.g.gain.setTargetAtTime(0, this.S.now, t); s.src.n.stop(this.S.now + t * 6); } catch (e) { /* 이미 끝남 */ } } }
+  stop(cut = true) { clearInterval(this.tm); if (cut) for (const s of this.q) this.kill(s); this.q = []; this.run = false; this.loop = null; }
+  // 바이올린 녹음의 크기와 먼 정도(0 가까이 ~ 1 아주 멀리)
+  near(g, far = 0) { this.vio = g; if (!this.g) return; const t = this.S.now; this.g.gain.setTargetAtTime(g * LOUD, t, .05); this.f.frequency.setTargetAtTime(18000 * (320 / 18000) ** cl(far), t, .08); }
+  // 지금 울리는 음마다 f(음, 조각, 지난 몫 0~1)
+  each(f) { const n = this.now(true); for (const s of this.q) { if (n < s.t0 - .02 || n > s.t1 + .02) continue; for (const e of s.P.N) { const a = s.at(e.b); if (e.b < s.a - 1e-6 || e.b >= s.z - 1e-6 || a > n) continue; const z = s.at(Math.min(e.b + e.d, s.z)); if (n < z) f(e, s, (n - a) / (z - a)); } } }
+  // 지금부터 lo초~hi초 사이에 시작하는 음마다 f(음, 몇 초 뒤, 조각). lo가 음수면 조금 전에 울린 음도 줘요
+  span(lo, hi, f) { const n = this.now(true); for (const s of this.q) { if (s.t0 > n + hi || s.t1 < n + lo) continue; for (const e of s.P.N) { if (e.b < s.a - 1e-6 || e.b >= s.z - 1e-6) continue; const d = s.at(e.b) - n; if (d >= lo && d < hi) f(e, d, s); } } }
+  get beat() { const n = this.now(true); for (const s of this.q) if (n >= s.t0 && n < s.t1) { let i = Math.floor(s.a); while (i < s.z && s.at(i + 1) < n) i++; return { k: s.k, b: i + (n - s.at(i)) / (s.at(i + 1) - s.at(i)), s }; } return null; }
+}

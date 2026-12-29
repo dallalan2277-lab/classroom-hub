@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>자세</title><style>html,body{margin:0;background:#0b0a0a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="cv"></canvas>
+<script type="module">
+import { Scene } from './scene.js'; import { pose } from './world.js';
+const cv = document.querySelector('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }), S = new Scene(gl, /lite/.test(location.search)), H = S.H;
+window.pose = (o) => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; H.reset(); for (const k in H.G) H.G[k].on = 0; for (const k in o.G || {}) { const v = o.G[k], g = H.G[k]; g.on = 1; g.dim = v.dim ?? 1; g.pose = pose(v.p || [0, 0, 0], v.r || [0, 0, 0], v.s || 1); } for (const k in o.bow || {}) { H.bowAt(+k, o.bow[k]); H.G['b' + k].on = 1; } H.act = o.act || {}; S.E = { sh: [0, 0], need: 1.6, pn: 1.2, psh: [0, .1], bg: [.0052, .0036, .0028], ...o.E }; S.look(cv.width, cv.height, true); const n = H.fill(); S.draw(cv.width, cv.height, devicePixelRatio); return n; };
+window.ready = 1;
+</script>
