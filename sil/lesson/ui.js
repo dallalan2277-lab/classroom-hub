@@ -15,12 +15,12 @@ export const nm = (m) => EN[((Math.round(m) % 12) + 12) % 12];
 export const nmk = (m) => NM[((Math.round(m) % 12) + 12) % 12];
 
 const KEY = 'sil-v1'; // [S3] 우리가 쓰는 저장 이름은 모두 sil로 시작해요
-const blank = () => ({ at: ['', 0], seen: {}, ear: {}, lines: [], digits: null, made: {}, note: {}, found: {}, sent: {}, done: {} }); // [S3] done: 끝까지 한 자리(순서 파일의 id)
+const blank = () => ({ at: ['', 0], seen: {}, ear: {}, lines: [], digits: null, made: {}, note: {}, found: {}, sent: {}, done: {}, skip: {} }); // [S3] done: 끝까지 한 자리(순서 파일의 id). skip: '그냥 넘어가기'로 지나간 단계('id 단계')
 const obj = (v, like = {}) => !!v && typeof v === 'object' && Array.isArray(v) === Array.isArray(like);
 // 안쪽 값까지 살펴요: 옛 판에서 왔거나 망가진 기록이 화면을 멈추지 않게, 맞는 것만 골라 담아요
 const num = (x) => typeof x === 'number' && isFinite(x), pick = (o, ok) => Object.fromEntries(Object.entries(o).filter(([, v]) => ok(v)));
 const tidy = (b) => {
-  const f = b.found; b.ear = pick(b.ear, (e) => obj(e) && num(e.a)); b.note = pick(b.note, (x) => typeof x === 'string'); b.seen = pick(b.seen, num);
+  const f = b.found; b.ear = pick(b.ear, (e) => obj(e) && num(e.a)); b.note = pick(b.note, (x) => typeof x === 'string'); b.seen = pick(b.seen, num); b.skip = pick(b.skip, num);
   if (b.digits && !(Array.isArray(b.digits) && b.digits.length === 8 && b.digits.every((x) => [3, 5, 8].includes(x)))) b.digits = null;
   b.found = Object.fromEntries(Object.entries(f).filter(([k, v]) => (k === 'tried' ? Array.isArray(v) : k === 'air' ? v >= 0 && v < 5 : true)));
   b.at = [typeof b.at[0] === 'string' ? b.at[0] : '', num(b.at[1]) ? b.at[1] : 0]; return b;

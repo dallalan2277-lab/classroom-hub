@@ -3,17 +3,19 @@
 //   나(고른 것) 훑기: 한 가닥에 지나온 색이 차례로 물들어 있어요. 구슬을 실을 따라 밀어 올리면 지나온 곡이 하나씩 울리고, 끝에 닿아 놓으면 하던 곳으로 들어가요
 //   가 당기기: 지나온 실이 색마다 한 가닥씩 나란히 걸려 있고, 빛나는 실을 당기면 이어 가요
 import { cl } from '../js/gl.js'; import { ORDER, RAW } from '../js/order.js';
-import { store } from './ui.js'; import { did } from './submit.js'; import { state as G, tug, rest, ground, plain, lit, before, enter, app, need, wrap } from './gate.js';
+import { store } from './ui.js'; import { did, stale, flying } from './submit.js'; import { state as G, tug, rest, ground, plain, lit, before, enter, app, need, wrap } from './gate.js';
 const lerp = (a, b, t) => a + (b - a) * t, WAY = /[?&]my=(가|%EA%B0%80|a)/i.test(location.search) ? '가' : '나';
 const real = () => { const C = window.Classroom; return !!(C && C.online && !C.teacher); }; // 정말 보내지는 화면인지(교사 모드와 연습 모드는 보내지 않아요)
 const first = ORDER.findIndex((r) => r.kind !== 'scene'), row = (id) => ORDER.findIndex((r) => r.id === id);
 
-// 어디서 이어 갈지. 프롤로그를 보던 중이면 처음부터 봐요(실 한 가닥에서 시작하지 않는 장면이라서). 마친 자리면 그 뒤에서 아직 안 한 첫 자리부터.
-// 제출은 정말 보냈을 때만 마친 것으로 쳐요. 남은 것이 없으면 마친 자리 가운데 맨 끝에 서서 end
+// 어디서 이어 갈지. 프롤로그를 보던 중이면 처음부터 봐요(실 한 가닥에서 시작하지 않는 장면이라서). 하던 활동이 있으면 그 단계로 가요.
+// 아니면 이 차시에서 들어가 보고 마치지 못한 활동 → 이 자리와 그 뒤 → 다음 차시 순서로, 아직 안 한 첫 자리예요.
+// 이 차시를 이미 보냈으면 다음 차시로 넘어가고(보낸 뒤에 고쳤으면 제출부터), 다음 차시가 없을 때만 남겨 둔 것으로 돌아가요. 남은 것이 없으면 end
 export function saved() {
-  const D = store.d, [id, k] = D.at; let n = row(id); if (n < first) return null; if (!did(D, ORDER[n])) return { id, k };
-  while (++n < ORDER.length) if (ORDER[n].file && !did(D, ORDER[n])) return { id: ORDER[n].id, k: 0 };
-  const L = ORDER.filter((r, i) => i >= first && r.file && did(D, r)); return { id: (L.pop() || ORDER[row(id)]).id, k: 0, end: true };
+  const D = store.d, [id, k] = D.at, n = row(id); if (n < first) return null; const here = ORDER[n], L = here.lesson, sent = !!D.sent[L]; if (!did(D, here) && D.seen[id]) return { id, k };
+  const rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
+  const left = ORDER.map((r, i) => ({ r, i, o: i < first || !r.file || did(D, r) ? 9 : rank(r, i) })).filter((x) => x.o < 9).sort((a, b) => a.o - b.o || a.i - b.i)[0]; if (left) return { id: left.r.id, k: 0 };
+  const L2 = ORDER.filter((r, i) => i >= first && r.file && did(D, r)); return { id: (L2.pop() || here).id, k: 0, end: true };
 }
 // 지나온 자리: 프롤로그 하나와, 끝까지 한 곡마다 하나(제출과 귀로 확인처럼 색이 없는 자리는 실에 남지 않아요)
 const past = (id) => [{ id: 'one', name: '프롤로그', c: RAW }, ...ORDER.slice(first, row(id) + 1).filter((r) => r.color && store.d.done[r.id]).map((r) => ({ id: r.id, name: r.name, c: r.color }))];
@@ -47,10 +49,12 @@ export function mine(c, base, to, on) {
     }
     world.W.ln = k; world.fade = G.main * st.fade; world.hand = G.hand * st.fade; world.threads(W, Z); if (A) A.pin();
   };
+  // 끝 화면의 글. 정말 보내지는 화면에서는 보냈는지에 따라 달라요
+  const bye = () => `<p class="b">오늘은<br>여기까지예요.</p><p class="s">${r.kind !== 'send' || !real() || did(store.d, r) ? '다음 시간에 이 실을 이어서 당겨요.' : flying(r.lesson) ? '선생님께 보내는 중이에요.' : stale(store.d, r) ? '보낸 뒤에 고친 내용이 있어요.<br>차례에서 다시 보낼 수 있어요.' : '아직 선생님께 보내지 않았어요.<br>차례에서 보낼 수 있어요.'}</p>`;
   return {
     id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
-    now: to.end ? '<p class="b">오늘은<br>여기까지예요.</p><p class="s">' + (r.kind === 'send' && !did(store.d, r) && real() ? '아직 선생님께 보내지 않았어요.<br>차례에서 보낼 수 있어요.' : '다음 시간에 이 실을 이어서 당겨요.') + '</p>' : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
-    enter(c) { if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
+    now: to.end ? bye() : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
+    enter(c) { const w = to.end && r.kind === 'send' && flying(r.lesson); if (w) { const re = () => setTimeout(() => { if (c.step.id === 'my') c.text(bye()); }); w.then(re, re); } if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
   };
 }

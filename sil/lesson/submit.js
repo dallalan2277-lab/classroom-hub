@@ -23,10 +23,11 @@ const uniq = (L) => L.filter((x, i) => L.findIndex((y) => y.join() === x.join())
 export const todo = (A, n) => uniq(ITEMS.slice(0, n).flat().filter(([id]) => !E(A, id)).map(([id]) => AT[id]));
 // 차례에 적을 말: 채점하는 단계를 다 했는지
 export const mark = (A, ch, st) => { const L = Object.keys(AT).filter((id) => AT[id][0] === ch && AT[id][1] === st); return L.length && L.every((id) => E(A, id)); };
-// [S3] 채점하는 것을 하나라도 안 한 자리인지(그냥 넘어간 활동은 '했어요'로 치지 않아요)
-export const bare = (A, ch) => Object.keys(AT).some((id) => AT[id][0] === ch && !E(A, id));
-// [S3] 마친 자리인지. 제출은 정말 보냈을 때만
-export const did = (D, r) => !!(r.kind === 'send' ? D.sent[r.lesson] : D.done[r.id]);
+// [S3] 건너뛴 자리인지: '그냥 넘어가기'로 지나간 단계가 있거나, 채점하는 것을 하나라도 안 했을 때(그런 활동은 '했어요'로 치지 않아요)
+export const bare = (A, ch) => Object.keys(A.D.skip).some((k) => k.split(' ')[0] === ch) || Object.keys(AT).some((id) => AT[id][0] === ch && !E(A, id));
+// [S3] 마친 자리인지. 제출은 정말 보냈고, 보낸 뒤에 고친 것이 없을 때만. stale: 보낸 뒤에 고침
+export const did = (D, r) => (r.kind === 'send' ? !!D.sent[r.lesson] && D.sent[r.lesson] === sign({ D }, r.lesson) : !!D.done[r.id]);
+export const stale = (D, r) => r.kind === 'send' && !!D.sent[r.lesson] && !did(D, r);
 const E = (A, id) => A.D.ear[id], good = (A, id) => !!(E(A, id) && E(A, id).ok);
 export function total(A, n) { const L = ITEMS.slice(0, n).flat(); return { score: L.filter(([id]) => good(A, id)).length, total: L.length, left: L.filter(([id]) => !E(A, id)).length }; }
 // 고른 답을 말로: 맞았으면 (맞음), 아니면 맞는 답을 함께
@@ -42,7 +43,7 @@ export function pack(A, n) {
 // 보낸 뒤에 고쳤는지 알아보는 짧은 표시
 export const sign = (A, n) => { const s = JSON.stringify(pack(A, n)); let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 's' + (h >>> 0).toString(36); };
 // 같은 차시를 보내는 중이면 새로 보내지 않고 그 답을 기다려요(again: 답이 늦어 다시 보낼 때)
-const fly = {}; export const flying = (n) => !!fly[n];
+const fly = {}; export const flying = (n) => fly[n] || null;
 export const submit = (A, n, again) => (!again && fly[n]) || (() => { const p = fly[n] = post(A, n).then((r) => { if (fly[n] === p) fly[n] = null; return r; }); return p; })();
 async function post(A, n) {
   try { const C = window.Classroom; if (!C) return { ok: false, error: '보내는 도구를 못 불러왔어요. 새로고침해 주세요.' }; const D = A.D, s = sign(A, n), r = await C.submit(pack(A, n)); if (!r || !r.ok) return { ok: false, error: r && r.error }; if (!r.teacher && !r.offline) { D.sent[n] = s; if (D === store.d) store.save(); } return { ok: true, teacher: !!r.teacher, offline: !!r.offline }; } catch (e) { return { ok: false }; }

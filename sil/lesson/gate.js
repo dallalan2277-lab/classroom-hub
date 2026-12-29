@@ -91,7 +91,7 @@ export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
     enter(c, jump) {
-      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from]) c.text(said[G.from]); G.how = '';
+      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) c.text(said[G.from]); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ G.how = '';
       if (A) { A.paint(G.dark, true); if (G.cut) A.mark('my', G.cut.t, { cls: 'my', at: () => ({ px: G.knot || [-99, -99] }) }); }
     },
     // 매 장: 당긴 만큼 곡의 색이 실에 물들고, 벽에 조금 스며요

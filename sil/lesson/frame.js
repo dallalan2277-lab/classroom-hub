@@ -1,6 +1,6 @@
 // 틀: 위쪽 줄과 차례, 수업 모드, 인쇄, QR, 학생이 바뀔 때와 자리를 비울 때. 엔진(js/main.js)이 처음 한 번 불러요
 import { $, $$, esc, store } from './ui.js';
-import { report, plan, mark, did, LESSON } from './submit.js';
+import { report, plan, mark, did, stale, LESSON } from './submit.js';
 import { ORDER } from '../js/order.js';
 import { before, modules } from './gate.js';
 import { CREDITS } from './credits.js';
@@ -18,7 +18,7 @@ export function frame(E) {
     const me = here(), L = rows(); $('.il', box).innerHTML = LESSON.map((l, i) => {
       const R = L.filter((r) => r.lesson === i + 1); if (!R.length) return ''; return `<section><h2><b>${i + 1}차시</b> ${TITLE[i]}</h2><ol>${R.map((r) => {
         const on = r.id === me || (r.pro && r.pro.includes(me)), m = mods[r.id], ok = did(D(), r), col = r.color && r.kind === 'act' ? r.color : before(r) || '#ffedcc', seen = T ? 99 : D().seen[r.id] || 0; // 색은 끝까지 한 자리만 차올라요
-        return `<li class="${on ? 'me ' : ''}${ok ? 'did' : ''}" style="--c:${col}"><button type="button" class="ib" data-go="${r.id}"${on ? ' aria-current="step"' : ''}><span>${esc(r.name)}</span>${ok ? `<i>${r.kind === 'send' ? '보냈어요' : '했어요'}</i>` : on ? '<i>지금 여기</i>' : ''}</button>${m && seen && m.steps.length > 1 ? `<div class="ik">${m.steps.map((s, k) => (k < seen ? `<button type="button" data-go="${r.id}" data-k="${k}">${esc(s.name)}${!T && mark({ D: D() }, r.id, k) ? '<i>했어요</i>' : ''}</button>` : '')).join('')}</div>` : ''}</li>`; }).join('')}</ol></section>`; }).join('');
+        return `<li class="${on ? 'me ' : ''}${ok ? 'did' : ''}" style="--c:${col}"><button type="button" class="ib" data-go="${r.id}"${on ? ' aria-current="step"' : ''}><span>${esc(r.name)}</span>${ok ? `<i>${r.kind === 'send' ? '보냈어요' : '했어요'}</i>` : stale(D(), r) ? '<i>다시 보내 주세요</i>' : on ? '<i>지금 여기</i>' : ''}</button>${m && seen && m.steps.length > 1 ? `<div class="ik">${m.steps.map((s, k) => (k < seen ? `<button type="button" data-go="${r.id}" data-k="${k}">${esc(s.name)}${!T && mark({ D: D() }, r.id, k) ? '<i>했어요</i>' : ''}</button>` : '')).join('')}</div>` : ''}</li>`; }).join('')}</ol></section>`; }).join('');
     $$('[data-go]', box).forEach((b) => { b.onclick = () => { show(false, false); S.unlock(); E.open(b.dataset.go, b.dataset.k != null ? +b.dataset.k : null); }; });
   };
   const btn = $('#btIndex'), app = () => (window.sil && window.sil.app) || null; let back = null;

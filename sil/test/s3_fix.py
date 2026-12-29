@@ -17,13 +17,14 @@ class T(s3.Pupil):
     def __init__(self, play, mode='mouse', size=(1180, 820), init=None, kid=None):
         s3.Pupil.__init__(self, play, BASE, '', mode, size); self.kid = kid; self.url = BASE + '/sil/?teacher' if kid is None else f'{BASE}/sil/?hub={HUB}'
         if init: self.g.add_init_script(init)
-    def act(self, h): self.open(h); self.until("sil.lesson.ph==='act'", 15, '활동'); time.sleep(.7)
+    def act(self, h): self.g.goto('about:blank'); self.open(h); self.until("sil.lesson.ph==='act'", 15, '활동'); time.sleep(.7)
     def held(self, beat=4.4): self.grab(); self.until(f"sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>={beat}", 20, '붙들기')
     def enter(self, rec):
         "학생으로 들어가서 기록을 넣고 다시 열어요"
         self.open('air'); self.login(); self.seed(rec)
     def seed(self, rec):
         self.js(f"(async()=>{{const {{store}}=await import('/sil/lesson/ui.js');Object.assign(store.d,{json.dumps(rec)});store.save()}})()"); self.g.goto('about:blank'); self.open(); self.until("sil.all"); time.sleep(.6)
+    def again(self): self.g.goto('about:blank'); self.open(); self.until("sil.all"); time.sleep(.6)
     def rec(self): return self.js("JSON.parse(localStorage.getItem('sil-v1'))")
     def say(self): return self.js("document.querySelector('#say').innerText")
     def index(self): self.tap('#btIndex'); time.sleep(.5); return self.js("Object.fromEntries([...document.querySelectorAll('#index .ib')].map(b=>[b.dataset.go,(b.querySelector('i')||{}).innerText||'']))")
@@ -79,12 +80,36 @@ def later(p):
     p.act('send1/0'); p.tap('#btSkip'); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15, '끝 화면'); assert '아직 선생님께 보내지 않았어요' in p.say(), p.say(); L = p.index(); assert '보냈' not in L['send1'] and '했어요' not in L['send1'], L
     p.tap('#index .x'); p.g.goto('about:blank'); p.open(); time.sleep(.8); assert '1차시 제출' in p.say(), p.say()
     p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15, '끝 화면'); assert '다음 시간에' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤 차례')
+def jump(p): p.js("sil.app.pass=true;sil.app.side()"); time.sleep(.4); p.tap('#btSkip'); p.tap('#strip button:has-text("넘어가기")'); time.sleep(.5)
 def skip(p):
-    "'그냥 넘어가기'로 지나간 활동은 차례에 '했어요'가 붙지 않고, 다시 열면 그 활동부터 이어진다"
-    p.enter({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}}); p.act('dido/0'); p.js("sil.app.next()"); p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 15, '다음 문'); L = p.index(); p.eq([L['air'], L['dido']], ['했어요', ''], '차례'); p.eq(p.rec()['done'], {'air': 1}, '기록')
+    "'그냥 넘어가기'로 지나간 활동(채점하지 않는 에어도)은 차례에 '했어요'가 붙지 않고, 다시 열면 그 활동부터 이어진다. 다시 와서 마치면 '했어요'가 된다"
+    p.enter({'at': ['air', 0], 'seen': {'air': 1}}); p.act('air/0'); jump(p); p.eq(p.js('sil.app.st'), 1, '다음 단계'); jump(p); p.do('다음'); p.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'", 15, '디도의 문'); time.sleep(.5); assert '물든' not in p.say(), p.say(); L = p.index(); p.eq([L['air'], p.rec()['done']], ['', {}], '에어를 건너뜀')
+    p.seed({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}, 'skip': {}}); p.act('dido/0'); jump(p); p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 15, '다음 문'); L = p.index(); p.eq([L['air'], L['dido']], ['했어요', ''], '차례'); p.eq(p.rec()['done'], {'air': 1}, '기록')
+    p.again(); assert '버티기' in p.say(), p.say(); p.act('dido/0'); p.held(5.6); p.drop(); p.until("/^다음/.test(document.querySelector('#btDo').innerText)&&!document.querySelector('#btDo').disabled", 40, '다음'); p.do('다음'); p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 15, '다음 문'); p.eq(p.index()['dido'], '했어요', '다시 마친 뒤')
+def edit(p):
+    "보낸 뒤에 남은 문항을 더 풀면 차례에 '다시 보내 주세요'가 붙고, 다시 열면 제출부터, 다시 보내면 '보냈어요'"
+    e = {k: EAR[k] for k in ('home', 'who1', 'who2')}; p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1, 'send1': 1}, 'ear': e}); p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤')
+    p.again(); assert '귀로 확인' in p.say(), p.say(); p.seed({'ear': EAR, 'done': {'air': 1, 'dido': 1, 'ear1': 1}}); assert '1차시 제출' in p.say(), p.say(); p.eq(p.index()['send1'], '다시 보내 주세요', '고친 뒤 차례'); p.tap('#index .x')
+    p.act('send1/0'); p.tap('#btDo'); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15); assert '보낸 뒤에 고친' in p.say(), p.say(); p.act('send1/0'); p.tap('#btSkip'); p.do('이어서 하기'); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15); assert '다음 시간에' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '다시 보낸 뒤')
+def wait(p):
+    "답이 늦어 보내는 중에 끝 화면으로 가면 '보내는 중'이라고 하고, 답이 오면 글이 바뀐다"
+    p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1, 'ear1': 1}, 'seen': {'air': 3, 'send1': 1}, 'ear': EAR}); p.act('send1/0'); kept = []; p.g.route(HUB + '**', lambda r: kept.append(r)); p.do('선생님께 보내기'); p.js("sil.app.next()"); p.until("sil.c.step.id==='my'&&sil.st.mode==='wait'", 15); assert '보내는 중' in p.say(), p.say()
+    [r.continue_() for r in kept]; p.g.unroute(HUB + '**'); p.until("document.querySelector('#say').innerText.includes('다음 시간에')", 10, '글이 바뀜')
+def pick(p):
+    "활동을 받는 동안 차례에서 두 번 고르면 나중에 고른 곳으로 가고, 기다리는 글이 보인다"
+    kept = []; p.g.route('**/sil/lesson/1/gates.js*', lambda r: kept.append(r)); p.open(); p.until('sil.st'); p.g.wait_for_timeout(500); p.js("void sil.open('air')"); p.g.wait_for_timeout(700); p.eq(p.say(), '활동을 받고 있어요.', '기다리는 글'); p.js("void sil.open('dido')"); p.g.wait_for_timeout(300); [r.continue_() for r in kept]; p.until("sil.c.step.id==='dido'", 10, '나중에 고른 곳'); time.sleep(1); p.eq(p.js('sil.c.step.id'), 'dido', '그대로')
 def again(p):
     "이미 한 활동을 다시 보다가 닫으면, 다시 열 때 아직 안 한 자리부터 이어진다"
     p.enter({'at': ['air', 1], 'done': {'air': 1, 'dido': 1, 'ear1': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1}, 'ear': EAR}); assert '1차시 제출' in p.say(), p.say()
+def place(p):
+    "어디서 이어 갈지를 기록 열네 가지로 견준다(2차시가 생겼을 때도 흉내)"
+    p.open('air'); p.until('sil.all'); R = p.js("""(async()=>{const [{saved},{store},{ORDER},{sign}]=await Promise.all(['/sil/lesson/mine.js','/sil/lesson/ui.js','/sil/js/order.js','/sil/lesson/submit.js'].map(x=>import(x)));
+      const keep=JSON.stringify(store.d), two=ORDER.filter(r=>r.lesson===2&&r.kind!=='scene'), f=two.map(r=>r.file), E={home:{a:5,ok:1,n:1},who1:{a:0,ok:1,n:1},who2:{a:1,ok:1,n:1},who3:{a:2,ok:1,n:1}}, all={air:1,dido:1,ear1:1}, S={air:3,dido:1,ear1:1,send1:1};
+      const t=(at,done,seen,o={})=>{Object.assign(store.d,{at,done,seen,ear:o.ear||E,sent:{},skip:{},note:{}}); if(o.sent)store.d.sent[1]=o.sent===2?'old':sign({D:store.d},1); two.forEach((r,i)=>{r.file=o.two?'x':f[i]}); const x=saved(); two.forEach((r,i)=>{r.file=f[i]}); return x?x.id+'/'+x.k+(x.end?' end':''):'처음'};
+      const out=[['프롤로그 중',t(['one',0],{},{}),'처음'],['모르는 이름',t(['zzz',2],{},{}),'처음'],['하던 단계',t(['air',1],{},{air:2}),'air/1'],['에어를 마치고 문 앞',t(['dido',0],{air:1},{air:3}),'dido/0'],['디도를 건너뛰고 문 앞',t(['ear1',0],{air:1},{air:3,dido:1}),'dido/0'],
+        ['차례로 뛰어 온 문 앞',t(['ear1',0],{},{}),'ear1/0'],['뛰어 와서 마친 뒤',t(['send1',0],{ear1:1},{ear1:1}),'send1/0'],['안 보냄',t(['send1',0],all,S),'send1/0'],['보냄',t(['send1',0],all,S,{sent:1}),'send1/0 end'],['보내고 디도가 남음',t(['send1',0],{air:1,ear1:1},S,{sent:1}),'dido/0'],
+        ['보낸 뒤 고침',t(['send1',0],all,S,{sent:2}),'send1/0'],['보낸 뒤 고침, 2차시가 있음',t(['ear1',0],all,S,{sent:2,two:1}),'send1/0'],['보냄, 2차시가 있음',t(['send1',0],{air:1,ear1:1},S,{sent:1,two:1}),two[0].id+'/0'],['안 보냄, 2차시가 있음',t(['send1',0],all,{air:3,dido:1,ear1:1},{two:1}),'send1/0']];
+      Object.assign(store.d,JSON.parse(keep)); return out})()"""); bad = [x for x in R if x[1] != x[2]]; p.eq(len(R), 14, '가짓수'); assert not bad, bad
 def eye(p):
     "그림을 보고 고르면 소리를 다시 켜도 그렇게 적히고, 버티기는 소리가 꺼져 있었다고만 적힌다"
     p.enter({'at': ['ear1', 0], 'done': {'air': 1}, 'seen': {'air': 3}}); p.act('ear1/0'); p.tap('#snd'); p.tap('#play .snd'); time.sleep(1); p.tap('#snd'); p.until("[...document.querySelectorAll('#play .opt[data-i]')].some(b=>!b.disabled)", 15, '고를 수 있음'); p.js("document.querySelector('#play .opt[data-i]').click()"); time.sleep(.3); p.eq(p.rec()['ear']['who1'].get('eye'), 1, '그림을 보고 고름')
@@ -110,7 +135,7 @@ def leave(p):
 KID = {'kid': 1}
 
 ALL = {'stay': (stay, {}), 'lost': (lost, {'init': WAKE}), 'never': (never, {'init': WAKE}), 'capture': (capture, {}), 'mute': (mute, {'init': STUCK}), 'net': (net, {}), 'guard': (guard, {}), 'twice': (twice, {}), 'after': (after, {}), 'small': (small, {'size': (390, 844)}),
-       'later': (later, KID), 'skip': (skip, KID), 'again': (again, KID), 'eye': (eye, KID), 'flick': (flick, KID), 'blink': (blink, {**KID, 'init': WAKE}), 'slow': (slow, {}), 'focus': (focus, {}), 'leave': (leave, {})}
+       'later': (later, KID), 'skip': (skip, KID), 'edit': (edit, KID), 'wait': (wait, KID), 'pick': (pick, {}), 'place': (place, {}), 'again': (again, KID), 'eye': (eye, KID), 'flick': (flick, KID), 'blink': (blink, {**KID, 'init': WAKE}), 'slow': (slow, {}), 'focus': (focus, {}), 'leave': (leave, {})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

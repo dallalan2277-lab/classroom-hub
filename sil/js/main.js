@@ -96,8 +96,11 @@ function place() { const [x, y] = c.home(); hand.x = x; hand.y = y; hand.vx = ha
 function tie() { c.lead = []; if (!c.world || c.step.auto) return; c.world.look(cv.width, cv.height); c.H.tie(c); }
 
 // 다른 자리로 바로. k가 있으면 문을 지나지 않고 그 활동의 k번째 단계로
+let asks = 0; // 가고 싶다고 한 차례. 받는 동안 다른 자리를 고르거나 실을 잡으면 먼저 것은 없던 일이 돼요
 async function open(id, k) {
-  if (find(id) < 0 && ORDER.some((r) => r.id === id)) { const at = st.i; while (find(id) < 0 && left) await load(); if (st.i !== at) return; if (find(id) < 0) { const t = '이 자리를 받지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.'; if (st.mode === 'act') lesson.app().where(t); else text(`<p class="b">${t}</p>`); return; } } // 아직 안 온 묶음이면 기다려요
+  const turn = ++asks; if (find(id) < 0 && ORDER.some((r) => r.id === id)) { // 아직 안 온 묶음이면 기다려요
+    const tell = (t) => { if (st.mode === 'act') lesson.app().where(t); else text(`<p class="b">${t}</p>`); }; tell('활동을 받고 있어요.'); while (find(id) < 0 && left && turn === asks) await load(); if (turn !== asks) return; if (find(id) < 0) return tell('이 자리를 받지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.');
+  }
   const i = find(id); if (i < 0) return; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k);
 }
 // 자리를 비웠을 때: 잡고 있던 것을 놓고 소리를 멈춰요
@@ -121,14 +124,14 @@ async function next(self) {
 // 끝까지 했을 때: 소리와 글이 먼저 오고, 실이 다 자리 잡으면 다음 걸음을 물려요
 function done() { if (st.mode === 'settle') return; const o = c.step; st.held = false; body.classList.remove('pull'); if (o.chord) c.strike(.55, .045); if (o.done) o.done(c); st.p = 1; st.mode = 'settle'; st.wait = 0; if (o.then) text(o.then); act.hidden = true; if (c.still) next(true); }
 function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
-const press = () => { if (c.step.press) c.step.press(c); else next(); };
+const press = () => { asks++; if (c.step.press) c.step.press(c); else next(); };
 const quiet = () => { S.stopTape(.3); if (c.step.scene.hush) c.step.scene.hush(c); };
 
 // ---- 손짓을 받아 지금 걸음의 손짓(H)에 건네요
 const free = () => st.mode === 'pull' || (st.mode === 'wait' && c.H.always); // 지금 잡을 수 있는지
 function down(x, y, key) {
   wake(); if (st.held) return; const o = c.step; if (st.mode === 'wait' && !c.H.always && !key) { const g = o.goal && o.goal(c); if (g && Math.hypot(g[0] - x, g[1] - y) < Math.max(56, c.h * .10)) return press(); cross = [x, y]; strum(x, y, x, y, true); return; }
-  if (free()) { st.held = true; c.grab = { x, y, key, t: performance.now() }; hand.fx = hand.fy = 0; body.classList.add('pull'); if (o.grab) o.grab(c); c.H.down(c, x, y); } else if (!key) cross = [x, y]; c.poke();
+  if (free()) { asks++; st.held = true; c.grab = { x, y, key, t: performance.now() }; hand.fx = hand.fy = 0; body.classList.add('pull'); if (o.grab) o.grab(c); c.H.down(c, x, y); } else if (!key) cross = [x, y]; c.poke();
 }
 function move(x, y) { if (cross && !st.held) { strum(cross[0], cross[1], x, y); cross = [x, y]; return; } const { grab } = c; if (!st.held || !grab || grab.key) return; c.poke(); c.H.move(c, x - grab.x, y - grab.y); }
 function up(cut) { cross = null; if (!st.held) return; st.held = false; body.classList.remove('pull'); c.poke(3); c.H.up(c, cut); }
@@ -153,7 +156,7 @@ let typed = ''; // 누르고 있는 글쇠
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index')) return; if (st.mode === 'act') return lesson.input.key(e); if (e.target.closest && e.target.closest('header,#back,#act,#strip')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
 addEventListener('keyup', (e) => { lesson.input.keyUp(e.key); if (e.key !== typed) return; typed = ''; e.preventDefault(); release(c.grab ? c.grab.t : 0); });
 addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen) lesson.input.up(seen, true); finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요. 활동에서는 끊긴 것으로 쳐요(스스로 놓은 것으로 치면 못 견디고 놓은 자리나 첫 답으로 적혀요)
-back.addEventListener('click', () => { let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
+back.addEventListener('click', () => { asks++; let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 $('#snd').addEventListener('click', () => { S.mute(!S.muted); if (!S.muted) wake(); }); S.addEventListener('mute', () => { const b = $('#snd'); b.textContent = S.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-pressed', S.muted); });
 for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running' && !document.hidden) S.unlock(); }, { capture: true, passive: true }); // 멈춘 소리 장치는 다음에 만질 때 다시 켜요
 $('#src').addEventListener('click', () => { $('#credit').showModal(); $('#credit').scrollTop = 0; }); $('#close').addEventListener('click', () => $('#credit').close());
