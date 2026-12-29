@@ -7,6 +7,26 @@ const indexes = [0, 1, 2, 3];
 const triad = (s, z) => z.p.map((p, i) => M.midi(p, z.src[i], s));
 const pitchClasses = notes => notes.map(m => M.mod(m, 12)).sort((a, b) => a - b).join('/');
 
+// 같은 선이라도 새 화음에 맞춘 두 음의 높이가 같아지면 한 음으로 이어진다.
+// 이때는 실제로 소리가 나는 칸에서 원래 선의 높이·리듬·끊은 자리를 대조한다.
+function drawnLine(s, compiled, bar) {
+  const width = M.barTicks(s), left = bar * width, right = left + width;
+  const lines = new Map(), samples = [];
+  compiled.lead.forEach((voice, v) => {
+    for (const n of voice) {
+      if (n.t + n.d <= left || n.t >= right) continue;
+      const p = n.p, m = s.motifs[p.m];
+      if (!lines.has(p)) lines.set(p, { y: M.contour(s, p), cuts: M.cutsOf(s, p) });
+      const { y, cuts } = lines.get(p);
+      for (let t = Math.max(n.t, left); t < Math.min(n.t + n.d, right); ++t) {
+        const k = t - p.t;
+        samples.push([v, t - left, y[k], p.dy || 0, !!m.abs, m.r || 0, cuts.has(k)]);
+      }
+    }
+  });
+  return samples.length ? key(samples) : null;
+}
+
 export function inspect(s, c = M.compile(s)) {
   const bt = M.barTicks(s);
   const first = pitchClasses(triad(s, c.G.at(0)));
@@ -37,7 +57,8 @@ export function inspect(s, c = M.compile(s)) {
     // 빈 결 그대로인 두 칸을 '되풀이'로 세지 않는다.
     if (sameH && sameM) {
       if (a.has) pair.push(i);
-    } else if (sameH || a.rhythm === b.rhythm) {
+    } else if (sameH || a.rhythm === b.rhythm ||
+        (a.has && b.has && drawnLine(s, c, i) === drawnLine(s, c, i + 4))) {
       // 화음을 당긴 마디를 먼저 짚는다. 그 영향으로 이웃 마디의 멜로디도 움직일 수 있다.
       if (sameH) varied.push(i);
       else varied.unshift(i);
