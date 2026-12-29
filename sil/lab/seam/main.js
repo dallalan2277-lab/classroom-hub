@@ -16,6 +16,9 @@ const CHORD = [50, 57, 62, 66, 69, 74, 78], THIN = .012, NS = 10, REACH = 3; // 
 FX.lite = Q.has('lite') ? Q.get('lite') !== '0' : (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
 const S = new Sound(body.dataset.sound || '../../../baroque/'); S.lite = FX.lite;
 const L = new Loom(cv), gl = L.gl; let world, dye, A;
+// 느리다고 알려진 그림 장치는 처음부터 가벼운 화면으로(baroque/src/main.js의 SLOW와 같은 목록)
+const SLOW = /Mali-(T|G31|G51|G52)|PowerVR|Adreno[^0-9]*(3|4|50|51|60|61[0-2])\d*\b|SwiftShader|llvmpipe|Basic Render|UHD Graphics (600|605)|HD Graphics (4|5)0\d\b|\(JSL\)/i;
+if (!FX.lite && !Q.has('lite') && SLOW.test(L.chip)) { FX.lite = S.lite = true; L.q = 1.25; }
 // 프롤로그의 실은 WebGL1의 이름으로 그려요. 같은 일을 하는 WebGL2 이름으로 이어 줘요
 const shim = () => { const o = gl.getExtension.bind(gl), x = { vertexAttribDivisorANGLE: (i, d) => gl.vertexAttribDivisor(i, d), drawArraysInstancedANGLE: (m, f, n, p) => gl.drawArraysInstanced(m, f, n, p) }; gl.getExtension = (n) => (n === 'ANGLE_instanced_arrays' ? x : o(n)); };
 const note = (m, v = .5, o = {}) => S.ready('hf') && S.on && S.play('hf', m, { v, bus: 'main', ...o });
@@ -27,14 +30,18 @@ const H = { x: 0, y: 0, vx: 0, vy: 0 }, X = Array.from({ length: NS }, (_, j) =>
 let w = innerWidth, h = innerHeight, T = 0, last = performance.now(), slow = [], auto = 0;
 const way = () => WAY[G.way], span = () => Math.min(w, h * 1.1), lerp = (a, b, t) => a + (b - a) * t;
 const say = (html) => { if (tale.dataset.t === html) return; tale.dataset.t = html; tale.classList.add('off'); clearTimeout(say.t); say.t = setTimeout(() => { tale.innerHTML = html; tale.classList.remove('off'); }, tale.innerHTML ? (calm ? 0 : 300) : 0); };
-const phase = (p) => { body.classList.toggle('seat', p === 'show'); G.ph = p; G.t = 0; body.classList.toggle('dark', p !== 'act' && p !== 'enter'); body.classList.toggle('rest', p === 'sit' || p === 'enter' || p === 'leave'); body.classList.toggle('wait', p === 'enter' || p === 'leave' || p === 'sit'); if (p !== 'act' && p !== 'enter') A.paint(WAY.yarn.pal, true); A.stir(6000); };
-const scale = () => world.C && cv.width / w; // CSS 픽셀 → 그리는 픽셀
+const phase = (p) => { body.classList.toggle('seat', p === 'show'); G.ph = p; G.t = 0; body.classList.toggle('dark', p !== 'act' && p !== 'enter'); body.classList.toggle('rest', p === 'sit' || p === 'enter' || p === 'leave'); body.classList.toggle('wait', p === 'enter' || p === 'leave' || p === 'sit'); if (p !== 'act' && p !== 'enter') A.paint(WAY.yarn.pal, true); name(); A.stir(6000); };
+// 화면 읽기 도구에 들려줄 캔버스의 이름: 만질 수 있을 때만 단추예요
+const LABEL = { show: '빈자리에 앉기', gate: '실 당기기. 스페이스를 누르고 있으면 당겨져요', act: '실 잡기. 스페이스를 누르고 있으면 잡고, 떼면 놓아요' };
+const name = () => { const t = (G.ph !== 'act' || A.keyFn) && LABEL[G.ph]; cv.setAttribute('role', t ? 'button' : 'img'); cv.setAttribute('aria-label', t || '실로 만든 조각'); };
 
+// 단추가 사라져 초점을 잃었으면 지금 할 일에 놓아요
+const focus = () => { if (document.activeElement === body || !document.activeElement) $('#btDo').focus({ preventScroll: true }); };
 // ---- 객석
-function show() { A.leave(); A.scene = null; world.set(7); for (let n = 0; n < 150; n++) world.step(1, 1 / 60, true); world.c = 1; Object.assign(G, { z: 0, zt: 0, p: 0, tp: 0, tint: 0, main: 1, hand: 0, vis: false, cut: null }); phase('show'); say(TALE.show); A.prev(''); A.main('자리에 앉기', sit); $('#btDo').focus({ preventScroll: true }); }
-function sit() { wake(); [62, 57, 53, 50, 45, 38].forEach((m, k) => note(m, .4 - k * .03, { t: S.now + .3 + k * .34, dur: 3 })); world.set(8); phase('sit'); say(''); A.main(''); A.prev(''); }
+function show(first) { G.held = null; body.classList.remove('held'); A.leave(); A.scene = null; world.set(7); for (let n = 0; n < 150; n++) world.step(1, 1 / 60, true); world.c = 1; Object.assign(G, { z: 0, zt: 0, p: 0, tp: 0, tint: 0, main: 1, hand: 0, vis: false, cut: null }); phase('show'); say(TALE.show); A.prev(''); A.main('자리에 앉기', sit); if (first !== true) focus(); }
+function sit() { wake().then(() => { if (G.ph === 'sit') [62, 57, 53, 50, 45, 38].forEach((m, k) => note(m, .4 - k * .03, { t: S.now + .3 + k * .34, dur: 3 })); }); world.set(8); phase('sit'); say(''); A.main(''); A.prev(''); }
 // ---- 실 한 가닥
-function gate(from) { phase('gate'); G.p = G.tp = 0; G.held = null; G.z = G.zt = 0; const k = A.D.found.air; say(from === 'sit' ? TALE.first : G.cut ? TALE.again + `<p class="s">매듭은 내가 손을 놓은 자리예요.</p>` : from === 'reveal' ? TALE.again : TALE.back); void k; A.main('실 당기기', () => {}); A.prev('객석부터 다시', show); }
+function gate(from) { phase('gate'); G.p = G.tp = 0; G.held = null; G.z = G.zt = 0; say(from === 'sit' ? TALE.first : G.cut ? TALE.again + `<p class="s">매듭은 내가 손을 놓은 자리예요.</p>` : from === 'reveal' ? TALE.again : TALE.back); A.main('실 당기기', () => {}); A.prev('객석부터 다시', () => show()); focus(); }
 // 화면 높이 v에서 첫 실이 지나는 자리
 const rest = () => { const a = world.spot([.17 * -5.4 / 1.0143, -5.4 / 1.0143, 0]), b = world.spot([.17 * 5.4 / 1.0143, 5.4 / 1.0143, 0]), v = w / h < .95 ? .40 : .46, t = (v - a[1]) / (b[1] - a[1]); return { lo: [a[0] * w, a[1] * h], hi: [b[0] * w, b[1] * h], at: [lerp(a[0], b[0], t) * w, v * h] }; };
 // 활동에서 내 실이 걸리는 자리: 잡는 끝(e)과 왼쪽 벽 너머(f)
@@ -42,10 +49,10 @@ const hung = () => { const W = A.scene; if (!W) return null; L.VPm = A.cam.mat(w
 
 function grab(x, y, key) { if (G.ph !== 'gate' || G.held) return; wake(); const r = rest(); G.held = { x, y, key, t: performance.now(), ox: r.at[0], oy: key ? r.at[1] : cl(y, h * .1, h * .9) }; if (!key) { const t = (G.held.oy - r.lo[1]) / (r.hi[1] - r.lo[1]); G.held.ox = lerp(r.lo[0], r.hi[0], t); } H.x = G.held.ox; H.y = G.held.oy; H.vx = H.vy = 0; G.ks = 0; body.classList.add('held'); tale.classList.add('off'); note(50, .4, { dur: 2 }); A.stir(3000); }
 function pull(x, y) { const g = G.held; if (!g || g.key) return; g.dx = x - g.x; g.dy = y - g.y; G.tp = cl(Math.hypot(g.dx, g.dy) / (.34 * span()), 0, 1.05); A.stir(); }
-function drop(cut) { const g = G.held; if (!g) return; G.held = null; body.classList.remove('held'); A.stir(3000); if (!cut && G.p > .62) return enter(); G.tp = 0; tale.classList.remove('off'); if (!calm) for (const s of X) s.vib = .03 + .05 * G.p; note(50, .35, { dur: 1.6 }); }
+function drop(cut) { const g = G.held; if (!g) return; G.held = null; body.classList.remove('held'); A.stir(3000); if (!cut && cl(G.tp) > .62) return enter(); /* 빨리 당겨도 손이 닿은 자리로 봐요 */ G.tp = 0; tale.classList.remove('off'); if (!calm) for (const s of X) s.vib = .03 + .05 * G.p; note(50, .35, { dur: 1.6 }); }
 
 // ---- 들어가기: 끝까지 당긴 실이 활동의 자리에 걸리고, 색이 번져요
-function enter() { phase('enter'); CHORD.slice(1).forEach((m, k) => note(m, .5, { t: S.now + k * .045, dur: 2.6 })); G.cut = null; say(''); G.tp = 1; A.seen0 = false; G.vis = false; G.zt = way().wet ? 1 : 0; A.paint(way().pal); A.prev(''); A.go(); A.seen0 = false; A.relay(); /* 글이 놓인 뒤의 자리로 바로 */ A.scene.lrTo = 0; A.scene.lr = 0; }
+function enter() { phase('enter'); G.cut = null; say(''); G.tp = 1; A.seen0 = false; G.vis = false; G.zt = way().wet ? 1 : 0; A.paint(way().pal); A.prev(''); A.go(); A.seen0 = false; A.relay(); /* 글이 놓인 뒤의 자리로 바로 */ A.scene.lrTo = 0; A.scene.lr = 0; CHORD.slice(1).forEach((m, k) => note(m, .5, { t: S.now + k * .045, dur: 2.6 })); }
 function start() { G.vis = true; G.hv = 0; A.scene.wT = THIN; }
 function ready() { phase('act'); const W = A.scene; W.lrTo = null; A.show(); A.prev('실로 돌아가기', () => leave('back')); A.el.focus({ preventScroll: true }); }
 // ---- 나오기: 천이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
@@ -77,11 +84,12 @@ const lerp3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 function frame(now) {
   requestAnimationFrame(frame); if (document.hidden || L.lost) { last = now; return; } const quiet = now > A.hot && !(A.seq && A.seq.run) && !S.live.size && !G.held; if (now - last < (quiet ? 30 : 0)) return; const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; T += dt; A.t = T; G.t += dt; w = innerWidth; h = innerHeight;
   const [W, Hh, d] = L.size(), sc = A.scene, ph = G.ph; gl.bindVertexArray(null);
-  if (ph === 'show' || ph === 'sit') { const r = world.step(ph === 'show' ? 1 : cl(G.t / (calm ? .4 : 5)), dt, calm); world.look(W, Hh); world.fade = 1; world.hand = 0; world.knot = null; world.W.ln = 0; world.draw(W, Hh); hint(ph === 'show' ? '빈자리에 앉아 보세요' : ''); if (ph === 'sit' && G.t > (calm ? .4 : 5) && (r < .012 || G.t > 7)) { const q = rest(); H.x = q.at[0]; H.y = q.at[1]; H.vx = H.vy = 0; for (const s of X) s.x = s.v = s.vib = 0; G.tint = 0; G.old = false; G.main = 1; G.hand = 0; gate('sit'); } return; }
+  if (ph === 'show' || ph === 'sit') { const r = world.step(ph === 'show' ? 1 : cl(G.t / (calm ? .4 : 5)), dt, calm); world.look(W, Hh); world.fade = 1; world.hand = 0; world.knot = null; world.W.ln = 0; world.draw(W, Hh); pace(gap, quiet); hint(ph === 'show' ? '빈자리에 앉아 보세요' : ''); if (ph === 'sit' && G.t > (calm ? .4 : 5) && (r < .012 || G.t > 7)) { const q = rest(); H.x = q.at[0]; H.y = q.at[1]; H.vx = H.vy = 0; for (const s of X) s.x = s.v = s.vib = 0; G.tint = 0; G.old = false; G.main = 1; G.hand = 0; gate('sit'); } return; }
   world.t += dt; world.look(W, Hh); world.knot = null; const g = G.held, r = rest();
   // 당기기
   if (g && g.key) { G.tp = Math.min(1.02, G.tp + dt * (g.key === 'full' ? .95 : .7)); g.dx = .30 * span() * G.tp; g.dy = .10 * span() * G.tp; if (g.key === 'full' && G.tp >= 1) { G.p = 1; drop(); } A.stir(); }
   if (ph === 'gate') { G.p += ((g ? cl(G.tp) : 0) - G.p) * (1 - Math.exp(-dt * (g ? 10 : 6))); G.tint = G.old ? 1 : cl((G.p - .06) / .62); G.zt = way().wet ? .175 * ez(cl((G.p - .30) / .70)) : 0; G.z = G.zt; if (g) { const k = Math.round(G.p * 6); if (k !== G.ks) { if (k > G.ks) note(CHORD[k], .5, { dur: 3 }); G.ks = k; if (!calm) for (const s of X) s.vib = Math.max(s.vib, .012); } if (G.tp >= 1 && !g.key) { g.full = (g.full || 0) + dt; if (g.full > 1.6) drop(); } else g.full = 0; } }
+  if (ph === 'enter') { G.p += (1 - G.p) * (1 - Math.exp(-dt * 10)); G.tint = G.old ? 1 : cl((G.p - .06) / .62); }
   const E = sc && (ph === 'enter' || ph === 'leave' || ph === 'act') ? hung() : null;
   // 손: 잡으면 손가락에, 놓으면 걸릴 자리나 제자리로
   const to = ph === 'enter' ? E : ph === 'leave' && G.vis ? G.hold : null, tx = g ? g.ox + (g.dx || 0) : to ? to.e[0] : r.at[0], ty = g ? g.oy + (g.dy || 0) : to ? to.e[1] : r.at[1]; if (g) { const f = 1 - Math.exp(-dt * 40); H.x += (tx - H.x) * f; H.y += (ty - H.y) * f; H.vx = H.vy = 0; } else if (calm) { H.x = tx; H.y = ty; } else for (const [a, b, c] of [['x', 'vx', tx], ['y', 'vy', ty]]) for (let k = 0; k < 2; k++) { H[b] += ((c - H[a]) * 95 - H[b] * (ph === 'gate' ? 11 : 16)) * dt / 2; H[a] += H[b] * dt / 2; }
@@ -94,7 +102,7 @@ function frame(now) {
   world.W.ln = 0; if (ph === 'gate') { G.hand = Math.min(1, G.hand + dt * 3); G.main = Math.max(0, G.main - dt * 2.2); } else G.main = 0;
   if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]); dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } }
   else dir = strands(dt, ph === 'enter' ? E : ph === 'leave' ? G.hold : null, null, HA);
-  const lx = way().pal, wallC = A.wall, flood = ph === 'gate' ? 0 : 1; void lx; void full; const R = REACH * h * Math.pow(cl(G.z), 1.6), Sx = ph === 'gate' ? w * (.05 + .75 * G.p) : ph === 'enter' ? w * (.8 + 8 * cl((G.z - .17) * 4)) : w * 9; void flood;
+  const lx = way().pal, wallC = A.wall, flood = ph === 'gate' ? 0 : 1; void lx; void full; const R = REACH * h * Math.pow(cl(G.z), 1.6), Sx = ph === 'gate' ? w * (.05 + .75 * G.p) : ph === 'enter' ? w * (.05 + .75 * G.p + 8 * cl((G.z - .17) * 4)) : w * 9; void flood;
   if (G.z < 1 || calm || !G.vis) dye.draw(W, Hh, { e: from, d: dir, R: calm ? 0 : R, S: Sx, w: G.dyeW, q: d, o: world.spot([0, .05, 0]), flat: calm ? G.z : 0 });
 
   // ---- 활동의 실
@@ -111,9 +119,10 @@ function frame(now) {
   if (ph === 'gate' || ph === 'enter' || (ph === 'leave' && G.out != null)) { gl.bindVertexArray(null); if (ph === 'gate') { const a = (g ? .9 : .75) * G.hand; world.knot = [H.x / w, H.y / h, (g ? 46 : 40 + 5 * Math.sin(T * 2)) * d, a]; G.idle -= dt; if (!g && !calm && G.idle < 0) { G.idle = 3.4; for (const s of X) s.vib = Math.max(s.vib, .012); } } world.fade = G.main; if (G.main > .004) { world.W.ends(0, [0, 0, 0], [0, 0, 0]); } world.threads(W, Hh); }
   if (G.knot && ph === 'gate' && !g) { const k = G.cut; A.mark('my', `${k.k}에서 놓았어요`, { cls: 'my', at: () => ({ px: G.knot || [0, 0] }) }); A.pin(); } else if (ph !== 'act' && A.marks.size) A.unmark();
   hint(ph === 'gate' && !g && G.p < .05 ? (G.old ? '다시 당기면 〈에어〉로 들어가요' : '실을 잡고 옆으로 당겨 보세요') : '');
-  // 느린 기기: 두 번 잇따라 느리면 선명도를 낮춰요
-  if (!quiet && gap < 200) { slow.push(gap); if (slow.length > 40) { const m = slow.sort((a, b) => a - b)[20]; slow = []; if (m > 34 && ++auto > 1 && L.q > .75) { L.q = Math.max(.75, Math.min(L.q, devicePixelRatio || 1) * .75); auto = 0; } } }
+  pace(gap, quiet);
 }
+// 느린 기기: 두 번 잇따라 느리면 선명도를 낮춰요(띄엄띄엄 느린 것은 세지 않아요)
+function pace(gap, quiet) { if (quiet || gap >= 200) return; slow.push(gap); if (slow.length <= 40) return; const m = slow.sort((a, b) => a - b)[20]; slow = []; if (m <= 34) { auto = 0; return; } if (++auto > 1 && L.q > .75) { L.q = Math.max(.75, Math.min(L.q, devicePixelRatio || 1) * .75); auto = 0; } }
 function hint(t) { if (t && tip.textContent !== t) tip.textContent = t; tip.style.opacity = t ? 1 : 0; if (!t) return; const tw = tip.offsetWidth; let x, y; if (G.ph === 'show') { const c = world.spot([SEAT[0], SEAT[1] + 1.5, SEAT[2]]); x = c[0] * w - tw / 2; y = c[1] * h - 40; } else { x = H.x + 34; y = H.y - 14; if (x + tw > w - 12) { x = H.x - tw / 2; y = H.y + 34; } } tip.style.transform = `translate(${cl(x, 12, w - tw - 12).toFixed(1)}px,${cl(y, 56, h - 130).toFixed(1)}px)`; }
 
 // ---- 손짓
@@ -126,15 +135,17 @@ function bind() {
   const bt = $('#btDo'); let pt = 0; const press = () => { if (G.ph !== 'gate' || G.held) return false; pt = performance.now(); grab(0, 0, 'hold'); return true; }, let1 = () => { if (!pt) return; const t = performance.now() - pt; pt = 0; if (G.held && G.held.key === 'hold') { if (t < 280) G.held.key = 'full'; else drop(); } };
   bt.addEventListener('pointerdown', (e) => { if (!e.button) press(); }); addEventListener('pointerup', let1); addEventListener('pointercancel', () => { pt = 0; if (G.held && G.held.key === 'hold') drop(true); }); bt.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => { A.stir(); if (e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement, onb = a && a.tagName === 'BUTTON'; if (G.ph === 'gate' && (e.key === ' ' || e.key === 'Enter') && (!onb || a === bt)) { e.preventDefault(); if (!e.repeat) press(); return; } if (G.ph === 'show' && !onb && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); return sit(); } if (G.ph !== 'act' || !A.keyFn || (onb && (e.key === 'Enter' || e.key === ' '))) return; if (A.keyFn(e.key, e) === false) e.preventDefault(); });
+  // 누름 없이 click만 오는 도구(화면 읽기, 스위치, 음성)로도 당겨지게
+  for (const q of [bt, cv]) q.addEventListener('click', (e) => { if (e.detail) return; if (G.ph === 'gate') grab(0, 0, 'full'); else if (q === cv && G.ph === 'show') sit(); }); bt.addEventListener('keyup', (e) => { if (e.key === ' ' && G.ph === 'gate') e.preventDefault(); });
   addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') let1(); A.keyUp && A.keyUp(e.key); });
   $$('#ways button').forEach((b) => { b.onclick = () => { if (G.ph === 'leave') return; setWay(b.dataset.way); }; }); $('#btMute').onclick = (e) => { S.unlock(); S.mute(!S.muted); e.currentTarget.textContent = S.muted ? '소리 켜기' : '소리 끄기'; e.currentTarget.setAttribute('aria-pressed', S.muted); };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => A.relay(), 120); A.stir(); }); for (const t of ['pointerdown', 'pointermove']) addEventListener(t, () => A.stir(), { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(true); A.cut(); S.ctx && S.ctx.suspend(); } else if (S.ctx) S.ctx.resume(); }); S.addEventListener('fail', () => A.where('소리를 불러오지 못했어요. 인터넷을 확인해 주세요.'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(true); A.cut(); S.ctx && S.ctx.suspend(); } else if (S.ctx) S.ctx.resume(); }); S.addEventListener('halt', () => A.cut()); for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running') wake(); }, { capture: true, passive: true }); S.addEventListener('fail', () => { A.cut(); A.where('소리를 불러오지 못했어요. 인터넷을 확인해 주세요.'); });
 }
 function boot() {
   if (!gl) { tale.innerHTML = '<p class="b">이 기기에서는 이 시안을 그릴 수 없어요.</p><p class="s">크롬이나 엣지에서 열어 주세요.</p>'; return; }
-  shim(); const make = () => { world = new World(gl, FX.lite); dye = new Dye(gl); }; make(); G.dyeW = WAY.wall.pal.col.wall; A = new Host(L, S, air); A.onrun = () => { const W = A.scene, y = way(); Object.assign(W, { wT: y.wT, wB: y.wB, web0: y.web0, webA: y.webA, noShade: !y.wet }); }; A.onnext = () => leave('reveal'); L.onrestore = () => { make(); show(); };
-  bind(); setWay(Q.has('나') || Q.get('way') === 'yarn' ? 'yarn' : 'wall'); S.warm('hf', 'o8'); show(); requestAnimationFrame(frame);
+  shim(); const make = () => { world = new World(gl, FX.lite); dye = new Dye(gl); }; make(); G.dyeW = WAY.wall.pal.col.wall; A = new Host(L, S, air); A.onrun = () => { const W = A.scene, y = way(); Object.assign(W, { wT: y.wT, wB: y.wB, web0: y.web0, webA: y.webA, noShade: !y.wet }); }; A.onnext = () => leave('reveal'); A.onmain = name; L.onrestore = () => { make(); show(); };
+  bind(); setWay(Q.has('나') || Q.get('way') === 'yarn' ? 'yarn' : 'wall'); S.warm('hf', 'o8'); show(true); requestAnimationFrame(frame);
 }
 window.seam = { G, H, X, L, S, get A() { return A; }, get world() { return world; }, show, sit, gate, enter, leave, setWay };
 boot();

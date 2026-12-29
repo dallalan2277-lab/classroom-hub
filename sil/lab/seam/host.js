@@ -1,3 +1,4 @@
+// [S2] 뺀 것: 1분 뒤 나오는 '그냥 넘어가기', 소리를 못 불러왔을 때의 '다시 해 보기' 띠, 차례, 수업 메모, 칠판 모드. S3에서 원래 App과 합칠 때 되살려요
 // 활동이 기대는 자리(baroque/src/main.js의 App에서 '붙들기'에 필요한 만큼만 베꼈어요).
 // 캔버스(Loom)와 소리 장치(Sound)는 밖에서 받아요: 프롤로그와 같은 것을 써요
 import { Cam, hex } from './b/loom.js'; import { $, $$, store, still, cl } from './b/ui.js';
@@ -26,7 +27,7 @@ export class Host {
   tell(t) { if (!t) return; (this.sq = this.sq || []).push(String(t)); const l = $('#live'); l.textContent = ''; clearTimeout(this.tm); this.tm = setTimeout(() => { l.textContent = this.sq.splice(0).join(' '); }, 60); }
   where(t = '', live = true) { const w = $('#where'), l = live ? 'polite' : 'off'; if (w.getAttribute('aria-live') !== l) w.setAttribute('aria-live', l); if (this.wt !== t) { w.textContent = this.wt = t; if (this.port && $('#hud').offsetHeight !== this.hh) this.relay(); } }
   btn(q, label, on = true) { const b = $(q); if (b._l === label && b._n === on) return; b._l = label; b._n = on; const had = document.activeElement === b; if (b.textContent !== (label || '')) this[q] = performance.now(); b.hidden = !label; b.textContent = label || ''; b.disabled = !on; if (had && (!label || !on)) this.el.focus({ preventScroll: true }); }
-  main(label, fn, on = true) { this.btn('#btDo', label, on); this.doFn = fn; }
+  main(label, fn, on = true) { this.btn('#btDo', label, on); this.doFn = fn; this.onmain && this.onmain(); }
   skip(label, fn) { this.sk = label ? [label, fn] : null; this.btn('#btSkip', label || ''); }
   prev(label, fn) { this.btn('#btPrev', label || ''); this.prevFn = fn; }
   mark(key, html, { cls = '', at, dx = 0, dy = 0 } = {}) { let m = this.marks.get(key); if (html == null) { if (m) { m.el.remove(); this.marks.delete(key); } return null; } if (!m) { m = { el: document.createElement('span') }; $('#marks').append(m.el); this.marks.set(key, m); this.stir(); } if (m.html !== html) m.el.innerHTML = m.html = html; m.el.className = 'mk ' + cls; if (at) m.at = at; m.dx = dx; m.dy = dy; return m; }
@@ -40,6 +41,6 @@ export class Host {
   cut() { this.cuts = (this.cuts || 0) + 1; this.S.hush(); this.S.stopTape(.03); this.seq && this.seq.stop(); this.oncut && this.oncut(); }
   quiet() { /* 소리 끄기 단추가 늘 보여요 */ }
   pin() { for (const m of this.marks.values()) { if (!m.at) continue; const w = m.at(), p = w && (w.px ? { x: w.px[0], y: w.px[1] } : this.L.spot(w[0], w[1], w[2])), s = m.el.style; if (!p) { if (m.on !== 0) { s.visibility = 'hidden'; m.on = 0; } continue; } if (m.on !== 1) { s.visibility = ''; m.on = 1; } const t = `translate3d(${(p.x + m.dx).toFixed(1)}px,${(p.y + m.dy).toFixed(1)}px,0) ${w.px ? 'translate(0,-50%)' : 'translate(-50%,-50%)'}`; if (t !== m.tf) s.transform = m.tf = t; } }
-  relay() { const s = document.body.style; this.hh = $('#hud').offsetHeight; s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); if (this.wd) this.wide(this.wd[0], this.wd[1]); else if (this.vw) this.view(this.vw); }
+  relay() { const s = document.body.style; this.hh = $('#hud').offsetHeight; s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); if (this.wd) this.wide(this.wd[0], this.wd[1]); else if (this.vw) this.view(this.vw); this.el.classList.toggle('more', this.el.scrollHeight > this.el.clientHeight + 3); /* 글이 넘칠 때만 밀어 읽게 해요 */ }
 }
 export { $, $$ };
