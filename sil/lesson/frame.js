@@ -30,6 +30,7 @@ export function frame(E) {
   // ---- 수업 모드, 인쇄, 출처, 가벼운 화면, 다음 반
   const bb = $('#btBoard'); bb.hidden = !T; bb.onclick = () => { const on = !ROOT.hasAttribute('data-board'); ROOT.toggleAttribute('data-board', on); bb.setAttribute('aria-pressed', on); bb.textContent = on ? '수업 모드 끄기' : '수업 모드'; if ($('#strip .memo') && app()) app().strip(); if (on && ROOT.requestFullscreen) ROOT.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTimeout(() => { const A = app(); if (A) A.relay(); E.c.poke(1); }, 80); };
   $('#btPrint').onclick = () => { const go = () => window.print(); if (T) modules(acts).then((x) => { mods = x; go(); }); else go(); };
+  if (T) setTimeout(() => modules(acts).then((x) => { mods = x; }).catch(() => {}), 5000); // 자판으로 바로 인쇄해도 메모가 나오게 미리 받아 둬요
   addEventListener('beforeprint', () => { const n = Math.max(1, ...ORDER.map((r) => (D().seen[r.id] && r.lesson) || 0)); $('#print').innerHTML = T ? plan(acts.filter((r) => mods[r.id]).map((r) => ({ name: r.name, lesson: r.lesson, steps: mods[r.id].steps }))) : report({ D: D(), T }, n); });
   $('#credit2').innerHTML = CREDITS.map(([a, t]) => `<dt>${esc(a)}</dt><dd>${esc(t).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</dd>`).join('');
   const lt = $('#btLite'), lite = () => { let on = false; try { on = app() ? app().lite : localStorage.sil_lite === '1'; } catch (e) { /* */ } lt.setAttribute('aria-pressed', on); lt.textContent = on ? '가벼운 화면 끄기' : '가벼운 화면 켜기'; return on; };
