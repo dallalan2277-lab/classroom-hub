@@ -4,22 +4,21 @@ import * as M from './music.js';
 
 // 화음 일곱의 물감 [짙은, 가운데, 도드라진]. 사슬에서 이웃한 화음(음 두 개를 함께 쓴다)은 색도 이웃한다
 export const INKS = [
-  ['#10345c', '#1f7396', '#f0a63a'],  // I
-  ['#565012', '#b09c2c', '#d9652c'],  // ii
-  ['#46224f', '#96578f', '#e58a6b'],  // iii
-  ['#1b4f37', '#679a4b', '#efbf49'],  // IV
-  ['#7a1322', '#de4b2f', '#f2a984'],  // V
-  ['#0d454c', '#2b8b80', '#f1b64a'],  // vi
-  ['#642a10', '#cb7327', '#7c2843'],  // vii°
+  ['#2e5064', '#769bad', '#7fa2b2'],  // I
+  ['#65512f', '#b29c72', '#b9a47c'],  // ii
+  ['#594260', '#a88ea8', '#b097b1'],  // iii
+  ['#3f5743', '#8fa587', '#98ac8e'],  // IV
+  ['#74443e', '#c38c7c', '#c99483'],  // V
+  ['#285852', '#71a295', '#7ba99c'],  // vi
+  ['#65482e', '#b8957b', '#bd9d84'],  // vii°
 ];
 export const CREAM = '#f2ead9', PAPER = '#f7f2e7';
-// 한 줄에서 다음 줄까지의 띠 짜임(셋이 되풀이). [폭, 물감 0 짙은 1 가운데 2 도드라진 3 밝은(줄) 4 옅은, 색이 바뀌는 차례 0…1]
-// 밝은 실은 화음 구성음이 지나는 자리에만 쓴다. 화면에서 밝은 실 = 잡아당길 수 있는 줄
-const BANDS = [
-  [[.055, 3, .5], [.06, 0, .42], [.22, 1, .2], [.035, 2, .7], [.13, 0, .55], [.26, 1, .85], [.04, 4, .3], [.12, 1, .1], [.06, 0, .48], [.055, 3, .5]],
-  [[.055, 3, .5], [.06, 0, .58], [.15, 2, .75], [.04, 0, .25], [.25, 4, .4], [.05, 0, .15], [.22, 1, .6], [.07, 2, .35], [.06, 0, .52], [.055, 3, .5]],
-  [[.055, 3, .5], [.06, 0, .46], [.28, 0, .8], [.035, 2, .35], [.13, 1, .12], [.05, 4, .65], [.19, 1, .28], [.06, 0, .7], [.06, 0, .5], [.055, 3, .5]],
-].map(L => { let a = 0; const s = L.reduce((x, b) => x + b[0], 0); return L.map(([w, c, th]) => { const r = { a: a / s, b: (a + w) / s, c, th }; a += w; return r; }); });
+// WebGL과 2D가 같은 폭과 물감을 쓴다. 밝은 경계는 실제로 당길 수 있는 음에만 있다.
+const BANDS = [.48, .54, .45].map((th, i) => [
+  { a: 0, b: .05, c: 3, th },
+  { a: .05, b: .95, c: i === 1 ? 2 : 1, th },
+  { a: .95, b: 1, c: 3, th },
+]);
 // 인쇄용: 띠를 가는 실로 다시 나누어 실마다 색이 바뀌는 자리를 달리한다
 const FINE = BANDS.map((L, k) => L.flatMap((b, q) => { if (b.c === 3) return [b]; const n = Math.max(1, Math.round((b.b - b.a) * 30)); return Array.from({ length: n }, (_, i) => { const r = Math.sin((k * 97 + q * 31 + i * 7.3) * 12.9898) * 4375.85, y = r - Math.floor(r); return { a: b.a + (b.b - b.a) * i / n, b: b.a + (b.b - b.a) * (i + 1) / n, c: b.c, th: M.clamp(b.th + (y - .5) * .5, .05, .95) }; }); }));
 export const pale = m => { const a = hex(m), b = hex(CREAM); return `rgb(${a.map((v, i) => Math.round((v * .42 + b[i] * .58) * 255)).join()})`; };
@@ -58,13 +57,10 @@ precision mediump float;
 varying highp float phi,tt; varying float mixv,yy; varying vec2 edge; varying vec3 Ad,Am,Aa,Bd,Bm,Ba; varying float dep,near;
 uniform sampler2D T; uniform vec3 cream,paper; uniform float soft;
 void main(){
-  highp float f=fract(phi), w=f*(1.-f)*4.; w*=w;
-  highp float ph=phi+w*(.035*sin(tt*.41+phi*2.3)+.022*sin(tt*.93-phi*4.1)+.012*sin(tt*2.3+phi*9.));
-  vec4 k=texture2D(T,vec2(ph/3.,.5));
-  highp float yarn=fract(sin(floor(phi*26.)*12.9898)*4375.85);
-  float th=clamp(k.a+(yarn-.5)*.3,.04,.96), m=smoothstep(th-soft,th+soft,mixv);
+  vec4 k=texture2D(T,vec2(phi/3.,.5));
+  float m=smoothstep(k.a-soft,k.a+soft,mixv);
   vec3 a=cream*(1.-k.r-k.g-k.b)+Ad*k.r+Am*k.g+Aa*k.b, b=cream*(1.-k.r-k.g-k.b)+Bd*k.r+Bm*k.g+Ba*k.b;
-  vec3 c=mix(a,b,m); c*=.965+.07*yarn; c+=near*.05;
+  vec3 c=mix(a,b,m)+near*.025;
   float o=max(smoothstep(-.03,.03,yy-edge.x),smoothstep(-.03,.03,edge.y-yy));
   gl_FragColor=vec4(mix(mix(c,paper,o),paper,smoothstep(.45,1.,dep)),1.);
 }`;
@@ -93,7 +89,7 @@ export class Field {
     this.cb = gl.createBuffer(); this.div = (i, d) => (two ? gl.vertexAttribDivisor(i, d) : X.vertexAttribDivisorANGLE(i, d)); this.inst = (a, b, c, d) => (two ? gl.drawArraysInstanced(a, b, c, d) : X.drawArraysInstancedANGLE(a, b, c, d));
     // 띠 짜임을 그림 하나로(빨강 짙은·초록 가운데·파랑 도드라진·투명도 색이 바뀌는 차례). 크게도 작게도 매끈하게 보인다
     const W = 1024, px = new Uint8Array(W * 4), acc = new Float32Array(4), SS = 8;
-    for (let x = 0; x < W; x++) { acc.fill(0); for (let q = 0; q < SS; q++) { const v = (x + (q + .5) / SS) / W * 3, i = Math.min(2, Math.floor(v)), f = v - i, b = BANDS[i].find(b => f < b.b) || BANDS[i][9]; if (b.c < 3) acc[b.c]++; else if (b.c === 4) acc[1] += .42; acc[3] += b.th; } for (let c = 0; c < 4; c++) px[x * 4 + c] = Math.round(acc[c] / SS * 255); }
+    for (let x = 0; x < W; x++) { acc.fill(0); for (let q = 0; q < SS; q++) { const v = (x + (q + .5) / SS) / W * 3, i = Math.min(2, Math.floor(v)), f = v - i, b = BANDS[i].find(b => f < b.b) || BANDS[i][2]; if (b.c < 3) acc[b.c]++; else if (b.c === 4) acc[1] += .42; acc[3] += b.th; } for (let c = 0; c < 4; c++) px[x * 4 + c] = Math.round(acc[c] / SS * 255); }
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const A = gl.getExtension('EXT_texture_filter_anisotropic'); if (A) gl.texParameterf(gl.TEXTURE_2D, A.TEXTURE_MAX_ANISOTROPY_EXT, 4);
