@@ -35,7 +35,7 @@ export const need = async (c, row) => { const [, m] = await Promise.all([ready(c
 export const modules = (rows) => Promise.all(rows.map((r) => get(r).then((m) => [r.id, m], () => [r.id, null]))).then(Object.fromEntries);
 
 // ---- 첫 실이 지나는 자리
-const rest = (c) => { const { world, w, h } = c; if (!world || !world.C) return { lo: [w * .45, h], hi: [w * .55, 0], at: [w * .5, h * .46] }; const q = 5.4 / 1.0143, a = world.spot([.17 * -q, -q, 0]), b = world.spot([.17 * q, q, 0]), v = c.port() ? .40 : .46, t = (v - a[1]) / (b[1] - a[1]); return { lo: [a[0] * w, a[1] * h], hi: [b[0] * w, b[1] * h], at: [lerp(a[0], b[0], t) * w, v * h] }; };
+export const rest = (c) => { const { world, w, h } = c; if (!world || !world.C) return { lo: [w * .45, h], hi: [w * .55, 0], at: [w * .5, h * .46] }; const q = 5.4 / 1.0143, a = world.spot([.17 * -q, -q, 0]), b = world.spot([.17 * q, q, 0]), v = c.port() ? .40 : .46, t = (v - a[1]) / (b[1] - a[1]); return { lo: [a[0] * w, a[1] * h], hi: [b[0] * w, b[1] * h], at: [lerp(a[0], b[0], t) * w, v * h] }; };
 // 활동에서 내 실이 걸리는 자리: 잡는 끝(e)과 왼쪽 벽 너머(f)
 const hung = (c) => {
   const W = A && A.scene, L = A && A.L; if (!W || !L.cv) return null; L.VPm = A.cam.mat(c.w / c.h, c.h).VP; let P = [0, 0, 0], Q = [-9, 0, 0]; const hi = W.hi != null ? W.hi : A.cur.hi;
@@ -43,6 +43,8 @@ const hung = (c) => {
   const e = L.spot(...P), f = L.spot(...Q); if (!e || !f) return { e: [c.w * .8, c.h * .5], f: [-c.w, c.h * .5] }; const o = { e: [e.x, e.y], f: [f.x, f.y] }; if (!W.zh) o.e = [c.w + 30, e.y]; return o;
 };
 
+// 매듭 하나: 짧고 곧은 실 일곱이 엇갈려 묶여요
+export const wrap = (W, n, at, q, R, col, b = 1.3) => { for (let k = 0; k < 7; k++) { const a = k * 2.4 + .5, e = a + 2.2; W.lead(n++, at([q[0] + R * Math.cos(a), q[1] + R * Math.sin(a) * .8]), at([q[0] + R * Math.cos(e), q[1] + R * Math.sin(e) * .8]), b, col, 0, 0); } return n; };
 // ---- 실 열 가닥이 한 가닥처럼 겹쳐 있어요. 당기면 저마다 조금씩 늦게 따라와서 부채처럼 벌어졌다가 다시 한 줄이 돼요
 function strands(c, dt, E, HA, tp) {
   const { world, hand: H, w, h, calm } = c, r = rest(c), c0 = lit(G.c0), c1 = G.c1 ? lit(G.c1) : c0; if (!world) { G.mv = 0; return [-1, 0]; }
@@ -56,15 +58,15 @@ function strands(c, dt, E, HA, tp) {
     const low = 1 - ez(cl((x - .1) / .62)); if (low > .002) W.lead(n++, at(N), at([lerp(N[0], r.lo[0] + s.ox, low), lerp(N[1], r.lo[1], low)]), b, G.old ? c1 : c0, 0, vib * low);
   }
   // 매듭: 활동에서 손을 놓은 자리. 짧고 곧은 실 여섯이 엇갈려 묶여요
-  if (G.cut && HA > .02) { const q = [kn[2][0] + kn[0] * G.cut.d * h, kn[2][1] + kn[1] * G.cut.d * h], R = Math.max(7, h * .0105); G.knot = q; for (let k = 0; k < 7; k++) { const a = k * 2.4 + .5, b = a + 2.2; W.lead(n++, at([q[0] + R * Math.cos(a), q[1] + R * Math.sin(a) * .8]), at([q[0] + R * Math.cos(b), q[1] + R * Math.sin(b) * .8]), 1.3, [1, .86, .52], 0, 0); } } else G.knot = null;
+  if (G.cut && HA > .02) { const q = [kn[2][0] + kn[0] * G.cut.d * h, kn[2][1] + kn[1] * G.cut.d * h], R = Math.max(7, h * .0105); G.knot = q; n = wrap(W, n, at, q, R, [1, .86, .52]); } else G.knot = null;
   W.ln = n; world.hand = HA; G.mv = mv; const m = Math.hypot(sx, sy) || 1; return [sx / m, sy / m];
 }
 // 바탕: 어둠과 번지는 색. from 잡은 끝, dir 반대쪽으로 가는 방향, along 실을 따라 간 길이
-function ground(c, from, dir, along) {
+export function ground(c, from, dir, along) {
   const gl = up.gl(), { world, calm, h } = c; if (!gl || !world) return; if (!dye || dyeOn !== world) { dye = new Dye(gl); dyeOn = world; } const cv = up.cv(), q = cv.width / c.w;
   dye.draw(cv.width, cv.height, { e: from, d: dir, R: calm ? 0 : REACH * h * Math.pow(cl(G.z), 1.6), S: along, w: G.wall || NIGHT, q, o: world.spot([0, .05, 0]), flat: calm ? G.z : 0 });
 }
-const plain = (gl) => { if (gl && gl.bindVertexArray) gl.bindVertexArray(null); };
+export const plain = (gl = up.gl()) => { if (gl && gl.bindVertexArray) gl.bindVertexArray(null); };
 
 // ---- 당기기. 실의 아무 데나 잡고 어느 쪽으로든 당겨요. 들어가는 것은 손을 놓을 때뿐이에요(끝까지 당긴 채 있어도 저절로 넘어가지 않아요)
 const reach = (c) => .34 * c.span();
@@ -100,7 +102,7 @@ export function gate(row, words = {}) {
 // ---- 들어가기: 끝까지 당긴 실이 활동의 자리에 걸리고, 색이 번져요
 const look = (p) => { const b = document.body.classList; b.toggle('act', p === 'enter' || p === 'act'); b.toggle('wait', p === 'enter' || p === 'leave'); b.toggle('busy', p !== 'gate'); };
 const phase = (p) => { G.ph = p; G.t = 0; look(p); };
-async function enter(c, fast) {
+export async function enter(c, fast) {
   const row = c.step.row, my = G.my = (G.my || 0) + 1; c.st.mode = 'act'; c.st.held = false; phase('enter'); c.quietly(); G.vis = false; G.hv = 0; G.fast = !!fast; G.mod = null; if (A) A.unmark(); const slow = setTimeout(() => { if (G.my === my && !G.mod) c.text(LOAD); }, 700); c.text('');
   let m; try { m = await need(c, row); } catch (e) { clearTimeout(slow); if (G.my !== my) return; console.error('활동을 받지 못했어요', e); phase('gate'); c.go(c.st.i, true); c.text(LOST); return; } clearTimeout(slow); if (G.my !== my) return; c.text(''); G.wall = m.pal.col.wall; G.top = m.pal.col.top.slice(0, 3); seat(c); A.open(row, m, G.k); G.mod = m; G.zt = 1; G.t = 0; const W = A.scene; if (W && W.loop === 'hi') { W.lrTo = 0; W.lr = 0; }
   if (fast) { G.z = 1; G.tint = 1; for (const s of X) s.x = 1; } (c.step.chord || []).slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 }));

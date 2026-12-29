@@ -189,3 +189,6 @@ dialog h3 { margin: 18px 0 0; font-size: 19px; font-weight: 800; } dialog a { co
 @media (max-width: 480px) { #top { gap: 4px; padding-left: 6px; padding-right: 6px; } #top button { padding: 0 8px; font-size: 14px; } .mk.n3 { font-size: 20px; } .mk.nt { font-size: 14px; } }
 .mk.nt { text-shadow: 0 0 4px var(--wall), 0 0 9px var(--wall), 0 0 9px var(--wall); }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+summary { list-style: none; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1.5px; } summary::-webkit-details-marker { display: none; } summary::after { content: ' 펼치기'; font-weight: 600; } [open] > summary::after { content: ' 접기'; }
+/* 세로 화면의 문 앞: 실이 화면 가운데를 지나가니 글은 그 오른쪽에 */
+@media (max-aspect-ratio: 95/100) { body.door main { left: 51vw; right: 14px; } body.door #say .b { font-size: clamp(20px, 5.4vw, 42px); } body.door #say .s { font-size: clamp(16px, 4vw, 26px); } }

@@ -5,7 +5,7 @@ import { cl, mix, program, set, buf, up, at } from './gl.js';
 export const F = 12; // 모양 하나에서 실 한 가닥이 갖는 수: 가운데 xyz, 반길이 / 방향 xyz, 밝기 / 색 rgb, 빛 모임
 const SEG = 13;
 export class Weave {
-  constructor(gl, N, extra = 40) {
+  constructor(gl, N, extra = 110) {
     this.gl = gl; this.N = N; this.X = extra; this.ia = gl.getExtension('ANGLE_instanced_arrays'); if (!this.ia) throw new Error('instancing');
     this.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const c = []; for (let j = 0; j < SEG; j++) c.push(j / (SEG - 1), -1, j / (SEG - 1), 1); this.cb = buf(gl, new Float32Array(c));
     this.A = new Float32Array(N * F); this.B = new Float32Array(N * F); this.ab = buf(gl, this.A, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); this.bb = buf(gl, this.B, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);

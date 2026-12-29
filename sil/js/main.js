@@ -1,6 +1,6 @@
 // 엔진: 차례(order.js)대로 장면을 받아 잇고, 손짓과 글과 소리를 실의 세계에 이어요. 장면을 더할 때는 고치지 않아요(DESIGN.md 4절).
 import { World } from './world.js'; import { Sound } from './sound.js'; import { cl } from './gl.js'; import { ORDER, ALL } from './order.js'; import { pull } from './hands.js';
-import * as lesson from '../lesson/gate.js'; import { frame as board } from '../lesson/frame.js'; // 활동으로 들어가는 문과, 활동을 두르는 틀(차례, 인쇄, 제출 기록)
+import * as lesson from '../lesson/gate.js'; import { saved, mine } from '../lesson/mine.js'; import { frame as board } from '../lesson/frame.js'; // 활동으로 들어가는 문과, 활동을 두르는 틀(차례, 인쇄, 제출 기록)
 const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, body = document.body, hit = $('#hit'), say = $('#say'), tip = $('#tip'), act = $('#act'), back = $('#back'); let cv = $('#cv');
 
 // ---- 장면이 쓰는 도구 c
@@ -9,7 +9,7 @@ const S = new Sound(''), U = [], LIST = []; // U 걸음을 차례로 이은 것,
 const st = { i: 0, p: 0, tp: 0, held: false, mode: 'pull', auto: 0, wait: 0, fade: 1, breath: 0 }, hand = { x: 0, y: 0, vx: 0, vy: 0, a: 0, fx: 0, fy: 0 };
 const c = {
   S, st, hand, calm, world: null, still: false, lead: [], grab: null, q: Math.min(2, devicePixelRatio || 1), w: innerWidth, h: innerHeight, T: 0, dt: 0,
-  get step() { return U[st.i]; }, get H() { return U[st.i].hand; },
+  get step() { return over || U[st.i]; }, get H() { return c.step.hand; },
   port: () => c.w / c.h < .95, span: () => Math.min(c.w, c.h * 1.1), home: () => c.H.home(c),
   // 하프시코드 음 하나. o: { t 시각, dur 길이(초) }
   note: (m, v = .6, o = {}) => S.ready('hf') && S.play('hf', m, { v, bus: 'main', ...o }),
@@ -21,6 +21,7 @@ const c = {
   ring: (a) => { const { world } = c; if (!world || calm) return; for (let i = 0; i < world.N; i += 40) world.W.pluck(i, a * (.45 + .55 * ((i * .0137) % 1))); },
   text, strum, up, done, next, go, quietly: () => quiet(),
 };
+let over = null; // 걸음 앞에 잠깐 세운 화면('지금까지 내 실')
 let live = 0, raf = 0, last = 0, chain = false, inside = false, beat = 0, cross = null, lastNote = 0, going = false, came = 0; // cross 실을 스치는 손가락의 자리, going 다음 장면을 받는 중, came 이 걸음에 온 시각
 const ask = () => { if (!raf && !document.hidden) { raf = requestAnimationFrame(frame); chain = inside; } };
 function text(html) { if (say.dataset.t === (html || '')) return; say.dataset.t = html || ''; say.classList.add('off'); clearTimeout(text.t); text.t = setTimeout(() => { say.innerHTML = html || ''; say.classList.remove('off'); }, say.innerHTML ? (calm ? 0 : 260) : 0); }
@@ -78,11 +79,15 @@ let again = 0; // 그림을 못 받아 다시 받아 본 횟수
 function near() { for (const o of U.slice(st.i, st.i + 8)) { for (const k of [o.a, o.b]) { const p = LIST[k].pic; if (p && !pics[p.src]) { const im = pics[p.src] = new Image(); im.onload = () => { im.ready = true; if (c.world) c.world.picture(p.src, im); c.poke(); }; im.onerror = () => { delete pics[p.src]; if (again++ < 5) setTimeout(near, 3000); }; im.src = p.src; } } if (o.scene.need && !asked.has(o.scene)) { asked.add(o.scene); o.scene.need(c); } } }
 
 const weak = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+let T = null; // 틀(차례, 기록)
+// 다시 열었을 때와 끝까지 했을 때: 지금까지 내 실
+function my(to) { const i = find(to.id); if (i < 0) return false; go(i, true, mine(c, U[i], to, { go: () => go(i), list: () => T.show(true), chord: (id) => (U.find((o) => o.row.id === id && o.chord) || { chord: [50, 57, 62] }).chord })); if (to.end) { st.mode = 'wait'; st.p = st.tp = 1; act.hidden = false; } return true; }
 async function boot() {
-  await load(); await load(); const [want, step] = location.hash.slice(1).split('/'); while (want && find(want) < 0 && await load());
+  T = board({ S, c, open, away, app: () => lesson.need(c, U.find((o) => o.act).row).then(lesson.app) }); const to = ACTS && !location.hash ? saved() : null;
+  await load(); await load(); const [hash, step] = location.hash.slice(1).split('/'), want = hash || (to && to.id); while (want && find(want) < 0 && await load());
   build(fixed ? +fixed[1] : weak() ? 1 : 0);
-  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: () => { size(); next(true); }, again: () => { size(); go(st.i); } });
-  size(); go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); S.warm('hf'); board({ S, c, st, U, find, open, load, left: () => left, app: () => lesson.need(c, U.find((o) => o.act).row).then(lesson.app), away }); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
+  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); while (st.i + 1 >= U.length && left) await load(); if (ended()) my({ id: c.step.row.id, k: 0, end: true }); else next(true); }, again: () => { size(); go(st.i); } });
+  size(); if (!to || !my(to)) go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); S.warm('hf'); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
   while (await load()) near(); window.sil.all = true;
 }
 function size() { c.w = innerWidth; c.h = innerHeight; if (c.world) { cv.width = Math.round(c.w * c.q); cv.height = Math.round(c.h * c.q); } if (!st.held) place(); c.poke(.3); }
@@ -94,13 +99,13 @@ function open(id, k) { const i = find(id); if (i < 0) return; quiet(); lesson.st
 // 자리를 비웠을 때: 잡고 있던 것을 놓고 소리를 멈춰요
 function away() { up(true); S.hush(); quiet(); if (st.mode === 'act') lesson.cut(); }
 // ---- 걸음 옮기기. jump: 이어서 가는 것이 아니라 바로 그 걸음에서 시작
-function go(i, jump) {
-  st.i = i; st.p = st.tp = 0; st.held = false; st.wait = st.auto = 0; c.grab = null; beat = 0; const o = c.step, { world } = c, was = U[i - 1]; st.mode = o.auto ? 'auto' : 'pull'; body.classList.toggle('rest', !!o.auto); body.classList.remove('pull');
+function go(i, jump, o0 = null) {
+  over = o0 && { ...U[i], ...o0 }; const from = U[st.i]; if (from && !jump && from.row !== U[i].row && from.row.kind === 'scene') T.done(from.row.id); T.at(U[i].row, jump); st.i = i; st.p = st.tp = 0; st.held = false; st.wait = st.auto = 0; c.grab = null; beat = 0; const o = c.step, { world } = c, was = U[i - 1]; st.mode = o.auto ? 'auto' : 'pull'; body.classList.toggle('rest', !!o.auto); body.classList.remove('pull');
   if (world) {
     const same = world.a === o.a && world.b === o.b; if (jump || !same) world.set(o.a, o.b, o.via, !jump && world.a === o.a); if (o.full && jump) for (let n = 0; n < 160; n++) world.step(1, 1 / 60, true);
     world.grab = [0, 0, 0]; if (jump) { st.fade = 0; world.c = o.full ? 1 : 0; }
   }
-  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2; act.hidden = !!o.auto; act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
+  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2 || !!o.solo; act.hidden = !!o.auto; body.classList.toggle('door', !!o.act || !!o.solo); act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
   hand.a = 0; if (o.enter) o.enter(c, jump); place(); tie(); near(); if (!made) ahead(); c.poke(12);
 }
 // 저절로 넘어가던 걸음이 맨 끝이면(self) 처음으로 돌아가지 않고 단추를 기다려요

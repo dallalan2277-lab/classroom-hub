@@ -11,7 +11,7 @@ const TITLE = ['아래에서 받치는 베이스', '조금 전의 나', '대답�
 const rows = () => { const L = [], pro = ORDER.filter((r) => /^프롤로그/.test(r.name) && r.file); if (pro.length) L.push({ ...pro[0], name: '프롤로그', pro: pro.map((r) => r.id) }); return L.concat(ORDER.filter((r) => r.file && !/^프롤로그/.test(r.name))); };
 
 export function frame(E) {
-  const { S, st, find } = E, box = $('#index'), acts = ORDER.filter((r) => r.file && r.kind !== 'scene'); let mods = {}; store.on = null;
+  store.load(); const { S } = E, box = $('#index'), acts = ORDER.filter((r) => r.file && r.kind !== 'scene'); let mods = {};
   const D = () => store.d, here = () => (E.c.step ? E.c.step.row.id : '');
   // ---- 차례: 어두운 바탕에 실 한 가닥이 세로로 서고, 지나온 자리마다 그 곡의 색으로 물들어요
   const draw = () => {
@@ -40,5 +40,6 @@ export function frame(E) {
   document.addEventListener('classroom:away', () => E.away());
   document.addEventListener('classroom:switch', () => { wipe(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
   const chip = () => { const k = $('body > .cr-chip'); if (k) $('#chip').append(k); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
-  void find; void st; return { show };
+  // 엔진이 걸음을 옮길 때마다: 어디까지 왔는지와 끝까지 본 장면을 적어요
+  return { show, at(r) { if (D().at[0] !== r.id) { D().at = [r.id, 0]; store.save(); } }, done(id) { if (!D().done[id]) { D().done[id] = 1; store.save(); } } };
 }
