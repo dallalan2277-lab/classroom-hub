@@ -148,7 +148,7 @@ act.addEventListener('click', (e) => { const skip = held && e.detail; held = fal
 let typed = ''; // 누르고 있는 글쇠
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index')) return; if (st.mode === 'act') return lesson.input.key(e); if (e.target.closest && e.target.closest('header,#back,#act,#strip')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
 addEventListener('keyup', (e) => { lesson.input.keyUp(e.key); if (e.key !== typed) return; typed = ''; e.preventDefault(); release(c.grab ? c.grab.t : 0); });
-addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen) lesson.input.up(seen); finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요
+addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen) lesson.input.up(seen, true); finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요. 활동에서는 끊긴 것으로 쳐요(스스로 놓은 것으로 치면 못 견디고 놓은 자리나 첫 답으로 적혀요)
 back.addEventListener('click', () => { let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 $('#snd').addEventListener('click', () => { S.mute(!S.muted); if (!S.muted) wake(); }); S.addEventListener('mute', () => { const b = $('#snd'); b.textContent = S.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-pressed', S.muted); });
 for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running' && !document.hidden) S.unlock(); }, { capture: true, passive: true }); // 멈춘 소리 장치는 다음에 만질 때 다시 켜요
