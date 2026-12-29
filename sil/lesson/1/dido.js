@@ -25,5 +25,4 @@ export default { name: '버티기', work: '퍼셀 디도의 탄식', pal, hi: HI
     const reveal = () => { A.play(); A.where(''); A.tick = () => {}; W.run = false; unveil(A, S, W, DOWN, HI, { sec: 5, view: VIEW, peak: 4 });
       A.say(`<h2>나는 움직이지 않았는데 <br>베이스가 와서 풀어 주었어요.</h2><p>솔에서 레까지 <b>반음씩</b> 내려앉는 베이스예요. 바로크 시대에는 이런 베이스로 <b>탄식</b>, 곧 깊은 슬픔의 한숨을 나타내곤 했어요.</p>${term(['불협화음과 해결', '바로 앞 미♭에서 부딪히고 레에서 풀렸어요.'])}`); A.main('다음', () => A.next()); A.skip('다시 버티기', () => A.go(A.ch, A.st)); };
   } },
-  ...fill
 ] };
