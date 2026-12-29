@@ -1,0 +1,11 @@
+「결」의 소리 파일 출처와 이용 조건
+==================================
+이 폴더의 *.m4a 11개는 classroom-hub/orchestra/assets/a 의 k**.m4a(악기마다 낱음 녹음을 이어 담은 것)를 이름만 바꿔 옮긴 것입니다.
+모두 표시 의무가 없는 자료이고, 고마움을 적어 둡니다.
+
+Versilian Studios, VSCO 2 Community Edition · VCSL (CC0 1.0)
+    바이올린, 비올라, 더블베이스, 뜯는 소리(바이올린·비올라·첼로·더블베이스), 하프, 바순(높은 쪽), 큰북, 탬버린
+아이오와대학교 전자음악 스튜디오(University of Iowa Electronic Music Studios) 악기 녹음 (이용 제한 없음)
+    플루트, 클라리넷, 첼로, 호른, 바순(낮은 쪽) 가운데 일부
+자세한 원본 목록: ../../orchestra/assets/a/CREDITS.txt
+이용 조건이 다른 파일(Berlin Free Orchestra로 만든 소리, CC BY-SA 실제 연주 녹음)은 가져오지 않았습니다.

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>결 · 줄을 당겨 화음을, 선을 그어 멜로디를</title>
+<meta name="description" content="화음을 이루는 줄을 잡아당기고 그 위에 선을 그어 곡을 만드는 음악 창작 실험실">
+<meta name="theme-color" content="#f7f2e7">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-tool="pull">
+<header id="bar">
+  <h1>결</h1>
+  <input id="title" type="text" maxlength="40" placeholder="제목 없는 곡" aria-label="곡 제목" autocomplete="off">
+  <div class="g" role="group" aria-label="되돌리기">
+    <button type="button" data-do="undo">되돌리기</button><button type="button" data-do="redo">다시 하기</button><button type="button" data-do="ab" aria-pressed="false">바꾸기 전 듣기</button>
+  </div>
+  <div class="g end" role="group" aria-label="곡">
+    <button type="button" data-do="pop" data-v="songs" aria-haspopup="dialog" aria-expanded="false">들어볼 곡</button><button type="button" data-do="pop" data-v="set" aria-haspopup="dialog" aria-expanded="false">곡의 틀</button><button type="button" data-do="pop" data-v="log" aria-haspopup="dialog" aria-expanded="false">자라온 길</button><button type="button" data-do="pop" data-v="send" aria-haspopup="dialog" aria-expanded="false">내보내기</button>
+  </div>
+</header>
+<div id="fail" role="alert" hidden></div>
+<main>
+  <div id="cells" role="group" aria-label="마디마다의 화음"></div>
+  <div id="stage"><canvas id="field" aria-hidden="true"></canvas><canvas id="ink" tabindex="0" role="application" aria-label="결" aria-describedby="how"></canvas></div>
+  <div id="parts" role="group" aria-label="멜로디 조각"></div>
+  <div id="map" role="slider" tabindex="0" aria-label="곡 전체에서 지금 보는 곳" aria-valuemin="1"><div id="mapin"></div><i id="win" aria-hidden="true"></i></div>
+</main>
+<section id="strip" aria-label="지금 할 수 있는 일"><p id="say"></p><div id="acts"></div></section>
+<footer id="dock">
+  <div class="seg tools" role="group" aria-label="손으로 할 일"><button type="button" data-do="tool" data-v="pull" aria-pressed="true">결 당기기</button><button type="button" data-do="tool" data-v="draw" aria-pressed="false">멜로디 긋기</button><button type="button" data-do="tool" data-v="breath" aria-pressed="false">셈여림</button></div>
+  <button type="button" id="play" data-do="play"><i aria-hidden="true"></i><span>들어 보기</span></button>
+  <div class="g end"><button type="button" data-do="idea">만약에…</button><button type="button" data-do="pop" data-v="band" aria-haspopup="dialog" aria-expanded="false">반주와 북</button><button type="button" data-do="solo" aria-pressed="false">멜로디만</button><button type="button" data-do="fly">펼쳐 보기</button></div>
+</footer>
+<div id="pop" role="dialog" aria-modal="false" hidden></div>
+<p id="how" class="sr">화살표 키로 고르고 움직일 수 있어요. 1·2·3은 할 일 바꾸기, 스페이스는 들어 보기와 멈춤이에요. 멜로디 긋기에서는 엔터로 음을 놓고, 시프트와 엔터로 놓인 음을 고르고, 딜리트로 지워요.</p>
+<p id="live" class="sr" aria-live="polite"></p>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>

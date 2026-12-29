@@ -1,0 +1,101 @@
+/* 결 — 종이 위의 먹글씨. 색은 결에만 쓴다(색 = 화음). */
+@font-face { font-family: Wanted; src: url(fonts/ui.woff2) format('woff2'); font-weight: 100 1000; font-display: swap }
+@font-face { font-family: Hahmlet; src: url(fonts/display.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+/* 학생이 지은 제목에 위 글꼴에 없는 글자가 있을 때만 받는다 */
+@font-face { font-family: HahmletMore; src: url(fonts/title.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
+:root { --paper: #f7f2e7; --sheet: #fffdf7; --ink: #16120d; --soft: #5b5143; --line: #cfc4ae; --wash: #ebe3d1; --r: 8px; color-scheme: light; accent-color: var(--ink); scrollbar-color: var(--soft) transparent }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body { height: 100%; background: var(--paper); color: var(--ink); overflow: hidden; overscroll-behavior: none }
+body { grid-template-columns: minmax(0, 1fr); font: 500 16px/1.5 Wanted, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; -webkit-tap-highlight-color: transparent; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+::selection { background: var(--ink); color: var(--paper) }
+button, input { font: inherit; color: inherit }
+button { min-height: 44px; padding: 0 14px; border: 1.5px solid transparent; border-radius: var(--r); background: none; cursor: pointer; white-space: nowrap; font-weight: 600; touch-action: manipulation }
+button:hover { background: var(--wash) }
+button:active { transform: translateY(1px) }
+button[aria-pressed=true], button[aria-expanded=true] { background: var(--ink); color: var(--paper) }
+button:disabled { color: #857a68; cursor: default; background: none; transform: none }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.g { display: flex; gap: 2px; align-items: center }
+.end { margin-left: auto }
+
+#bar { display: flex; align-items: center; gap: 14px; padding: 8px 18px 6px }
+#bar h1 { font: 900 34px/1 Hahmlet, HahmletMore, serif; padding: 0 2px 4px }
+#title { flex: 0 1 220px; min-width: 90px; min-height: 44px; border: 0; border-bottom: 1.5px solid var(--line); background: none; padding: 0 2px; font-weight: 700 }
+#title::placeholder { color: #746a5a; font-weight: 500 }
+#title:focus { outline: 0; border-color: var(--ink); border-bottom-width: 3px }
+
+main { display: grid; grid-template: 46px minmax(0, 1fr) 48px auto / minmax(0, 1fr); min-height: 0; position: relative }
+#cells, #parts { position: relative; overflow: hidden }
+#cells button { position: absolute; bottom: 0; height: 44px; min-height: 0; padding: 0 9px; border: 0; border-radius: 0; color: #fbf6ea; display: flex; align-items: center; gap: 8px; overflow: hidden; box-shadow: inset 1px 0 var(--paper) }
+#cells b { font: 800 20px/1 Hahmlet, HahmletMore, serif }
+#cells sup { font-size: .6em }
+#cells span { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: clip }
+#cells i { font: 700 12px/1 Wanted, sans-serif; align-self: flex-start; margin-top: 6px }
+#cells .tiny { gap: 5px; padding: 0 6px } #cells .tiny span { display: none }
+#cells button[aria-pressed=true] { height: 46px; box-shadow: inset 0 -5px #fbf6ea, inset 1px 0 var(--paper) }
+#cells button:focus-visible, #parts button:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; box-shadow: inset 0 0 0 3px #fbf6ea }
+#stage { position: relative; min-height: 0; background: var(--paper) }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+#ink { touch-action: none; user-select: none; -webkit-user-select: none }
+#ink:focus-visible { outline: 0 }
+body.keys #ink:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px }
+body.keys #stage:focus-within::after { content: ''; position: absolute; inset: 3px; border: 2px solid #fbf6ea; pointer-events: none }
+#parts button { position: absolute; top: 2px; height: 44px; min-height: 0; padding: 0 9px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--sheet); display: flex; align-items: center; gap: 7px; overflow: hidden }
+#parts b { font: 800 18px/1 Hahmlet, HahmletMore, serif }
+#parts span { font-size: 14px; font-weight: 500 }
+#parts button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.two main { grid-template-rows: 46px minmax(0, 1fr) 94px auto } #parts .v1 { background: var(--wash) } .two #parts .v1 { top: 48px } #parts .v1[aria-pressed=true] { background: var(--ink) }
+
+#map { display: none; position: relative; height: 40px; margin: 2px 18px 0; cursor: pointer; touch-action: none; border-radius: 6px } .long #map { display: block }
+#mapin { position: absolute; inset: 12px 0; display: flex; gap: 1px; border-radius: 4px; overflow: hidden }
+#win { position: absolute; top: 6px; bottom: 6px; border: 3px solid var(--ink); border-radius: 7px; box-shadow: inset 0 0 0 2px var(--paper); pointer-events: none }
+#strip { display: grid; grid-template-rows: auto 48px; gap: 6px; padding: 7px 18px 9px; align-items: center }   /* 높이가 늘 같아야 손대는 동안 결이 출렁이지 않는다 */
+#say { min-height: 1.45em; font-size: 17px; line-height: 1.45; font-weight: 600; text-wrap: pretty; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#acts { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px } #acts > * { flex: none }
+#acts.r { mask-image: linear-gradient(to left, transparent, #000 44px) } #acts.l { mask-image: linear-gradient(to right, transparent, #000 44px) } #acts.l.r { mask-image: linear-gradient(to right, transparent, #000 44px calc(100% - 44px), transparent) }
+#acts > button, .grid button, .list button, .x, .pad, dialog button, #fail button { border-color: var(--ink) }
+#acts .main { background: var(--ink); color: var(--paper) }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: var(--r); overflow: hidden }
+.seg button { border: 0; border-radius: 0; min-height: 44px }
+.seg button + button { box-shadow: inset 1px 0 var(--line) }
+.seg button[aria-pressed=true] { box-shadow: none }
+.seg button:focus-visible { outline-offset: -5px } .seg button[aria-pressed=true]:focus-visible { outline-color: var(--paper) }
+
+#dock { display: flex; align-items: center; gap: 18px; padding: 8px 18px 12px; border-top: 1.5px solid var(--line) }
+.tools button { min-height: 52px; padding: 0 20px; font-size: 17px; font-weight: 700 }
+#play { min-height: 56px; min-width: 156px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 11px; border-radius: 28px }
+#play:hover { background: #3a3024 }
+#play i { width: 15px; height: 17px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%) }
+#play.on i { clip-path: none; height: 15px }
+
+#pop { position: fixed; z-index: 9; width: min(420px, calc(100vw - 20px)); overflow: auto; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; padding: 18px 18px 14px; box-shadow: 0 14px 40px rgba(40, 28, 10, .22) }
+#pop h2, #staff h2 { font: 800 23px/1.25 Hahmlet, HahmletMore, serif; margin-bottom: 8px }
+#pop h3 { font-size: 16px; font-weight: 700; margin: 14px 0 7px }
+#pop p { font-size: 15px; line-height: 1.55; color: var(--soft); margin: 6px 0 8px }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px } .grid.two { grid-template-columns: 1fr 1fr } .grid.three { grid-template-columns: repeat(3, 1fr) } .grid.six { grid-template-columns: repeat(6, 1fr) }
+.grid button { padding: 0 6px }
+.pad { width: 100%; min-height: 96px; background: var(--wash); font-size: 17px; touch-action: none } .pad.hit { animation: hit .16s } @keyframes hit { from { background: var(--ink); color: var(--paper) } }
+.list { display: grid; gap: 6px; margin-top: 8px }
+.list button { display: grid; text-align: left; padding: 9px 13px; white-space: normal } .list span { font-size: 14px; font-weight: 500; color: var(--soft) } .list button:active span { color: inherit }
+.log { list-style: none; padding: 0; display: grid } .log button { width: 100%; text-align: left; white-space: normal; line-height: 1.4; padding: 9px 10px; font-weight: 500; font-size: 15px } .log li + li { border-top: 1px solid var(--line) } .log [aria-current] { background: var(--ink); color: var(--paper) }
+.x { margin-top: 14px; width: 100% } .wide { width: 100%; margin-bottom: 8px; border-color: var(--ink) }
+input[type=range] { width: 100%; height: 44px }
+#linkbox label { display: block; margin-top: 12px; font-weight: 700; font-size: 15px } #url { width: 100%; min-height: 44px; border: 1.5px solid var(--ink); border-radius: var(--r); padding: 0 10px; background: #fff } #qr { margin-top: 10px; padding: 12px; background: #fff; width: max-content; max-width: 100% }
+#fail { grid-row: 2; background: var(--ink); color: var(--paper); padding: 6px 18px; display: flex; gap: 8px; align-items: center } #fail p { flex: 1; font-size: 15px; line-height: 1.4 }
+#bar { grid-row: 1 } main { grid-row: 3 } #strip { grid-row: 4 } #dock { grid-row: 5 } #fail button { border-color: var(--paper) } #fail button:hover { color: var(--ink) }
+#staff { margin: auto; width: min(1180px, 96vw); max-height: 94vh; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); padding: 18px 22px } #staff::backdrop { background: rgba(30, 22, 12, .55) } #staff .head { display: flex; gap: 8px; align-items: center } #staff .head h2 { flex: 1 }
+
+/* 펼쳐 보기: 화면에 곡만 남긴다 */
+body.fly { grid-template-rows: minmax(0, 1fr) } body.fly > :not(main):not(#flyui):not(script) { display: none } body.fly main { grid-row: 1; grid-template-rows: minmax(0, 1fr) } body.fly #cells, body.fly #parts, body.fly #map { display: none } body.fly #ink { cursor: default; pointer-events: none }
+#flyui { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 26px }
+#flyui .t { font: 900 clamp(40px, 9vw, 128px)/1.08 Hahmlet, HahmletMore, serif; text-wrap: balance; max-width: 12em; text-shadow: 0 0 1px var(--paper); background: linear-gradient(var(--paper), var(--paper)) no-repeat; align-self: flex-start; padding: .04em .16em .14em; border-radius: 10px } #flyui .t.go { animation: away .7s 2.4s cubic-bezier(.5, 0, .8, .4) forwards } @keyframes away { to { opacity: 0; transform: translateY(-24px); visibility: hidden } }
+#flyui div { display: flex; gap: 8px; pointer-events: auto; align-self: flex-end } #flyui button { background: var(--paper); border-color: var(--ink) } #flyui button:hover { background: var(--wash) }
+
+@media (max-width: 1120px) { #bar { gap: 8px; padding: 6px 12px } #dock { gap: 10px; padding: 7px 12px 10px } button { padding: 0 11px } .tools button { padding: 0 14px; font-size: 16px } #strip { padding: 6px 12px } #play { min-width: 128px } }
+@media (max-width: 860px) { body { font-size: 15px } #bar { flex-wrap: wrap; gap: 0 } #bar h1 { font-size: 28px; margin-right: 8px } #title { flex: 1 1 100px } #bar .g { display: contents } #bar [data-do=ab] { order: 2; flex: 1 0 100%; display: none } #bar .end button { order: 2; flex: 1 } #dock { flex-wrap: wrap; gap: 6px } #dock .tools { flex: 1 1 auto } .tools button { flex: 1; padding: 0 8px } #play { min-width: 118px; min-height: 52px } #dock .end { flex: 1 1 100%; justify-content: space-between; margin: 0 } #say { font-size: 15px; white-space: normal; min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 } #cells span { display: none } #cells button { justify-content: center } }
+@media (max-width: 860px) and (min-height: 600px) { #strip { grid-template-rows: auto 98px } #acts { height: 102px; flex-flow: column wrap; align-content: flex-start; align-items: flex-start; gap: 6px } }
+@media (max-height: 480px) { #bar h1 { font-size: 24px } #bar { flex-wrap: nowrap; padding: 2px 10px } #bar .g, #dock .g { overflow-x: auto; scrollbar-width: none } main { grid-template-rows: 32px minmax(0, 1fr) 30px auto } #map { height: 22px } #mapin { inset: 5px 0 } #win { inset-block: 1px } #cells button { height: 32px } #cells button[aria-pressed=true] { height: 32px } #parts button { height: 26px } .two main { grid-template-rows: 32px minmax(0, 1fr) 58px auto } .two #parts .v1 { top: 30px } #cells i { margin-top: 3px } #strip { grid-template: 44px / minmax(0, 1fr) auto; padding: 2px 10px } #say { font-size: 14px; line-height: 1.3; min-height: 0; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 } #acts { max-width: 58vw } #dock { flex-wrap: nowrap; padding: 3px 10px } #dock .end { flex: 0 1 auto } .tools button, #play, button { min-height: 40px } #dock .tools { flex: none } .tools button { flex: none; padding: 0 10px; font-size: 15px } #play { min-width: 104px; padding: 0 10px; font-size: 16px } #fail { padding: 2px 10px } #fail p { font-size: 13px } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+@media print { body > :not(#staff) { display: none !important } html, body { overflow: visible; height: auto; display: block } #staff { position: static; width: 100%; max-height: none; border: 0 } #staff button { display: none } }
