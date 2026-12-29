@@ -98,4 +98,179 @@ body.fly { grid-template-rows: minmax(0, 1fr) } body.fly > :not(main):not(#flyui
 @media (max-width: 860px) and (min-height: 600px) { #strip { grid-template-rows: auto 98px } #acts { height: 102px; flex-flow: column wrap; align-content: flex-start; align-items: flex-start; gap: 6px } }
 @media (max-height: 480px) { #bar h1 { font-size: 24px } #bar { flex-wrap: nowrap; padding: 2px 10px } #bar .g, #dock .g { overflow-x: auto; scrollbar-width: none } main { grid-template-rows: 32px minmax(0, 1fr) 30px auto } #map { height: 22px } #mapin { inset: 5px 0 } #win { inset-block: 1px } #cells button { height: 32px } #cells button[aria-pressed=true] { height: 32px } #parts button { height: 26px } .two main { grid-template-rows: 32px minmax(0, 1fr) 58px auto } .two #parts .v1 { top: 30px } #cells i { margin-top: 3px } #strip { grid-template: 44px / minmax(0, 1fr) auto; padding: 2px 10px } #say { font-size: 14px; line-height: 1.3; min-height: 0; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 } #acts { max-width: 58vw } #dock { flex-wrap: nowrap; padding: 3px 10px } #dock .end { flex: 0 1 auto } .tools button, #play, button { min-height: 40px } #dock .tools { flex: none } .tools button { flex: none; padding: 0 10px; font-size: 15px } #play { min-width: 104px; padding: 0 10px; font-size: 16px } #fail { padding: 2px 10px } #fail p { font-size: 13px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+
+/* 한 곡 위에서 자유롭게 오가는 네 단계 */
+body:not(.fly) { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto }
+#lesson { grid-row: 3; background: var(--sheet); border-top: 1px solid var(--line); word-break: keep-all }
+body:not(.fly) main { grid-row: 4 }
+body:not(.fly) #strip { grid-row: 5 }
+body:not(.fly) #dock { grid-row: 6 }
+body[data-tool=pull]:not(.fly) main:has(#parts:empty) { grid-template-rows: 46px minmax(0, 1fr) 0 auto }
+#moreTools { display: none }
+#road, #guide, #guide .actions, .lessonHead, .listenRow { display: flex; align-items: center }
+#road { border-bottom: 1px solid var(--line); gap: 4px; padding-inline: 18px }
+#road button { border-radius: 0; font-weight: 600; color: var(--soft); padding: 0 16px }
+#road [aria-current] { box-shadow: inset 0 -3px var(--ink); font-weight: 800; color: var(--ink) }
+#road b { margin-right: .28em; font-variant-numeric: tabular-nums }
+#road button:focus-visible { outline-offset: -4px }
+#road #record { margin-left: auto; color: var(--ink); font-weight: 800 }
+#guide { min-height: 84px; padding: 9px 24px; justify-content: space-between; gap: 10px }
+#ask { font: 800 1.45rem/1.4 Hahmlet, HahmletMore, serif; letter-spacing: -.02em }
+#hint { color: var(--soft); font-size: 1rem; margin-top: 2px }
+#guide .actions { flex: none; gap: 8px }
+#guide button { min-height: 46px; padding: 0 19px; font-weight: 700; border-color: var(--ink) }
+#try, #examPlay, #backWork { background: var(--ink); color: var(--paper) }
+#try:hover, #examPlay:hover, #backWork:hover { background: #40362a }
+#cells button { gap: 10px; padding-inline: 16px }
+#cells i { font-style: normal; font-size: 15px; margin-top: 0; align-self: center; font-weight: 700 }
+#cells span { font-size: 15px }
+#cells b { margin-left: auto; order: 2; font-size: 18px }
+#cells .tiny b { margin-left: 0 }
+#cells button:hover { filter: brightness(1.16) }
+#say { overflow-y: auto; scrollbar-width: thin }
+button:disabled { color: #726958 }
+#acts button, #dock button, #road button { transition: background-color .15s ease-out }
+
+/* 수업 순서와 귀로 찾기를 열어 둔 동안 편집기 자판이 작동하지 않는다. */
+:is(#plan, #book) {
+  margin: auto; width: min(640px, calc(100vw - 24px)); max-height: calc(100% - 32px);
+  background: var(--sheet); color: var(--ink); border: 0; border-radius: 14px;
+  padding: 0 24px 24px; text-align: left; word-break: keep-all; overscroll-behavior: contain; overflow: auto;
+}
+:is(#book, #plan)::backdrop { background: rgb(22 18 13 / 60%) }
+.lessonHead { position: sticky; top: 0; z-index: 1; gap: 8px; justify-content: space-between; background: var(--sheet); padding: 15px 0 10px; border-bottom: 1px solid var(--line) }
+.lessonHead h2 { font: 800 1.55rem/1.4 Hahmlet, HahmletMore, serif }
+:is(#book, #plan) p { font-size: 1rem; color: var(--soft); margin-top: 7px; overflow-wrap: anywhere }
+:is(#book, #plan) button, #book summary { min-height: 44px }
+:is(#book, #plan) button { scroll-margin-top: 96px }
+.agenda { margin-top: 16px }
+.agenda button { display: grid; width: 100%; grid-template-columns: 1fr auto; text-align: left; white-space: normal; padding: 12px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); font-size: 1.06rem }
+.agenda [aria-current] { background: var(--wash) }
+.agenda small { align-self: center; color: var(--soft) }
+.agenda span { grid-column: 1/-1; font-size: .95rem; font-weight: 500 }
+#book section { padding: 18px 0; border-bottom: 1px solid var(--line) }
+#book h3 { font-size: 1.2rem }
+#checks { padding: 0; list-style-type: none; margin-top: 8px }
+#checks li { display: grid; grid-template-columns: 38px 128px 1fr; align-items: baseline; gap: 5px; padding: 5px 0 }
+#checks strong { color: var(--soft); font-size: .88rem; font-weight: 500 }
+#checks .met strong { font-weight: 800; color: var(--ink) }
+#book summary { cursor: pointer; font-weight: 700; padding-top: 10px }
+.listenRow { gap: 12px; margin-top: 14px }
+#count { font-size: .95rem; font-variant-numeric: tabular-nums }
+#guess { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; gap: 6px }
+#guess button { padding-inline: 0 }
+#guess button:disabled { border-color: var(--line) }
+#guess [aria-pressed=true] { background: var(--ink); color: var(--paper) }
+#book #answer { color: var(--ink); font-weight: 700 }
+#retry { margin-top: 8px }
+#why { font: inherit; color: var(--ink); background: var(--paper); padding: 10px 12px; margin-top: 12px; width: 100%; border: 1px solid var(--ink); border-radius: var(--r); min-height: 95px; resize: vertical; scroll-margin-top: 95px }
+#why::placeholder { color: var(--soft) }
+#book #saveNote { font-weight: 700; font-size: .95rem }
+#book #private { font-size: .9rem }
+#backWork { width: 100%; margin-top: 16px }
+@media (max-width: 1000px) {
+  #road { padding: 0 10px }
+  #road button { padding-inline: 10px }
+  #guide { padding-inline: 16px }
+  #guide button { padding-inline: 12px }
+  #ask { font-size: 1.25rem }
+  #hint { font-size: .95rem }
+  #cells button { gap: 7px; padding-inline: 7px }
+}
+@media (max-width: 900px), (max-height: 480px) {
+  #bar { flex-wrap: wrap; gap: 2px; padding: 3px 10px }
+  #bar .g { display: contents }
+  #bar h1 { margin-right: 7px; font-size: 26px }
+  #moreTools { display: block }
+  #title { min-width: 60px; flex: 1 1 70px }
+  #bar button { padding-inline: 7px }
+  #bar #songMenu, #dock #soundMenu, #bar [data-do=ab] { display: none }
+  .extras #bar #songMenu, .extras #dock #soundMenu { display: flex; gap: 0; flex: 1 1 100%; justify-content: space-between; overflow-x: auto }
+  .extras #bar [data-do=ab] { display: block; order: 2; flex: 1 1 100% }
+  #road { gap: 0; padding: 0 8px }
+  #road button { padding: 0 9px }
+  #road span { display: none }
+  #cells b { margin-left: 0 }
+  #cells span { display: inline; font-size: 14px }
+  #cells button { justify-content: center }
+  #guide { min-height: 94px; padding: 8px 12px }
+  #guide button { padding: 0 10px }
+  #dock { flex-wrap: wrap; padding: 6px 10px; gap: 6px }
+  #dock .tools { flex: 1 1 155px }
+  #dock .tools button { flex: 1; padding-inline: 5px }
+  #strip { padding: 6px 10px; grid-template-rows: auto 48px }
+  #acts { height: auto; flex-flow: row nowrap }
+  #say { min-height: 0; height: 2.9em; white-space: normal; display: block; overflow-y: auto; word-break: keep-all; font-size: .96rem }
+  #play { min-width: 108px; padding: 0 12px }
+  #checks li { grid-template-columns: 36px 1fr }
+  #checks span { grid-column: 2; color: var(--soft) }
+}
+@media (max-width: 650px) {
+  #road { padding: 0 6px; justify-content: space-between }
+  #road button { padding: 0 4px; font-size: 14px }
+  #road b { margin-right: 0 }
+  #road #record { margin-left: 0 }
+  #order { display: none }
+  #guide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 7px; padding: 9px 12px; min-height: 152px }
+  #guide .actions { justify-content: flex-start; gap: 6px }
+  #guide button { min-height: 44px; font-size: .94rem; padding: 0 10px }
+  #ask { font-size: 1.14rem; line-height: 1.35 }
+  #hint { line-height: 1.38; min-height: 2.76em; margin-top: 4px }
+  #bar button { font-size: 14px; padding-inline: 6px }
+  #bar #title { font-size: .93rem }
+  #dock .tools button { font-size: .94rem; min-height: 46px }
+  #play { min-height: 48px; font-size: 16px; min-width: 100px; gap: 6px }
+  #play i { width: 12px; height: 15px }
+  #cells span { font-size: 13px }
+  #cells button { padding-inline: 4px }
+  #cells b { font-size: 16px }
+  :is(#plan, #book) { padding: 0 16px 18px }
+  .lessonHead h2 { font-size: 1.2rem }
+  .lessonHead button { padding-inline: 8px }
+  #book #guess { gap: 4px }
+}
+@media (max-width: 374px) {
+  #road b { display: none }
+  #bar button { padding-inline: 4px }
+  #dock { padding-inline: 5px }
+  #dock .tools button { font-size: 14px; padding-inline: 4px }
+  #play { padding-inline: 8px; min-width: 86px; font-size: 15px }
+  #guide button { font-size: .88rem }
+}
+@media (max-height: 590px) and (min-width: 651px) {
+  #guide { min-height: 58px; padding-block: 4px }
+  #ask { font-size: 1.03rem }
+  #hint { font-size: .86rem; line-height: 1.3 }
+  #guide button, #road button { min-height: 40px }
+  #strip { grid-template: 44px / minmax(0,1fr) auto; padding: 1px 8px }
+  #acts { max-width: 55vw }
+  #say { font-size: .875rem }
+  #dock { padding-block: 2px }
+  #dock .tools button, #play { min-height: 40px }
+  body[data-tool=pull]:not(.fly) main:has(#parts:empty) { grid-template-rows: 32px minmax(0, 1fr) 0 auto }
+}
+@media (max-height: 480px) and (min-width: 651px) {
+  #bar { padding-block: 0 }
+  #bar #title { min-height: 40px }
+  #road { display: none }
+  #guide { gap: 5px }
+  #guide button { font-size: 14px }
+  #lesson { position: relative }
+  body:not(.fly) main { min-height: 125px }
+}
+@media (max-height: 720px) and (max-width: 650px) {
+  #guide { min-height: 0; padding-block: 6px }
+  #hint { min-height: 0 }
+  #strip { padding-block: 4px }
+  body:not(.fly) main { min-height: 208px }
+}
+@media (max-height: 750px), (max-width: 900px) {
+  html { overflow-y: auto }
+  body:not(.fly) { min-height: 100%; height: 100dvh; overflow-y: auto }
+  body:not(.fly) main { min-height: 194px }
+}
+@media (max-height: 480px) and (min-width: 651px) {
+  body:not(.fly) main { min-height: 146px }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 @media print { body > :not(#staff) { display: none !important } html, body { overflow: visible; height: auto; display: block } #staff { position: static; width: 100%; max-height: none; border: 0 } #staff button { display: none } }

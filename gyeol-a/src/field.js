@@ -2,24 +2,24 @@
 // WebGL로 그리되, 안 되는 PC에서는 같은 것을 Canvas 2D로 그린다(?2d로 시험).
 import * as M from './music.js';
 
-// 화음 일곱의 물감 [짙은, 가운데, 도드라진]. 사슬에서 이웃한 화음(음 두 개를 함께 쓴다)은 색도 이웃한다
+// 음이름 바탕과 두 가지 가까운 명도의 면. 같은 화음 안에는 색 대비를 만들지 않는다.
 export const INKS = [
-  ['#10345c', '#1f7396', '#f0a63a'],  // I
-  ['#565012', '#b09c2c', '#d9652c'],  // ii
-  ['#46224f', '#96578f', '#e58a6b'],  // iii
-  ['#1b4f37', '#679a4b', '#efbf49'],  // IV
-  ['#7a1322', '#de4b2f', '#f2a984'],  // V
-  ['#0d454c', '#2b8b80', '#f1b64a'],  // vi
-  ['#642a10', '#cb7327', '#7c2843'],  // vii°
+  ['#294b60', '#58798b', '#5e7e8f'],  // I
+  ['#5e5031', '#8b7955', '#907e5b'],  // ii
+  ['#53435d', '#7d6a86', '#826f8b'],  // iii
+  ['#3b5441', '#627e69', '#67836e'],  // IV
+  ['#713c42', '#9d6565', '#a26a6a'],  // V
+  ['#255550', '#4d7f79', '#52847e'],  // vi
+  ['#704730', '#986d51', '#9d7256'],  // vii°
 ];
 export const CREAM = '#f2ead9', PAPER = '#f7f2e7';
-// 한 줄에서 다음 줄까지의 띠 짜임(셋이 되풀이). [폭, 물감 0 짙은 1 가운데 2 도드라진 3 밝은(줄) 4 옅은, 색이 바뀌는 차례 0…1]
+// 두 줄 사이의 폭에 비례해 가장자리만 밝힌다. 두 그리기 방식이 같은 표를 쓴다.
 // 밝은 실은 화음 구성음이 지나는 자리에만 쓴다. 화면에서 밝은 실 = 잡아당길 수 있는 줄
-const BANDS = [
-  [[.055, 3, .5], [.06, 0, .42], [.22, 1, .2], [.035, 2, .7], [.13, 0, .55], [.26, 1, .85], [.04, 4, .3], [.12, 1, .1], [.06, 0, .48], [.055, 3, .5]],
-  [[.055, 3, .5], [.06, 0, .58], [.15, 2, .75], [.04, 0, .25], [.25, 4, .4], [.05, 0, .15], [.22, 1, .6], [.07, 2, .35], [.06, 0, .52], [.055, 3, .5]],
-  [[.055, 3, .5], [.06, 0, .46], [.28, 0, .8], [.035, 2, .35], [.13, 1, .12], [.05, 4, .65], [.19, 1, .28], [.06, 0, .7], [.06, 0, .5], [.055, 3, .5]],
-].map(L => { let a = 0; const s = L.reduce((x, b) => x + b[0], 0); return L.map(([w, c, th]) => { const r = { a: a / s, b: (a + w) / s, c, th }; a += w; return r; }); });
+const BANDS = [1, 2, 1].map((c, i) => [
+  { a: 0, b: .042, c: 3, th: .5 },
+  { a: .042, b: .958, c, th: [.48, .53, .5][i] },
+  { a: .958, b: 1, c: 3, th: .5 },
+]);
 // 인쇄용: 띠를 가는 실로 다시 나누어 실마다 색이 바뀌는 자리를 달리한다
 const FINE = BANDS.map((L, k) => L.flatMap((b, q) => { if (b.c === 3) return [b]; const n = Math.max(1, Math.round((b.b - b.a) * 30)); return Array.from({ length: n }, (_, i) => { const r = Math.sin((k * 97 + q * 31 + i * 7.3) * 12.9898) * 4375.85, y = r - Math.floor(r); return { a: b.a + (b.b - b.a) * i / n, b: b.a + (b.b - b.a) * (i + 1) / n, c: b.c, th: M.clamp(b.th + (y - .5) * .5, .05, .95) }; }); }));
 export const pale = m => { const a = hex(m), b = hex(CREAM); return `rgb(${a.map((v, i) => Math.round((v * .42 + b[i] * .58) * 255)).join()})`; };
@@ -58,13 +58,10 @@ precision mediump float;
 varying highp float phi,tt; varying float mixv,yy; varying vec2 edge; varying vec3 Ad,Am,Aa,Bd,Bm,Ba; varying float dep,near;
 uniform sampler2D T; uniform vec3 cream,paper; uniform float soft;
 void main(){
-  highp float f=fract(phi), w=f*(1.-f)*4.; w*=w;
-  highp float ph=phi+w*(.035*sin(tt*.41+phi*2.3)+.022*sin(tt*.93-phi*4.1)+.012*sin(tt*2.3+phi*9.));
-  vec4 k=texture2D(T,vec2(ph/3.,.5));
-  highp float yarn=fract(sin(floor(phi*26.)*12.9898)*4375.85);
-  float th=clamp(k.a+(yarn-.5)*.3,.04,.96), m=smoothstep(th-soft,th+soft,mixv);
+  vec4 k=texture2D(T,vec2(phi/3.,.5));
+  float m=smoothstep(k.a-soft-.16,k.a+soft+.16,mixv);
   vec3 a=cream*(1.-k.r-k.g-k.b)+Ad*k.r+Am*k.g+Aa*k.b, b=cream*(1.-k.r-k.g-k.b)+Bd*k.r+Bm*k.g+Ba*k.b;
-  vec3 c=mix(a,b,m); c*=.965+.07*yarn; c+=near*.05;
+  vec3 c=mix(a,b,m)+near*.04;
   float o=max(smoothstep(-.03,.03,yy-edge.x),smoothstep(-.03,.03,edge.y-yy));
   gl_FragColor=vec4(mix(mix(c,paper,o),paper,smoothstep(.45,1.,dep)),1.);
 }`;
@@ -93,7 +90,7 @@ export class Field {
     this.cb = gl.createBuffer(); this.div = (i, d) => (two ? gl.vertexAttribDivisor(i, d) : X.vertexAttribDivisorANGLE(i, d)); this.inst = (a, b, c, d) => (two ? gl.drawArraysInstanced(a, b, c, d) : X.drawArraysInstancedANGLE(a, b, c, d));
     // 띠 짜임을 그림 하나로(빨강 짙은·초록 가운데·파랑 도드라진·투명도 색이 바뀌는 차례). 크게도 작게도 매끈하게 보인다
     const W = 1024, px = new Uint8Array(W * 4), acc = new Float32Array(4), SS = 8;
-    for (let x = 0; x < W; x++) { acc.fill(0); for (let q = 0; q < SS; q++) { const v = (x + (q + .5) / SS) / W * 3, i = Math.min(2, Math.floor(v)), f = v - i, b = BANDS[i].find(b => f < b.b) || BANDS[i][9]; if (b.c < 3) acc[b.c]++; else if (b.c === 4) acc[1] += .42; acc[3] += b.th; } for (let c = 0; c < 4; c++) px[x * 4 + c] = Math.round(acc[c] / SS * 255); }
+    for (let x = 0; x < W; x++) { acc.fill(0); for (let q = 0; q < SS; q++) { const v = (x + (q + .5) / SS) / W * 3, i = Math.min(2, Math.floor(v)), f = v - i, b = BANDS[i].find(b => f < b.b) || BANDS[i][2]; if (b.c < 3) acc[b.c]++; acc[3] += b.th; } for (let c = 0; c < 4; c++) px[x * 4 + c] = Math.round(acc[c] / SS * 255); }
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const A = gl.getExtension('EXT_texture_filter_anisotropic'); if (A) gl.texParameterf(gl.TEXTURE_2D, A.TEXTURE_MAX_ANISOTROPY_EXT, 4);
@@ -160,7 +157,7 @@ export class Field {
     const a = M.clamp(Math.floor(v.t0 * CPT) - 1, 0, this.n - 1), z = M.clamp(Math.ceil(v.t1 * CPT) + 1, 1, this.n - 1), st = Math.max(1, Math.round((z - a) / 150)), pos = (q, phi) => { const p = [c[q * F], c[q * F + 1], c[q * F + 2]]; let y = M.yIn(p, phi); for (const k of [8, 9]) { const m = c[q * F + k]; if (m > -50) { const d = y - m; y += d / Math.sqrt(d * d + .12) * .34 * Math.exp(-Math.abs(d) * .8); } } return Y(y); };
     const Q = []; for (let q = a; q < z; q += st) Q.push(q); Q.push(z);
     // 같은 색이 이어지는 만큼씩 띠를 채운다
-    for (let j = J0; j < J0 + JN; j++) for (const b of (this.fine ? FINE : BANDS)[M.mod(j, 3)]) { let s = 0; const root = q => (c[q * F + 6] > b.th ? c[q * F + 5] : c[q * F + 4]); while (s < Q.length - 1) { const r = b.c === 3 ? 0 : root(Q[s]); let e = s + 1; while (e < Q.length - 1 && (b.c === 3 || root(Q[e]) === r)) e++; g.fillStyle = b.c === 3 ? CREAM : b.c === 4 ? pale(INKS[r][1]) : INKS[r][b.c]; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(X(Q[i] / CPT) + (i === e ? .6 : 0), pos(Q[i], j + b.a)); for (let i = e; i >= s; i--) g.lineTo(X(Q[i] / CPT) + (i === e ? .6 : 0), pos(Q[i], j + b.b) - 1); g.fill(); s = e; } }
+    for (let j = J0; j < J0 + JN; j++) for (const b of (this.fine ? FINE : BANDS)[M.mod(j, 3)]) { let s = 0; const root = q => (c[q * F + 6] > b.th ? c[q * F + 5] : c[q * F + 4]); while (s < Q.length - 1) { const r = b.c === 3 ? 0 : root(Q[s]); let e = s + 1; while (e < Q.length - 1 && (b.c === 3 || root(Q[e]) === r)) e++; g.fillStyle = b.c === 3 ? CREAM : INKS[r][b.c]; g.beginPath(); for (let i = s; i <= e; i++) g.lineTo(X(Q[i] / CPT) + (i === e ? .6 : 0), pos(Q[i], j + b.a)); for (let i = e; i >= s; i--) g.lineTo(X(Q[i] / CPT) + (i === e ? .6 : 0), pos(Q[i], j + b.b) - 1); g.fill(); s = e; } }
     g.fillStyle = PAPER; for (const k of [10, 11]) { g.beginPath(); for (const q of Q) g.lineTo(X(q / CPT), Y(c[q * F + k])); g.lineTo(W, k === 10 ? 0 : H); g.lineTo(0, k === 10 ? 0 : H); g.fill(); }
   }
 }

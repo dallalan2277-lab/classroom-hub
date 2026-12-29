@@ -8,13 +8,13 @@ export class Store {
   get song() { return JSON.parse(this.log[this.i].j); }
   // 바뀐 것이 없으면 남기지 않는다
   // 되돌리기로 온 자리에서 고치면 되돌린 것을 버리고, '자라온 길'에서 고른 옛 자리에서 고치면 뒤의 것도 모두 두고 맨 끝에 잇는다
-  commit(song, say) { const j = JSON.stringify(song), o = this.log[this.i]; if (o && o.j === j) return false; if (this.back && this.i < this.log.length - 1) this.log.push({ j: o.j, say: `이때로 돌아와서 다시: ${String(o.say || '').replace(/^이때로 돌아와서 다시: /, '')}`, n: Date.now() }); else this.log.length = this.i + 1; this.back = false; this.log.push({ j, say, n: Date.now() }); while (this.log.length > MAX) this.log.splice(1, 1); this.i = this.log.length - 1; this.save(); return true; }
+  commit(song, say, fresh = false) { const j = JSON.stringify(song), o = this.log[this.i]; if (!fresh && o && o.j === j) return false; if (this.back && this.i < this.log.length - 1) this.log.push({ book: o.book || o.n, j: o.j, say: `이때로 돌아와서 다시: ${String(o.say || '').replace(/^이때로 돌아와서 다시: /, '')}`, n: Date.now() }); else this.log.length = this.i + 1; this.back = false; this.log.push({ book: fresh ? Date.now() : (o?.book || o?.n), j, say, n: Date.now() }); while (this.log.length > MAX) this.log.splice(1, 1); this.i = this.log.length - 1; this.save(); return true; }
   can(d) { return this.i + d >= 0 && this.i + d < this.log.length; }
   go(d) { if (!this.can(d)) return null; this.i += d; this.save(); return this.song; }
   to(i) { this.i = M.clamp(i, 0, this.log.length - 1); this.back = this.i < this.log.length - 1; this.save(); return this.song; }
   save() { const L = this.log.length, keep = this.log.map((x, k) => k).filter(k => !k || k === this.i || k >= L - 60);   // 처음, 지금, 마지막 60개
     try { localStorage.setItem(KEY, JSON.stringify({ i: keep.indexOf(this.i), back: this.back ? 1 : 0, log: keep.map(k => this.log[k]) })); this.full = false; } catch (e) { this.full = true; try { localStorage.setItem(KEY, JSON.stringify({ i: 0, log: [this.log[this.i]] })); } catch (_) { this.none = true; /* 저장이 막힌 기기 */ } } }
-  load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !Array.isArray(d.log) || !d.log.length) return null; const L = d.log.map(x => ({ j: JSON.stringify(clean(JSON.parse(x.j))), say: String(x.say || ''), n: +x.n || 0 })); this.log = L; this.i = M.clamp(d.i | 0, 0, L.length - 1); this.back = !!d.back; return this.song; } catch (e) { return null; } }
+  load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !Array.isArray(d.log) || !d.log.length) return null; const L = d.log.map(x => ({ j: JSON.stringify(clean(JSON.parse(x.j))), say: String(x.say || ''), n: +x.n || 0, book: +x.book || +x.n || 0 })); this.log = L; this.i = M.clamp(d.i | 0, 0, L.length - 1); this.back = !!d.back; return this.song; } catch (e) { return null; } }
 }
 /* 밖에서 온 곡(저장·주소)은 모양과 범위를 다시 확인한다 */
 const int = (v, a, b, d) => (Number.isFinite(+v) ? M.clamp(Math.round(+v), a, b) : d);
