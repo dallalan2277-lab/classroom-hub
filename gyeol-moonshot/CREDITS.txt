@@ -1,0 +1,25 @@
+여울 · 노래하는 마을
+====================
+악기 소리는 classroom-hub의 결 가 시험판(309bc9d)이 사용한 개별 악기 녹음 중 하프, 첼로, 플루트 세 파일을 그대로 묶어 담았습니다. 기본 음역을 옮겨 재생합니다. 원본 악기의 표시음과 이음점은 같은 판의 src/keys.js를 사용했습니다. 완성된 연주곡은 포함하지 않았습니다.
+
+하프와 뜯는 현 소리
+Versilian Studios · VSCO 2 Community Edition 및 VCSL
+CC0 1.0
+https://versilian-studios.com/vsco-community/
+https://github.com/sgossner/VCSL
+https://creativecommons.org/publicdomain/zero/1.0/
+
+플루트와 첼로의 녹음
+University of Iowa Electronic Music Studios, Lawrence Fritts
+원본 프로젝트에서 이용 제한 없는 표본으로 분류했습니다.
+https://theremin.music.uiowa.edu/mis.html
+
+대조한 프로젝트의 음원 기록
+https://github.com/dallalan2277-lab/classroom-hub/blob/309bc9d/gyeol-a/a/CREDITS.txt
+https://github.com/dallalan2277-lab/classroom-hub/blob/309bc9d/orchestra/assets/a/CREDITS.txt
+
+글꼴
+결의 Wanted Sans 한글 부분 글꼴을 썼습니다. SIL Open Font License 1.1 전문은 OFL.txt와 단일 실행 파일에 포함돼 있습니다.
+
+그림
+새, 집, 해, 구름, 물결, 풍차 등은 여울에서 벡터 경로와 도형으로 그립니다. 참고 사이트의 그래픽과 영상은 사용하지 않았습니다.

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>여울 · 노래하는 마을</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M1 36Q14 -3 32 32T63 28' stroke='%23fa5624' stroke-width='9' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="instrument.css"><link rel="stylesheet" href="sunny.css"></head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 52 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M17 13Q9 0 19 5L24 9Q25 -1 30 4L30 12" fill="#ff8256"/><path d="M5 29C4 7 38 1 40 23Q40 46 17 42Q6 40 5 29Z" fill="#fff9eb"/><path d="M38 20l11 5-11 5Z" fill="#ff8b30"/><path d="M21 26Q-4 19 5 35Q14 42 21 26Z" fill="#609eff"/><path d="M17 42v4m10-4v4"/><circle cx="30" cy="20" r="1.4" fill="currentColor"/><path d="M27 26h3" stroke="#ff9275" stroke-width="4"/></svg>여울</div>
+ <button id="title" title="곡 이름 바꾸기"><span>이름 없는 곡</span><i data-icon="pencil"></i></button>
+ <nav aria-label="수업 단계">
+  <button data-step="0"><span>1</span>한 음</button><button data-step="1"><span>2</span>화음</button><button data-step="2"><span>3</span>멜로디</button><button data-step="3"><span>4</span>되풀이</button><button data-step="4"><span>5</span>내 기록</button>
+ </nav>
+ <div class="end"><button id="undo" class="square" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"><i data-icon="undo"></i></button><button id="redo" class="square" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"><i data-icon="redo"></i></button>
+ <button id="files"><i data-icon="folder"></i>내 곡</button><button id="config" class="square" aria-label="소리와 화면 설정" title="소리와 화면 설정"><i data-icon="sliders"></i></button></div>
+</header>
+<main><canvas id="water" aria-hidden="true"></canvas>
+ <div class="guide">
+  <div><h1 id="task"></h1><p id="tip"></p></div>
+  <div class="actions"><button id="compare" class="outline"><i data-icon="ab"></i><span>전후 듣기</span></button><button id="next" class="primary"><span>다음</span><i data-icon="right"></i></button></div>
+ </div>
+ <div id="score">
+  <div id="ruler" aria-label="마디별 화음"></div>
+  <div id="stage">
+<canvas id="scene" role="application" aria-label="악기 연주판" tabindex="0" aria-describedby="kb"></canvas>
+   <div id="pads"></div><button id="crease" title="왼쪽으로 당기거나 눌러 뒤 네 마디를 접어 만들기" aria-label="앞 4마디를 뒤에 접어 복제"><i data-icon="right"></i><span>접어 복제</span></button>
+   <div id="indicator" hidden></div>
+  </div>
+  <p class="sr" id="kb">좌우 방향키로 마디나 박을 고르고 위아래로 음을 바꿔요. 화음은 Tab으로 음을 골라도 돼요. 멜로디는 Enter로 넣고 Delete로 지워요. 스페이스는 재생과 멈춤이에요.</p>
+ </div>
+ <div class="tools">
+  <div class="mode" aria-label="악기 조작"><button id="pull"><i data-icon="wave"></i>화음</button><button id="draw"><i data-icon="pencil"></i>멜로디</button><button id="erase" aria-label="멜로디 지우개" title="멜로디 지우개" hidden><i data-icon="erase"></i></button></div>
+  <div id="edit"><button id="lower" class="square" aria-label="한 음 내리기"><i data-icon="down"></i></button><button id="selected" title="고른 음 듣기"></button><button id="raise" class="square" aria-label="한 음 올리기"><i data-icon="up"></i></button></div>
+  <div id="layer"><button id="front">앞 4마디</button><button id="back">뒤 4마디</button><button id="fold"><i data-icon="layers"></i>포개기</button></div>
+ </div>
+ <div id="depthTools" hidden><button id="listenPair"><i data-icon="ab"></i>짝 비교</button><label>앞<input id="depth" aria-label="앞뒤 겹침 위치" type="range" min="0" max="100" value="100">뒤</label><button id="match">앞마디와 같게</button></div>
+</main>
+<footer>
+ <div class="transport"><button id="home" aria-label="처음부터 듣기" title="처음부터 듣기" class="square"><i data-icon="first"></i></button><button id="play" aria-label="재생" title="재생 (스페이스)"><i data-icon="play"></i></button><button id="repeat" title="반복 재생" aria-label="반복 재생" class="square"><i data-icon="repeat"></i></button></div>
+ <div id="track" role="group" aria-label="원하는 마디부터 듣기"></div>
+ <div class="meter"><button id="speed" title="빠르기와 악기"><i data-icon="tempo"></i><strong>92</strong><small>BPM</small></button><button id="muter" class="square" aria-label="소리 끄기"><i data-icon="speaker"></i></button><input id="volume" aria-label="음량" type="range" min="0" max="100" value="76"></div>
+</footer>
+<div id="notice" role="status" aria-live="polite"></div><span class="sr" id="spoken" aria-live="polite"></span>
+<dialog id="panel" aria-labelledby="heading"><div class="panelhead"><h2 id="heading"></h2><button id="close" class="square" aria-label="닫기"><i data-icon="x"></i></button></div>
+ <section id="content"></section></dialog>
+<script src="samples.js"></script><script src="sound.js"></script><script src="island.js"></script><script src="wave.js"></script><script src="app.js"></script>
+</body></html>
