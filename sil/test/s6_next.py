@@ -25,7 +25,7 @@ def through(p, sec=90):
         time.sleep(.2)
     assert step(p) == 'dido', step(p); time.sleep(1.2)
 def gate(p):
-    s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '이번에도 베이스가' in s and '물든' not in s and '매듭' not in s and n == 0, f'디도의 문: {s} (매듭 이름표 {n}개)'
+    s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '디도의 탄식' in s and '이번에도' not in s and '물든' not in s and '매듭' not in s and n == 0, f'디도의 문: {s} (매듭 이름표 {n}개)'
 def read(p, id):
     "배우는 글: 당겨 열고 네 문단을 읽고 나간다"
     p.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, id); time.sleep(.9); s = text(p); p.pull(); p.until("document.body.classList.contains('reading')", 9, '배우는 글')

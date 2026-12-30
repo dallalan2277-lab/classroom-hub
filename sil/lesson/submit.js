@@ -54,7 +54,7 @@ export function report(A, n = 4) {
   return `<h1>바로크: 시대를 직조하다</h1><p>${w}</p>${ITEMS.slice(0, n).map((X, i) => `<h2>${LESSON[i]}</h2><table><tr><th>귀로 알아낸 것</th><th>처음 고른 답</th></tr>${X.map((x) => `<tr><td>${esc(x[1])}</td><td>${esc(said(A, x))}</td></tr>`).join('')}</table><p class="ps${D.note[i + 1] ? '' : ' no'}">한 문장: ${esc(D.note[i + 1] || '')}</p>`).join('')}${D.digits && n > 2 ? `<h2>내 멜로디의 번호</h2><p>${D.digits.join(' ')}</p>` : ''}<h2>우리가 만난 말</h2>${met(n)}`;
 }
 // 교사 모드의 인쇄: 모든 단계의 수업 메모
-export const NOTE = ['시간', '물어볼 말', '나올 대답', '늦었으면', '알아 두기', '이어폰이 없으면', '시간이 모자라면', '성취기준'];
+export const NOTE = ['시간', '물어볼 말', '나올 대답', '늦었으면', '알아 두기', '이어폰이 없으면', '시간이 모자라면', '성취기준', '작곡가', '장르'];
 export function plan(CH) {
   return `<h1>바로크: 시대를 직조하다 · 수업 메모</h1><p>답이 적혀 있어요. 학생에게는 보여 주지 마세요.</p>${CH.map((c) => `<h2>${c.no ? c.no + '. ' : ''}${esc(c.name)}${c.work ? ` · ${esc(c.work)}` : ''}${c.lesson ? ` (${c.lesson}차시)` : ''}</h2>${c.steps.map((s) => (s.memo ? `<div class="pn"><h3>${esc(s.name || c.name)}</h3>${s.memo.map((t, i) => (t ? `<p><b>${NOTE[i]}</b> ${esc(t)}</p>` : '')).join('')}</div>` : '')).join('')}`).join('')}`;
 }
