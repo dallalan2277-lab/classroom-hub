@@ -72,7 +72,7 @@ class Pupil3(Pupil):
         if self.mode in HAND:
             y = self.at('[0,0,0]')[1]; x = self.size[0] * .5; w = self.js("(()=>{const A=sil.app,W=A.scene;return A.L.spot(W.sx,0,0).x-A.L.spot(0,0,0).x})()"); self.tap('#both'); self.beat(6); self.drag((x, y), (x + w * .96, y), up=False); self.shot('r2'); self.finger('up'); self.until("document.querySelector('#slip').classList.contains('run')", 8, '밀어서 듣기')
         else: self.tap('#both'); self.beat(6); self.tap('#slip')
-        self.beat(5); self.shot('r3'); self.do('왜 그럴까요'); self.h2('왜 부딪혔을까요'); time.sleep(.3); self.shot('r4'); self.opt('서로 다른 화음'); self.h2('같은 바닥 위에'); time.sleep(.6); self.shot('r5'); self.do('다음')
+        self.beat(5); self.shot('r3'); self.do('왜 그럴까요'); self.h2('왜 부딪혔을까요'); time.sleep(.6); self.shot('r4'); self.opt('서로 다른 화음'); self.h2('같은 바닥 위에'); time.sleep(.6); self.shot('r5'); self.do('다음')
     def catch(self): # 주제가 들어올 때마다 한 번씩
         for b in (48, 68, 102, 130):
             self.beat(b)
