@@ -125,7 +125,7 @@ async function next(self) {
 }
 // 끝까지 했을 때: 소리와 글이 먼저 오고, 실이 다 자리 잡으면 다음 걸음을 물려요
 function done() { if (st.mode === 'settle') return; const o = c.step; st.held = false; body.classList.remove('pull'); if (o.chord) c.strike(.55, .045); if (o.done) o.done(c); st.p = 1; st.mode = 'settle'; st.wait = 0; if (o.then) text(o.then); act.hidden = true; if (c.still) next(true); }
-function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
+function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.style.minWidth = ''; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
 const press = () => { asks++; if (c.step.press) c.step.press(c); else next(); };
 const quiet = () => { S.stopTape(.3); if (c.step.scene.hush) c.step.scene.hush(c); };
 

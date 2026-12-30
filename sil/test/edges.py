@@ -1,5 +1,5 @@
 """끝까지 지나가기만 해서는 안 가 보는 경우: 주소로 바로 열기, 손가락 둘, 다른 창으로 가기, 늦게 오는 장면, 끊긴 3D, 1초 24장 화면.  python sil/test/edges.py"""
-import sys, time
+import re, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -23,7 +23,7 @@ def check(name, ok, note=''):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     server, base = serve(ROOT)
-    order = (SIL / 'js/order.js').read_text('utf8')
+    order = re.sub(r"(?m)^  \{ id: '(?:when|bass|heart)'.*\n", '', (SIL / 'js/order.js').read_text('utf8')).replace("file: 'ropes', ", '')  # 엔진만 보는 시험이라 배우는 글과 '무대를 바꾸는 줄'은 빼요. 글은 read.py가, 그 장면은 s6.py가 봐요
     with sync_playwright() as play:
         b = play.chromium.launch(channel='chrome', args=['--mute-audio'])
 
@@ -35,11 +35,12 @@ def main():
             p.on('pageerror', lambda e: p.errors.append(str(e)[:160]))
             if js:
                 p.add_init_script(js)
+            text = order
             if add:
-                text = order
                 for id in add:
                     text = text.replace(f"{{ id: '{id}', ", f"{{ id: '{id}', file: '{id}', ")
-                p.route('**/js/order.js', lambda r: r.fulfill(body=text, content_type='text/javascript; charset=utf-8'))
+            p.route('**/js/order.js', lambda r: r.fulfill(body=text, content_type='text/javascript; charset=utf-8'))
+            if add:
                 for id in add:
                     p.route(f'**/js/scenes/{id}.js', lambda r, q, id=id: (p.wait_for_timeout(late.get(id, 0)), r.fulfill(body=SCENE.replace('ID', 'x' + id).replace('PIC', pic), content_type='text/javascript; charset=utf-8')))
             p.goto(f'{base}/sil/{light or "?"}&teacher&acts=0#{hash}', wait_until='commit')

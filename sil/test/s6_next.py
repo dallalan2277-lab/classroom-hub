@@ -5,7 +5,7 @@
 
   SIL_BASE=http://localhost:8788 SIL_HUB=http://localhost:8789/ python sil/test/s6_next.py                  모두
   ... python sil/test/s6_next.py --only twice1180,keys
-  ... python sil/test/s6_next.py --old 77a58ff                                                               그 커밋의 화면으로(고치기 전의 흠이 다시 보이는지)
+  ... python sil/test/s6_next.py --old 77a58ff                                                               엔진, 문, 이 장면만 그 커밋의 것으로(고치기 전의 흠이 다시 보이는지)
 """
 import argparse, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +15,8 @@ from s3_fix import KID, SIZES, T, jump
 OLD = ''; GAPS = (.15, .3, .5, .7, .9)
 def text(p): return p.say().replace('\n', ' ').replace('\u2060', '')
 def step(p): return p.js('sil.c.step.id')
+def stage(p):
+    p.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 20, '실이 선 자리'); time.sleep(.8); s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '실 한 가닥이 남았어요' in s and '물든' not in s and n == 0, f'이 장면의 첫 글: {s} (매듭 이름표 {n}개)'
 def through(p, sec=90):
     "무대를 바꾸는 줄을 끝까지 지나 디도의 문까지"
     t = time.time()
@@ -24,17 +26,22 @@ def through(p, sec=90):
     assert step(p) == 'dido', step(p); time.sleep(1.2)
 def gate(p):
     s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '이번에도 베이스가' in s and '물든' not in s and '매듭' not in s and n == 0, f'디도의 문: {s} (매듭 이름표 {n}개)'
+def read(p, id):
+    "배우는 글: 당겨 열고 네 문단을 읽고 나간다"
+    p.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, id); time.sleep(.9); s = text(p); p.pull(); p.until("document.body.classList.contains('reading')", 9, '배우는 글')
+    for _ in range(4): time.sleep(.5); p.g.click('#read .next')
+    return s
 def last(p, id): p.act(f'{id}/0'); p.act(f"{id}/{p.js('sil.app.cur.steps.length-1')}")
 
 def done(p):
-    "에어를 끝까지 하면 첫 글이 '〈에어〉에서 물든 색'이고, 디도의 문은 제 글로 시작한다. 디도를 마치면 바로 다음 문은 디도의 글을 이어받는다"
-    p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 3}, 'skip': {}}); last(p, 'air'); p.js('sil.app.next()'); p.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 20, '실이 선 자리'); time.sleep(.8); s = text(p); assert '에어' in s and '물든' in s, s; assert p.rec()['done'].get('air'), p.rec(); through(p); gate(p)
-    p.js("sil.app.D.done.dido=1"); last(p, 'dido'); p.js("sil.app.D.done.dido=1;sil.app.up.finish('done')"); p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 20, '귀로 확인의 문'); time.sleep(.8); s = text(p); print('     디도를 마친 뒤의 문:', s); assert '이번에도 베이스가' not in s, s
+    "에어를 마치면 바로 다음 글(왜 베이스에서)의 문만 '〈에어〉에서 물든 색'을 이어받고, 이 장면과 디도의 문은 제 글로 시작한다. 디도를 마친 뒤도 같다"
+    p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 3}, 'skip': {}}); last(p, 'air'); p.js('sil.app.next()'); s = read(p, 'bass'); assert '에어' in s and '물든' in s, s; stage(p); assert p.rec()['done'].get('air'), p.rec(); through(p); gate(p)
+    p.js("sil.app.D.done.dido=1"); last(p, 'dido'); p.js("sil.app.D.done.dido=1;sil.app.up.finish('done')"); s = read(p, 'heart'); assert '디도의 탄식' in s and '물든' in s, s; p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 20, '귀로 확인의 문'); time.sleep(.8); s = text(p); assert '물든' not in s and '귀로' in s, s
 def skipped(p):
     "에어를 건너뛰면 물들었다고 하지 않고, 디도의 문은 제 글로 시작한다"
     p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 1}, 'skip': {}}); p.act('air/0'); jump(p)
     while p.js("sil.lesson.ph==='act'") and p.js('sil.app.st') < p.js('sil.app.cur.steps.length') - 1: jump(p)
-    p.do('다음') if p.js("sil.lesson.ph==='act'") else None; p.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 20, '실이 선 자리'); time.sleep(.8); s = text(p); assert '물든' not in s and '실 한 가닥' in s, s; through(p); gate(p)
+    p.do('다음') if p.js("sil.lesson.ph==='act'") else None; s = read(p, 'bass'); assert '물든' not in s, s; stage(p); through(p); gate(p)
 
 # 글을 읽고 누르는 걸음. show는 프롤로그의 마지막
 WAITS = ('show', 'r-seats', 'r-who')
@@ -66,7 +73,7 @@ def keys(p):
 def names(p):
     "줄을 잡고 있는 동안 큰 단추의 이름이 '잡고 기다리기', 신호가 나면 '손 놓기'가 되고, 단추는 줄지 않는다"
     p.g.goto('about:blank'); p.open('r-rope'); p.until("sil.all&&sil.c.step.id==='r-rope'&&sil.st.mode==='pull'"); time.sleep(.8); L = lambda: p.js("document.querySelector('#act').innerText"); W = lambda: p.g.locator('#act').bounding_box()['width']; a, w = L(), W(); b = p.g.locator('#act').bounding_box(); p.finger('down', b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
-    p.until("document.querySelector('#act').innerText==='잡고 기다리기'", 6, '잡고 기다리기'); w1 = W(); p.until("document.querySelector('#act').innerText==='손 놓기'", 8, '손 놓기'); w2 = W(); p.finger('up'); p.until("sil.c.step.id==='r-seats'&&sil.st.mode==='wait'", 25, '객석'); assert a == '꾹 눌러 당기기' and L() == '이어서' and w1 >= w - 1 and w2 >= w - 1 and W() < w, (a, L(), w, w1, w2, W())
+    p.until("document.querySelector('#act').innerText==='잡고 기다리기'", 6, '잡고 기다리기'); w1 = W(); p.until("document.querySelector('#act').innerText==='손 놓기'", 8, '손 놓기'); w2 = W(); p.finger('up'); p.until("sil.c.step.id==='r-seats'&&sil.st.mode==='wait'", 25, '객석'); assert a == '꾹 눌러 당기기' and L() == '이어서' and w1 >= w - 1 and w2 >= w - 1 and W() < w - 20, (a, L(), w, w1, w2, W())
 
 TOUCH = {'mode': 'touch'}; ALL = {'done': (done, {**KID, **TOUCH}), 'skipped': (skipped, {**KID, **TOUCH}), **{f'twice{k}': (twice, {**TOUCH, 'size': v}) for k, v in SIZES.items()}, 'slow': (slow, TOUCH), 'place': (place, TOUCH), 'keys': (keys, TOUCH), 'names': (names, TOUCH)}
 def body(path):
@@ -78,7 +85,7 @@ def run(k):
         if OLD:
             def old(r):
                 q = r.request.url.split('?')[0]; b = body(q[q.index('/sil/') + 1:]); r.fulfill(body=b, content_type='text/css' if q.endswith('.css') else 'text/javascript') if b else r.continue_()
-            for g in ('**/sil/js/**/*.js*', '**/sil/js/*.js*', '**/sil/lesson/**/*.js*', '**/sil/lesson/*.js*', '**/sil/*.css*'): p.g.route(g, old)
+            for g in ('js/main.js', 'js/scenes/ropes.js', 'lesson/gate.js', 'style.css'): p.g.route(f'**/sil/{g}*', old)  # 고친 파일 넷만 옛것으로. 차례는 지금 것
         try: f(p); return f'{"통과" if not p.errs else "오류"} {k}: {f.__doc__} {p.errs or ""} ({time.time() - t:.0f}초)'
         except Exception as e: return f'실패 {k}: {f.__doc__}\n     {str(e)[:900]} {p.errs[:2]}'
         finally: p.close()

@@ -1,6 +1,6 @@
 // 무대를 바꾸는 줄: 그림판을 한 장씩 밀어 보고, 무대 밑의 굴대에 줄을 모두 걸고, 돌을 매단 긴 줄을 신호에 맞춰 놓으면 궁전이 한꺼번에 항구가 돼요. 끝에는 무대 앞의 객석이 보여요.
 // 사실의 근거는 .project/stages/S6.md에 있어요. 무대와 객석의 모양은 ropes-stage.js, 소리는 ropes-sound.js
-import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { program, up } from '../gl.js'; import { pull } from '../hands.js'; import { fresh } from '../../lesson/gate.js';
+import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { program, up } from '../gl.js'; import { pull } from '../hands.js';
 import { ROPE, slot, stageOf, state } from './ropes-stage.js'; import { Works } from './ropes-sound.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -126,7 +126,6 @@ function guest(c, k, x, b) {
   HAIR.forEach((o, i) => world.W.lead(i, at(P, o), at(Q, o), .75, COIN, 0, 0)); world.W.ln = HAIR.length; world.hand = b;
 }
 
-const FROM_AIR = '<p class="b">〈에어〉에서 물든 색이<br>내 실에 남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>';
 export default {
   shapes: {
     first: dyed('#086b63'), palace: live('palace', FRONT), one: live('one', FRONT), two: live('two', FRONT), whole: live('whole', WHOLE), hooked: live('hooked', WHOLE), dropped: live('dropped', WHOLE), harbour: live('harbour', SEA), hall: live('hall', HALL), guest: live('guest', HALL), last: { ...dyed('#086b63'), still: 'a/ropes/last.jpg' },
@@ -134,7 +133,7 @@ export default {
   need: (c) => { if (c.world) { stageOf(c.world.N); loom(c.world); } },
   hush: () => { if (works) works.hush(); for (const n of last) if (n) n.stop(0, true); last = []; },
   steps: [
-    { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', (c, jump) => { if (!jump && fresh('air')) c.text(FROM_AIR); }, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
+    { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', null, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
       tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [41, 48, 53, 57, 60, 65, 69], done: () => works.play(false),
       now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
       then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">무대와 기계는 토렐리라는 사람이 맡았어요. 양옆에 그림판이 여덟 장씩 서 있으니, 한 장씩 밀어서 바꿔 볼까요?</p>' },
