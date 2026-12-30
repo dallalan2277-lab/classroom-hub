@@ -28,7 +28,7 @@ export const ORDER = [
   { id: 'when', file: 'when', lesson: 1, kind: 'scene', name: '바로크는 어떤 시대였을까요', min: 1, first: ONE, last: ONE },
   { id: 'air', file: 'air', lesson: 1, kind: 'act', name: '멈춘 손가락 (바흐 에어)', who: '베이스', min: 12, first: ONE, last: ONE, color: '#086b63', warp: '옥색' },
   { id: 'bass', file: 'bass', lesson: 1, kind: 'scene', name: '왜 베이스에서 시작할까요', min: 1, first: ONE, last: ONE },
-  { id: 'ropes', lesson: 1, kind: 'scene', name: '무대를 바꾸는 줄', who: '무대를 움직인 사람들', min: 5, first: ONE, last: ONE, weft: '표를 산 관객' },
+  { id: 'ropes', file: 'ropes', lesson: 1, kind: 'scene', name: '무대를 바꾸는 줄', who: '무대를 움직인 사람들', min: 4, first: ONE, last: ONE, weft: '표를 산 관객' },
   { id: 'dido', file: 'dido', lesson: 1, kind: 'act', name: '버티기 (퍼셀, 디도의 탄식)', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
   { id: 'heart', file: 'heart', lesson: 1, kind: 'scene', name: '음악이 마음을 움직일 수 있을까요', min: 1, first: ONE, last: ONE },
   { id: 'ear1', file: 'ear', lesson: 1, kind: 'act', name: '귀로 확인', min: 5, first: ONE, last: ONE },

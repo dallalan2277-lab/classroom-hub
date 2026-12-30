@@ -110,6 +110,16 @@ class Pupil:
             v = self.js('sil.app.scene.lo');
             if abs(v - m) < .1: return
             self.g.keyboard.press('ArrowUp' if v < m else 'ArrowDown'); time.sleep(.05)
+    def ropes(self):
+        "무대를 바꾸는 줄: 문에서 당겨 들어가 디도의 문이 나올 때까지"
+        self.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 25, 'r-stage'); time.sleep(.9); self.shot('ropes'); t = time.time()
+        while self.js('sil.c.step.id') != 'dido' and time.time() - t < 120:
+            if self.js('sil.st.mode') in ('pull', 'wait'):
+                w = self.js('sil.c.step.id'); time.sleep(.45); self.pull()
+                try: self.g.wait_for_function(f"sil.c.step.id!=='{w}'", timeout=9000)
+                except Exception: pass
+            time.sleep(.2)
+        self.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'", 20, 'dido'); time.sleep(.9); s = self.js("document.querySelector('#say').innerText"); assert '이번에도' in s and '에어' not in s, f'디도의 문: {s}'
     def dido(self, k=5): self.enter('dido'); self.shot('dido'); time.sleep(.3); self.hold_until(f"sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>={k + .6}"); self.h2('풀어 주었어요'); time.sleep(5.6); self.shot('dido2'); self.do('다음')
     def ear(self, picks=('위쪽', '아래쪽', '둘 다')):
         self.enter('ear1')
@@ -129,8 +139,8 @@ def lesson(o, mode, size):
         try:
             p.open(o.start if o.start != 'one' else ''); p.login(); say('로그인')
             if mode == 'mute': p.tap('#snd')
-            todo = ['one', 'when', 'air', 'bass', 'dido', 'heart', 'ear1', 'send1']; todo = todo[todo.index(o.start):]
-            for id in todo: {'one': p.prologue, 'air': p.air, 'dido': p.dido, 'ear1': p.ear, 'send1': p.send}.get(id, lambda: p.reading(id))(); say(f'{id} 끝')
+            todo = ['one', 'when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1', 'send1']; todo = todo[todo.index(o.start):]
+            for id in todo: {'one': p.prologue, 'air': p.air, 'ropes': p.ropes, 'dido': p.dido, 'ear1': p.ear, 'send1': p.send}.get(id, lambda: p.reading(id))(); say(f'{id} 끝')
             ok = not p.errs; say('통과' if ok else f'오류: {p.errs}'); return ok
         except Exception as e: say(f'실패: {str(e)[:700]} {p.errs}'); return False
         finally: p.close()

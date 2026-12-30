@@ -6,7 +6,7 @@ perf_check.py는 차례 고리(a[href^="#"])가 있는 화면만 메모리를 �
 import argparse, os, sys, time
 from playwright.sync_api import sync_playwright
 
-STOPS = ['when', 'air', 'air/0', 'air/1', 'air/2', 'air/3', 'bass', 'dido', 'dido/0', 'dido/1', 'dido/2', 'heart', 'ear1/0', 'send1/0']
+STOPS = ['when', 'air', 'air/0', 'air/1', 'air/2', 'air/3', 'bass', 'ropes', 'dido', 'dido/0', 'dido/1', 'dido/2', 'heart', 'ear1/0', 'send1/0']
 LIVE = """(() => { const G = [WebGL2RenderingContext, WebGLRenderingContext], N = window.__n = {};
   for (const C of G) for (const k of ['Buffer', 'Texture', 'Program', 'Framebuffer', 'VertexArray', 'Renderbuffer']) for (const [w, d] of [['create', 1], ['delete', -1]]) {
     const f = C.prototype[w + k]; if (f) C.prototype[w + k] = function (...a) { if (d > 0 || a[0]) N[k] = (N[k] || 0) + d; return f.apply(this, a); }; }
