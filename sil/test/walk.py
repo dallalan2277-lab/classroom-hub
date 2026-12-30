@@ -1,4 +1,4 @@
-"""프롤로그를 진짜 크롬으로 처음부터 끝까지 지나가며 그림을 찍고, 오류와 메모리를 재요. 준비: pip install playwright pillow numpy, 크롬.
+"""시대 장면(프롤로그와 배우는 글)을 진짜 크롬으로 처음부터 끝까지 지나가며 그림을 찍고, 오류와 메모리를 재요. 준비: pip install playwright pillow numpy, 크롬.
 
   python sil/test/walk.py                         여섯 가지로 지나가기 + 메모리(세 바퀴). 결과는 sil/test/out/now/
   python sil/test/walk.py --mode touch,key        고른 것만: touch 터치, button 단추, key 키보드만, mute 소리 없이, calm 움직임 줄이기, nogl 3D 없이, memory
@@ -43,7 +43,8 @@ CLOCK = r'''(() => {
   // 다음 자리로 넘어간 장에는 앞 자리의 실이 이미 없어요. 그래서 장마다 실과 눈을 베껴 두고(past), 자리가 바뀌면 바로 앞 장의 것으로 앞 자리의 끝을 봐요
   const live = (w) => ({ N: w.N, A: w.W.A, B: w.W.B, D: w.W.D, swirl: w.W.swirl, C: w.C, ends: w.W.ends, lit: w.W.lit, spot: w.spot }); let row = null, step = 0, past = null; K.kept = [];
   K.promise = () => { const s = window.sil; if (!s || !s.world || !s.U[0].row || !K.order) return; const o = s.U[s.st.i], v = live(s.world);
-    if (o.row !== row) { if (row && s.st.i > step) K.last(row, past); if (Array.isArray(o.row.first)) K.kept.push({ at: `${o.row.id}의 처음`, ...K.ends(v, o.row.first, K.dye(o.row)) }); }
+    if (o.row !== row) { const end = row && step === s.U.length - 1 && !s.st.i; if (row && (s.st.i > step || end)) K.last(row, past); if (end) { K.promise = () => {}; return; } // 맨 끝에서 처음으로 돌아왔어요
+      if (Array.isArray(o.row.first)) K.kept.push({ at: `${o.row.id}의 처음`, ...K.ends(v, o.row.first, K.dye(o.row)) }); }
     row = o.row; step = s.st.i; for (const k of ['A', 'B', 'D']) { const to = past && past[k].length === v[k].length ? past[k] : new Float32Array(v[k].length); to.set(v[k]); v[k] = to; } past = v; };
   K.last = (r, v) => { if (Array.isArray(r.last)) K.kept.push({ at: `${r.id}의 끝`, ...K.ends(v, r.last, K.dye(r, true)) }); }; K.over = () => { if (row) K.last(row, past); K.promise = () => {}; }; // 끝까지 갔어요. 그 뒤에 처음으로 돌아가는 것은 세지 않아요
   const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
@@ -236,6 +237,10 @@ class Walk:
                 self.pull(a, first)
                 first = False
                 still += limit // 8  # 여덟 번 당겨도 그대로면 막힌 것
+            elif a['mode'] == 'wait' and self.p.evaluate("document.body.classList.contains('reading')"):
+                self.read(a['id'])
+                if a['last']:
+                    return True
             elif a['mode'] == 'wait':
                 self.tick(1200)
                 self.snap(f'{a["id"]} 기다림', True)
@@ -262,6 +267,22 @@ class Walk:
             still += 1
         self.errors.append(f'막힘: {self.info()}')
         return False
+
+    def read(self, id):
+        """배우는 글: 네 문단을 읽고 나가요"""
+        for n in range(4):
+            self.tick(1500)
+            self.snap(f'{id} 글{n + 1}', True)
+            if self.mode == 'key':
+                self.p.keyboard.press('ArrowRight' if n < 3 else 'Enter')
+            else:
+                self.p.click('#read .next')
+            self.tick(300)
+        self.snap(f'{id} 나가는 중')
+        for _ in range(20):  # 인형이 다 내려가고 실 한 가닥이 남을 때까지
+            self.tick(150)
+            if not self.p.evaluate("document.body.classList.contains('reading')"):
+                return
 
     def strum(self):
         c = self.p.evaluate('sil.world?(p=>[p[0]*innerWidth,p[1]*innerHeight])(sil.world.spot([-1,-2.2,-15.2])):null')
@@ -296,6 +317,8 @@ class Walk:
     def rewind(self):
         """'이전 장면' 단추로 처음까지 돌아가요"""
         way = []
+        self.p.evaluate('sil.go(sil.U.length-1,true)')
+        self.tick(200)
         self.p.evaluate('__k.quiet=true')  # 견줄 소리 기록에는 넣지 않아요
         for _ in range(60):
             if self.p.evaluate("document.querySelector('#back').hidden"):
@@ -380,7 +403,7 @@ def main():
                         w.rows.clear()
                         mem.append(w.heap())
                         gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
-                        w.p.click('#act')
+                        w.p.evaluate('sil.go(0,true)')
                     js, arrays = (b - a for a, b in zip(mem[0], mem[-1]))
                     if js + arrays > 3:
                         w.errors.append(f'메모리가 새요: 자바스크립트 {js:+.2f}MB, 배열 {arrays:+.2f}MB')

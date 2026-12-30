@@ -21,7 +21,7 @@ export function read(id, cast) {
     down(c, x, y) { const r = rest(c); R.at = r.at; if (!c.grab.key) { const v = cl(y, c.h * .1, c.h * .9), t = (v - r.lo[1]) / (r.hi[1] - r.lo[1]); R.at = [mix(r.lo[0], r.hi[0], t), v]; } c.hand.x = R.at[0]; c.hand.y = R.at[1]; R.b = 0; unmark(); c.note(P.chord[0], .4, { dur: 2 }); },
     move(c, dx, dy) { c.hand.fx = dx; c.hand.fy = dy; c.st.tp = cl(Math.hypot(dx, dy) / reach(c)); },
     press(c, dt) { const { st, hand, grab } = c, all = grab.key === 'full'; st.tp = Math.min(1, st.tp + dt * (all ? .95 : .7)); hand.fx = .16 * c.span() * st.tp; hand.fy = -.05 * c.span() * st.tp; if (all && st.tp >= 1) c.up(); },
-    up(c, cut) { const { st, hand } = c, far = cl(st.tp); hand.fx = hand.fy = 0; st.tp = 0; if (!cut && far > OPEN) return open(c); if (!c.calm) R.vib = .03 + .05 * far; c.note(P.chord[0], .35, { dur: 1.6 }); },
+    up(c, cut) { const { st, hand } = c, far = cl(st.tp); if (!cut && far <= OPEN && c.grab.key === 'hold') return 'on'; hand.fx = hand.fy = 0; st.tp = 0; if (!cut && far > OPEN) return open(c); if (!c.calm) R.vib = .03 + .05 * far; c.note(P.chord[0], .35, { dur: 1.6 }); },
     run(c, dt) { const to = c.st.held ? c.st.tp : 0; R.q += (to - R.q) * (1 - Math.exp(-dt * (c.st.held ? 10 : 6))); if (Math.abs(R.q - to) > .002 || R.vib > .002) c.poke(); },
     beat(c) { const k = Math.round(R.q * 6); if (k !== R.b) { R.b = k; if (!c.calm) R.vib = Math.max(R.vib, .012); } return k; }, far: () => R.q > .16,
     knot(c, x, y, on) { const { world, st, hand } = c; if (R.ph === 'gate') world.knot = [hand.x / c.w, hand.y / c.h, (st.held ? 46 : 40 + 5 * Math.sin(c.T * 2)) * c.q, (st.held ? .9 : .75) * R.hand * on * hand.a]; },
@@ -81,7 +81,8 @@ export function read(id, cast) {
   }
   function draw(c, W, Z) {
     const { world, st, hand, w, h } = c; if (R.ph === 'gone' || !R.stage) { world.fade = st.fade; world.hand = 0; return world.draw(W, Z); } if (!R.go && !R.force && W === R.W && Z === R.Z) return; R.W = W; R.Z = Z; R.force = false;
-    const gl = world.gl, { stage, man } = R, r = rest(c), p = man.p, e = ez(p), D = world.depth([0, 0, 0]), at = (q) => world.at(q[0] / w, q[1] / h, D), col = lit(c0), X = world.W; plain(gl); if (c.port()) stage.room(.05, .155, .95, .575); else stage.room(.43, .09, .985, .95); const C = who.cam(c.port()); stage.look(C, W, Z);
+    const gl = world.gl, { stage, man } = R, r = rest(c), p = man.p, e = ez(p), D = world.depth([0, 0, 0]), at = (q) => world.at(q[0] / w, q[1] / h, D), col = lit(c0), X = world.W; plain(gl); if (c.port()) stage.room(.05, Math.max(.155, (64 + 2.32 * cl(Math.min(w * .074, h * .04), 27, 56)) / h), .95, h <= 620 ? .525 : .575); // 작은 휴대폰에서도 제목(read.css의 h2) 아래에 서요
+    else stage.room(.43, .09, .985, h <= 560 ? .87 : .95); const C = who.cam(c.port()); stage.look(C, W, Z);
     stage.clear(W, Z, [.010, .008, .007].map((v) => v * (1 - e)), world.spot([0, .05, 0]), C.bg.map((v) => v * e));
     // 실 한 가닥: 잡은 자리에서 꺾여 팽팽해요. 인형을 매단 실들이 갈라져 나오면 옅어져요
     const a = (1 - sm(.35, .92, p)) * st.fade, H = [hand.x, hand.y], lx = r.hi[0] - r.lo[0], ly = r.hi[1] - r.lo[1], l = Math.hypot(lx, ly) || 1, ux = lx / l, uy = ly / l; let n = 0;

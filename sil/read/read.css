@@ -40,8 +40,10 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
   #read .pup { inset: 0 0 42vh; } #read .page { width: auto; right: 0; top: 59vh; padding: 0 max(20px, 5vw) var(--gb); } #read .page::before { inset: -8vh 0 0; background: linear-gradient(transparent, rgba(11, 10, 10, .94) 11vh); }
   #read h2 { position: fixed; top: 58px; left: max(20px, 5vw); font-size: clamp(27px, min(7.4vw, 4vh), 56px); line-height: 1.16; margin: 0; pointer-events: none; text-shadow: 0 0 12px #0b0a0a, 0 0 26px #0b0a0a; }
   #read .col { margin: 0; } #read li { display: none; padding: 0; line-height: 1.68; } #read li::before, #read li::after { display: none; } #read li.now { display: block; }
-  #read .pic { left: 0; width: 100%; top: 13vh; height: 40vh; }
+  #read .pic { left: 0; width: 100%; top: max(13vh, 124px); height: calc(53vh - max(13vh, 124px)); }
   #read .from { left: max(20px, 5vw); right: max(20px, 5vw); bottom: calc(var(--gb) + clamp(52px, 4.2vw, 76px) + 12px); text-align: left; }
 }
-@media (max-height: 560px) and (min-aspect-ratio: 1/1) { #read { --rf: 16.5px; } #read .page { padding-top: 52px; } #read h2 { font-size: 25px; margin-bottom: 8px; } #read h2 span { display: inline; } #read .turn { padding-top: 6px; } #read .turn button { min-height: 44px; } }
+/* 작은 휴대폰: 글 다섯 줄과 그림 이름이 단추 위에 다 들어가게 */
+@media (max-aspect-ratio: 95/100) and (max-height: 620px) { #read { --rf: 16.5px; } #read .pup { inset: 0 0 47vh; } #read .page { top: 54vh; } #read .turn button { min-height: 46px; } #read .from { font-size: 12px; line-height: 1.35; bottom: calc(var(--gb) + 56px); } #read .pic { height: calc(51vh - max(13vh, 124px)); } }
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { #read { --rf: 16.5px; } #read .page { padding-top: 52px; } #read h2 { font-size: 25px; margin-bottom: 8px; } #read h2 span { display: inline; } #read .turn { padding-top: 6px; } #read .turn button { min-height: 44px; } #read .from { max-width: 50vw; font-size: 12px; line-height: 1.35; bottom: 10px; text-wrap: balance; } #read .pic { height: 78vh; } }
 @media (prefers-reduced-motion: reduce) { #read, #read *, #read *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
