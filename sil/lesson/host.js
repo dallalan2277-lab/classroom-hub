@@ -81,7 +81,7 @@ export class App {
     this.D.at = [ch, k]; this.D.seen[ch] = Math.max(this.D.seen[ch] || 0, k + 1); store.save(); this.memo = s.memo; $('#btMemo').hidden = !(this.T && s.memo && s.memo.length); this.kh = s.keys || ''; this.tell(`${X.name}. ${this.kh}`); s.run(this, this.S); if (!document.body.classList.contains('wait')) this.el.focus({ preventScroll: true }); this.later(60000, () => { this.pass = true; this.side(); });
   }
   next() { if (this.st + 1 < this.cur.steps.length) this.go(this.ch, this.st + 1); else { if (this.T || !bare(this, this.ch)) this.D.done[this.ch] = 1; store.save(); this.up.finish('done'); } }
-  prev() { if (this.st) this.go(this.ch, this.st - 1); else this.up.finish('back'); }
+  prev() { this.rev = true; if (this.st) this.go(this.ch, this.st - 1); else this.up.finish('back'); this.rev = false; } // [S4] rev: 이전 단추로 돌아온 것이라, 다 해 본 활동은 결과부터 보여 줘요(세어 걸기, 사이 채우기)
   // 자리를 비우거나 전화가 오면 소리와 움직임을 함께 멈춰요
   cut() { this.cuts = (this.cuts || 0) + 1; this.S.hush(); this.S.stopTape(.03); this.seq && this.seq.stop(); this.oncut && this.oncut(); this.clip && this.clip.pause(); }
   // 귀로 확인: 처음 고른 답이 기록에 남아요. eye 1: 답이 보이는 그림을 보고 고름(eyed), 2: 고를 때 소리가 꺼져 있었음

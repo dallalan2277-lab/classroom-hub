@@ -15,6 +15,7 @@ body:not(.act) :is(#lsay, #play, #vid, #hud, #strip) { display: none !important;
 body.act :is(#nav, #tip), body.act:not(.load) main, body.act::before { display: none !important; } /* load: 활동을 받는 동안에는 받고 있다는 글을 보여요 */
 body.busy #nav { visibility: hidden; }
 body.wait :is(#lsay, #play, #hud) { visibility: hidden; }
+body.wait #marks { visibility: hidden; } /* [S4] 활동이 시작되기 전에는 이름표가 아직 제자리에 없어요(왼쪽 위 구석에 모여 보였어요) */
 
 /* 위 줄 */
 #top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); pointer-events: none; transition: color .5s; color: var(--ink); }
