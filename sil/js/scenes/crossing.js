@@ -11,17 +11,17 @@ const demo = [0, 1, 2].map((i) => Array.from({ length: 9 }, (_, j) => [(j + .4 +
 const SET = {
   trio: { dim: dims(.5, .16) }, play: { u: .25, dim: dims(1, .16), trail: demo, lit: ['v0', 'v1', 'v2', 's0', 's1', 's2'] }, hang: { mode: 'hang', ...all(false), dim: dims(.6, .42) },
   hung: { mode: 'hang', ...all(true), dim: dims(.26, .84), trail: demo, lit: ['o69', 'o65', 's74', 's69', 's77', 'p50', 'keyr', 'keyl', 'keyf'] }, all: { mode: 'all', ...all(true), e: 1, ff: 1, dim: dims(.4, 1, .55), lit: ['o76', 'o64', 'o69', 'o61', 's64', 's69', 'p45', 'p52', 'keyr', 'keyf', 'case', 'glory', 'tu'] },
-}; SET.two = SET.all;
+}; SET.two = SET.all; SET.more = { ...SET.hung, mode: 'all', e: 0, dim: dims(.4, .84, .55) };
 const still = (k) => ({ ...SET[k], trail: SET[k].trail || [] });
 // 멈춘 그림을 찍을 때(test/s8_still.py) 그 모습으로 세워요
 export const pose = (k) => { now = state(still(k)); };
 
-// ---- 눈. need 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn 세로 화면에서의 비, pa 이보다 넓은 세로 화면에서는 높이에 맞춤(글에 가리지 않게)
+// ---- 눈. low 낮은 가로 화면(휴대폰을 눕힌 것)에서 글에 가리지 않게 올리는 만큼, need 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn 세로 화면에서의 비, pa 이보다 넓은 세로 화면에서는 높이에 맞춤(글에 가리지 않게)
 const eye = (E, T = E) => {
   const one = (e) => { const v = [0, 1, 2].map((i) => e.eye[i] - e.at[i]), d = Math.hypot(...v); return { d, a: Math.atan2(v[0], v[2]), e: Math.asin(v[1] / d), at: e.at, sh: e.sh || [0, 0] }; }, W = one(E), P = one(T), me = () => (port() ? P : W);
-  return { lift: T.up, cam: { bg: [.0052, .0036, .0028], get d() { return me().d; }, get a() { return me().a; }, get e() { return me().e; }, get at() { return me().at; }, get sh() { return me().sh; }, get fit() { return this.far(innerWidth / innerHeight); }, far: (r) => [Math.max(1, E.need / r) / Math.max(1, 1.5 / r), T.pn / Math.min(r, T.pa) / Math.max(1, .52 / r)] } };
+  return { lift: T.up, cam: { bg: [.0052, .0036, .0028], get d() { return me().d; }, get a() { return me().a; }, get e() { return me().e; }, get at() { return me().at; }, get sh() { return !port() && innerHeight < 520 && E.low ? E.low : me().sh; }, get fit() { return this.far(innerWidth / innerHeight); }, far: (r) => [Math.max(1, E.need / r) / Math.max(1, 1.5 / r), T.pn / Math.min(r, T.pa) / Math.max(1, .52 / r)] } };
 };
-const WIDE = eye({ eye: [0, 4.1, 17.2], at: [0, 3.75, 0], sh: [0, -.02], need: 1.62 }, { eye: [0, 6.3, 19], at: [0, 6.3, 0], pa: .44, pn: .73, up: .25 }), END = eye({ eye: [0, 1.7, 7.4], at: [0, 1.15, 0], sh: [0, .22], need: 1.62 }, { eye: [0, 1.7, 7.4], at: [0, 1.15, 0], pa: 9, pn: .98, up: .34 });
+const WIDE = eye({ eye: [0, 4.1, 17.2], at: [0, 3.75, 0], sh: [0, -.02], need: 1.62 }, { eye: [0, 6.3, 19], at: [0, 6.3, 0], pa: .44, pn: .73, up: .25 }), END = eye({ eye: [0, 1.7, 7.4], at: [0, 1.15, 0], sh: [0, .22], low: [0, .37], need: 1.62 }, { eye: [0, 1.7, 7.4], at: [0, 1.15, 0], pa: 9, pn: .98, up: .34 });
 // 3D가 안 되는 기기의 그림은 가로와 세로 두 벌이에요. 처음 열었을 때의 쪽으로 받아요
 const TALL = innerWidth / innerHeight < .95, pic = (k) => `a/crossing/${k}${TALL ? '-p' : ''}.jpg`;
 const live = (k) => ({ ...WIDE, live: 'stage', still: pic(k), make: (N) => { const s = stageOf(N); if (!s.woven) s.weave(state(still(k))); s.woven = true; return s.O; } }), ends = (k) => ({ ...END, live: 'end', still: pic(k), make: (N) => { const s = stageOf(N); s.fin(now || state()); return s.X; } });
@@ -100,10 +100,10 @@ const T2 = (b, s = '', w = '') => `<p class="b">${b}</p>` + (s && `<p class="s">
 function hang(c, i, k) {
   const { h, un } = now, j = h.findIndex((v, n) => v === k && n !== i), old = h[i], drop = j >= 0 && !old; if (j >= 0) { h[j] = old || null; if (!old) un[j] = 0; } h[i] = k; un[i] = 0; c.poke(4); loop(); const l = LINE[i];
   if (full()) { u.at = performance.now(); c.text(bach() ? T2('세 가닥을 오르간 연주자<br>한 사람이 맡았어요.', '바흐는 비발디의 이 곡을 오르간 한 대로 칠 수 있게 고쳐 썼어요. 이 대목은 지금 건 것과 똑같이 나누었어요.') : T2('세 가닥을 오르간 연주자<br>한 사람이 맡았어요.', '자리를 바꿔 걸면 소리의 느낌이 달라져요. 이 곡을 오르간 곡으로 고쳐 쓴 바흐는 어떻게 걸었을까요?')); return; }
-  const why = drop ? '한 자리에는 한 가닥만 걸 수 있어서, 먼저 건 실은 풀렸어요.' : k === 'f' && l.v !== 'pd' ? '발건반에는 높은 음이 없어서, 더 낮은 소리로 울려요.' : l.v === 'in' ? '쉬지 않고 흐르는 빠른 음이에요.' : l.v === 'up' ? '말하듯이 짧게 끊어지는 멜로디예요.' : '비올라가 여러 번씩 되풀이하던 음이에요.'; c.text(T2(`${HAND[k]}이 ${l.n}${l.v === 'up' ? '를' : '을'} 맡았어요.`, why));
+  const why = drop ? '한 자리에는 한 가닥만 걸 수 있어서, 먼저 건 실은 풀렸어요.' : k === 'f' && l.v !== 'pd' ? '발건반에는 높은 음이 없어서, 더 낮은 소리로 울려요.' : l.v === 'in' ? '쉬지 않고 흐르는 빠른 음이에요.' : l.v === 'up' ? '말하듯이 짧게 끊어지는 멜로디예요.' : '비올라가 여러 번씩 되풀이하던 음이에요.'; c.text(T2(`${HAND[k]}이 ${l.n}${l.v === 'up' ? '를' : '을'} 맡았어요.`, why));
 }
 // 세 가닥을 다 건 뒤의 큰 단추: 다르게 걸었으면 바흐처럼, 같으면 다음으로
-function onward(c) { if (performance.now() - (u.at || 0) < 700) return; if (bach()) { c.next(); return; } now.h = [...BACH]; now.un = [0, 0, 0]; u.at = performance.now(); loop(); c.text(T2('바흐는 이렇게 맡겼어요.', '이 대목에서 멜로디는 오른손, 잔물결은 왼손, 되풀이하는 음은 발에 맡겼어요.')); c.poke(3); }
+function onward(c) { if (performance.now() - (u.at || 0) < 900) return; if (bach()) { c.next(); return; } now.h = [...BACH]; now.un = [0, 0, 0]; u.at = performance.now(); loop(); c.text(T2('바흐는 이렇게 맡겼어요.', '이 대목에서 멜로디는 오른손, 잔물결은 왼손, 되풀이하는 음은 발에 맡겼어요.')); c.poke(3); }
 const move = {
   ...base, always: true, home: (c) => px(c, now.p[Math.max(0, u.k >= 0 ? u.k : empty())]),
   down(c, x, y) {
@@ -150,7 +150,7 @@ const roles = (c) => tags(c, LINE.map((l) => ({ P: nut(l.i), t: l.s, s: 0, x: po
 
 export default {
   shapes: {
-    first: dyed(GREEN), trio: live('trio'), play: live('play'), hang: live('hang'), hung: live('hung'), all: live('all'), two: ends('two'), buyers: ends('buyers'), last: { ...dyed(GREEN), still: pic('last') },
+    first: dyed(GREEN), trio: live('trio'), play: live('play'), hang: live('hang'), hung: live('hung'), more: live('more'), all: live('all'), two: ends('two'), buyers: ends('buyers'), last: { ...dyed(GREEN), still: pic('last') },
   },
   need: (c) => { if (c.world) stageOf(c.world.N); c.S.warm('o8', 'of', 'o4'); c.S.fetchRec('crossing/va'); c.S.fetchRec('crossing/vb'); },
   hush: (c) => { if (band) band.stop(); for (const n of last) if (n) n.stop(0, true); last = []; tags(c, []); },
@@ -161,17 +161,17 @@ export default {
       then: T2('바이올린 두 대와 비올라가<br>실을 한 가닥씩 쥐고 있어요.', '세 가닥을 함께 당기면 비발디의 협주곡이 울려요.') },
     { id: 'x-pull', to: 'play', hand: gather, enter: into('trio', (c) => { c.step.tip = PULL(); now.u = 0; aims(.5, .16); }), draw: paint, frame: each((c) => { c.step.tip = PULL(); }), tip: '오른쪽으로 당겨 보세요', label: '당기기', how: '스페이스를 누르고 있으면 당겨져요' },
     { id: 'x-listen', auto: 5, stay: true, button: '이어서', enter: into('play', (c) => { const { step } = c; aims(1, .16); band.seat = () => null; band.play([['B', 0, 32]], { tape: true, onend: () => { if (c.step === step && c.st.mode === 'wait') c.next(); } }); }), draw: paint, frame: each((c, dt) => { now.u = near(now.u, .25, dt, 9); roles(c); }),
-      now: T2('세 가닥이 서로<br>다른 일을 하고 있어요.', '바이올린 하나는 멜로디를, 다른 하나는 잔물결처럼 빠른 음을 연주해요. 비올라는 한 음을 여러 번씩 되풀이해요.') },
+      now: T2('세 가닥이 서로<br>다른 일을 하고 있어요.', '바이올린 하나는 멜로디를, 다른 하나는 잔물결처럼 빠른 음을 연주해요. 비올라는 한 음을 여러 번씩 되풀이해요.') },
     { id: 'x-hang', from: 'hang', to: 'hung', hand: move, enter: into('hang', (c, jump) => { const K = knotAt(now.u); band.stop(); u.k = -1; Object.assign(now, { mode: 'hang', live: 0, trail: [], ...all(false), p: LINE.map((l) => (jump ? rest(l.i) : [...K])) }); aims(.6, .42); band.seat = (e) => { const i = lineOf(e); return i < 0 ? null : e.big ? both(e) : now.h[i]; }; }), draw: paint, frame: each(hanging), press: onward,
       tip: TIP, label: '옮겨 걸기', how: '스페이스를 누르면 한 가닥씩 걸려요', now: T2('이번에는 오르간 한 대가<br>세 가닥을 모두 맡아요.', '실 끝을 잡아 오른손, 왼손, 발 자리에 하나씩 걸어 보세요. 어디에 걸어도 돼요.') },
-    { id: 'x-all', to: 'all', hand: tutti, enter: into('hung', (c, jump) => { Object.assign(now, { mode: 'all', e: 0, ff: 0, ...all(true) }); aims(.4, .84, .55); band.seat = (e) => (e.big || lineOf(e) < 0 ? both(e) : BACH[lineOf(e)]); if (jump) loop(); }), draw: paint, frame: each(), tip: '오르간 쪽으로 당겨 보세요', label: '모두 당기기', how: '스페이스를 누르고 있으면 당겨져요', now: MORE },
+    { id: 'x-all', from: 'more', to: 'all', hand: tutti, enter: into('more', (c, jump) => { Object.assign(now, { mode: 'all', e: 0, ff: 0, ...all(true) }); aims(.4, .84, .55); band.seat = (e) => (e.big || lineOf(e) < 0 ? both(e) : BACH[lineOf(e)]); if (jump) loop(); }), draw: paint, frame: each(), tip: '오르간 쪽으로 당겨 보세요', label: '모두 당기기', how: '스페이스를 누르고 있으면 당겨져요', now: MORE },
     // 다음 마디의 첫 박에서 모두의 대목으로 넘어가요. 글은 그 소리가 난 다음에 바뀌어요
     { id: 'x-glory', auto: 7.5, stay: true, button: '이어서', enter: into('all', (c, jump) => { now.mode = 'all'; aims(.4, 1, .55); band.seat = (e) => (e.big || lineOf(e) < 0 ? both(e) : BACH[lineOf(e)]); const L = [['B', 28, 32], ['A', 28, 35]]; if (band.run) u.say = band.jump(L); else { now.ff = 0; band.play(L); u.say = band.now(); } u.said = false; }), draw: paint,
       frame: each((c, dt) => { now.e = near(now.e, 1, dt, 8); now.ff = near(now.ff, 1, dt, 3); if (!u.said && (!band.run || band.now() > u.say + .8)) { u.said = true; c.text(TUTTI); } if (now.ff < .99) c.poke(); }), now: MORE },
     { id: 'x-two', to: 'two', auto: 3, stay: true, button: '이어서', enter: into('all', () => { band.stop(); aims(.4, .6, .3); }), draw: paint, frame: each((c) => { faces(c, ez((c.st.p - .55) / .4)); if (!calm) c.poke(); }), lag: (i, T, A) => cl(Math.hypot(X(A, i) - X(T, i), Y(A, i) - 1) / 13), spread: .9,
       now: T2('이 악보의 반대쪽 끝은<br>바흐가 잡고 있었어요.', '베네치아의 비발디가 쓴 곡이 악보에 실려 독일의 바흐에게 건너갔어요.') },
     { id: 'x-buy', to: 'buyers', auto: 2.6, stay: true, button: '이어서', enter: into('two', (c) => { const t = c.S.now + .5; last = [76, 69, 69, 76, 77, 77, 77, 76, 74, 76].map((m, k) => c.note(m, .5, { t: t + [0, 1, 2, 3, 4, 5, 6, 7, 7.5, 8][k] * .27, dur: .8 })); }), draw: paint, frame: each((c, dt) => { u.g = calm ? 1 : near(u.g || 0, 1, dt, 2.4); buyers(c, u.g, 0); faces(c, c.h < 520 ? 0 : 1); if (!calm) c.poke(); }),
-      now: T2('새로 나타난 금빛 실은<br>이 악보를 산 사람들이에요.', '1711년에 나온 이 악보는 그 뒤로 여러 번 다시 인쇄됐어요.', '바이올린 연주: 어드벤트 체임버 오케스트라 (CC BY-SA 2.0)') },
+      now: T2('새로 나타난 금빛 실은<br>이 악보를 산 사람들이에요.', '1711년에 나온 이 악보는 그 뒤로 여러 번 다시 인쇄됐어요.', '바이올린 연주: 어드벤트 체임버 오케스트라 <span style="white-space:nowrap">(CC BY-SA 2.0)</span>') },
     // 다시 실 한 가닥으로. 두 사람 사이의 악보가 내 실이 되고, 악보를 산 사람들의 실이 그 실을 가로질러요
     { id: 'x-thread', to: 'last', auto: 5, stay: calm, button: '이어서', enter: into('two', () => { band.free(); }), draw: paint, frame: each((c) => { const { p } = c.st; buyers(c, calm ? 1 : 1 - ez((p - .92) / .08), ez((p - .10) / .42)); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 1, Z(A, i)) / 5, spread: 1.2, now: T2('악보를 산 사람들의 실도<br>한 가닥 남았어요.') },
   ],

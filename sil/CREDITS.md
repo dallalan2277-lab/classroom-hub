@@ -7,6 +7,8 @@
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
 | `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/crossing/va.mp3`, `a/crossing/vb.mp3` | 비발디 〈두 바이올린을 위한 협주곡 가단조〉 작품 3의 8번(RV 522) 1악장. 원래 녹음(203.9초)에서 35.6초부터 19.9초, 115.6초부터 18.0초를 잘라 앞뒤만 서서히 줄임 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Vivaldi_-_Concerto_for_Two_Violins_in_A_minor,_Op._3,_No._8_-_1._Allegro.ogg). 어드벤트 체임버 오케스트라(Advent Chamber Orchestra), 바이올린 Jacques Israelievitch와 Roxana Pavel Goldstein, 2008년 5월 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). **잘라 낸 두 파일도 같은 조건** |
+| `a/crossing/*.jpg` | 3D가 안 되는 기기에 보여 줄 '건너간 악보'의 멈춘 장면. 가로 아홉 장, 세로 아홉 장(`-p`) | 이 폴더의 코드로 그린 화면(`test/s8_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -54,6 +56,22 @@
 
 - 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
+
+## '건너간 악보'의 근거 (`js/scenes/crossing.js`)
+
+더 자세한 것은 저장소의 `.project/facts/score.md`(1~3항)와 `.project/stages/S8.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1711년 비발디의 협주곡이 암스테르담에서 악보로 인쇄됨 | 작품 3 《조화의 영감》, 에스티엔 로제. [IMSLP 서지](https://imslp.org/wiki/L'estro_armonico,_Op.3_(Vivaldi,_Antonio)) | |
+| 세 가닥(멜로디, 잔물결, 되풀이하는 음)과 바흐가 나눈 오른손, 왼손, 발 | 바흐 전집 38권(1891년)의 BWV 593 1악장 55~62마디 | 원래 협주곡에서 이 대목을 '셋이서만 켰다'고 말하지 않는다. 다른 바이올린들도 화음을 되풀이했다. '세 가닥'이라고만 한다 |
+| 바흐가 이 곡을 오르간 한 대로 칠 수 있게 고쳐 씀 | 같은 책, 옛 필사본의 제목 | 한 음도 바꾸지 않았다고 말하지 않는다. 누가 악보를 전해 주었는지도 말하지 않는다(알려진 문서가 없다) |
+| 모두가 함께 연주하던 대목 | 같은 악장 24~25마디 | 혼자는 늘 이 건반, 모두는 늘 저 건반이라고 말하지 않는다 |
+| 그 뒤로 여러 번 다시 인쇄됨 | [위키백과 'L'estro armonico'](https://en.wikipedia.org/wiki/L'estro_armonico) | 한 곳에서만 확인해서 횟수는 적지 않았다 |
+
+- 56~61마디를 되풀이하는 것, 62마디 다음에 24~25마디를 붙인 것, 62마디에서 발까지 큰 소리로 한 것은 이 장면을 위해 정한 일이다. 원래 곡이 그렇게 이어지는 것은 아니다.
+- 바이올린 녹음이 옛 악기 연주인지는 확인하지 못했다.
+- 오르간 소리는 `baroque/a/`의 낱음(VCSL, CC0)을 녹음의 높이에 맞춰 8센트 올린 것이다. 오르간과 바이올린의 생김새는 상상으로 지었다.
 
 ## 화면에 적은 사실과 근거
 
