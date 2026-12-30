@@ -31,3 +31,4 @@ nav{position:fixed;right:max(2.4vw,16px,env(safe-area-inset-right));bottom:max(3
 .nb{white-space:nowrap}
 #snd{flex:none;white-space:nowrap}
 @media(max-aspect-ratio:95/100) and (max-height:600px){#say .b{font-size:18px}#say .s,#say .w{font-size:14.5px;line-height:1.42}#pic{font-size:13px;line-height:1.35}#act{min-height:48px}main{bottom:calc(max(3vh,16px) + 58px)}#lb span,#tip{font-size:14px}}
+header::before{content:'';position:absolute;z-index:-1;inset:0 0 auto 0;height:96px;background:linear-gradient(180deg,rgba(6,5,5,.82),rgba(6,5,5,.6) 45%,transparent)}

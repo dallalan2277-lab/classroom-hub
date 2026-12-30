@@ -43,6 +43,6 @@ with sync_playwright() as p:
     if part in ('', '3'):
         x, y = W * .6, H * .3; pg.mouse.move(x, y)
         for i in range(12): pg.mouse.move(x + i * W * .02, y + i * 4); wait(30)
-        shot('stroke'); hold(); wait(1500); free(); wait(500); say('일찍 놓음'); hold(); wait(2500); shot('hold'); say('버팀'); until('lab.G.x.back'); shot('call'); until('lab.id==="back"'); wait(250); shot('back'); say('돌아옴'); wait(3000); has('tap') or free(); shot('back2'); wait(1500); pg.click('#act')
-        until('lab.id==="end"', 20000); wait(3600); shot('end'); say('끝'); pg.click('#act'); wait(3600); shot('gold'); say('금빛'); wait(300); pg.click('#act'); wait(1500); shot('out'); until('lab.G.i<0')
+        shot('stroke'); hold(); wait(1500); free(); wait(500); say('일찍 놓음'); hold(); wait(2500); shot('hold'); say('버팀'); until('lab.G.x.back'); shot('call'); until('lab.id==="back"'); wait(250); shot('back'); say('돌아옴'); wait(3000); has('tap') or free(); shot('back2')
+        until('lab.G.btn==="이어서"', 20000); wait(700); pg.click('#act'); until('lab.id==="end"', 20000); wait(3600); shot('end'); say('끝'); pg.click('#act'); wait(3600); shot('gold'); say('금빛'); wait(300); pg.click('#act'); wait(1500); shot('out'); until('lab.G.i<0')
     print('화질', pg.evaluate('lab.q'), '가벼운 화면', pg.evaluate('lab.H.lite'), '오류', er or 0); b.close()
