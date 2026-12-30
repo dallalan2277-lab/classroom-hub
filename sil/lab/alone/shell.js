@@ -47,7 +47,7 @@ export class Shell {
   hand() { const p = put(this.J ? this.J.fore : root, 352, 616); return [p[0], p[1], SEAT[2] + .5]; }
   // 종이를 매단 실의 두 끝: 매듭 자리와 화면 위쪽
   pins() {
-    const o = [], add = (k, P, b, dx, n = 2) => { const p = this.p[k]; if (p > .02) o.push({ P: [P[0], P[1] + this.drop[k], P[2]], Q: [P[0] + dx, 12.5, P[2] - .6], b: b * sm(.05, .5, p), n }); }, q = [0, 0, 0], c = (k, x, y) => [...this.castle(k, x, y, q)];
+    if (!this.ok) return []; const o = [], add = (k, P, b, dx, n = 2) => { const p = this.p[k]; if (p > .02) o.push({ P: [P[0], P[1] + this.drop[k], P[2]], Q: [P[0] + dx, 12.5, P[2] - .6], b: b * sm(.05, .5, p), n }); }, q = [0, 0, 0], c = (k, x, y) => [...this.castle(k, x, y, q)];
     if (this.p.castle > .02) { add('castle', c('tower', 555, 118), .5, -.2); add('castle', c('dome', 1141, 322), .42, .1); add('castle', c('cup', 1394, 292), .42, .2); add('castle', c('gate', 281, 484), .34, -.5); add('castle', c('bridge', 1355, 850), .34, .4); }
     if (this.p.lid > .02) { const a = this.angle; for (const [l, v] of [[.2, 1], [1.7, .98]]) add('lid', lidAt(l, v, a, [0, 0, 0]), .34 * this.lit.lid + .1, l < 1 ? -.3 : .5); }
     if (this.p.man > .02) { const J = this.J || this.joints(); for (const [k, x, y, b, d] of [['head', 128, 390, .5, -.1], ['fore', 300, 590, .5, .25], ['body', 104, 512, .3, -.4], ['body', 30, 736, .26, -.7]]) { const p = put(J[k], x, y); add('man', [p[0], p[1], SEAT[2] + .4], b, d); } }
