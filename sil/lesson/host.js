@@ -65,7 +65,7 @@ export class App {
   side() { const s = this.sk, p = !s && this.pass && !this.clear && !this.calm; this.btn('#btSkip', s ? s[0] : p ? '그냥 넘어가기' : ''); this.skFn = s ? s[1] : p ? () => this.strip('이 활동을 하지 않고 넘어갈까요?', [['계속 하기', null], ['넘어가기', () => { if (!this.D.done[this.ch]) this.D.skip[`${this.ch} ${this.st}`] = 1; (this.passFn || (() => this.next()))(); }]]) : null; }
   strip(t, acts = []) { const s = $('#strip'), had = s.contains(document.activeElement); s.textContent = ''; this.sq0 = this.sx0 = false; if (t) { const p = document.createElement('p'); p.textContent = t; s.append(p); acts.slice(0, 2).forEach(([l, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { this.strip(); f && f(); }; s.append(b); }); } document.body.style.setProperty('--strip', `${t ? s.offsetHeight : 0}px`); if (had && !t) this.el.focus({ preventScroll: true }); if (this.live) this.relay(); }
   // ---- 조각 위에 붙는 이름표: at(){ return [x,y,z] } 자리를 따라다녀요. { px: [x, y] }를 돌려주면 화면의 점에 붙어요
-  mark(key, html, { cls = '', at, dx = 0, dy = 0, fs } = {}) { let m = this.marks.get(key); if (html == null) { if (m) { m.el.remove(); this.marks.delete(key); } return null; } if (!m) { m = { el: document.createElement('span') }; $('#marks').append(m.el); this.marks.set(key, m); this.stir(); } if (m.html !== html) m.el.innerHTML = m.html = html; m.el.className = 'mk ' + cls; if (at) m.at = at; m.dx = dx; m.dy = dy; m.fs = fs; return m; }
+  mark(key, html, { cls = '', at, dx = 0, dy = 0, fs } = {}) { let m = this.marks.get(key); if (html == null) { if (m) { m.el.remove(); this.marks.delete(key); } return null; } if (!m) { m = { el: document.createElement('span') }; if (at) { m.on = 0; m.el.style.visibility = 'hidden'; } /* [S4] 제자리를 찾기 전에는 숨겨요. 느린 기기에서 왼쪽 위 구석에 한 순간 보였어요 */ $('#marks').append(m.el); this.marks.set(key, m); this.stir(); } if (m.html !== html) m.el.innerHTML = m.html = html; m.el.className = 'mk ' + cls; if (at) m.at = at; m.dx = dx; m.dy = dy; m.fs = fs; return m; }
   unmark(re) { for (const k of [...this.marks.keys()]) if (!re || re.test(k)) this.mark(k, null); }
   // ---- 시간과 정리
   // 소리 파일 미리 받기: 첫째는 지금, 나머지는 첫 화면이 뜬 뒤에. 그 전에 실을 잡으면 load가 바로 받아요(프롤로그를 지나왔으면 hf는 이미 있어요)
@@ -81,7 +81,7 @@ export class App {
     this.D.at = [ch, k]; this.D.seen[ch] = Math.max(this.D.seen[ch] || 0, k + 1); store.save(); this.memo = s.memo; $('#btMemo').hidden = !(this.T && s.memo && s.memo.length); this.kh = s.keys || ''; this.tell(`${X.name}. ${this.kh}`); s.run(this, this.S); if (!document.body.classList.contains('wait')) this.el.focus({ preventScroll: true }); this.later(60000, () => { this.pass = true; this.side(); });
   }
   next() { if (this.st + 1 < this.cur.steps.length) this.go(this.ch, this.st + 1); else { if (this.T || !bare(this, this.ch)) this.D.done[this.ch] = 1; store.save(); this.up.finish('done'); } }
-  prev() { if (this.st) this.go(this.ch, this.st - 1); else this.up.finish('back'); }
+  prev() { this.rev = true; if (this.st) this.go(this.ch, this.st - 1); else this.up.finish('back'); this.rev = false; } // [S4] rev: 이전 단추로 돌아온 것이라, 다 해 본 활동은 결과부터 보여 줘요(세어 걸기, 사이 채우기)
   // 자리를 비우거나 전화가 오면 소리와 움직임을 함께 멈춰요
   cut() { this.cuts = (this.cuts || 0) + 1; this.S.hush(); this.S.stopTape(.03); this.seq && this.seq.stop(); this.oncut && this.oncut(); this.clip && this.clip.pause(); }
   // 귀로 확인: 처음 고른 답이 기록에 남아요. eye 1: 답이 보이는 그림을 보고 고름(eyed), 2: 고를 때 소리가 꺼져 있었음
