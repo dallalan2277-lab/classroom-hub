@@ -3,7 +3,7 @@
 //   gate(row)   엔진(js/main.js)이 받아 가는 장면. 걸음 하나이고 손짓은 아래의 tug예요
 //   frame(c,dt) st.mode가 'act'인 동안(들어가기, 활동, 나오기) 엔진이 매 장 불러요
 //   direct(c,k) 당기지 않고 바로 활동의 k번째 단계로(차례, 주소)
-import { cl, ez } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js'; import { ORDER } from '../js/order.js'; import { Dye } from './dye.js';
+import { cl, ez } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js'; import { ORDER } from '../js/order.js'; import { Dye } from './dye.js'; import { unsent, flying } from './submit.js';
 
 export const FIRST = '<p class="b">실 한 가닥이<br>남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p>';
 const BACK = '<p class="b">실 한 가닥으로<br>돌아왔어요.</p>', LOAD = '<p class="b">활동을 받고 있어요.</p>', LOST = '<p class="b">활동을 받지 못했어요.</p><p class="s">인터넷을 확인하고 실을 다시 당겨 보세요.</p>';
@@ -89,11 +89,13 @@ export const tug = {
 // 활동에서 들고 나온 것(어디서 왔는지, 이어 쥔 실, 매듭)은 바로 다음 자리만 받아요. 사이에 장면이나 글이 끼면 거기서 끝나서, 그 뒤의 문은 제 글로 시작해요. 엔진이 걸음에 들어선 뒤마다 불러요
 export const handed = (c) => { G.keep = false; if (!c.step.act) { G.from = G.cut = null; } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
+// [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
+const tellSaid = (c, id, at) => { const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? said[id].replace(/<p class="s">.*$/, `<p class="s">${w}</p>`) : said[id]); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && !c.st.held) tellSaid(c, id, at); }); f.then(re, re); } };
 export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
     enter(c, jump) {
-      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) c.text(said[G.from]); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ G.how = '';
+      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) tellSaid(c, G.from, row.id); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ G.how = '';
       if (A) { A.paint(G.dark, true); if (G.cut) A.mark('my', G.cut.t, { cls: 'my', at: () => ({ px: G.knot || [-99, -99] }) }); }
     },
     // 매 장: 당긴 만큼 곡의 색이 실에 물들고, 벽에 조금 스며요

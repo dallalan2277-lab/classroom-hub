@@ -15,6 +15,7 @@ body:not(.act) :is(#lsay, #play, #vid, #hud, #strip) { display: none !important;
 body.act :is(#nav, #tip), body.act:not(.load) main, body.act::before { display: none !important; } /* load: 활동을 받는 동안에는 받고 있다는 글을 보여요 */
 body.busy #nav { visibility: hidden; }
 body.wait :is(#lsay, #play, #hud) { visibility: hidden; }
+body.wait #marks { visibility: hidden; } /* [S4] 활동이 시작되기 전에는 이름표가 아직 제자리에 없어요(왼쪽 위 구석에 모여 보였어요) */
 
 /* 위 줄 */
 #top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); pointer-events: none; transition: color .5s; color: var(--ink); }
@@ -119,7 +120,7 @@ textarea::placeholder { color: var(--ink); opacity: .78; }
   #lsay.form { width: auto; right: 0; padding-right: max(14px, env(safe-area-inset-right)); display: grid; grid-template-columns: 36vw minmax(0, 1fr); column-gap: 28px; } #lsay.form h2 { grid-row: 1; } #lsay.form > p { grid-column: 1; } #lsay.form .fld { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; } #lsay.form .fld span { font-size: 16px; } #lsay.form .fld textarea { min-height: 0; height: 4.8em; } #lsay.form > .todo { grid-column: 2; grid-row: 6; margin-top: 4px; } #lsay.form .met { grid-column: 1; grid-row: 6; margin-top: 0; }
   #play { left: auto; right: max(14px, env(safe-area-inset-right)); width: 58vw; justify-content: flex-end; gap: 6px; } #play .row { justify-content: flex-end; gap: 6px; } #play p { display: none; }
   #lsay h2 { font-size: calc(21px * var(--k)); } #lsay p, .term { font-size: calc(15px * var(--k)); line-height: 1.5; } #lsay p { margin-top: .5em; }
-  #where { margin-left: max(0px, calc(var(--fold) - 86px)); font-size: 14px; line-height: 1.3; text-wrap: balance; } .code { gap: 6px; } .code span { display: none; } .code input { width: 8.4em; min-height: 46px; padding: 0 12px; font-size: 15px; } .opt[data-e], .opt[data-n] { min-width: 40px; padding: 6px 11px; } .opt { min-height: 46px; padding: 6px 13px; font-size: 15px; } #hud button { min-height: 46px; }
+  #where { margin-left: max(0px, calc(var(--fold) - 86px)); font-size: 14px; line-height: 1.3; text-wrap: balance; } .code { gap: 6px; } .code span { display: none; } .code input { width: 8.4em; min-height: 46px; padding: 0 12px; font-size: 15px; } .opt[data-e], .opt[data-n] { min-width: 40px; padding: 6px 11px; } .opt[data-n] { min-width: 46px; } /* [S4] 숫자 단추는 엄지에 맞게 */ .opt { min-height: 46px; padding: 6px 13px; font-size: 15px; } #hud button { min-height: 46px; }
   .mk.num { font-size: 84px; }
   #vid { left: max(14px, env(safe-area-inset-left)); bottom: 66px; } body.vid #lsay { visibility: hidden; }
   #play .row.nine { max-width: 330px; } /* [S5] 푸가의 번호 아홉은 두 줄로(영상 뒤로 들어가지 않게) */

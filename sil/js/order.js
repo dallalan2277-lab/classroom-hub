@@ -34,11 +34,11 @@ export const ORDER = [
   { id: 'ear1', file: 'ear', lesson: 1, kind: 'act', name: '귀로 확인', min: 5, first: ONE, last: ONE },
   { id: 'send1', file: 'send', lesson: 1, kind: 'send', name: '1차시 제출', min: 3, first: ONE, last: ONE },
   // ---- 2차시. 조금 전의 나
-  { id: 'fill', lesson: 2, kind: 'act', name: '세어 걸기, 사이 채우기 (숫자저음)', who: '베이스', min: 11, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
-  { id: 'seam', lesson: 2, kind: 'act', name: '돌아오는 자리', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
+  { id: 'fill', file: 'fill', lesson: 2, kind: 'act', name: '세어 걸기, 사이 채우기 (숫자저음)', who: '베이스', min: 11, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
+  { id: 'seam', file: 'seam', lesson: 2, kind: 'act', name: '돌아오는 자리', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
   { id: 'dance', lesson: 2, kind: 'scene', name: '춤추는 길', who: '자리를 바꾸는 춤 상대', min: 7, first: ONE, last: ONE, weft: '왕' },
-  { id: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 진짜 연주', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
-  { id: 'send2', lesson: 2, kind: 'send', name: '2차시 제출', min: 4, first: ONE, last: ONE },
+  { id: 'canon', file: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 진짜 연주', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
+  { id: 'send2', file: 'send', lesson: 2, kind: 'send', name: '2차시 제출', min: 4, first: ONE, last: ONE },
   // ---- 3차시. 대답하는 목소리
   { id: 'marks', file: 'marks', lesson: 3, kind: 'act', name: '표시한 음 (파헬벨 카논)', who: '조금 전의 나', min: 4, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
   { id: 'mine', file: 'mine', lesson: 3, kind: 'act', name: '내 멜로디 짓기', who: '조금 전의 나', min: 9, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },

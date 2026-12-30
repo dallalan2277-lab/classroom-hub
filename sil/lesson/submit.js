@@ -44,6 +44,8 @@ export function pack(A, n) {
 export const sign = (A, n) => { const s = JSON.stringify(pack(A, n)); let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 's' + (h >>> 0).toString(36); };
 // 같은 차시를 보내는 중이면 새로 보내지 않고 그 답을 기다려요(again: 답이 늦어 다시 보낼 때)
 const fly = {}; export const flying = (n) => fly[n] || null;
+// [S4] 제출을 마치고 나왔을 때, 정말 보내지는 화면에서 아직 못 보냈으면 할 말(없으면 ''). 뒤에 다음 차시가 이어질 때 문(gate.js)이 써요. 끝 화면(mine.js의 bye)과 같은 글이에요
+export const unsent = (D, r) => { const C = window.Classroom; return r.kind !== 'send' || !C || !C.online || C.teacher || did(D, r) ? '' : flying(r.lesson) ? '선생님께 보내는 중이에요.' : stale(D, r) ? '보낸 뒤에 고친 내용이 있어요.<br>차례에서 다시 보낼 수 있어요.' : '아직 선생님께 보내지 않았어요.<br>차례에서 보낼 수 있어요.'; };
 export const submit = (A, n, again) => (!again && fly[n]) || (() => { const p = fly[n] = post(A, n).then((r) => { if (fly[n] === p) fly[n] = null; return r; }); return p; })();
 async function post(A, n) {
   try { const C = window.Classroom; if (!C) return { ok: false, error: '보내는 도구를 못 불러왔어요. 새로고침해 주세요.' }; const D = A.D, s = sign(A, n), r = await C.submit(pack(A, n)); if (!r || !r.ok) return { ok: false, error: r && r.error }; if (!r.teacher && !r.offline) { D.sent[n] = s; if (D === store.d) store.save(); } return { ok: true, teacher: !!r.teacher, offline: !!r.offline }; } catch (e) { return { ok: false }; }
