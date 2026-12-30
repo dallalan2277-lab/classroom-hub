@@ -29,6 +29,6 @@ export default () => {
     },
     gain: () => R.gain.v * .95, lights: () => { const t = M.still ? 5.2 : T, d = R.dawn.v, g = R.duel.v, a = 5.2 * Math.cos(t * .33), x = M.still ? -1.4 : 2.7 * Math.sin(t * .42); return [mix(a, x, cl(g)), mix(-a, x, cl(g)), mix(2.9, 1.7, cl(g)), Math.max(cl(d), cl(g))]; },
     pins: () => [['dome', 515, 74, .9, 0], ['wing', 40, 790, .6, -.5], ['wing', 972, 772, .6, .5], ['mid', 513, 630, .45, .1], ['porch', 300, 1106, .3, -.2], ['porch', 720, 1110, .3, .2]].map(([k, x, y, b, d]) => { bend(k, wx(x), wy(y), tmp); return { p: [...tmp], b, x: d, n: 2 }; }),
-    spot: M.spot,
+    spot: M.spot, tag: () => { bend('dome', wx(515), wy(74), tmp); return tmp; },
   };
 };

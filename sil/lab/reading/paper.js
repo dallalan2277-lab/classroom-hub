@@ -29,17 +29,17 @@ export class Paper {
     if (!this.ready || p <= 0) return lead(); if (!who.front) lead();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(this.P.p); off(gl);
     const base = { VP: C.VP, T: 0, EY: C.eye, FD: sm(.10, .85, p), LP: who.lamp || [-5, 5, 7], G: who.gain ? who.gain() : 1, L2: who.lights ? who.lights() : [0, 0, 1, 0], OF: [0, -(1 - e) * drop, 0] };
-    const put = (q, sh) => { if (q.on <= .003) return; if (q.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); q.dirty = false; } at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib); const d = q.depth == null ? .16 : q.depth; set(gl, this.P, { ...base, SH: sh, RC: q.rc, ON: q.on, LT: q.lit, WM: q.warm, OF: sh ? [base.OF[0] + d * .8, base.OF[1] - d, base.OF[2] - .05] : base.OF }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); };
+    const put = (q, sh) => { if (q.on <= .003) return; if (q.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); q.dirty = false; } at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib); const d = q.depth == null ? .16 : q.depth; set(gl, this.P, { ...base, SH: sh, RC: q.rc, ON: q.on, LT: q.lit, WM: q.warm, TN: q.tint || [1, 1, 1], OF: sh ? [base.OF[0] + d * .8, base.OF[1] - d, base.OF[2] - .05] : base.OF }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); };
     for (const q of who.sheets) { if (q.shade !== false && !this.light) put(q, 1); put(q, 0); } if (who.front) lead();
   }
   mixc(c, e) { return [mix(c[0], 1, e * .75), mix(c[1], .86, e * .75), mix(c[2], .62, e * .75)]; }
 }
 const VS = `precision highp float; attribute vec3 p,n; attribute vec2 u; uniform mat4 VP; uniform vec3 OF; varying vec2 vu; varying vec3 vn,vp; void main(){ vu=u; vn=n; vp=p+OF; gl_Position=VP*vec4(vp,1.); }`;
 // 종이: 잉크 선은 그대로 두고, 휜 자리마다 촛불을 다르게 받아요. 자른 가장자리는 얇게 빛나요
-const FS = `precision highp float; varying vec2 vu; varying vec3 vn,vp; uniform sampler2D T; uniform vec3 EY,LP; uniform vec4 L2,RC; uniform float SH,ON,LT,FD,G,WM;
+const FS = `precision highp float; varying vec2 vu; varying vec3 vn,vp; uniform sampler2D T; uniform vec3 EY,LP,TN; uniform vec4 L2,RC; uniform float SH,ON,LT,FD,G,WM;
 vec3 film(vec3 x){x=max(x,0.);return pow((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),vec3(.4545));}
 void main(){ if(SH>.5){ vec2 q=min(vu-RC.xy,RC.zw-vu)*vec2(2048.,1024.); float a=texture2D(T,vu,3.2).a*smoothstep(0.,9.,min(q.x,q.y)); gl_FragColor=vec4(0.,0.,0.,a*.55*ON); return; }
-  vec4 t=texture2D(T,vu,-.6); if(t.a<.01) discard; vec3 c=t.rgb/max(t.a,.01); c=c*c; vec3 n=normalize(vn),l=LP-vp; float r=length(l); l/=r; float d=dot(n,l); d=d*.5+.5; d=d*d*1.35; float f=60./(24.+r*r*.55); vec3 w=mix(vec3(1.,.80,.55),vec3(1.,.90,.74),cl(d)*.0+smoothstep(.3,1.2,d*f)); vec3 o=c*w*(d*f*G*.55+.035)*LT;
+  vec4 t=texture2D(T,vu,-.6); if(t.a<.01) discard; vec3 c=t.rgb/max(t.a,.01); c=c*c; vec3 n=normalize(vn),l=LP-vp; float r=length(l); l/=r; float d=dot(n,l); d=d*.5+.5; d=d*d*1.35; float f=60./(24.+r*r*.55); vec3 w=mix(vec3(1.,.80,.55),vec3(1.,.90,.74),cl(d)*.0+smoothstep(.3,1.2,d*f)); vec3 o=c*w*(d*f*G*.55+.035)*LT*TN;
   // 자리마다 옮겨 다니는 빛(x 두 곳, 폭, 세기)
   if(L2.w>0.){ float a=exp(-pow((vp.x-L2.x)/L2.z,2.)),b=exp(-pow((vp.x-L2.y)/L2.z,2.)); o*=mix(1.,.10+1.3*(a+b),L2.w); o*=mix(vec3(1.),vec3(1.)+vec3(-.05,.02,.16)*(b-a),L2.w); }
   o+=c*vec3(1.,.55,.22)*WM; float e=1.-smoothstep(.35,.98,texture2D(T,vu,1.6).a); o+=vec3(1.,.78,.5)*e*.10*d*LT; gl_FragColor=vec4(film(o*FD*FD)*t.a,t.a)*ON; }`.replace('cl(d)*.0+', '');

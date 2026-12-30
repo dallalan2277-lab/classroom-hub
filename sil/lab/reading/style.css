@@ -35,6 +35,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #nav { display: flex; align-items: center; gap: 8px; flex-direction: row-reverse; justify-content: flex-end; padding-top: 14px; margin-left: 0; }
 #nav button { min-height: clamp(52px, 4.2vw, 76px); padding: 0 1.35em; border-radius: 18px; font-weight: 700; font-size: clamp(17px, 1.3vw, 25px); } #btBack { padding: 0 1em; } #btBack:hover { text-decoration: underline; text-underline-offset: .35em; }
 #nav .go { background: var(--a); color: var(--on); font-weight: 800; font-size: clamp(19px, 1.4vw, 27px); } .go:hover { filter: brightness(1.07); } .go:active { filter: brightness(.94); }
+/* 이름표: 실 한 가닥에 매달려 위에서 내려와요. (가)는 실로 쓴 글자, (나)는 오린 종이 */
+#tag { position: fixed; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; }
+#tag.on { visibility: visible; } #tag span { position: absolute; left: 0; bottom: 6px; translate: -50% 0; white-space: nowrap; font: 400 clamp(30px, min(3.4vw, 6vh), 62px)/1.1 Moirai, Wanted, sans-serif; -webkit-text-stroke: .03em; color: var(--ink); padding: .08em .3em; }
+#tag span::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 100vh; background: #cdb68c; }
+#tag.on span { animation: hang 1.9s 1.5s cubic-bezier(.2, 1.25, .36, 1) both; transform-origin: 50% -30vh; } @keyframes hang { from { transform: translateY(-85vh) rotate(-5deg); } 60% { transform: translateY(0) rotate(1.2deg); } to { transform: none; } }
+[data-way=b] #tag span { background: linear-gradient(100deg, #e9dcb9, #cfb988 70%, #bda473); color: #1c130a; font-family: Wanted, sans-serif; font-weight: 900; font-size: clamp(25px, min(2.7vw, 4.8vh), 50px); -webkit-text-stroke: 0; letter-spacing: .04em; padding: .22em .55em .26em; clip-path: polygon(-50% -200vh, 150% -200vh, 150% 0, 100% 3%, 99% 52%, 100% 97%, 62% 100%, 30% 97%, 1% 100%, 0 46%, 1% 2%, -50% 0); }
 /* (나)에서 오려 쓴 옛 그림의 이름 */
 #from { position: fixed; z-index: 2; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: clamp(13px, 1.05vw, 19px); color: var(--dim); text-align: right; pointer-events: none; }
 p.no { position: fixed; inset: auto 0 40%; text-align: center; }
@@ -49,4 +55,4 @@ p.no { position: fixed; inset: auto 0 40%; text-align: center; }
 }
 @media (max-width: 480px) { #lab { font-size: 14px; } #lab button { padding: 0 9px; } #ways button { font-size: 0; padding: 0 12px; } #ways b { font-size: 15px; margin: 0; } }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { #page { padding-top: 52px; } #title { font-size: 25px; margin-bottom: 8px; } #title span { display: inline; } :root { --fs: 16.5px; } #nav { padding-top: 6px; } #nav button { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }

@@ -23,6 +23,6 @@ export default (N) => {
       for (let i = 0; i < ne; i++) { const o = (nb + i) * F, e = E[i], op = e.door ? .55 + .45 * cl(R.eye.v) : eye, z0 = .1, y0 = e.y0 + (e.door ? 0 : .13 * e.u * e.u), y1 = y0 + (e.y1 - y0) * op; bend(e.x, y0, z0); const a = o3[0], b = o3[1], c = o3[2]; bend(e.x, y1, z0); const ax = (o3[0] - a) / 2, ay = (o3[1] - b) / 2, az = (o3[2] - c) / 2, L = Math.hypot(ax, ay, az) || 1e-4;
         B[o] = a + ax; B[o + 1] = b + ay; B[o + 2] = c + az; B[o + 3] = L; B[o + 4] = ax / L; B[o + 5] = ay / L; B[o + 6] = az / L; B[o + 7] = e.door ? .10 + .20 * cl(R.eye.v) : (1.5 + .5 * cl(R.eye.v)) * (.8 + .4 * e.r); B[o + 8] = 1; B[o + 9] = .76; B[o + 10] = .42; B[o + 11] = e.door ? -1.2 : .3; }
     },
-    spot: M.spot,
+    spot: M.spot, tag: () => bend(0, G + H + 1.25, 0),
   };
 };
