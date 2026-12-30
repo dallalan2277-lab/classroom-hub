@@ -1,6 +1,6 @@
 // 무대를 바꾸는 줄: 그림판을 한 장씩 밀어 보고, 무대 밑의 굴대에 줄을 모두 걸고, 돌을 매단 긴 줄을 신호에 맞춰 놓으면 궁전이 한꺼번에 항구가 돼요. 끝에는 무대 앞의 객석이 보여요.
 // 사실의 근거는 .project/stages/S6.md에 있어요. 무대와 객석의 모양은 ropes-stage.js, 소리는 ropes-sound.js
-import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { program, up } from '../gl.js'; import { pull } from '../hands.js';
+import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { program, up } from '../gl.js'; import { pull } from '../hands.js'; import { fresh } from '../../lesson/gate.js';
 import { ROPE, slot, stageOf, state } from './ropes-stage.js'; import { Works } from './ropes-sound.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -10,7 +10,7 @@ let now = null, u = {}, fall = null, works = null, last = [];
 const GLOW = .26, one = [0, 1], two = [1, 1], full = { p: 1, ln: 1 }, SET = {
   palace: {}, one: { p: [...one, ...Array(14).fill(0)] }, two: { p: [...two, ...Array(14).fill(0)] }, whole: { under: 1, house: 1 }, hooked: { ln: 1, under: 1, house: 1 }, dropped: { ...full, under: 1, house: 1 },
   harbour: { ...full, morph: 1, wind: 1, off: 0 }, hall: { ...full, morph: 1, wind: 1, off: 0, under: GLOW, sp: 1, bd: 1 },
-};
+}; SET.guest = SET.hall;
 const still = (k) => { const w = SET[k]; return { ...w, p: w.p || 0, ln: w.ln || 0 }; };
 
 // ---- 눈. need 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn 세로 화면에서의 비, up 세로 화면에서 위로 올리는 만큼
@@ -89,9 +89,9 @@ const sweep = {
   knot(c) { const { world, st, hand } = c; if (hand.a <= .01 || u.n > 15 || u.auto) return; if (st.held) { if (u.at) glow(c, u.at[0], u.at[1], 38); return; } const t = calm ? 0 : (c.T * .32) % 1.35, a = px(c, from), b = px(c, to), v = ez(cl(t)); world.knot = [mix(a[0], b[0], v) / c.w, mix(a[1], b[1], v) / c.h, 46 * c.q, hand.a * (calm ? 1 : t > 1 ? 0 : .25 + .75 * Math.sin(Math.PI * t) ** .5)]; if (!calm) c.poke(); },
   tipAt: (c, w) => { if (!seen(c)) return pull.tipAt(c, w); const [x, y] = px(c, c.port() ? [0, -4.6, .5] : [0, -3.75, .5]); return [x, y + 6]; },
   path: (c) => { const a = c.home(), b = seen(c) ? px(c, to) : [c.w * .9, a[1]]; return { dx: b[0] - a[0], dy: b[1] - a[1] }; },
-}, TIP = '무대 밑에 늘어진 줄을 옆으로 쓸어 보세요';
+}, TIP = '무대 밑의 늘어진 줄을 오른쪽으로 쓸어 보세요';
 // ---- 손짓 4. 긴 줄을 당겨 돌을 올리고, 잡고 있다가 신호에 놓기. 놓는 것에 뜻이 있어서, 놓은 것(up)과 끊긴 것(cut)을 갈라요
-const WAIT = '<p class="b">꼭 잡고<br>신호를 기다리세요.</p><p class="s">그때 이 줄을 잡고 있던 사람은<br>누구였을까요?</p>', NOW = '<p class="b">신호가 났어요.<br>지금 손을 놓으세요!</p>';
+const PULL = '꾹 눌러 당기기', WAIT = '<p class="b">꼭 잡고<br>신호를 기다리세요.</p><p class="s">그때 이 줄을 잡고 있던 사람은<br>누구였을까요?</p>', NOW = '<p class="b">신호가 났어요.<br>지금 손을 놓으세요!</p>';
 const haul = {
   ...pull, far: () => false, tie(c) { c.lead = []; }, home: (c) => (seen(c) ? px(c, [ROPE.x, ROPE.y, ROPE.z]) : pull.home(c)),
   down(c) { u.w = u.wait = 0; u.rung = false; works.play(); },
@@ -100,11 +100,11 @@ const haul = {
   up(c, cut) {
     const high = now.hs > .55; c.hand.fx = c.hand.fy = 0; if (!cut && high) { fall = { t: 0, hit: false, early: !u.rung }; now.cord = null; c.next(); return; }
     if (!cut && c.grab.key === 'hold') return 'on';
-    u.w = 0; u.wait = 0; u.rung = false; if (now.hs > .08) u.land = now.hs / 3 + .05; c.text(LONG);
+    u.w = 0; u.wait = 0; u.rung = false; if (now.hs > .08) u.land = now.hs / 3 + .05; c.text(LONG); c.label(PULL);
   },
   run(c, dt) {
     const { st } = c, h = now.h; now.h += cl((u.w || 0) - h, -3 * dt, .95 * dt); if (Math.abs(now.h - h) > 1e-5) c.poke(); if (u.land && (u.land -= dt) <= 0) { u.land = 0; works.thud(.5); if (!calm) now.ropeA = .08; }
-    if (!st.held || now.hs < .93) return; c.poke(); if (!u.wait) c.text(WAIT); u.wait += dt; if (u.wait > 2.2 && !u.rung) { u.rung = true; works.whistle(); now.lamp = 2.6; if (!calm) now.ropeA = .09; c.text(NOW); }
+    if (!st.held || now.hs < .93) return; c.poke(); if (!u.wait) { c.text(WAIT); c.label('잡고 기다리기'); } u.wait += dt; if (u.wait > 2.2 && !u.rung) { u.rung = true; works.whistle(); now.lamp = 2.6; if (!calm) now.ropeA = .09; c.text(NOW); c.label('손 놓기'); }
   },
   beat: () => Math.floor(now.h * 6.99),
   knot(c) { const { world, hand, st } = c; now.cord = null; if (hand.a <= .01) return; if (st.held) now.cord = world.at(hand.x / c.w, hand.y / c.h, world.depth([ROPE.x, ROPE.y, ROPE.z])); glow(c, hand.x, hand.y); },
@@ -118,17 +118,26 @@ const LONG = '<p class="b">그림판의 줄이 모두<br>굴대에 걸렸어요.
 const DONE = '<p class="b">손을 놓자<br>궁전이 항구가 됐어요.</p><p class="s">그림판 열여섯 장이 한꺼번에 미끄러졌고, 음악은 멈추지 않았어요.</p>', EARLY = '<p class="b">신호보다 먼저 놓았어요.</p><p class="s">그래도 그림판 열여섯 장이 한꺼번에 미끄러져, 궁전이 항구가 됐어요.</p>';
 const drop = (c) => { works.play(true); if (!fall) fall = { t: 0, hit: false, early: false }; if (c.world && !calm) stageOf(c.world.N).buzz(now, .10); };
 
+// ---- 표를 산 관객의 실(씨실). 객석의 한 칸에서 신호를 기다리던 자리까지 건너가고, 장면이 끝날 때는 내 실을 가로질러 남아요
+const COIN = [1, .78, .36], HAIR = Array.from({ length: 10 }, (_, j) => (((j * .7548) % 1) - .5) * .7), BOX = [-7.2, 6.3, 5.4]; let seat = null; // seat 두 끝이 객석 화면에서 있던 자리(0~1). 눈이 옮겨 가도 거기서부터 움직여요
+// k 건너간 만큼, x 내 실 곁으로 옮겨 온 만큼, b 밝기
+function guest(c, k, x, b) {
+  const { world, w, h } = c; if (!seen(c)) return; if (!x || !seat) seat = [world.spot(BOX), world.spot([ROPE.x, ROPE.y, ROPE.z])]; const v = c.port() ? .29 : .33, to = [[-.04, v + .05], [1.04, v - .05]], [P, R] = seat.map((s, i) => [mix(s[0], to[i][0], x) * w, mix(s[1], to[i][1], x) * h]), Q = [mix(P[0], R[0], k), mix(P[1], R[1], k)], l = Math.hypot(R[0] - P[0], R[1] - P[1]) || 1, n = [-(R[1] - P[1]) / l, (R[0] - P[0]) / l], at = (p, o) => world.at((p[0] + n[0] * o) / w, (p[1] + n[1] * o) / h, 9);
+  HAIR.forEach((o, i) => world.W.lead(i, at(P, o), at(Q, o), .75, COIN, 0, 0)); world.W.ln = HAIR.length; world.hand = b;
+}
+
+const FROM_AIR = '<p class="b">〈에어〉에서 물든 색이<br>내 실에 남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>';
 export default {
   shapes: {
-    first: dyed('#086b63'), palace: live('palace', FRONT), one: live('one', FRONT), two: live('two', FRONT), whole: live('whole', WHOLE), hooked: live('hooked', WHOLE), dropped: live('dropped', WHOLE), harbour: live('harbour', SEA), hall: live('hall', HALL), last: dyed('#086b63'),
+    first: dyed('#086b63'), palace: live('palace', FRONT), one: live('one', FRONT), two: live('two', FRONT), whole: live('whole', WHOLE), hooked: live('hooked', WHOLE), dropped: live('dropped', WHOLE), harbour: live('harbour', SEA), hall: live('hall', HALL), guest: live('guest', HALL), last: { ...dyed('#086b63'), still: 'a/ropes/last.jpg' },
   },
   need: (c) => { if (c.world) { stageOf(c.world.N); loom(c.world); } },
   hush: () => { if (works) works.hush(); for (const n of last) if (n) n.stop(0, true); last = []; },
   steps: [
-    { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', null, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
+    { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', (c, jump) => { if (!jump && fresh('air')) c.text(FROM_AIR); }, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
       tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [41, 48, 53, 57, 60, 65, 69], done: () => works.play(false),
-      now: '<p class="b">〈에어〉에서 물든 색이<br>내 실에 남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
-      then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">양옆에 그림판이 여덟 장씩 서 있어요. 한 장씩 밀어서 바꿔 볼까요?</p>' },
+      now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
+      then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">무대와 기계는 토렐리라는 사람이 맡았어요. 양옆에 그림판이 여덟 장씩 서 있으니, 한 장씩 밀어서 바꿔 볼까요?</p>' },
     { id: 'r-push', to: 'one', j: 1, hand: push, enter: into('palace', (c, jump) => { now.dark = 1; now.mark = 1; if (jump) works.play(false); }), draw: paint, frame: each(),
       tip: '옆에 선 그림판을 안으로 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.90, .42], port: [.86, .36], dir: [-1, 0],
       then: '<p class="b">한 장이 바뀌었어요.</p><p class="s">음악은 멈춰서 기다려요.</p>' },
@@ -142,7 +151,7 @@ export default {
     { id: 'r-hook', to: 'hooked', hand: sweep, enter: into('whole', (c) => { u.n = 0; u.told = 0; u.k = 0; c.step.tip = TIP; works.roll(0); now.under = now.house = 1; now.p.fill(0); }), draw: paint, frame: each(),
       tip: TIP, label: '줄 걸기', how: '스페이스를 누르고 있으면 하나씩 걸려요', rest: [.30, .70], port: [.12, .56], dir: [1, 0], then: LONG },
     { id: 'r-rope', hand: haul, enter: into('hooked', () => { now.ln.fill(1); works.play(false); }), draw: paint, frame: each(),
-      tip: '긴 줄을 아래로 당겨 보세요', label: '꾹 눌러 당기기', how: '스페이스를 꾹 누르고 있으면 돌이 올라가고, 떼면 놓아요', rest: [.86, .38], port: [.84, .34], dir: [0, 1], len: .34, chord: [41, 45, 48, 53, 57, 60, 65], now: LONG },
+      tip: '긴 줄을 아래로 당겨 보세요', label: PULL, how: '스페이스를 꾹 누르고 있으면 돌이 올라가고, 떼면 놓아요', rest: [.86, .38], port: [.84, .34], dir: [0, 1], len: .34, chord: [41, 45, 48, 53, 57, 60, 65], now: LONG },
     // 손을 놓은 뒤: 돌이 떨어지고(drop), 눈이 무대 앞으로 가고(sail), 항구를 보고(look), 객석이 둘러서요(shell)
     { id: 'r-drop', to: 'dropped', auto: .95, enter: into('hooked', (c, jump) => { if (jump) now.h = now.hs = 1; drop(c); }), draw: paint, frame: each(falling) },
     { id: 'r-sail', to: 'harbour', auto: 2.8, enter: into('dropped', (c, jump) => { if (jump) fall = { t: .95, hit: true }; c.text(c.step.then = fall && fall.early ? EARLY : DONE); }), draw: paint, frame: each(falling) },
@@ -150,11 +159,12 @@ export default {
     { id: 'r-shell', to: 'hall', auto: 5.4, enter: into('harbour', () => { works.roll(0); works.play(true); u.k = 0; }), draw: paint,
       frame: each((c, dt) => { now.sp = calm ? 1 : Math.min(1, now.sp + dt / 5.2); now.under = ez(now.sp / .22) * mix(.36, GLOW, ez((now.sp - .1) / .5)); c.poke(); if (u.k < 6 && now.sp >= [.16, .28, .40, .52, .64, .80][u.k]) { const h = works.chord(); c.note([h[0], h[1], h[2], h[3], h[1] + 12, h[2] + 12][u.k], .55, { dur: 2.4 }); if (++u.k > 5) c.note(h[0], .6, { dur: 3 }); } }) },
     { id: 'r-seats', auto: .3, stay: true, button: '이어서', enter: into('hall'), draw: paint, frame: each(() => { now.sp = 1; now.under = GLOW; }),
-      now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
-    { id: 'r-who', auto: .3, stay: true, button: '이어서', enter: into('hall'), draw: paint, frame: each(),
-      now: '<p class="b">반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">1665년에 베네치아의 한 극장을 찾은 여행자는, 신호가 나자 한 사람이 돌을 놓았다고 적었어요.</p><p class="s">이제 런던으로 가요. 작곡가 퍼셀의 오페라 〈디도와 에네아스〉는 마지막 막이 배가 있는 곳에서 시작해요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
+      now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">그 무렵 베네치아의 극장에는 작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
+    { id: 'r-who', to: 'guest', auto: 1.3, stay: true, button: '이어서', enter: into('hall'), draw: paint,
+      frame: each((c, dt) => { const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); guest(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) c.note(72, .5, { dur: 2.4 }); }),
+      now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 돌을 놓았다고 적었어요.</p><p class="s">이제 런던으로 가요. 작곡가 퍼셀의 오페라 〈디도와 에네아스〉는 마지막 막이 배가 있는 곳에서 시작해요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
     // 다시 실 한 가닥으로. 디도의 탄식을 받치는 베이스처럼 낮은 음이 한 칸씩 내려가요
-    { id: 'r-thread', to: 'last', auto: 5, enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { now.dark = 1 - ez(c.st.p / .12); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
+    { id: 'r-thread', to: 'last', auto: 5, stay: calm, button: '이어서', now: '<p class="b">표를 산 관객의 실도<br>한 가닥 남았어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); guest(c, 1, ez((p - .10) / .42), calm ? 1 : 1 - ez((p - .92) / .08)); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
   ],
 };
 

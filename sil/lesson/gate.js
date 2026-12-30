@@ -86,6 +86,10 @@ export const tug = {
 };
 
 // ---- 문이 서는 자리
+// 활동에서 들고 나온 것(어디서 왔는지, 이어 쥔 실, 매듭)은 바로 다음 자리만 받아요. 사이에 장면이나 글이 끼면 거기서 끝나서, 그 뒤의 문은 제 글로 시작해요. 엔진이 걸음에 들어선 뒤마다 불러요
+export const handed = (c) => { G.keep = false; if (!c.step.act) { G.from = G.cut = null; } };
+// 활동 id를 방금 끝까지 하고 바로 넘어왔는지. 장면의 enter에서 물어봐요
+export const fresh = (id) => G.from === id && !!(A && A.D.done[id]);
 const said = {}; // 활동을 마치고 나왔을 때의 글
 export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;

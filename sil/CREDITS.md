@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
+| `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
@@ -33,6 +34,21 @@
 - 진주, 벽, 극장, 막, 쳄발로, 의자는 자료 사진 없이 `js/scenes/`의 장면 파일에서 셈해 그린다.
 - 하프시코드와 팡파르의 출처와 조건은 이 저장소의 `baroque/src/credits.js`, `baroque-book/`, `pop-museum/CREDITS.md`에 적힌 것을 따랐다. 원래 배포 페이지에서 다시 확인하지는 않았다.
 - `a/`의 그림과 소리에는 만든 도구를 밝히는 꼬리표(콘텐츠 자격 증명)가 들어 있을 수 있다. 개인 정보는 아니다.
+
+## '무대를 바꾸는 줄'의 근거 (`js/scenes/ropes.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/stage.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1641년 베네치아의 극장, 무대와 기계는 토렐리가 맡음 | [트레카니 인명사전 '토렐리'](https://www.treccani.it/enciclopedia/giacomo-torelli_(Dizionario-Biografico)/). 극장 이름은 노비시모 | '토렐리가 처음 발명했다'고 쓰지 않는다. 비슷한 장치가 먼저 있었다 |
+| 양옆에 여덟 장씩 열여섯 장, 무대 밑의 굴대 하나로 한꺼번에 | 비사초니의 1641년 책: «li teatri tutti, che erano sedici, otto per parte». [랑자노의 글 11~12쪽 주 38](https://www.italianisti.it/pubblicazioni/atti-di-congresso/la-letteratura-degli-italiani-4-i-letterati-e-la-scena/Langiano.pdf)이 옮겨 실은 것을 읽음 | 장면 바꿈 하나를 두고 한 말이다. 뒤쪽 풍경까지 같은 줄로 바뀌었다는 근거는 없다 |
+| 돌을 감아 올려 두었다가 신호가 나면 놓음, 1664년에 다른 극장을 찾은 여행자 | 스키폰의 여행기(1732년 인쇄) [506](https://archive.org/download/accountofjourney00skip/page/n153.jpg), [507](https://archive.org/download/accountofjourney00skip/page/n154.jpg), [508쪽](https://archive.org/download/accountofjourney00skip/page/n155.jpg). 산티 조반니 에 파올로 극장 | 노비시모의 기록이 아니어서 '다른 극장'이라고 쓴다. 신호가 소리였는지는 적혀 있지 않다. 휘파람은 만든 것이다 |
+| 층층이 쌓인 작은 칸막이 자리를 귀족과 상인이 돈을 내고 빌림 | 같은 책 506쪽("for the noblemen, merchants, &c. who pay a set rate for every box") | 층 수는 기록마다 달라 말하지 않는다 |
+| 〈디도와 에네아스〉의 마지막 막은 배가 있는 곳에서 시작 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689)) | 디도는 베네치아가 아니라 런던의 무대에 선다 |
+
+- 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
+- 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
 
 ## 화면에 적은 사실과 근거
 
