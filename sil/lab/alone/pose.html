@@ -1,7 +1,10 @@
 <!DOCTYPE html><meta charset="utf-8"><title>자세</title><style>html,body{margin:0;background:#0b0a0a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="cv"></canvas>
 <script type="module">
-import { Scene } from './scene.js';
-const cv = document.querySelector('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }), S = new Scene(gl, /lite/.test(location.search)), H = S.H;
-window.pose = (o) => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; H.reset(); H.stage(innerWidth / innerHeight < .95); Object.assign(H.dim, o.dim || {}); Object.assign(H.go, o.go || {}); H.act = o.act || {}; for (const m of o.hit || []) H.pluck(m); S.E = { sh: [0, 0], need: 1.6, pn: 1.2, pa: 9, psh: [0, .1], bg: [.0052, .0036, .0028], ...o.E }; S.look(cv.width, cv.height, true); const n = H.fill(); S.draw(cv.width, cv.height, devicePixelRatio); return n; };
-window.ready = 1;
+// 자세 하나를 세워 두고 봐요(shot.py가 써요). p: 판화가 올라온 정도, lit: 판화의 밝기, hit: 울린 음, arm: 팔의 각도
+import { Scene } from './scene.js'; import { Shell } from './shell.js'; import { IVORY } from './shapes.js';
+const cv = document.querySelector('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }), P = new Shell(gl, './', false), S = new Scene(gl, /lite/.test(location.search), P), H = S.H;
+window.pose = (o) => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; H.reset(); H.stage(innerWidth / innerHeight < .95); Object.assign(H.dim, o.dim || {}); Object.assign(H.go, o.go || {}); H.act = o.act || {}; for (const m of o.hit || []) H.pluck(m); for (const k of ['bach', 'split', 'sailB', 'glow', 'open']) if (o[k] !== undefined) H[k] = o[k];
+  P.reset(); Object.assign(P.p, o.p || {}); Object.assign(P.lit, o.lit || {}); P.t = o.t || 0; if (o.arm) P.arm.v = o.arm; if (P.ok) { H.paper = 1; H.lidA = P.angle; P.pose(); } H.free.length = 0; for (const k of P.pins()) for (let j = 0; j < k.n; j++) H.tie([k.P[0] + (j - .5) * .03, k.P[1], k.P[2]], [k.Q[0] + (j - .5) * .12, k.Q[1], k.Q[2]], IVORY, k.b, .010); if (o.ties) for (let i = 0; i < 26; i++) H.tie(P.window(i), [H.bach[0] - .08, 1.05 + .5 * ((i * .382) % 1), H.bach[2]], IVORY, .6, .012);
+  S.E = { sh: [0, 0], need: 1.6, pn: 1.2, pa: 9, psh: [0, .1], bg: [.0052, .0036, .0028], ...o.E }; S.look(cv.width, cv.height, true); const n = H.fill(); S.draw(cv.width, cv.height, devicePixelRatio); return n; };
+P.onready = () => { window.ready = 1; };
 </script>

@@ -7,7 +7,7 @@ if isinstance(poses, dict): poses = [poses]
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--mute-audio']); pg = b.new_context(viewport={'width': W, 'height': H}).new_page(); er = []
     pg.on('console', lambda m: er.append(m.text)); pg.on('pageerror', lambda e: er.append(str(e)))
-    pg.goto('http://localhost:8790/sil/lab/alone/pose.html'); pg.wait_for_timeout(700)
+    pg.goto('http://localhost:8783/sil/lab/alone/pose.html'); pg.wait_for_function("window.ready", timeout=9000)
     if er: print('\n'.join(er)[:1500])
     for i, q in enumerate(poses): print(pg.evaluate('o=>pose(o)', q)); pg.screenshot(path=f'{OUT}{i}.png')
     b.close()

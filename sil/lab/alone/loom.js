@@ -11,11 +11,12 @@ export class Loom {
   }
   // 실 i를 P에서 Q로 놓아요
   put(i, px, py, pz, qx, qy, qz, b, r, g, bl, gather, amp, w) { const { O, D } = this, o = i * F, x = (qx - px) / 2, y = (qy - py) / 2, z = (qz - pz) / 2, h = Math.sqrt(x * x + y * y + z * z) || 1e-4; O[o] = px + x; O[o + 1] = py + y; O[o + 2] = pz + z; O[o + 3] = h; O[o + 4] = x / h; O[o + 5] = y / h; O[o + 6] = z / h; O[o + 7] = b; O[o + 8] = r; O[o + 9] = g; O[o + 10] = bl; O[o + 11] = gather; D[i * 2] = amp; D[i * 2 + 1] = w; }
-  draw(u) {
-    const { gl, ia } = this; gl.useProgram(this.P.p); for (const [b, d] of [[this.ob, this.O], [this.db, this.D]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); }
+  // from번째 실부터 to번째 앞까지 그려요. 종이 앞에 올 실은 나중에 따로 그리려고 나눴어요
+  draw(u, from = 0, to = this.n) {
+    if (to <= from) return; const { gl, ia } = this; gl.useProgram(this.P.p); if (!from) for (const [b, d] of [[this.ob, this.O], [this.db, this.D]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, this.P, u); for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
-    at(gl, 0, this.cb, 2); ia.vertexAttribDivisorANGLE(0, 0); at(gl, 1, this.db, 2); ia.vertexAttribDivisorANGLE(1, 1); for (let k = 0; k < 3; k++) { at(gl, 2 + k, this.ob, 4, F * 4, k * 16); ia.vertexAttribDivisorANGLE(2 + k, 1); }
-    ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, SEG * 2, this.n); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
+    at(gl, 0, this.cb, 2); ia.vertexAttribDivisorANGLE(0, 0); at(gl, 1, this.db, 2, 8, from * 8); ia.vertexAttribDivisorANGLE(1, 1); for (let k = 0; k < 3; k++) { at(gl, 2 + k, this.ob, 4, F * 4, from * F * 4 + k * 16); ia.vertexAttribDivisorANGLE(2 + k, 1); }
+    ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, SEG * 2, to - from); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
   }
 }
 const VS = `precision highp float; attribute vec2 c,D; attribute vec4 A0,A1,A2; uniform mat4 VP; uniform vec2 RES; uniform float PX,WM; varying vec4 vc,vs; varying float vf,vg;

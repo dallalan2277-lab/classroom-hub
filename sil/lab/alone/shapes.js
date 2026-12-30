@@ -45,13 +45,16 @@ export function flute(L, key, d = 1, c = IVORY) {
 // ---- 하프시코드. 왼쪽이 건반, 먼 쪽이 낮은 줄. 바닥이 0이에요
 export const CEM = { y: 1.30, wd: 1.95, len: (u) => 1.62 * (1.05 + 2.75 * (1 - u) ** 1.9 + .28 * (1 - u)) };
 export const cem = (l, u, y = 0) => [-3.0 + l, CEM.y + y, -1.0 + u * CEM.wd];
+// 뚜껑 위의 한 점: l 건반 쪽에서 잰 길이, v 경첩(먼 쪽)에서 잰 높이 0~1, a 열린 각도(1.06이면 활짝, 2.95면 덮임)
+export const OPEN = 1.06, lidAt = (l, v, a = OPEN, o = [0, 0, 0]) => { o[0] = -3 + l; o[1] = CEM.y + .10 + v * CEM.wd * Math.sin(a) * 1.06; o[2] = -1.05 - v * CEM.wd * Math.cos(a) * mix(.5, 1, cl((a - 1.5) / 1.3)); return o; };
 export const pitch = (m) => cl((m - 36) / 52); // 낮은 음 0, 높은 음 1. 줄의 자리(u)와 같아요
 export function harpsichord(L, d = 1) {
   const n = (x, k = 4) => Math.max(k, Math.round(x * d)), { y: Y, wd, len } = CEM, each = (m, f) => { for (let i = 0; i < m; i++) f((i + .5) / m, i); };
   each(n(104), (u) => { L.push({ P: cem(.62, u, .02), Q: cem(len(u), u, .02), b: .62, c: IVORY, g: 0, w: .0085, k: null, a: 0, m: 0, u }); }); // 줄. u로 음을 찾아 밝혀요
   each(n(60), (u) => T(L, cem(.55, u, -.01), cem(len(u) + .03, u, -.01), .16, mixc(AMB, GOLD, .4), 0, .05, 'case', .10)); // 울림판의 옅은 빛
-  each(n(112), (v) => { const a = 1.06, y = v * wd * Math.sin(a) * 1.06, z = -v * wd * Math.cos(a) * .5, l = len(v), s = .5 + .5 * Math.cos((v - .55) * 5); const p = cem(.10, 0, .10 + y), q = cem(l + .10, 0, .10 + y); p[2] = q[2] = -1.05 + z; T(L, p, q, .05 + .23 * s * s + .05 * v, mixc(GOLD, EMBER, .45 - .2 * v), -.35, .024, 'case', .16); }); // 열린 뚜껑
-  each(n(40), (v) => { const l = len(v), e = .02, dl = (len(v + e) - len(v - e)) / (2 * e), k = Math.hypot(dl, wd), r = .30, p = cem(l + .10, 0, .10 + v * wd * Math.sin(1.06) * 1.06), t = [dl / k * r, wd / k * r * Math.sin(1.06), -wd / k * r * Math.cos(1.06) * .5]; p[2] = -1.05 - v * wd * Math.cos(1.06) * .5; T(L, p.map((x, i) => x - t[i]), p.map((x, i) => x + t[i]), .62, IVORY, 2.6, .010, 'case', .3); }); // 뚜껑 테두리
+  const lid = (p, q, b, c, g, w, a, leaf) => { T(L, lidAt(...p), lidAt(...q), b, c, g, w, 'case', a); Object.assign(L[L.length - 1], { lid: [p, q], leaf }); }; // lid: 뚜껑이 열리고 닫힐 때 자리를 다시 셈할 실, leaf: 판화를 붙이면 숨는 실
+  each(n(112), (v) => { const s = .5 + .5 * Math.cos((v - .55) * 5); lid([.10, v], [len(v) + .10, v], .05 + .23 * s * s + .05 * v, mixc(GOLD, EMBER, .45 - .2 * v), -.35, .024, .16, true); }); // 열린 뚜껑
+  each(n(40), (v) => { const l = len(v) + .10, e = .02, dl = (len(v + e) - len(v - e)) / (2 * e), k = .30 / Math.hypot(dl, wd); lid([l - dl * k, v - k], [l + dl * k, v + k], .62, IVORY, 2.6, .010, .3); }); // 뚜껑 테두리
   each(n(84), (v) => { const l = len(v) + .06, x = cem(l, v)[0], z = cem(l, v)[2], e = .02, dl = (len(v + e) - len(v - e)) / (2 * e), li = Math.max(0, (wd * .35 + -dl * .12) / Math.hypot(dl, wd)); T(L, [x, Y - .50, z], [x, Y + .05, z], .10 + 1.5 * li ** 1.4, GOLD, -.2, .017, 'case', .22); }); // 휘어진 옆판
   each(n(30), (v) => { const x = -3 + v * len(1), z = -1 + wd; T(L, [x, Y - .50, z], [x, Y + .05, z], .34 - .12 * v, GOLD, -.2, .017, 'case', .2); }); // 곧은 옆판
   each(n(44), (v) => { const l = len(v), e = .02, dl = (len(v + e) - len(v - e)) / (2 * e), k = Math.hypot(dl, wd), r = .32, p = cem(l + .06, v, .06), t = [dl / k * r, 0, wd / k * r]; T(L, p.map((x, i) => x - t[i]), p.map((x, i) => x + t[i]), .72, IVORY, 2.6, .010, 'case', .3); }); // 테두리
