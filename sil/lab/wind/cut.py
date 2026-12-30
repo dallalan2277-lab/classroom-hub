@@ -1,5 +1,5 @@
 # 옛 판화를 윤곽대로 오려 한 장(img/shell.webp)에 모으고, 조각의 자리를 parts.js에 적어요.
-# python sil/lab/wind/cut.py <원본 폴더> [그림을 나란히 볼 png]. 원본은 저장소에 넣지 않아요. 주소와 권리는 CREDITS.md
+# python sil/lab/wind/cut.py <원본 폴더> [그림을 나란히 볼 png]. 판화 원본은 저장소에 넣지 않아요. 주소와 권리는 CREDITS.md. 새로 그린 풀무꾼은 src/boy.webp
 # 오리는 법은 활동 사이 글(sil/lab/reading/test/cut.py)과 같아요. 자리는 원본의 너비를 W로 줄였을 때의 점이에요.
 import json, pathlib, sys
 import numpy as np
@@ -40,7 +40,7 @@ def lay(L):  # 하늘선 쌓기: L은 (이름, 너비, 높이) 차례
             if sx + sw > x + w: n.append((x + w, sy, sx + sw - x - w))
         sky = sorted(n + [(x, y + h, w)])
     return at, max(q[1] for q in sky)
-def pack(tiles):
+def pack(tiles, joints):
     AW, AH = SIZE; PAD = 5; L = sorted([(k, t.shape[1] + PAD * 2, t.shape[0] + PAD * 2) for k, t, _ in tiles], key=lambda q: -q[2]); best = lay(L); g = np.random.default_rng(5)
     for _ in range(4000):  # 차례를 조금씩 바꿔 가장 낮게 쌓이는 것을 골라요
         M = sorted(L, key=lambda q: -q[2] * g.uniform(.45, 1.6)); r = lay(M)
@@ -51,7 +51,7 @@ def pack(tiles):
     for k, t, box in tiles: x, y = at[k]; atlas[y + PAD:y + PAD + t.shape[0], x + PAD:x + PAD + t.shape[1]] = t; out[k] = {'b': [round(v, 1) for v in box], 'r': [x + PAD, y + PAD, x + PAD + t.shape[1], y + PAD + t.shape[0]]}
     rgb = np.where(atlas[..., 3:] > .02, atlas[..., :3], PAPER)  # 투명한 자리도 종이색으로(멀리서 가장자리가 검게 번지지 않게)
     im = Image.fromarray((np.dstack([rgb, atlas[..., 3]]) * 255 + .5).astype('uint8'), 'RGBA'); f = HERE / 'img/shell.webp'; im.save(f, quality=74, alpha_quality=80, method=6, exact=True)
-    (HERE / 'parts.js').write_text('// cut.py가 만든 파일: 조각마다 원본의 자리 b와 그림 속 자리 r\nexport default ' + json.dumps({k: out[k] for k, _, _ in tiles}, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n'); print(im.size, f.stat().st_size // 1024, 'KB', '쓴 높이', top); return im
+    (HERE / 'parts.js').write_text('// cut.py가 만든 파일: 조각마다 원본의 자리 b와 그림 속 자리 r, boy는 풀무꾼의 관절\nexport default ' + json.dumps({**{k: out[k] for k, _, _ in tiles}, 'boy': joints}, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n'); print(im.size, f.stat().st_size // 1024, 'KB', '쓴 높이', top); return im
 
 # ---- 오르간: 쉬블러가 그리고 슈타이들린이 새긴 '새로운 방식으로 꾸민 중간 크기 교회의 오르간'(아우크스부르크)
 AX = 496  # 좌우가 만나는 자리(원본의 가운데 선은 빼요)
@@ -72,17 +72,25 @@ def quad(m, q, w, h, k, tone):  # 비스듬히 놓인 네모(왼쪽 위부터 �
     ink = np.clip((tone[1] - g) / (tone[1] - tone[0]), 0, 1) ** .95; c = PAPER * paper(h, w)[..., None]; c = c + (INK - c) * ink[..., None]; return k, np.dstack([np.clip(c, 0, 1), np.ones((h, w))]), [0, 0, w, h]
 def boards(): o = Image.open(SRC / 'organ.jpg').convert('L'); t = Image.open(SRC / 'treader.jpg').convert('L'); return [quad(o, [(572, 1330), (906, 1330), (906, 1381), (572, 1381)], 480, 150, 'lid', (.20, .86)), quad(t, [(406, 573), (884, 951), (886, 974), (398, 582)], 520, 26, 'bar', (.15, .85))]
 
-# ---- 풀무꾼: 미하엘 프레토리우스 《음악 대전》 2권의 그림 모음(볼펜뷔텔, 1620년) 26번 판의 왼쪽 사람. 자리는 너비 1000에서 (140, 410)을 떼고 4.6배로 키운 점이에요
-MAN = {
-    'body': [(268, 372), (300, 325), (335, 285), (366, 258), (393, 235), (402, 205), (424, 184), (455, 154), (480, 141), (520, 137), (560, 145), (580, 165), (580, 192), (594, 212), (608, 238), (638, 262), (662, 290), (654, 325), (650, 345), (664, 375), (671, 405), (673, 440), (657, 462), (648, 472), (642, 500), (624, 526), (604, 542), (636, 566), (622, 640), (600, 700), (585, 760), (562, 797), (540, 820), (500, 846), (470, 850), (462, 866), (430, 872), (380, 880), (300, 890), (232, 884), (222, 860), (198, 822), (232, 772), (268, 750), (262, 700), (256, 640), (260, 584), (230, 560), (218, 510), (220, 480), (236, 440), (250, 402)],
-    'thR': [(303, 812), (330, 785), (400, 800), (440, 825), (460, 860), (480, 900), (520, 950), (562, 985), (592, 1045), (612, 1075), (702, 1130), (716, 1168), (760, 1178), (797, 1218), (801, 1260), (782, 1304), (747, 1334), (700, 1352), (640, 1362), (590, 1344), (558, 1322), (552, 1292), (470, 1232), (420, 1182), (370, 1132), (300, 1082), (283, 1010), (288, 930)],
-    'caR': [(600, 1328), (700, 1332), (740, 1348), (740, 1420), (732, 1500), (692, 1580), (642, 1650), (618, 1688), (700, 1688), (752, 1714), (803, 1744), (810, 1780), (806, 1813), (740, 1815), (640, 1808), (560, 1803), (512, 1800), (508, 1700), (543, 1690), (553, 1640), (558, 1560), (562, 1480), (572, 1420), (588, 1380)],
-    'thL': [(222, 860), (270, 872), (330, 860), (340, 1000), (330, 1130), (380, 1160), (422, 1190), (432, 1250), (442, 1310), (422, 1352), (387, 1380), (350, 1368), (310, 1392), (230, 1362), (180, 1347), (143, 1332), (128, 1290), (138, 1230), (158, 1180), (183, 1130), (203, 1060), (190, 980), (203, 920)],
-    'caL': [(228, 1345), (342, 1365), (347, 1440), (352, 1500), (337, 1560), (342, 1620), (357, 1688), (386, 1700), (386, 1770), (392, 1797), (330, 1802), (270, 1797), (235, 1772), (225, 1732), (268, 1715), (273, 1680), (260, 1600), (238, 1560), (220, 1520), (213, 1450)],
-    'arU': [(543, 640), (558, 590), (590, 553), (620, 541), (650, 548), (690, 573), (725, 583), (746, 603), (756, 650), (758, 700), (750, 760), (740, 792), (700, 780), (650, 787), (600, 792), (560, 802), (543, 760), (538, 700)],
-    'arF': [(726, 602), (745, 603), (778, 590), (783, 560), (828, 543), (856, 546), (848, 525), (853, 492), (866, 468), (860, 440), (864, 397), (880, 389), (898, 397), (899, 424), (912, 412), (942, 428), (967, 456), (987, 476), (1006, 486), (1009, 554), (985, 554), (963, 540), (947, 562), (927, 606), (907, 652), (902, 684), (870, 694), (852, 690), (842, 714), (817, 744), (802, 777), (785, 792), (733, 792), (722, 700)]}
-def treader(): m = Image.open(SRC / 'treader.jpg').convert('L'); return [cut(m, 1000, k, {'cut': [(140 + x / 4.6, 410 + y / 4.6) for x, y in P], 'z': 1.5, 'r': 3, 'tone': (.15, .85)}) for k, P in MAN.items()]
+# ---- 풀무꾼: 옛 판화가 아니라 이 장면을 위해 새로 그린 그림(이미지 생성 AI, CREDITS.md). 흰 바탕에 떨어져 놓인 조각을 하나씩 떼어요
+# 자리는 너비 1400의 점. at: 조각 안의 한 점, x: 옆으로 늘이는 정도, on·off: 남길 자리와 버릴 자리, plug: 종이만 덧댈 자리
+TOP = [(1140, 1130), (1048, 1130), (1092, 1110), (1107, 1108), (1124, 1117), (1135, 1128), (1141, 1141), (1158, 1147), (1185, 1151), (1212, 1146), (1232, 1133), (1240, 1123), (1242, 1114), (1276, 1114)]  # 구두의 윗선
+BOY = {
+    'bo': {'at': (300, 800), 'j': [(315, 1030), (335, 575)]}, 'ua': {'at': (780, 300), 'j': [(815, 305), (585, 345)], 'x': 1.22}, 'fa': {'at': (1200, 340), 'j': [(1290, 345), (1000, 315)], 'x': 1.12}, 'th': {'at': (740, 800), 'j': [(735, 690), (700, 1090)]},
+    'ca': {'at': (1180, 800), 'j': [(1175, 680), (1182, 1118)], 'on': [(1060, 580), (1300, 580), (1300, 1100), (1242, 1114)] + TOP[11:2:-1] + [(1107, 1095), (1060, 1095)], 'plug': (1184, 1128, 44, 36)}, 'sh': {'at': (1180, 800), 'j': [(1182, 1118), (1182, 1238)], 'on': [(915, 1130)] + TOP[1:] + [(1290, 1260), (915, 1260)]}}
+MARK = {'top': (230, 95), 'chest': (290, 640)}; BZ, RIM = .62, 5  # 그림의 한 점을 종이 조각의 몇 점으로, 가위질할 때 남기는 흰 테
+def boy():
+    m = Image.open(HERE / 'src/boy.webp').convert('L'); m = m.resize((1400, round(m.height * 1400 / m.width)), Image.LANCZOS); W, H = m.size; g = np.asarray(m.filter(ImageFilter.MedianFilter(3)))
+    f = Image.new('L', (W + 2, H + 2), 255); f.paste(Image.fromarray(np.where(g > 236, 255, 0).astype('uint8')), (1, 1)); ImageDraw.floodfill(f, (0, 0), 128); f = f.point(lambda v: 0 if v == 128 else 255).crop((1, 1, W + 1, H + 1)); T = []; jo = {}
+    for k, q in BOY.items():
+        c = f.copy(); ImageDraw.floodfill(c, q['at'], 100); a = c.point(lambda v: 255 if v == 100 else 0); X = q.get('x', 1); keep = np.ones((H, W))
+        if 'on' in q: n = Image.new('L', (W, H), 0); ImageDraw.Draw(n).polygon(q['on'], fill=255); keep = np.asarray(n, float) / 255; a = Image.fromarray(np.minimum(np.asarray(a), np.asarray(n)))
+        if 'plug' in q: x, y, u, v = q['plug']; ImageDraw.Draw(a).ellipse((x - u, y - v, x + u, y + v), fill=255)
+        a = a.filter(ImageFilter.MaxFilter(RIM * 2 + 1)).filter(ImageFilter.GaussianBlur(3)).point(lambda v: 0 if v < 118 else 255); x0, y0, x1, y1 = a.getbbox(); x0, y0, x1, y1 = x0 - 6, y0 - 6, x1 + 6, y1 + 6; w, h = round((x1 - x0) * BZ * X), round((y1 - y0) * BZ)
+        v = Image.fromarray((255 - (255 - np.asarray(m, float)) * keep).astype('uint8')); v = np.asarray(v.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS), float) / 255; a = np.asarray(a.crop((x0, y0, x1, y1)).resize((w, h), Image.LANCZOS), float) / 255
+        ink = np.clip((.90 - v) / (.90 - .18), 0, 1) ** .95; c = PAPER * paper(h, w)[..., None]; c = c + (INK - c) * ink[..., None]; T.append((k, np.dstack([np.clip(c, 0, 1), a]), [x0 * X, y0, x1 * X, y1])); jo[k] = [[round(x * X, 1), y] for x, y in q['j']]
+    d = lambda k: float(np.hypot(jo[k][0][0] - jo[k][1][0], jo[k][0][1] - jo[k][1][1])); return T, {**jo, **MARK, 'sole': jo['sh'][1][1], 'tall': round(jo['bo'][0][1] - MARK['top'][1] + d('th') + d('ca') + d('sh'))}
 
 if __name__ == '__main__':
-    im = pack(organ() + boards() + treader())
+    kid, joints = boy(); im = pack(organ() + boards() + kid, joints)
     if len(sys.argv) > 2: g = Image.new('RGBA', im.size, (40, 44, 70, 255)); g.alpha_composite(im); g.convert('RGB').save(sys.argv[2])

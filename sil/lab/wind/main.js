@@ -18,9 +18,9 @@ function text(html) { if (say.dataset.t === (html || '')) return; say.dataset.t 
 const T2 = (b, s, w2) => `<p class="b">${b}</p>` + (s ? `<p class="s">${s}</p>` : '') + (w2 ? `<p class="w">${w2}</p>` : '');
 const px = (P) => { const s = scene.spot(P); return [s[0] * w, s[1] * h]; };
 const BG = [.0052, .0036, .0028], EYES = {
-  wide: { front: { a: .12, e: .02, at: [0, 5.75, 0], ht: 12.3, wd: 14.6, sh: [.26, 0], bg: BG }, close: { a: .07, e: .03, at: [.12, 3.05, 0], ht: 7.3, wd: 9.6, sh: [.27, .02], bg: BG }, side: { a: 2.34, e: .13, at: [0, 3.15, -4.6], ht: 9.4, wd: 14.2, sh: [.20, .02], bg: BG }, near: { a: 2.42, e: .10, at: [0, 1.95, -6.4], ht: 6.0, wd: 9.6, sh: [.24, .08], bg: BG } },
-  tall: { front: { a: .12, e: .02, at: [0, 5.3, 0], ht: 19.5, wd: 10.2, sh: [0, .26], bg: BG }, close: { a: .05, e: .03, at: [.22, 2.9, 0], ht: 9.0, wd: 5.0, sh: [0, .18], bg: BG }, side: { a: 2.30, e: .16, at: [0, 3.6, -4.2], ht: 18, wd: 11.4, sh: [0, .30], bg: BG }, near: { a: 2.42, e: .12, at: [0, 1.9, -6.8], ht: 9.4, wd: 6.2, sh: [0, .34], bg: BG } } };
-EYES.low = { ...EYES.wide, close: { ...EYES.wide.close, ht: 5.6, wd: 8.4, at: [.12, 2.3, 0], sh: [.20, .02] }, side: { ...EYES.wide.side, sh: [.21, .04] }, near: { ...EYES.wide.near, sh: [.34, .08] } };
+  wide: { front: { a: .12, e: .02, at: [0, 5.75, 0], ht: 12.3, wd: 14.6, sh: [.26, 0], bg: BG }, close: { a: .07, e: .03, at: [.12, 3.05, 0], ht: 7.3, wd: 9.6, sh: [.27, .02], bg: BG }, side: { a: 1.98, e: .13, at: [0, 3.15, -4.6], ht: 9.4, wd: 14.2, sh: [.20, .02], bg: BG }, near: { a: 1.98, e: .10, at: [0, 1.62, -7.0], ht: 5.1, wd: 8.1, sh: [.25, .24], bg: BG } },
+  tall: { front: { a: .12, e: .02, at: [0, 5.3, 0], ht: 19.5, wd: 10.2, sh: [0, .26], bg: BG }, close: { a: .05, e: .03, at: [.22, 2.9, 0], ht: 9.0, wd: 5.0, sh: [0, .18], bg: BG }, side: { a: 1.98, e: .16, at: [0, 3.6, -4.2], ht: 18, wd: 11.4, sh: [0, .30], bg: BG }, near: { a: 1.98, e: .12, at: [0, 1.75, -7.1], ht: 7.6, wd: 4.7, sh: [0, .36], bg: BG } } };
+EYES.low = { ...EYES.wide, close: { ...EYES.wide.close, ht: 5.6, wd: 8.4, at: [.12, 2.3, 0], sh: [.20, .02] }, side: { ...EYES.wide.side, sh: [.21, .09] }, near: { ...EYES.wide.near, a: 2.38, at: [0, 1.62, -7.7], ht: 4.6, sh: [.48, .14] } };
 const EY = (id) => { const E = EYES[port() ? 'tall' : h < 520 ? 'low' : 'wide']; return id === 'turn' ? mixE(E.front, E.side, ez(G.turn)) : E[id]; };
 function camTo(id, sec) { G.home = id; const E = EY(id); if (calm) { scene.E = E; scene.fade = 0; G.cam = null; } else G.cam = { a: scene.E, t: 0, d: sec }; }
 const now = () => steps[G.i] || {}, want = (o) => Object.assign(H().want, o);
@@ -57,7 +57,7 @@ const chest = () => scene.Z.chest || [0, 1.9, -8];
 // 금빛 실: 다섯 가닥이 사람에게 오고(e 0), 끝에는 한 가닥이 연지 실을 가로지르는 씨실로 남아요(e 1)
 function gold() { const g = G.gg; if (g < .01) return; const L = H(), e = ez(G.ge), P = chest(), a = scene.at(port() ? 1.04 : 1.03, .03, 9), A1 = scene.at(1.03, .57, 8), B1 = scene.at(-.03, .60, 8); for (let j = -2; j <= 2; j++) { const v = (j ? .7 * (1 - e) : 1.5) * g; if (v < .01) continue; L.tie(mix3([a[0], a[1] + j * .10, a[2]], A1, e), mix3([P[0] + j * .02, P[1] + j * .03, P[2]], B1, e), GILT, v, j ? .012 : .020, 0, -.2 * (1 - e)); } }
 const mix3 = (A, B, t) => A.map((v, i) => mix(v, B[i], t));
-const CR = '풀무꾼은 1620년에 독일에서 찍은 판화를 오렸어요. 두 판화를 한자리에 둔 장면은 상상이에요.';
+const CR = '풀무꾼은 옛 판화처럼 보이게 AI로 새로 그렸어요. 오르간 판화와 한자리에 둔 장면은 상상이에요.';
 const END = [
   { id: 'turn', turn: true, aria: '오르간 돌려 보기', enter: (x) => { G.turn = 0; G.turnT = 0; x.b0 = G.home; camTo('front', 3); want({ org: 1, bel: 0, man: 0, bell: 0 }); text(T2('이 바람은<br>누가 보내 줄까요?', '손잡이를 당기면 오르간 뒤에서 작은 종이 울려요.', '오르간은 1724년쯤 독일에서 찍은 판화를 오렸어요.')); x.d = 3; man.begin(); after(1.6, () => { H().gone.fill(false); T.start(0, { loop: true }); }); after(x.d, () => { x.ok = true; }); },
     tick: (x) => { if (x.ok && !x.out) { G.tip = G.turnT < .1 ? '옆으로 당겨 뒤를 보세요' : ''; G.btn = '뒤쪽 보기'; } const t = G.turn; want({ bel: sm(.12, .5, t), man: sm(.3, .65, t), bell: sm(.12, .5, t) }); if (!G.cam) G.home = 'turn'; if (G.turnT >= .98 && t > .94 && !x.out) { x.out = true; next(); } },
