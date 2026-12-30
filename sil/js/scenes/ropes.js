@@ -77,7 +77,7 @@ const sweep = {
   // 손가락이 지나간 길 가까이 늘어진 줄을 모두 걸어요. 자리마다 줄이 둘(서 있는 그림판, 기다리는 그림판)
   touch(c, a, b) {
     const r = Math.max(44, c.span() * .062), hit = (P, Q) => { const d = [Q[0] - P[0], Q[1] - P[1]], l = d[0] * d[0] + d[1] * d[1] || 1; for (const t of [0, .5, 1]) { const m = [mix(a[0], b[0], t), mix(a[1], b[1], t)], v = cl(((m[0] - P[0]) * d[0] + (m[1] - P[1]) * d[1]) / l); if (Math.hypot(m[0] - P[0] - d[0] * v, m[1] - P[1] - d[1] * v) < r) return true; } return false; };
-    for (let j = 0; j < 16; j++) if (!now.ln[j]) { const s = slot(j); for (const x of [s.x, s.x + s.s * s.out]) if (!now.ln[j] && hit(px(c, [x, -1.05, s.z]), px(c, [x, -2.2, s.z]))) hook(c, j); }
+    for (let j = 0; j < 16; j++) if (!now.ln[j]) { const s = slot(j); for (const x of [s.x, s.x + s.s * s.out]) if (!now.ln[j] && hit(px(c, [x, -1.05, s.z]), px(c, [x, -2.6, s.z]))) hook(c, j); }
   },
   press(c, dt) { u.k += dt; while (u.k > .11 && u.n < 16) { u.k -= .11; hook(c, free()); } },
   up(c, cut) { u.at = null; c.hand.fx = c.hand.fy = 0; if (cut) return; if (c.grab.key === 'hold' && u.n < 16) return 'on'; if (u.n >= 9) { u.auto = true; u.k = 0; } },
