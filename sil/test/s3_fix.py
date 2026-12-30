@@ -4,12 +4,12 @@
   python test/mock_hub.py 8783             (later부터 focus까지는 시험용 허브로 학생처럼 들어가요)
   python sil/test/s3_fix.py                모두. 고른 것만: python sil/test/s3_fix.py stay lost
 """
-import json, sys, time
+import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 import s3
 
-BASE, HUB = 'http://localhost:8781', 'http://localhost:8783/'
+BASE, HUB = os.environ.get('SIL_BASE', 'http://localhost:8781'), os.environ.get('SIL_HUB', 'http://localhost:8783/')  # 다른 번호에서 돌릴 때: SIL_BASE=http://localhost:8786 SIL_HUB=http://localhost:8787/
 STUCK = "{const P=window.AudioContext.prototype;Object.defineProperty(P,'state',{get(){return 'suspended'}});Object.defineProperty(P,'currentTime',{get(){return 0}});P.resume=()=>new Promise(()=>{});Object.defineProperty(P,'onstatechange',{set(){},get(){return null}})}"
 WAKE = "{const H=HTMLCanvasElement.prototype.getContext;window.__c=[];HTMLCanvasElement.prototype.getContext=function(t,...a){const g=H.call(this,t,...a);if(g&&/^webgl/.test(t)&&!__c.includes(g))__c.push(g);return g}}"
 
@@ -132,10 +132,81 @@ def focus(p):
 def leave(p):
     "실을 잡은 채 다른 창으로 가면 답으로 적지 않고 '잠깐 멈췄어요'가 나온다"
     p.act('dido/0'); p.held(3.4); p.js("window.dispatchEvent(new Event('blur'))"); time.sleep(.4); assert '잠깐 멈췄어요' in p.js("document.querySelector('#where').innerText"); assert not p.js("sil.app.D.ear.home"), '답으로 적힘'; p.finger('up'); time.sleep(.3); assert not p.js("sil.app.D.ear.home"), '뗀 뒤 답으로 적힘'
+def press(p, ms, slow=1):
+    "'실 당기기' 단추를 손가락으로 ms만큼 눌렀다 떼요. 화면이 바빠 늦게 알아채도, 손가락이 닿고 떨어진 시각은 크롬에 적힌 그대로예요"
+    b = p.g.locator('#act').bounding_box(); at = [{'x': b['x'] + b['width'] / 2, 'y': b['y'] + b['height'] / 2, 'id': 1}]; p.cdp.send('Emulation.setCPUThrottlingRate', {'rate': slow}); t = time.time()
+    p.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': at, 'timestamp': t}); time.sleep(max(0, t + ms / 1000 - time.time())); p.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': [], 'timestamp': t + ms / 1000})
+def tap(p):
+    "느린 기기(계산을 6, 8, 14배 늦춘 흉내)에서 단추를 처음 톡 눌러도 들어간다(활동의 문, '지금까지 내 실'). 첫 누름은 소리 장치를 켜느라 화면이 밀린다"
+    p.enter({'at': ['air', 1], 'done': {}, 'seen': {'air': 2}}); bad = []
+    for slow in (6, 8, 14):
+        for id in ('air', 'my'):
+            p.cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1}); p.g.goto('about:blank'); p.open('air' if id == 'air' else ''); p.until(f"sil.all&&sil.c.step.id==='{id}'&&sil.st.mode==='pull'"); time.sleep(.6); press(p, 90, slow)
+            try: p.g.wait_for_function("sil.lesson.ph!=='gate'", timeout=7000)
+            except Exception: bad.append(f'{id} {slow}배')
+    assert not bad, f'첫 누름이 되돌아감: {bad}'
+def short(p):
+    "단추를 0.3, 0.5, 0.8초 눌렀다 떼도 말없이 되돌아가지 않고 끝까지 간다(두 활동의 문, '지금까지 내 실', 프롤로그). 스페이스도 같다"
+    p.enter({'at': ['air', 1], 'done': {}, 'seen': {'air': 2}}); bad = []
+    for id in ('air', 'dido', 'my', 'house'):
+        for ms in (300, 500, 800, 'key'):
+            p.g.goto('about:blank'); p.open('' if id == 'my' else id); p.until(f"sil.all&&sil.c.step.id==='{id}'&&sil.st.mode==='pull'"); time.sleep(.6)
+            if ms == 'key': p.js("document.activeElement.blur()"); p.g.keyboard.down(' '); time.sleep(.5); p.g.keyboard.up(' ')
+            else: press(p, ms)
+            try: p.g.wait_for_function("sil.lesson.ph!=='gate'" if id != 'house' else "sil.st.mode!=='pull'", timeout=3500)
+            except Exception: bad.append(f'{id} {ms}')
+    assert not bad, f'되돌아감: {bad}'
+def room(p):
+    "프롤로그의 당기기를 매듭이 가리키는 쪽으로 화면 안에서만 끌어도 모두 끝까지 간다"
+    bad = []; p.open(); w, h = p.size
+    for id in p.js("sil.U.filter(o=>o.hand&&o.hand.path&&!o.auto&&!o.act).map(o=>o.id)") or []:
+        p.g.goto('about:blank'); p.open(id); p.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'"); time.sleep(.5); q = p.js("({x:sil.hand.x,y:sil.hand.y,...sil.path()})"); p.finger('down', q['x'], q['y'])
+        for i in range(1, 21): p.finger('move', min(w - 2, max(2, q['x'] + q['dx'] * i / 20)), min(h - 2, max(2, q['y'] + q['dy'] * i / 20))); time.sleep(.016)
+        time.sleep(.7); p.finger('up')
+        try: p.g.wait_for_function("sil.st.mode!=='pull'", timeout=1500)
+        except Exception: bad.append(f'{id} {p.js("sil.st.p"):.2f}')
+        p.n += 1
+    assert p.n > 6, f'걸음 {p.n}개'; assert not bad, f'{w}x{h}에서 되돌아감: {bad}'
+LOG = "window.__e=[];addEventListener('click',e=>__e.push(e.target.id),true)"
+def swipe(p, x0, y0, x1, y1, ms=70):
+    t0 = time.time(); ev = lambda t, L, at: p.cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': 1} for x, y in L], 'timestamp': at}); ev('touchStart', [(x0, y0)], t0)
+    for i in range(1, 7): t = t0 + ms / 6000 * i; time.sleep(max(0, t - time.time())); ev('touchMove', [(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6)], t)
+    ev('touchEnd', [], time.time())
+def eaten(p):
+    "빠르게 쓸고 난 바로 다음 누르기를 크롬이 삼키지 않는다(활동의 문, 활동 안. 빈 곳과 단추 위에서 쓸기)"
+    bad = []; w, h = p.size
+    for go, ready in (('air', "sil.st.mode==='pull'"), ('ear1/0', "sil.lesson.ph==='act'")):
+        p.g.goto('about:blank'); p.open(go); p.until(ready); time.sleep(.8); b = p.g.locator('#snd').bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        for q in ('', '#act' if go == 'air' else '#play .opt[data-i]', '#back' if go == 'air' else '#btPrev'):
+            a = p.g.locator(q).first.bounding_box() if q else None; ax, ay = (a['x'] + a['width'] / 2, a['y'] + a['height'] / 2) if a else (w * .4, h * .55)
+            for dx, dy in ((-min(200, ax - 5), 8), (8, -240)):
+                for gap in (.05, .15, .3):
+                    p.js('void(__e.length=0)'); swipe(p, ax, ay, ax + dx, ay + dy); time.sleep(gap); p.finger('down', x, y); time.sleep(.05); p.finger('up'); time.sleep(.25)
+                    if p.js('__e.join()') != 'snd': bad.append(f"{go} {q or '빈 곳'} {'가로' if abs(dx) > 99 else '세로'} {gap}초 뒤")
+    assert not bad, f'삼킴 {len(bad)}/36: {bad[:8]}'
+def stays(p):
+    "단추 위에서 오른쪽으로 쓸어도 앞 쪽으로 나가 버리지 않는다"
+    bad = []
+    for go, q in (('air', '#back'), ('air', '#btIndex'), ('ear1/0', '#btPrev'), ('ear1/0', '#play .opt[data-i]')):
+        p.g.goto('about:blank'); p.open(go); p.until("sil.st.mode==='pull'||sil.lesson.ph==='act'"); time.sleep(.7); b = p.g.locator(q).first.bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; swipe(p, x, y, min(p.size[0] - 4, x + 260), y + 6); time.sleep(1.2)
+        if '/sil/' not in p.js('location.href'): bad.append(f'{go} {q}')
+    assert not bad, f'나가 버림: {bad}'
+def scroll(p):
+    "글을 넘겨 읽는 자리(긴 활동 글, 차례, 자료 출처, 보기 줄)는 손가락으로 그대로 넘어간다"
+    n = []; p.act('send1/0'); area = "[...document.querySelectorAll('#lsay,#play,#index,.codes,#strip p.memo,#credit')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').filter(e=>e.clientHeight&&e.scrollHeight>e.clientHeight+20&&(document.querySelector('#credit').open?e.id==='credit':document.querySelector('#index').hidden||e.id==='index')&&/auto|scroll/.test(getComputedStyle(e).overflowY)).map(e=>e.id||e.className)"
+    def go(what):
+        for id in p.js(area):
+            q = '#' + id if p.js(f"!!document.getElementById('{id}')") else '.' + id.split()[0]; b = p.g.locator(q).first.bounding_box(); x, y = b['x'] + b['width'] * .5, min(p.size[1] - 6, b['y'] + b['height'] - 14)
+            while y > b['y'] + 40 and not p.js(f"!!(document.elementFromPoint({x},{y})||document.body).closest('{q}')"): y -= 6 # 단추 사이의 틈은 뒤의 실을 잡는 자리라 넘어가지 않아요
+            p.js(f"void(document.querySelector('{q}').scrollTop=0)"); swipe(p, x, y, x, max(4, y - 160), 200); time.sleep(.5); v = p.js(f"document.querySelector('{q}').scrollTop"); n.append((what, q, round(v)))
+    for h in ('air/0', 'air/1', 'dido/0', 'ear1/0', 'send1/0'): p.act(h); go(h)
+    p.tap('#btIndex'); time.sleep(.5); go('차례'); p.tap('#src'); time.sleep(.5); go('출처'); print('     넘어간 자리', n); assert len(n) > 1 and all(v > 30 for *_, v in n), n
 KID = {'kid': 1}
+SIZES = {390: (390, 844), 820: (820, 1180), 1180: (1180, 820), 1366: (1366, 768), 1920: (1920, 1080)}
 
 ALL = {'stay': (stay, {}), 'lost': (lost, {'init': WAKE}), 'never': (never, {'init': WAKE}), 'capture': (capture, {}), 'mute': (mute, {'init': STUCK}), 'net': (net, {}), 'guard': (guard, {}), 'twice': (twice, {}), 'after': (after, {}), 'small': (small, {'size': (390, 844)}),
-       'later': (later, KID), 'skip': (skip, KID), 'edit': (edit, KID), 'wait': (wait, KID), 'pick': (pick, {}), 'place': (place, {}), 'again': (again, KID), 'eye': (eye, KID), 'flick': (flick, KID), 'blink': (blink, {**KID, 'init': WAKE}), 'slow': (slow, {}), 'focus': (focus, {}), 'leave': (leave, {})}
+       'later': (later, KID), 'skip': (skip, KID), 'edit': (edit, KID), 'wait': (wait, KID), 'pick': (pick, {}), 'place': (place, {}), 'again': (again, KID), 'eye': (eye, KID), 'flick': (flick, KID), 'blink': (blink, {**KID, 'init': WAKE}), 'slow': (slow, {}), 'focus': (focus, {}), 'leave': (leave, {}), 'tap': (tap, {**KID, 'mode': 'touch'}),
+       'short': (short, {**KID, 'mode': 'touch'}), 'eaten': (eaten, {'mode': 'touch', 'size': (390, 844), 'init': LOG}), 'eaten2': (eaten, {'mode': 'touch', 'init': LOG}), 'stays': (stays, {'mode': 'touch', 'size': (390, 844)}), 'scroll': (scroll, {'mode': 'touch', 'size': (844, 390)}), 'scroll2': (scroll, {'mode': 'touch', 'size': (360, 430)}), **{f'room{k}': (room, {'mode': 'touch', 'size': v}) for k, v in SIZES.items()}}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

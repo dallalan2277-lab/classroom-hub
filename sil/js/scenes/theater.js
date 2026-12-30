@@ -64,7 +64,7 @@ export default {
   hush: () => hush(.2),
   steps: [
     { id: 'house', to: 'closed', lag: (i, T) => tag(T, i) === 8 ? .15 : cl((z(T, i) + 14) / 16) * .8 + .2 * rnd(i), spread: 1.1, along: true, both: true,
-      tip: '그림을 옆으로 펼쳐 보세요', rest: [.86, .50], port: [.80, .42], dir: [1, 0], len: .30, chord: [36, 48, 55, 60, 64, 67, 72],
+      tip: '그림을 옆으로 펼쳐 보세요', rest: [.86, .50], port: [.80, .42], dir: [1, 0], len: .17, chord: [36, 48, 55, 60, 64, 67, 72],
       tipAt: (c) => c.w < c.h ? [c.hand.x, c.h * .635] : null,
       enter: () => { played = want = 0; }, done: (c) => fanfare(c, 1),
       then: '<p class="b">그림이 극장이 됐어요.</p><p class="s">1637년 베네치아에서 표를 산 사람이면 누구나 들어갈 수 있는 오페라 극장이 문을 열었어요.</p>' },

@@ -76,7 +76,7 @@ export const tug = {
   down(c, x, y) { const r = rest(c); G.at = r.at; if (!c.grab.key) { const v = cl(y, c.h * .1, c.h * .9), t = (v - r.lo[1]) / (r.hi[1] - r.lo[1]); G.at = [lerp(r.lo[0], r.hi[0], t), v]; } c.hand.x = G.at[0]; c.hand.y = G.at[1]; G.ks = 0; c.note(50, .4, { dur: 2 }); },
   move(c, dx, dy) { c.hand.fx = dx; c.hand.fy = dy; c.st.tp = cl(Math.hypot(dx, dy) / reach(c), 0, 1.05); },
   press(c, dt) { const { st, hand, grab } = c, all = grab.key === 'full'; st.tp = Math.min(1.02, st.tp + dt * (all ? .95 : .7)); hand.fx = .30 * c.span() * st.tp; hand.fy = .10 * c.span() * st.tp; if (all && st.tp >= 1) c.up(); },
-  up(c, cut) { const { st } = c; c.hand.fx = c.hand.fy = 0; if (!cut && cl(st.tp) > .62) return enter(c); if (!c.calm) for (const s of X) s.vib = .03 + .05 * st.p; st.tp = 0; c.note(50, .35, { dur: 1.6 }); },
+  up(c, cut) { const { st } = c; if (!cut && cl(st.tp) <= .62 && c.grab.key === 'hold') return 'on'; c.hand.fx = c.hand.fy = 0; if (!cut && cl(st.tp) > .62) return enter(c); if (!c.calm) for (const s of X) s.vib = .03 + .05 * st.p; st.tp = 0; c.note(50, .35, { dur: 1.6 }); },
   run(c, dt) { const { st } = c; st.p += ((st.held ? cl(st.tp) : 0) - st.p) * (1 - Math.exp(-dt * (st.held ? 10 : 6))); if (Math.abs(st.p - (st.held ? st.tp : 0)) > .002 || G.mv > .002) c.poke(); },
   beat: (c) => { const k = Math.round(c.st.p * 6); if (k !== G.ks) { G.ks = k; if (!c.calm) for (const s of X) s.vib = Math.max(s.vib, .012); } return k; },
   far: (c) => c.st.p > .16,
@@ -112,7 +112,7 @@ export function seat() { if (!A) return; const gl = up.gl(), two = !(gl && gl.tw
 export const direct = (c, k = 0) => { G.k = k; return enter(c, true); };
 export const cut = () => { if (A) A.cut(); };
 export const idle = (now) => (A && G.ph === 'act' ? A.gap(now) : 0);
-export const input = { down: (e) => { if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => A && G.ph === 'act' && A.key(e), keyUp: (k) => A && A.keyUp && A.keyUp(k) };
+export const input = { down: (e) => { if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => A && G.ph === 'act' && A.key(e), keyUp: (k, t) => A && A.keyUp && A.keyUp(k, t) };
 
 // 하던 것을 그만두고 다른 자리로 갈 때
 export function stop() { G.my = (G.my || 0) + 1; if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two) up.flat(false); phase('gate'); }

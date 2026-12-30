@@ -12,7 +12,7 @@ FILES = [SIL / 'index.html', *sorted((SIL / 'js').rglob('*.js')), *sorted((SIL /
 use = {}
 for f in FILES:
     t = f.read_text(encoding='utf8')
-    if f.suffix == '.js': t = re.sub(r'(?m)(^|\s)//.*$|console\.error\(.*$', '', t)
+    if f.suffix == '.js': t = re.sub(r'(?m)(^|\s)//.*$|console\.error\(.*$', '', re.sub(r'(?s)/\*.*?\*/', '', t))  # 풀이의 글자는 화면에 안 나와요
     for ch in set(t):
         if ord(ch) > 0x7f and ch not in '\u2060\u200a\u200b': use.setdefault(ch, set()).add(str(f.relative_to(SIL)).replace('\\', '/'))
 JS = '''async (list) => {

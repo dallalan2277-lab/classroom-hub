@@ -34,7 +34,7 @@ export function mine(c, base, to, on) {
     ...tug, home: (c) => P(rest(c), T()), tie(c) { c.lead = []; }, down(c) { at = c.st.p; ring(Math.min(n - 1, Math.floor(at * n))); },
     move(c, dx, dy) { const q = rest(c), a = P(q, A0()), b = P(q, end()), x = b[0] - a[0], y = b[1] - a[1], l = x * x + y * y; c.st.tp = cl(at + (dx * x + dy * y) / l); c.hand.fx = c.hand.fy = 0; },
     press(c, dt) { c.st.tp = Math.min(1, c.st.tp + dt * (c.grab.key === 'full' ? .8 : .55)); if (c.grab.key === 'full' && c.st.p > .985) c.up(); },
-    up(c, cut) { if (!cut && Math.max(c.st.p, c.st.tp) > .9) { c.st.p = c.st.tp = 1; leave(); } },
+    up(c, cut) { if (!cut && Math.max(c.st.p, c.st.tp) > .9) { c.st.p = c.st.tp = 1; leave(); } else if (!cut && c.grab.key === 'hold') return 'on'; },
     run(c, dt) { const { st } = c; st.p += (st.tp - st.p) * (1 - Math.exp(-dt * 12)); if (Math.abs(st.tp - st.p) > .001) c.poke(); if (st.held) ring(Math.min(n - 1, Math.floor(st.p * n))); },
     beat: () => 0, far: () => false, path(c) { const q = rest(c), a = P(q, A0()), b = P(q, end()); return { dx: (b[0] - a[0]) * 1.02, dy: (b[1] - a[1]) * 1.02 }; },
     tipAt: (c, w) => { const [x, y] = [c.hand.x, c.hand.y]; return [x + (c.port() ? 24 : 34) + w / 2, y - 14]; },

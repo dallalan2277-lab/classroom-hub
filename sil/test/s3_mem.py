@@ -3,7 +3,7 @@
 perf_check.py는 차례 고리(a[href^="#"])가 있는 화면만 메모리를 재서, 여기서 따로 재요.
 돌리기: python sil/test/serve.py 8781 을 띄운 뒤 python sil/test/s3_mem.py [--base 주소] [--laps 4]
 """
-import argparse, sys, time
+import argparse, os, sys, time
 from playwright.sync_api import sync_playwright
 
 STOPS = ['air', 'air/0', 'air/1', 'air/2', 'air/3', 'dido', 'dido/0', 'dido/1', 'dido/2', 'ear1/0', 'send1/0']
@@ -15,7 +15,7 @@ LIVE = """(() => { const G = [WebGL2RenderingContext, WebGLRenderingContext], N 
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
-    a = argparse.ArgumentParser(); a.add_argument('--base', default='http://localhost:8781'); a.add_argument('--laps', type=int, default=4); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--base', default=os.environ.get('SIL_BASE', 'http://localhost:8781')); a.add_argument('--laps', type=int, default=4); o = a.parse_args()
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome', args=['--mute-audio']); g = b.new_page(viewport={'width': 1180, 'height': 820}); bad = []
         g.on('pageerror', lambda e: bad.append(str(e)[:120])); g.add_init_script(LIVE)

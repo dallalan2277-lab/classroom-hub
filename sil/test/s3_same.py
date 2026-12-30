@@ -16,7 +16,7 @@
   흔들림    다시 해 보니 같아진 것(화면이 아니라 시험의 때맞춤 탓)
 '다름'이 하나라도 있으면 끝날 때 1을 돌려줘요. 글은 이음표와 띄어쓰기를 고르게 한 뒤 글자째 견줘요.
 """
-import argparse, difflib, json, re, subprocess, sys, time, urllib.request
+import argparse, difflib, json, os, re, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -372,7 +372,7 @@ def run(o):
     return res
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--base', default='http://localhost:8781'); a.add_argument('--port', type=int, default=8785); a.add_argument('--only', default='code,air,swap,home,who,send'); a.add_argument('--name', default=''); a.add_argument('--long', action='store_true'); a.add_argument('--list', action='store_true'); a.add_argument('-v', action='store_true'); o = a.parse_args(); o.only = o.only.split(','); o.hub = f'http://localhost:{o.port}/'; o.t0 = time.time()
+    a = argparse.ArgumentParser(); a.add_argument('--base', default=os.environ.get('SIL_BASE', 'http://localhost:8781')); a.add_argument('--port', type=int, default=8785); a.add_argument('--only', default='code,air,swap,home,who,send'); a.add_argument('--name', default=''); a.add_argument('--long', action='store_true'); a.add_argument('--list', action='store_true'); a.add_argument('-v', action='store_true'); o = a.parse_args(); o.only = o.only.split(','); o.hub = f'http://localhost:{o.port}/'; o.t0 = time.time()
     if o.list: [print(t[1], '(--long)' if t[3] else '') for t in TESTS]; sys.exit(0)
     bad = code(o.v) if 'code' in o.only else 0
     h = subprocess.Popen([sys.executable, str(ROOT / 'test/mock_hub.py'), str(o.port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -199,14 +199,14 @@ class Walk:
                 self.tick(900)
                 self.p.mouse.up()
         else:
-            x, y, n = a['x'], a['y'], 30
+            x, y, n, V = a['x'], a['y'], 30, self.p.viewport_size
             self.finger('Start', x, y)
             if first:
                 self.sound()
             hold = path.get('hold', 0)
             for k in range(1, n + 1):
                 if not hold:
-                    self.finger('Move', x + path['dx'] * k / n, y + path['dy'] * k / n)
+                    self.finger('Move', min(V['width'] - 2, max(2, x + path['dx'] * k / n)), min(V['height'] - 2, max(2, y + path['dy'] * k / n)))  # 손가락은 화면 밖으로 못 나가요
                 self.tick(max(33, hold * 1000 / n))
                 if k in (10, 20, 30):
                     self.snap(f'{name} 당김{k // 10}')

@@ -131,10 +131,10 @@ const quiet = () => { S.stopTape(.3); if (c.step.scene.hush) c.step.scene.hush(c
 const free = () => st.mode === 'pull' || (st.mode === 'wait' && c.H.always); // 지금 잡을 수 있는지
 function down(x, y, key) {
   wake(); if (st.held) return; const o = c.step; if (st.mode === 'wait' && !c.H.always && !key) { const g = o.goal && o.goal(c); if (g && Math.hypot(g[0] - x, g[1] - y) < Math.max(56, c.h * .10)) return press(); cross = [x, y]; strum(x, y, x, y, true); return; }
-  if (free()) { asks++; st.held = true; c.grab = { x, y, key, t: performance.now() }; hand.fx = hand.fy = 0; body.classList.add('pull'); if (o.grab) o.grab(c); c.H.down(c, x, y); } else if (!key) cross = [x, y]; c.poke();
+  if (free()) { asks++; st.held = true; c.grab = { x, y, key }; hand.fx = hand.fy = 0; body.classList.add('pull'); if (o.grab) o.grab(c); c.H.down(c, x, y); } else if (!key) cross = [x, y]; c.poke();
 }
 function move(x, y) { if (cross && !st.held) { strum(cross[0], cross[1], x, y); cross = [x, y]; return; } const { grab } = c; if (!st.held || !grab || grab.key) return; c.poke(); c.H.move(c, x - grab.x, y - grab.y); }
-function up(cut) { cross = null; if (!st.held) return; st.held = false; body.classList.remove('pull'); c.poke(3); c.H.up(c, cut); }
+function up(cut) { cross = null; if (!st.held) return; st.held = false; body.classList.remove('pull'); c.poke(3); if (c.H.up(c, cut) === 'on') { st.held = true; c.grab.key = 'full'; body.classList.add('pull'); } } // 'on': 큰 단추를 조금 누르다 뗀 것. 되돌리지 않고 끝까지 이어 가요
 // 손가락이 가로지른 실을 뜯어요. 짧은 줄은 높게, 긴 줄은 낮게 울려요
 function strum(x0, y0, x1, y1, tap) {
   const { world, w, h } = c; if (!world || !world.C) return; const { W, N, C } = world, A = [0, 0, 0], B = [0, 0, 0], out = [], a0 = [x0, y0], a1 = [x1, y1], side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
@@ -146,15 +146,18 @@ function strum(x0, y0, x1, y1, tap) {
 let finger = null, seen = null; const off = (cut, lost) => (e) => { if (e.pointerId !== finger) return; finger = null; cross = null; lesson.input.up(e, cut && !lost); if (c.grab && !c.grab.key) up(cut); };
 hit.addEventListener('pointerdown', (e) => { if (e.button || (finger !== null && !e.isPrimary)) return; finger = e.pointerId; try { hit.setPointerCapture(e.pointerId); } catch (_) { /* */ } seen = e; if (st.mode === 'act') { wake(); lesson.input.down(e); return ask(); } down(e.clientX, e.clientY); });
 hit.addEventListener('pointermove', (e) => { if (st.mode === 'act') return lesson.input.move(e, e.pointerId === finger, finger === null); if (e.pointerId === finger) move(e.clientX, e.clientY); }); hit.addEventListener('pointerup', off()); hit.addEventListener('pointercancel', off(true)); hit.addEventListener('lostpointercapture', off(true, true)); hit.addEventListener('contextmenu', (e) => e.preventDefault()); // lostpointercapture: 붙든 것을 기기가 빼앗아 가도 굳지 않게
-// 큰 단추와 스페이스: 누르고 있으면 그만큼 하고, 톡 누르면 끝까지 해요
-const TAP = 260, release = (t) => { if (c.grab && c.grab.key === 'hold') { if (performance.now() - t < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, thumb = null, held = false;
+// 빠르게 쓸고 나면 크롬이 그것을 화면 밀기로 여겨, 바로 다음 누르기를 '밀리던 화면을 멈추려는 것'으로 삼켜요(touch-action: none이어도 그래요). 그래서 쓸기를 막아요. 넘겨 읽을 것이 있는 자리(보기 줄)는 막지 않고, 누르다 조금 흔들린 것도 막지 않아요
+let sw = [0, 0, false]; const rolls = (x, top) => { for (; x; x = x.parentElement) { if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return true; if (x === top) return false; } return false; };
+for (const q of ['#hit', '#top', '#nav', '#hud', '#strip', '#play']) { const el = $(q); el.addEventListener('touchstart', (e) => { const t = e.touches[0]; sw = [t.clientX, t.clientY, rolls(e.target, el)]; }, { passive: true }); el.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (e.cancelable && !sw[2] && Math.hypot(t.clientX - sw[0], t.clientY - sw[1]) > 12) e.preventDefault(); }, { passive: false }); }
+// 큰 단추와 스페이스: 누르고 있으면 그만큼 하고, 톡 누르면 끝까지 해요. 누른 시간은 손가락이 닿고 떨어진 때(timeStamp)로 재요. 지금 시각으로 재면 느린 기기에서 첫 누름(소리 장치를 켜느라 화면이 밀려요)이 길게 누른 것이 돼요
+const TAP = 260, at = (e) => e.timeStamp || performance.now(), release = (ms) => { if (c.grab && c.grab.key === 'hold') { if (ms < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, thumb = null, held = false;
 const early = () => performance.now() - came < 400; // 걸음이 막 바뀌었을 때 두 번째로 누른 것은 받지 않아요. 같은 자리의 단추가 다른 일을 하게 됐으니까요
-act.addEventListener('pointerdown', (e) => { held = false; if (e.button || pt || st.mode !== 'pull' || early()) return; pt = performance.now(); thumb = e.pointerId; down(0, 0, 'hold'); }); addEventListener('pointerup', (e) => { if (!pt || e.pointerId !== thumb) return; held = performance.now() - pt >= TAP; release(pt); pt = 0; }); addEventListener('pointercancel', (e) => { if (pt && e.pointerId === thumb) { pt = 0; up(true); } });
+act.addEventListener('pointerdown', (e) => { held = false; if (e.button || pt || st.mode !== 'pull' || early()) return; pt = at(e); thumb = e.pointerId; down(0, 0, 'hold'); }); addEventListener('pointerup', (e) => { if (!pt || e.pointerId !== thumb) return; const ms = at(e) - pt; held = ms >= TAP; release(ms); pt = 0; }); addEventListener('pointercancel', (e) => { if (pt && e.pointerId === thumb) { pt = 0; up(true); } });
 act.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
 act.addEventListener('click', (e) => { const skip = held && e.detail; held = false; if (skip || early()) return; if (st.mode === 'wait') return press(); if (st.mode === 'pull' && !st.held) down(0, 0, 'full'); });
-let typed = ''; // 누르고 있는 글쇠
-addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index')) return; if (st.mode === 'act') return lesson.input.key(e); if (e.target.closest && e.target.closest('header,#back,#act,#strip')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
-addEventListener('keyup', (e) => { lesson.input.keyUp(e.key); if (e.key !== typed) return; typed = ''; e.preventDefault(); release(c.grab ? c.grab.t : 0); });
+let typed = '', kt = 0; // 누르고 있는 글쇠와 누른 때
+addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index')) return; if (st.mode === 'act') return lesson.input.key(e); if (e.target.closest && e.target.closest('header,#back,#act,#strip')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; kt = at(e); if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
+addEventListener('keyup', (e) => { lesson.input.keyUp(e.key, at(e)); if (e.key !== typed) return; typed = ''; e.preventDefault(); release(at(e) - kt); });
 addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen) lesson.input.up(seen, true); finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요. 활동에서는 끊긴 것으로 쳐요(스스로 놓은 것으로 치면 못 견디고 놓은 자리나 첫 답으로 적혀요)
 back.addEventListener('click', () => { asks++; let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 $('#snd').addEventListener('click', () => { S.mute(!S.muted); if (!S.muted) wake(); }); S.addEventListener('mute', () => { const b = $('#snd'); b.textContent = S.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-pressed', S.muted); });

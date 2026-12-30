@@ -10,7 +10,7 @@
 유튜브는 가짜 영상 창으로 바꿔서, 멈추라는 말을 받는지만 봐요. 소리를 귀로 듣지는 않아요.
 항목마다 통과 / 실패로 적어요. '살핌'은 통과·실패를 가리지 않고 적어 두기만 해요.
 """
-import argparse, json, re, subprocess, sys, time, urllib.request
+import argparse, json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent; ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from s3 import Pupil, hub  # noqa: E402
 
-BASE, HUB = 'http://localhost:8781', 'http://localhost:8784/'
+BASE = os.environ.get('SIL_BASE', 'http://localhost:8781'); PORT = os.environ.get('SIL_PORT', '8784'); HUB = f'http://localhost:{PORT}/'  # 다른 번호에서 돌릴 때: SIL_BASE, SIL_PORT(이 시험이 띄울 가짜 허브)
 FAILS, NOTES = [], []
 SECRET = '비밀한문장'
 NAMES = [['베이스가 풀어 준 순간', '가만히 있는 쪽 듣기 1 (에어)', '가만히 있는 쪽 듣기 2 (봄)', '가만히 있는 쪽 듣기 3 (에어)'],
@@ -301,9 +301,9 @@ TESTS = {'away': t_away, 'video': t_video, 'send': t_send, 'reopen': t_reopen, '
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     a = argparse.ArgumentParser(); a.add_argument('--only', default=','.join(TESTS)); a.add_argument('--shots'); o = a.parse_args()
-    try: urllib.request.urlopen(HUB + 'log', timeout=1); sys.exit('8784번에 이미 무언가 떠 있어요. 끄거나 끝난 뒤에 다시 해 주세요.')
+    try: urllib.request.urlopen(HUB + 'log', timeout=1); sys.exit(f'{PORT}번에 이미 무언가 떠 있어요. 끄거나 끝난 뒤에 다시 해 주세요.')
     except OSError: pass
-    server = subprocess.Popen([sys.executable, str(ROOT / 'test' / 'mock_hub.py'), '8784'])
+    server = subprocess.Popen([sys.executable, str(ROOT / 'test' / 'mock_hub.py'), PORT])
     try:
         for _ in range(50):
             try: hub(HUB, 'log'); break
