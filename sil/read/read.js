@@ -34,7 +34,7 @@ export function read(id, cast) {
   const line = (t) => t.map((x) => `<span>${x}</span>`).join(' ');
   function build(c) {
     el = document.createElement('section'); el.id = 'read'; el.setAttribute('aria-label', '배우는 글'); el.style.setProperty('--th', `rgb(${lit(c0).map((v) => Math.round(v * 255))})`);
-    el.innerHTML = `<button type="button" class="pup"></button><img class="pic" alt="" hidden><p class="tag" aria-hidden="true"><span>바로크</span></p><div class="page"><h2 tabindex="-1">${line(P.title)}</h2><div class="col"><ol>${P.paras.map((p) => `<li>${p.t}</li>`).join('')}</ol></div><div class="turn"><button type="button" class="back">앞 글</button><button type="button" class="next">다음</button></div></div><p class="from">${P.from}</p><p class="vh" aria-live="polite"></p>`;
+    el.innerHTML = `<button type="button" class="pup"></button><img class="pic" alt="" hidden><p class="tag" aria-hidden="true"><span>바로크</span></p>${(who.names || []).map((q) => `<p class="tag sm" aria-hidden="true"><span>${q[0]}</span></p>`).join('')}<div class="page"><h2 tabindex="-1">${line(P.title)}</h2><div class="col"><ol>${P.paras.map((p) => `<li>${p.t}</li>`).join('')}</ol></div><div class="turn"><button type="button" class="back">앞 글</button><button type="button" class="next">다음</button></div></div><p class="from">${P.from}</p><p class="vh" aria-live="polite"></p>`;
     body.append(el); $('.next', el).onclick = () => next(c, true); $('.back', el).onclick = () => turn(c, R.n - 1); $('ol', el).onclick = (e) => { const li = e.target.closest('li.read'); if (li) turn(c, [...li.parentNode.children].indexOf(li)); };
     // 인형 건드리기
     const pup = $('.pup', el); let held = null; const touch = (x, y) => { sing(c); if (!c.world || c.calm || !R.man || !R.man.ready || R.ph !== 'read') return; const u = x / c.w, v = y / c.h; R.man.shake = Math.min(.09, R.man.shake + .025); who.poke(R.stage.plane(u, v)); R.busy = 2.5; c.poke(); };
@@ -72,12 +72,12 @@ export function read(id, cast) {
   function free() { if (R.man) R.man.drop(); if (R.stage && !R.stage.gl.isContextLost()) R.stage.free(); R.stage = R.on = null; } // 인형(R.man)의 자세와 그물은 두었다가 다시 올 때 써요
 
   // ---- 그림. 화면이 새로 만들어졌으면(가벼운 화면, 돌아온 그림 장치) 자세는 그대로 두고 다시 올려요
-  function set(c) { const { world } = c; if (R.on === world) return; if (R.stage && !R.stage.gl.isContextLost()) R.stage.free(); R.on = world; R.stage = new Stage(world.gl); if (!R.man) { R.man = new Paper(who); who.say(R.n); } R.man.take(R.stage, world.W, world.N < 1500); R.force = true; }
+  function set(c) { const { world } = c; if (R.on === world) return; if (R.stage && !R.stage.gl.isContextLost()) R.stage.free(); R.on = world; R.stage = new Stage(world.gl); if (!R.man) { R.man = new Paper(who); who.say(R.n, R.ph === 'gate'); } R.man.take(R.stage, world.W, world.N < 1500); R.force = true; }
   function frame(c, dt) {
     ctx = c; const { st, world } = c; R.main = Math.max(0, R.main - dt * 2.2); R.hand = Math.min(1, R.hand + dt * 3); if (R.hand < 1) c.poke(); if (el) still(c); if (!world) return; const A = app(); if (A && R.cut) A.pin();
     if (R.ph === 'gate') { R.go = true; R.idle -= dt; if (!st.held && !c.calm && R.idle < 0) { R.idle = 3.4; R.vib = Math.max(R.vib, .012); c.poke(1); } } R.vib *= Math.exp(-dt * 2.1);
     if (R.ph === 'gone') return; plain(world.gl); set(c); const { man } = R; R.acc += dt; R.busy -= dt; // 가만히 숨 쉬는 동안은 1초에 30장이면 충분해요
-    if (R.ph !== 'gate') { if (!c.calm) c.poke(); R.go = R.force || c.calm || R.busy > 0 || man.p < 1 || R.acc > .029; if (!R.go) return; } const d = Math.min(.05, R.acc); R.acc = 0; R.T += d; man.tied = R.ph === 'gate'; man.want = man.tied ? RISE * cl(R.q) ** .75 : R.ph === 'read' ? 1 : 0; if (man.p > 0 || man.want > 0) man.step(d, c.calm ? 0 : R.T, c.calm); if (R.ph === 'out' && man.p <= 0) leave(c);
+    if (R.ph !== 'gate') { if (!c.calm) c.poke(); R.go = R.force || c.calm || R.busy > 0 || man.p < 1 || R.acc > .029; if (!R.go) return; } const d = Math.min(.05, R.acc); R.acc = 0; R.T += d; man.tied = R.ph === 'gate'; man.want = man.tied ? RISE * cl(R.q) ** .75 : R.ph === 'read' ? 1 : 0; if (man.p > 0 || man.want > 0) man.step(d, c.calm ? 0 : R.T, c.calm); const ring = who.ring && who.ring(); if (ring) c.note(ring, .24, { dur: 2.4 }); if (R.ph === 'out' && man.p <= 0) leave(c);
   }
   function draw(c, W, Z) {
     const { world, st, hand, w, h } = c; if (R.ph === 'gone' || !R.stage) { world.fade = st.fade; world.hand = 0; return world.draw(W, Z); } if (!R.go && !R.force && W === R.W && Z === R.Z) return; R.W = W; R.Z = Z; R.force = false;
@@ -90,7 +90,7 @@ export function read(id, cast) {
       if (R.cut) { const q = R.knot = [H[0] + ux * R.cut.d * h, H[1] + uy * R.cut.d * h]; n = wrap(X, n, at, q, Math.max(7, h * .0105), [1, .86, .52]); }
       X.ln = n; world.fade = R.main * a; world.hand = R.hand * a; if (R.ph !== 'gate') world.knot = null; world.threads(W, Z); }
     if (p > 0) { const q = (v) => stage.plane((r.lo[0] + (v * h - r.lo[1]) / ly * lx) / w, v), A = q(.95), B = q(.05); man.draw((y) => A[0] + (B[0] - A[0]) * (y - A[1]) / (B[1] - A[1] || 1), col); }
-    if (el && who.tag) { const t = $('.tag', el), on = R.n === 3 && R.ph === 'read' && man.ready; t.classList.toggle('on', on); if (on) { const s = stage.spot(who.tag()); t.style.transform = `translate(${(s[0] * w).toFixed(1)}px,${(s[1] * h).toFixed(1)}px)`; } }
+    if (el && who.tag) [[3, who.tag], ...who.names.map((q) => [0, q[1]])].forEach(([n, at], i) => { const t = el.querySelectorAll('.tag')[i], on = R.n === n && R.ph === 'read' && man.ready; t.classList.toggle('on', on); if (on) { const s = stage.spot(at()); t.style.transform = `translate(${(s[0] * w).toFixed(1)}px,${(s[1] * h).toFixed(1)}px)`; } });
   }
   // 3D가 안 되는 기기와 인형 그림을 못 받았을 때: 문단마다 멈춘 그림 한 장
   function still(c) { const im = $('.pic', el), on = !c.world || !!(R.man && R.man.fail); im.hidden = !on; if (!on) return; const src = new URL(`./still/${PLACES.indexOf(P) + 1}${R.n + 1}.webp`, import.meta.url).href; if (im.src !== src) im.src = src; }
@@ -104,7 +104,7 @@ export function read(id, cast) {
     steps: [{ id, from: 'in', hand: haul, stay: true, tip: '실을 잡고 당겨 보세요', label: '실 당기기', chord: P.chord, now: P.now, press: (c) => next(c, true), frame, draw,
       enter(c, jump) {
         ctx = c; style(); R.force = true; if (el && !bye && R.ph === 'read') { c.st.mode = 'wait'; c.text(''); return; } // 그림 장치가 끊겼다 돌아왔어요. 읽던 문단에서 이어요
-        shut(); const A = app(), keep = !jump && G.keep; Object.assign(R, { ph: 'gate', q: 0, n: 0, far: 0, main: keep ? 0 : 1, hand: keep ? 1 : 0, vib: 0, at: null, keep, cut: keep ? G.cut : null, knot: null, acc: 0 }); if (R.man) { R.man.p = R.man.want = 0; } who.say(0);
+        shut(); const A = app(), keep = !jump && G.keep; Object.assign(R, { ph: 'gate', q: 0, n: 0, far: 0, main: keep ? 0 : 1, hand: keep ? 1 : 0, vib: 0, at: null, keep, cut: keep ? G.cut : null, knot: null, acc: 0 }); if (R.man) { R.man.p = R.man.want = 0; } who.say(0, true);
         if (keep && P.after && (!A || A.D.done[G.from])) c.text(P.after); G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
       } }],
   };

@@ -30,6 +30,10 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
 #read .tag span { position: absolute; left: 0; bottom: 6px; translate: -50% 0; white-space: nowrap; background: linear-gradient(100deg, #e9dcb9, #cfb988 70%, #bda473); color: #1c130a; font: 900 clamp(25px, min(2.7vw, 4.8vh), 50px)/1.1 Read, sans-serif; letter-spacing: .04em; padding: .22em .55em .26em; clip-path: polygon(-50% -200vh, 150% -200vh, 150% 0, 100% 3%, 99% 52%, 100% 97%, 62% 100%, 30% 97%, 1% 100%, 0 46%, 1% 2%, -50% 0); }
 #read .tag span::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 100vh; background: #cdb68c; }
 #read .tag.on span { animation: r-hang 1.9s 1.5s cubic-bezier(.2, 1.25, .36, 1) both; transform-origin: 50% -30vh; } @keyframes r-hang { from { transform: translateY(-85vh) rotate(-5deg); } 60% { transform: translateY(0) rotate(1.2deg); } to { transform: none; } }
+/* 작은 이름표: 첫 문단에서 옛것과 새것의 귀퉁이에 짧은 실로 달려 있어요 */
+#read .tag.sm span { bottom: auto; top: .85em; font-size: clamp(14px, min(1.45vw, 2.5vh), 27px); font-weight: 800; letter-spacing: .02em; padding: .24em .6em .3em; transform-origin: 50% -.85em; clip-path: polygon(0 -1em, 100% -1em, 100% 3%, 99% 52%, 100% 97%, 62% 100%, 30% 97%, 1% 100%, 0 46%, 1% 2%); }
+#read .tag.sm span::before { height: .85em; } #read .tag.sm:nth-of-type(2) span { background: linear-gradient(100deg, #cfdcdc, #a3b8bb 70%, #93a9ad); }
+#read .tag.sm.on span { animation: r-tie 1.6s .7s ease-out both; } #read .tag.sm.on + .tag.sm.on span { animation-delay: 3s; } @keyframes r-tie { from { opacity: 0; transform: rotate(16deg); } 35% { opacity: 1; transform: rotate(-9deg); } 68% { transform: rotate(4deg); } to { opacity: 1; transform: none; } }
 /* 오려 쓴 옛 그림의 이름 */
 #read .from { position: absolute; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: calc(clamp(13px, 1.05vw, 19px) * var(--k, 1)); font-weight: 500; line-height: 1.6; color: #a89e8c; text-align: right; pointer-events: none; animation: r-in .9s 1.2s both; }
 /* 다 읽음: 글이 먼저 걷히고 인형이 내려가요 */

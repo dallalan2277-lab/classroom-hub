@@ -5,6 +5,7 @@
   python sil/test/read.py size,hand,other                   화면 크기 일곱과 수업 모드 / 손가락, 바퀴, 자판, 차례 / 움직임 줄이기, 3D 없이, 끊긴 그림 장치, 가벼운 화면, 대비
   python sil/test/read.py mem                               들어갔다 나오기를 되풀이해 그림 장치의 자원이 쌓이지 않는지
   python sil/test/read.py speed                             그래픽 장치 없이(CPU로만) 그릴 때 한 장에 걸리는 시간. 다른 무거운 일을 멈추고 혼자 돌려요
+  python sil/test/read.py still                             3D가 안 되는 기기에 보일 멈춘 그림 sil/read/still/<자리><문단>.webp를 다시 만들어요. 인형의 모습이나 연기를 고치면 돌려요
   python sil/test/read.py busy                              화면을 그리는 데 쓰는 시간의 비율(perf_check.py의 '60Hz 어림 대기'와 같은 셈, 25% 이하). 혼자 돌려요
 """
 import argparse, io, os, sys, time
@@ -116,6 +117,14 @@ def busy(play, a, size):
         for n in range(4): time.sleep(.6); v.append(one()); n < 3 and p.js("document.querySelector('#read .next').click()")
         say(max(v) <= 25, id, '문, 네 문단(%):', v)
     say(not p.errs, '오류', p.errs[:3]); p.b.close(); return say.bad
+
+def still(play, a, _):
+    from PIL import Image
+    p = start(play, a, (1475, 1025), 'when', 'calm'); g = p.g; g.add_style_tag(content='#read>:not(.pup):not(.tag),header,#top,.cr-chip,#chip{visibility:hidden!important}'); D = Path(__file__).resolve().parents[1] / 'read/still'; tot = 0
+    for i, id in enumerate(('when', 'bass', 'heart')):
+        p.gate(id); enter(p); time.sleep(.8)
+        for n in range(4): time.sleep(3); f = D / f'{i + 1}{n + 1}.webp'; Image.open(io.BytesIO(g.screenshot(clip={'x': 605, 'y': 0, 'width': 870, 'height': 1025}))).convert('RGB').save(f, quality=72, method=6); tot += f.stat().st_size; n < 3 and p.js("document.querySelector('#read .next').click()")
+    print('멈춘 그림 열두 장', tot // 1024, 'KB, 오류', p.errs[:3]); p.b.close(); return bool(p.errs)
 
 def look(play, a, size):
     p = Reader(play, a, a.mode, size); p.open(); p.login()

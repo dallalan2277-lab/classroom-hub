@@ -8,7 +8,7 @@
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
-| `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인) |
+| `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
 | `read/img/score.webp` | 카치니 《새로운 음악》 13쪽. **1607년에 다시 인쇄한 판**(1602년 첫 판이 아님). 배우는 글의 악보 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Le_nuove_musiche_di_Giulio_Caccini_detto_romano..._novamente_con_somma_diligenza_reviste,_corrette,_et_ristampate_-_btv1b10862673x_%2813_of_48%29.jpg)(프랑스 국립도서관 스캔). 조각으로 오리고, 베이스 줄의 숫자는 2차시에서 풀 것이라 잘라 냄 | 위키미디어 표기 퍼블릭 도메인. 소장처 갈리카의 조건에는 상업적으로 다시 쓰는 것에 제한이 있는 것으로 알고 있어, 소장처를 적어 둔다 |
 | `read/img/singer.webp` | 〈Female Actor in Ballet Costume〉. '장 베랭을 따라 그린 듯(After ?)', 연도 모름. **판화가 아니라 펜 소묘이고 발레 의상 그림이다.** 배우는 글의 가수 인형 | [메트로폴리탄 미술관 341303](https://www.metmuseum.org/art/collection/search/341303). 조각으로 오리고 색을 맞춤 | 미술관 표기 퍼블릭 도메인 |
 | `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 세 인형을 이 폴더의 코드로 그린 화면 | 위와 같음 |
@@ -46,7 +46,23 @@
 | '바로크'는 고르지 않은 진주를 부르던 포르투갈어 barroco에서 왔다고 많이들 본다 | 널리 알려진 어원설 | **확정된 어원이 아니다.** '확실한 것은 아니에요'를 빼지 않는다 |
 | 보로미니의 산 카를로 알레 콰트로 폰타네 성당은 벽이 안팎으로 물결친다 | [Smarthistory](https://smarthistory.org/), [위키백과](https://en.wikipedia.org/wiki/San_Carlo_alle_Quattro_Fontane) (2026-12-28에 읽음) | 화면의 벽은 간추린 모양이다. 천사·조각·글씨는 뺐고, 윗부분은 보로미니가 세상을 떠난 뒤 완성됐다 |
 | 1637년 베네치아에서 표를 산 사람이 들어가는 오페라 극장이 열렸다 | `baroque-book/`과 같은 사실(산 카시아노 극장) | 화면의 극장은 어느 한 곳을 옮긴 것이 아니다 |
-| 배우는 글 세 자리(에어 앞, 에어 뒤, 디도 뒤)의 말 | 문장마다의 근거는 [`.project/stages/S15.md`](../.project/stages/S15.md)의 '글의 근거' | 1600년과 1750년은 '무렵'이다. 마테존의 글은 '이런 뜻의 글'이지 그대로 따온 말이 아니다. 가수 인형은 마테존이 아니다 |
 | 1615년 악보에 '막을 올리기 전에 세 번 연주한다'고 적혀 있다 | 1615년 〈오르페오〉 인쇄본, `baroque-book/`의 해설 | |
+
+### 배우는 글의 근거 (`read/text.js`, 에어 앞·에어 뒤·디도 뒤)
+
+A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 안의 항목이다. 웹 주소는 2026-12-30~31에 읽었다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1600년 무렵부터 1750년 무렵까지, 딱 시작하고 끝나지 않음, 옛 방식과 새 방식이 오래 겹침 | A `claim-baroque-1750-boundary`, `claim-b-v14`, `misc:B-MISC08`, `event:T50`, `narr:N1` | 경계는 늘 '무렵'으로만 쓴다 |
+| 성당 인형의 '옛 방식'(돔)과 '새 방식'(정면) 이름표 | 돔은 1519년에 짓기 시작([트레카니, 안토니오 다 상갈로](https://www.treccani.it/enciclopedia/cordini-antonio-detto-antonio-da-sangallo-il-giovane_(Dizionario-Biografico)/)). 정면은 피에트로 다 코르토나가 1656~57년에 옛 성당 앞에 세움([트레카니, 피에트로 베레티니](https://www.treccani.it/enciclopedia/pietro-berrettini_(Dizionario-Biografico)/), [바로크 미술 디스커버](https://baroqueart.museumwnf.org/database_item.php?id=monument%3BBAR%3Bit%3BMon11%3B27%3Bit), [웹 갤러리 오브 아트](https://www.wga.hu/html/c/cortona/5/pace4.html)) | 성당은 1480년대 초에 짓기 시작했지만 돔은 그때 것이 아니다. 팔각 몸통의 해는 찾지 못했다. 새 정면은 덧댄 것만이 아니라 광장과 성당 안까지 손본 공사의 일부다. 돔과 정면이 따로 매달렸다 모이는 것은 인형의 연기다 |
+| 가톨릭교회와 왕, 귀족이 건물과 그림, 음악으로 믿음과 힘을 보여 주려 함. 놀라게 하고 마음을 움직이려 함 | 빅토리아 앨버트 미술관 [종교 미술과 바로크](https://www.vam.ac.uk/articles/the-church-and-the-baroque), [바로크 양식](https://www.vam.ac.uk/articles/the-baroque-style), [공연과 바로크](https://www.vam.ac.uk/articles/performance-and-the-baroque); 메트로폴리탄 [바로크 로마](https://www.metmuseum.org/essays/baroque-rome); 베르사유 [거울의 방](https://en.chateauversailles.fr/discover/estate/palace/hall-mirrors), 바로크 음악 센터 [궁정 음악](https://cmbv.fr/en/introducing-baroque/court-music); [합스부르크 궁정의 축제](https://www.habsburger.net/en/chapter/pomp-and-state-baroque-festivities-viennese-court); 프랑스 국립과학연구센터 [로마 1644~1740](https://news.cnrs.fr/articles/magnificence-on-stage-rome-1644-1740); [바르베리니 집안의 음악 후원](https://sscm-jscm.org/jscm-issues/volume-20-no-1/the-ruined-bridge-studies-in-barberini-patronage-of-music-and-spectacle-1631-1679/) | '모든 작품'이라고 쓰지 않는다. 네덜란드의 시민이나 표를 산 관객을 위한 것도 있었다 |
+| 물결치는 벽, 빛과 어둠, 큰 소리와 작은 소리 | 프롤로그의 보로미니와 카라바조(위 표), 비발디 〈봄〉의 모두와 독주 | '그 무렵의 작품에서는'이라고 했지 모두가 그렇다고 쓰지 않는다 |
+| 그때는 바로크라고 부르지 않았고 훨씬 뒤의 학자들이 붙인 이름 | A `claim-baroque-etymology`; [위키백과 Baroque](https://en.wikipedia.org/wiki/Baroque)(1888년 뵐플린, 음악은 1919년 작스. 두 원문은 보지 못함) | |
+| 한 사람의 노래로 이야기를 또렷이, 겹치면 노랫말이 안 들림, 위에 노래 아래에 베이스를 적고 가운데는 비움 | A `concept:continuo`, `narr:N1`; 카치니 《새로운 음악》 머리말과 악보([보스턴 공공도서관 원본 스캔](https://archive.org/stream/lenvovemvsichedi00cacc)) | '누가 처음 만들었다'고 쓰지 않는다. 그림에서 겹쳐 있다 걷히는 띠도 이 한 사람 노래의 악보에서 오린 것이고, 여러 목소리의 악보가 아니다 |
+| 첼로 같은 낮은 악기가 이어 가고, 건반 연주자가 왼손으로 베이스를, 오른손으로 화음을 | A `concept:continuo`, `inst:cello`, `misc:B-MISC09` | 늘 첼로는 아니어서 '첼로 같은'이라고 쓴다 |
+| 화음을 어떻게 들려줄지는 연주자가 그 자리에서 정함 | A `concept:figured`; 위키백과 [숫자 붙은 베이스](https://en.wikipedia.org/wiki/Figured_bass), [베이스를 화음으로 채우기](https://en.wikipedia.org/wiki/Realization_(figured_bass)); 오르간 전문지 [The Diapason](https://www.thediapason.com/content/creative-continuo-or) | **어떤 음이 드는지는 숫자가 알려 주는 일이 많았다.** 연주자가 정한 것은 놓는 자리, 리듬, 꾸밈, 펼치는 방법이고 그것도 규칙과 취향 안에서였다. '무엇을 채울지 정했다'고 쓰지 않는다. 숫자와 펼치는 방법은 2차시의 활동에서 풀 것이라 여기서 말하지 않는다 |
+| 마테존이 1739년에 낸 책의 슬픔과 기쁨 | 마테존 《완전한 악장》 제1부 3장 56절(기쁨, 넓은 음정)과 57절(슬픔, 좁은 음정)의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap1-03.html); A `ps:PS7`, `src:AFF` | '이런 뜻의 글'이지 그대로 따온 말이 아니다. 인쇄된 책의 쪽은 직접 보지 못했다. 인형은 마테존이 아니다 |
+| 모두가 따른 하나의 규칙은 없었다 | A `concept:affect`, `claim-b-v04`, `narr:N8` | 감정 사전이 있었던 것처럼 쓰지 않는다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
