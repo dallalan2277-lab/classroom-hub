@@ -23,6 +23,8 @@ main{position:fixed;left:max(3.4vw,18px);bottom:max(3.6vh,20px);max-width:30vw;p
 #nav{position:fixed;right:max(2.4vw,16px,env(safe-area-inset-right));bottom:max(3vh,16px);display:flex;gap:10px;align-items:center}
 #act{background:var(--a);color:var(--on);font-weight:800;font-size:clamp(19px,1.4vw,28px);min-height:clamp(54px,4.4vw,84px);padding:0 1.5em;touch-action:none}
 #act:hover{filter:brightness(1.06)}#act[hidden],#back[hidden]{display:none}
+/* 큰 단추가 숨어도 자리는 지켜요. 안 그러면 '이전 장면'이 그 자리로 옮겨 와서, 두 번 톡 누른 손가락에 눌려요 */
+#back:not([hidden])+#act[hidden]{display:block!important;visibility:hidden}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 dialog{color:#1a2230;background:#fbfaf5;border:0;border-radius:18px;max-width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:26px 28px;user-select:text;-webkit-user-select:text}
 dialog::backdrop{background:rgba(10,4,4,.72)}dialog h2{margin:0 0 10px;font-size:24px;font-weight:800}dl{margin:0 0 14px;font-size:16px;font-weight:500}dt{font-weight:800;margin-top:12px}dd{margin:2px 0 0}

@@ -102,7 +102,7 @@ def pick(p):
     kept = []; p.g.route('**/sil/lesson/1/gates.js*', lambda r: kept.append(r)); p.open(); p.until('sil.st'); p.g.wait_for_timeout(500); p.js("void sil.open('air')"); p.g.wait_for_timeout(700); p.eq(p.say(), '활동을 받고 있어요.', '기다리는 글'); p.js("void sil.open('dido')"); p.g.wait_for_timeout(300); [r.continue_() for r in kept]; p.until("sil.c.step.id==='dido'", 10, '나중에 고른 곳'); time.sleep(1); p.eq(p.js('sil.c.step.id'), 'dido', '그대로')
 def again(p):
     "이미 한 활동을 다시 보다가 닫으면, 다시 열 때 아직 안 한 자리부터 이어진다"
-    p.enter({'at': ['air', 1], 'done': {'when': 1, 'air': 1, 'bass': 1, 'dido': 1, 'heart': 1, 'ear1': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1}, 'ear': EAR}); assert '1차시 제출' in p.say(), p.say()
+    p.enter({'at': ['air', 1], 'done': {'when': 1, 'air': 1, 'bass': 1, 'ropes': 1, 'dido': 1, 'heart': 1, 'ear1': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1}, 'ear': EAR}); assert '1차시 제출' in p.say(), p.say()
 def place(p):
     "어디서 이어 갈지를 기록 열여덟 가지로 견준다(2차시가 생겼을 때도 흉내)"
     p.open('air'); p.until('sil.all'); R = p.js("""(async()=>{const [{saved},{store},{ORDER},{sign}]=await Promise.all(['/sil/lesson/mine.js','/sil/lesson/ui.js','/sil/js/order.js','/sil/lesson/submit.js'].map(x=>import(x)));

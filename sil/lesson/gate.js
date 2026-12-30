@@ -86,6 +86,8 @@ export const tug = {
 };
 
 // ---- 문이 서는 자리
+// 활동에서 들고 나온 것(어디서 왔는지, 이어 쥔 실, 매듭)은 바로 다음 자리만 받아요. 사이에 장면이나 글이 끼면 거기서 끝나서, 그 뒤의 문은 제 글로 시작해요. 엔진이 걸음에 들어선 뒤마다 불러요
+export const handed = (c) => { G.keep = false; if (!c.step.act) { G.from = G.cut = null; } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
 const tellSaid = (c, id, at) => { const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? said[id].replace(/<p class="s">.*$/, `<p class="s">${w}</p>`) : said[id]); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && !c.st.held) tellSaid(c, id, at); }); f.then(re, re); } };
