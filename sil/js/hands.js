@@ -6,7 +6,7 @@
 //   down(c, x, y)    잡았을 때. 단추나 자판이면 x, y가 0이니 c.grab.key가 있는지로 가려요
 //   move(c, dx, dy)  잡은 채 움직였을 때, 잡은 자리에서 간 거리
 //   press(c, dt)     단추나 자판으로 하고 있는 동안 매 장(손가락으로 할 때는 안 불려요. 둘 다면 run에서 c.st.held를 봐요). c.grab.key가 'full'이면 톡 누른 것이니 끝까지 하고 c.up()
-//   up(c, cut)       놓았을 때. cut이면 다른 탭으로 가는 것처럼 끊긴 것
+//   up(c, cut)       놓았을 때. cut이면 다른 탭으로 가는 것처럼 끊긴 것. 'on'을 돌려주면 아직 잡은 것으로 치고 'full'로 끝까지 이어 가요: 큰 단추를 조금 누르다 뗐을 때(c.grab.key가 'hold') 말없이 되돌아가지 않게 pull이 이렇게 해요. 놓는 것에 뜻이 있는 손짓이면 up을 따로 적어요
 //   run(c, dt)       쉬거나 잡고 있는 동안 매 장. c.st.p(0~1)를 움직이면 실이 다음 모양으로 가요
 //   beat(c)          몇 번째 음까지 왔는지. 바뀔 때마다 걸음의 chord에서 그 음이 울려요
 //   far(c)           글을 잠깐 가려도 될 만큼 당겼는지
@@ -38,8 +38,8 @@ export const pull = {
   },
   press(c, dt) { const { st, hand, grab } = c, L = reach(c), d = way(c), all = grab.key === 'full'; st.tp = Math.min(1.02, st.tp + dt * (all ? .85 : .6)); hand.fx = d[0] * st.tp * L; hand.fy = d[1] * st.tp * L; if (all && st.tp >= 1) c.up(); },
   up(c, cut) {
-    const { st, step } = c; if (st.p > .05) { c.lead.forEach((l) => { l.v = .05 * cl(st.p + .3); }); if (st.p < .6 && step.chord) c.note(step.chord[0], .22, { dur: 1.2 }); }
-    if (!cut && st.p > .68) c.done(); else st.tp = 0;
+    const { st, step } = c, far = !cut && st.p > .68; if (!cut && !far && c.grab.key === 'hold') return 'on'; if (st.p > .05) { c.lead.forEach((l) => { l.v = .05 * cl(st.p + .3); }); if (st.p < .6 && step.chord) c.note(step.chord[0], .22, { dur: 1.2 }); }
+    if (far) c.done(); else st.tp = 0;
   },
   run(c, dt) { const { st } = c; st.p += ((st.held ? cl(st.tp) : 0) - st.p) * (1 - Math.exp(-dt * (st.held ? 9 : 5))); if (Math.abs(st.p - st.tp) > .002) c.poke(); },
   beat: (c) => Math.round(c.st.p * 6),

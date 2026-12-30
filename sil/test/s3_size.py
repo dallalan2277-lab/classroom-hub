@@ -17,7 +17,7 @@
                                                                     (뒤 값은 글자 그림자까지 바탕으로 친 값)
   화면이 움직이는 중의 헛걸림을 빼려고 0.8초 사이를 두고 두 번 재서 둘 다 걸린 것만 적어요.
 """
-import argparse, io, json, sys, time, traceback
+import argparse, io, json, os, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from s3 import Pupil
 
 SIZES = ['390x844', '820x1180', '1180x820', '1366x768', '1920x1080']
-BASE, HUB = 'http://localhost:8781', 'http://localhost:8783/'
+BASE, HUB = os.environ.get('SIL_BASE', 'http://localhost:8781'), os.environ.get('SIL_HUB', 'http://localhost:8783/')
 
 # 화면에서 글과 단추를 재는 코드
 MEASURE = r"""(want) => {
@@ -351,12 +351,14 @@ def keys_run(size, outdir):
 
 
 def report(outdir):
-    agg = {}
+    "표를 찍고, 끝까지 못 간 자리·화면 오류·자판에서 걸린 것이 하나라도 있으면 False"
+    agg, good = {}, True
     for size in SIZES:
         fp = outdir / f'{size}.json'
         if not fp.exists(): continue
         d = json.loads(fp.read_text(encoding='utf-8')); n = len(d['found']); clean = sum(1 for v in d['found'].values() if not v['f'])
         print(f'== {size}: 화면 {n}곳 가운데 걸림 없는 곳 {clean} / 실패 {d["fail"]} / 오류 {d["errs"][:3]}')
+        good = good and not d['fail'] and not d['errs']
         for name, v in d['found'].items():
             for f in v['f']:
                 if f['k'] == '세로넘침' and f['t'] == 'visible': continue
@@ -370,6 +372,8 @@ def report(outdir):
         d = json.loads(fp.read_text(encoding='utf-8')); bad = [c for c in d['checks'] if not c['ok']]
         print(f'== {fp.stem}: 통과 {len(d["checks"]) - len(bad)} / 걸림 {len(bad)} / 오류 {d["errs"][:3]}')
         for c in bad: print('  ', c['name'], c['info'])
+        good = good and not bad and not d['errs']
+    return good
 
 
 if __name__ == '__main__':
@@ -384,4 +388,4 @@ if __name__ == '__main__':
             try: j[0](j[1], out)
             except Exception: traceback.print_exc()
         with ThreadPoolExecutor(2) as ex: list(ex.map(go, jobs))
-    report(out)
+    sys.exit(0 if report(out) else 1)

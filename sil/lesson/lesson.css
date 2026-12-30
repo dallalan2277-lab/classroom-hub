@@ -141,7 +141,7 @@ textarea::placeholder { color: var(--ink); opacity: .78; }
 #lsay .sc { margin-top: 0; font-size: calc(clamp(24px, 2.4vw, 44px) * var(--k)); font-weight: 800; line-height: 1.1; } #lsay .sc b { font-size: 2.1em; font-weight: 900; } .sc span { display: inline-block; margin-left: .5em; font-size: .62em; font-weight: 700; }
 .term { font-size: calc(clamp(17px, 1.28vw, 22px) * var(--k)); }
 /* 제출 화면: 안 한 것으로 가는 단추와 만난 말 */
-.todo button { min-height: 44px; padding: 0; margin-right: 10px; font-weight: 800; text-decoration: underline; text-underline-offset: .3em; }
+.todo button { min-height: 44px; min-width: 44px; padding: 0; margin-right: 10px; font-weight: 800; text-decoration: underline; text-underline-offset: .3em; }
 .met { margin-top: .6em; } .met summary { min-height: 44px; padding-top: 10px; }
 .words dt { margin-top: .5em; font-weight: 900; } .words dt i { font-style: normal; font-weight: 600; margin-left: .4em; } .words dd { margin: .1em 0 0; line-height: 1.5; } .met .words { font-size: calc(16px * var(--k)); padding-bottom: 8px; }
 body.held { cursor: grabbing; }

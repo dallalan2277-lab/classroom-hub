@@ -5,7 +5,7 @@
   python sil/test/s3.py                      손가락, 단추, 자판, 소리 없이, 움직임 줄이기, 3D 없이로 1차시를 지나가요
   python sil/test/s3.py --mode touch,key --size 390x844 --from air --shots out/s3
 """
-import argparse, json, sys, time, urllib.request
+import argparse, json, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -37,6 +37,7 @@ class Pupil:
     def where(self): return self.js("({mode:sil.st.mode,step:sil.c.step.id,ph:sil.lesson.ph,k:sil.app&&sil.app.st,h2:(document.querySelector('#lsay h2')||{}).innerText,do:document.querySelector('#btDo').innerText,where:document.querySelector('#where').innerText,strip:document.querySelector('#strip').innerText})")
     def shot(self, name):
         if self.shots: Path(self.shots).mkdir(parents=True, exist_ok=True); self.n += 1; self.g.screenshot(path=f'{self.shots}/{self.mode}-{self.size[0]}-{self.n:02d}-{name}.png')
+    def inside(self, x, y): return min(self.size[0] - 2, max(2, x)), min(self.size[1] - 2, max(2, y)) # 손가락은 화면 밖으로 못 나가요
     # 손가락 하나
     def finger(self, t, x=0, y=0):
         if self.mode == 'touch': self.cdp.send('Input.dispatchTouchEvent', {'type': {'down': 'touchStart', 'move': 'touchMove', 'up': 'touchEnd'}[t], 'touchPoints': [] if t == 'up' else [{'x': x, 'y': y, 'id': 1}]})
@@ -57,7 +58,7 @@ class Pupil:
         p = self.js("({x:sil.hand.x,y:sil.hand.y,p:sil.path()})"); d = p['p'] or {}; self.finger('down', p['x'], p['y'])
         if 'hold' in d: time.sleep(d['hold'] + .3)
         else:
-            for i in range(1, 26): self.finger('move', p['x'] + d['dx'] * i / 25, p['y'] + d['dy'] * i / 25); time.sleep(.016)
+            for i in range(1, 26): self.finger('move', *self.inside(p['x'] + d['dx'] * i / 25, p['y'] + d['dy'] * i / 25)); time.sleep(.016)
             time.sleep(.75)
         self.finger('up')
     def prologue(self):
@@ -93,7 +94,7 @@ class Pupil:
                 if self.js("Math.abs(66-sil.app.scene.lo)<.1"): self.g.keyboard.press('ArrowDown')
             time.sleep(.2); self.to(52); time.sleep(.9); self.to(50); time.sleep(1.2); self.shot('swap'); self.drop() if self.mode == 'key' else self.tap('#btDo')
         else:
-            x = self.size[0] * .6; Y = lambda m: self.js(f"(()=>{{const A=sil.app,W=A.scene,p=A.L.spot(0,W.Y({m}),0);return p.y}})()"); self.finger('down', x, Y(50)); time.sleep(1.1); self.finger('move', x, Y(52)); time.sleep(1); self.finger('move', x, Y(50)); time.sleep(1.2); self.shot('swap'); self.finger('up')
+            x = self.size[0] * .6; Y = lambda m: self.js(f"(()=>{{const A=sil.app,W=A.scene,p=A.L.spot(0,W.Y({m}),0);return p.y}})()"); self.finger('down', x, Y(50)); self.until('sil.app.scene.run', 15, '끝 바꾸기의 소리'); time.sleep(.5); self.finger('move', x, Y(52)); time.sleep(1); self.finger('move', x, Y(50)); time.sleep(1.2); self.shot('swap'); self.finger('up')
         self.h2('음악의 느낌을 움직여요'); time.sleep(.4); self.shot('swap2')
     def to(self, m):
         for _ in range(20):
@@ -126,7 +127,7 @@ def lesson(o, mode, size):
         finally: p.close()
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--base', default='http://localhost:8781'); a.add_argument('--hub', default='http://localhost:8783/'); a.add_argument('--mode', default=','.join(MODES)); a.add_argument('--size', default='1180x820'); a.add_argument('--from', dest='start', default='one'); a.add_argument('--shots'); a.add_argument('--jobs', type=int, default=3); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--base', default=os.environ.get('SIL_BASE', 'http://localhost:8781')); a.add_argument('--hub', default=os.environ.get('SIL_HUB', 'http://localhost:8783/')); a.add_argument('--mode', default=','.join(MODES)); a.add_argument('--size', default='1180x820'); a.add_argument('--from', dest='start', default='one'); a.add_argument('--shots'); a.add_argument('--jobs', type=int, default=3); o = a.parse_args()
     jobs = [(m, tuple(map(int, s.split('x')))) for m in o.mode.split(',') for s in o.size.split(',')]
     with ThreadPoolExecutor(o.jobs) as ex: r = list(ex.map(lambda j: lesson(o, *j), jobs))
     print('모두 통과' if all(r) else f'실패 {r.count(False)}'); sys.exit(0 if all(r) else 1)
