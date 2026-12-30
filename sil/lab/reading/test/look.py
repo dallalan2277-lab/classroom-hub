@@ -19,7 +19,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(channel='chrome', args=['--mute-audio', *(SOFT if 'soft' in w else [])])
         for way in ways:
             pg = b.new_page(viewport={'width': W, 'height': Hh}, device_scale_factor=float(k.get('dpr', 1))); pg.on('pageerror', lambda e: print('오류', e)); pg.on('console', lambda m: m.type in ('error', 'warning') and print(m.type, m.text[:300]))
-            pg.goto(base + '?' + k.get('q', '') + '#' + way); pg.wait_for_function('window.read'); L = []
+            pg.goto(base + '?' + k.get('q', '') + '#' + way); pg.wait_for_function('window.read&&(!read.troupe||read.troupe.ready!==false)'); L = []
             for n in ns:
                 pg.evaluate('([n,s])=>{read.hold();read.turn(n-1,true);if(read.troupe)read.run(s,false)}', [n, float(k.get('sec', 5))]) if 'real' not in k else (pg.evaluate('n=>read.turn(n-1,true)', n), pg.wait_for_timeout(int(float(k.get('sec', 5)) * 1000)))
                 pg.wait_for_timeout(60); L.append(Image.open(io.BytesIO(pg.screenshot(animations='disabled'))).convert('RGB'))

@@ -1,5 +1,5 @@
 // 바로크를 배우는 글: 글 넘기기, 시안과 자리 바꾸기, 캐릭터 건드리기, 느린 기기 맞추기
-import { PLACES } from './text.js'; import { Stage } from './stage.js'; import { Threads } from './threads.js'; import { A, B } from './cast.js'; import { Sound } from '../../js/sound.js';
+import { PLACES } from './text.js'; import { Stage } from './stage.js'; import { Threads } from './threads.js'; import { Paper } from './paper.js'; import { A, B } from './cast.js'; import { Sound } from '../../js/sound.js';
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search), body = document.body, cv = $('#cv'), mq = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => Q.has('calm') || mq.matches;
 let way = location.hash.includes('b') ? 'b' : 'a', at = Math.max(0, Math.min(2, (parseInt(location.hash.replace(/\D/g, '')) || 1) - 1)), n = 0, far = 0, done = false;
@@ -9,7 +9,7 @@ const LV = [{ n: 2800, px: 2 }, { n: 1700, px: 1.25 }, { n: 1000, px: .8 }], por
 // ---- 글
 const paras = $('#paras'), col = $('#col'), title = $('#title');
 function write() {
-  const P = PLACES[at]; title.innerHTML = P.title.map((t) => `<span>${t}</span>`).join(' '); document.documentElement.style.setProperty('--th', P.thread);
+  const P = PLACES[at]; title.innerHTML = P.title.map((t) => `<span>${t}</span>`).join(' '); document.documentElement.style.setProperty('--th', P.thread); $('#from').textContent = way === 'b' ? P.from : '';
   paras.innerHTML = P.paras.map((p, i) => `<li data-i="${i}">${p.t}</li>`).join('') + `<li class="end" data-i="4"><b>실 한 가닥이 남았어요.</b> 여기서 다음 활동 ‘${P.next}’${/[가-힣]$/.test(P.next) && (P.next.charCodeAt(P.next.length - 1) - 44032) % 28 ? '이' : '가'} 이어져요.</li>`;
   for (const b of document.querySelectorAll('[data-way]')) b.setAttribute('aria-pressed', b.dataset.way === way); for (const b of document.querySelectorAll('[data-at]')) b.setAttribute('aria-pressed', +b.dataset.at === at);
 }
@@ -27,7 +27,7 @@ function go(w, a) { const same = a === at; way = w; at = a; if (!same) { n = 0; 
 
 // ---- 캐릭터
 function summon() {
-  if (!stage) return; const set = way === 'a' || !B[PLACES[at].id] ? 'a' : 'b'; if (troupe) troupe.free(); size(); troupe = new Threads(stage, LV[level].n); who = (set === 'a' ? A : B)[PLACES[at].id](LV[level].n); troupe.cast(who, PLACES[at].thread, port()); who.say(n); wake();
+  if (!stage) return; if (troupe) troupe.free(); size(); const nn = LV[level].n; troupe = way === 'a' ? new Threads(stage, nn) : new Paper(stage, nn); troupe.onready = wake; who = (way === 'a' ? A : B)[PLACES[at].id](nn); troupe.cast(who, PLACES[at].thread, port()); who.say(n); wake();
 }
 function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, LV[level].px), W = Math.round(w * r), H = Math.round(h * r); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } if (stage) { if (port()) stage.room(.05, .155, .95, .575); else stage.room(.43, .09, .985, .95); } }
 let raf = 0, last = 0, T = 0, busy = 0, slow = 0, count = 0, skip = false, gap = 16;
@@ -57,8 +57,10 @@ cv.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ' |
 
 // ---- 넘기기: 단추, 글 누르기, 쓸기, 바퀴, 자판
 $('#btNext').onclick = next; $('#btBack').onclick = back; paras.onclick = (e) => { const li = e.target.closest('li.read'); if (li) turn(+li.dataset.i); };
+// 빠르게 쓸고 나면 크롬이 바로 다음 누르기를 삼켜서, 쓸기가 화면 밀기로 여겨지지 않게 막아요
+addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 let sw = null; const page = $('#page'); page.addEventListener('pointerdown', (e) => { sw = [e.clientX, e.clientY]; }); page.addEventListener('pointerup', (e) => { if (!sw) return; const x = e.clientX - sw[0], y = e.clientY - sw[1]; sw = null; if (Math.max(Math.abs(x), Math.abs(y)) < 48 || e.target.closest('button')) return; (Math.abs(x) > Math.abs(y) ? x : y) < 0 ? !done && next() : back(); });
-let wl = 0; addEventListener('wheel', (e) => { const t = performance.now(); if (Math.abs(e.deltaY) < 8 || t - wl < 650) return; wl = t; e.deltaY > 0 ? !done && next() : back(); }, { passive: true });
+let wl = -999; addEventListener('wheel', (e) => { const t = performance.now(); if (Math.abs(e.deltaY) < 8 || t - wl < 650) return; wl = t; e.deltaY > 0 ? !done && next() : back(); }, { passive: true });
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.altKey || e.metaKey) return; const k = e.key, b = e.target.closest && e.target.closest('button'); if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' && !b) { e.preventDefault(); if (!done) next(); } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); back(); } });
 $('#spots').innerHTML = PLACES.map((p, i) => `<button type="button" data-at="${i}">${p.at}</button>`).join(''); $('#lab').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.way) go(b.dataset.way, at); else if (b.dataset.at) go(way, +b.dataset.at); };
 $('#btMute').onclick = () => { const m = !snd.muted; snd.mute(m); $('#btMute').setAttribute('aria-pressed', m); $('#btMute').textContent = m ? '소리 켜기' : '소리 끄기'; };

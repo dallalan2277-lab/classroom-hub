@@ -9,7 +9,7 @@ export default (N) => {
   const C0 = { at: [0, .35, 0], size: [14.6, 12.4], bg: [.012, .012, .021] };
   return {
     w, lag: (i) => i < nb ? (S[i * F + 1] - G) / H : 1,
-    cam: (port) => ({ ...C0, a: R.a.v, e: -.17, far: R.far.v, size: port ? [13.0, 11.6] : C0.size }),
+    cam: (port) => ({ ...C0, a: R.a.v, e: -.17, far: R.far.v, size: port ? [13.0, 12.9] : C0.size }),
     say: M.say, poke: M.poke, step: M.step,
     pose(B, t) {
       const still = M.still, g0 = R.gain.v, dawn = R.dawn.v, duel = R.duel.v, tt = still ? 5.2 : t, d1 = 6.4 * Math.cos(tt * .33), d2 = -d1, dx = still ? -1.5 : 3.4 * Math.sin(tt * .42);

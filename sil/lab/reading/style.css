@@ -11,7 +11,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :focus-visible { outline: 3px solid var(--a); outline-offset: 3px; border-radius: 8px; } #title:focus-visible { outline: 0; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; } #cv:focus-visible { outline-offset: -6px; }
-#still { position: fixed; inset: 9vh 0 5vh 42vw; } #still img { width: 100%; height: 100%; object-fit: contain; }
+#still { position: fixed; inset: 9vh 0 5vh 42vw; } #still img { width: 100%; height: 100%; object-fit: contain; -webkit-mask: radial-gradient(closest-side, #000 86%, transparent); mask: radial-gradient(closest-side, #000 86%, transparent); }
 
 #lab { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 26px; padding: 6px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); pointer-events: none; font-size: 15px; font-weight: 700; }
 #lab button { pointer-events: auto; min-height: 44px; padding: 0 13px; border-radius: 14px; white-space: nowrap; } #btMute { margin-left: auto; }
@@ -35,6 +35,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #nav { display: flex; align-items: center; gap: 8px; flex-direction: row-reverse; justify-content: flex-end; padding-top: 14px; margin-left: 0; }
 #nav button { min-height: clamp(52px, 4.2vw, 76px); padding: 0 1.35em; border-radius: 18px; font-weight: 700; font-size: clamp(17px, 1.3vw, 25px); } #btBack { padding: 0 1em; } #btBack:hover { text-decoration: underline; text-underline-offset: .35em; }
 #nav .go { background: var(--a); color: var(--on); font-weight: 800; font-size: clamp(19px, 1.4vw, 27px); } .go:hover { filter: brightness(1.07); } .go:active { filter: brightness(.94); }
+/* (나)에서 오려 쓴 옛 그림의 이름 */
+#from { position: fixed; z-index: 2; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: clamp(13px, 1.05vw, 19px); color: var(--dim); text-align: right; pointer-events: none; }
 p.no { position: fixed; inset: auto 0 40%; text-align: center; }
 
 @media (max-aspect-ratio: 95/100) {
@@ -43,6 +45,7 @@ p.no { position: fixed; inset: auto 0 40%; text-align: center; }
   #title { position: fixed; top: 58px; left: max(20px, 5vw); font-size: clamp(27px, min(7.4vw, 4vh), 56px); line-height: 1.16; margin: 0; pointer-events: none; text-shadow: 0 0 12px var(--wall), 0 0 26px var(--wall); }
   #col { margin: 0; } #paras li { display: none; padding: 0; line-height: 1.68; } #paras li::before, #paras li::after { display: none; } #paras li.now { display: block; }
   #lab { gap: 4px 10px; padding-left: 8px; padding-right: 8px; } #still { inset: 13vh 0 47vh; }
+  #from { left: max(20px, 5vw); right: max(20px, 5vw); bottom: calc(max(14px, env(safe-area-inset-bottom)) + clamp(52px, 4.2vw, 76px) + 12px); text-align: left; z-index: 4; }
 }
 @media (max-width: 480px) { #lab { font-size: 14px; } #lab button { padding: 0 9px; } #ways button { font-size: 0; padding: 0 12px; } #ways b { font-size: 15px; margin: 0; } }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { #page { padding-top: 52px; } #title { font-size: 25px; margin-bottom: 8px; } #title span { display: inline; } :root { --fs: 16.5px; } #nav { padding-top: 6px; } #nav button { min-height: 44px; } }

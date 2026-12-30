@@ -3,7 +3,7 @@ import { cl, mix, rnd, sm, PI } from '../../../js/shape.js'; import { Pen } from
 const AX = [[.2, .95, .24], [.86, -.3, .4], [-.5, .5, .7]], S = .62, LO = -2.75, HI = 2.55, IV = [1, .90, .74], AM = [1, .66, .34], GO = [1, .78, .46], TEAL = [.40, .82, .74], LEG = 3.35 * S;
 const WALK = [-1, 0, 1, 2, 1, 0, -1, -2, 0, 1, 3, 2, 1, -1, 0, 2], SONG = [1, 2, 4, 3, 5, 4, 2, 3, 1, 2, 0, 1, 3, 5, 4, 2], STEP = 1.34, GAP = 1.62; // 오선의 칸으로 센 자리
 export default (N) => {
-  const pen = new Pen(N); let k = 0, time = 0, still = false, hop = new Sp(0, 11, .3), leap = new Sp(0, 9, .3);
+  const pen = new Pen(N); let k = 0, time = 0, still = false, wide = false, hop = new Sp(0, 11, .3), leap = new Sp(0, 9, .3);
   const R = { tangle: new Row(2, 1, { w: 1.7, z: 1 }), wake: new Row(4, 0, { lag: .28, w: 4.2, z: .42 }), go: new Row(2, 0, { w: 2.4, z: 1 }), fill: new Row(2, 0, { w: 2, z: 1 }), song: new Row(2, 0, { w: 2.4, z: 1 }), low: new Row(2, .25, { w: 2.2, z: 1 }), fly: new Row(2, 0, { w: 1.5, z: .8 }), up: new Row(2, 1, { w: 2.4, z: 1 }) };
   let ph = 0, sing = 0, X = 0; const land = [0, 0]; // 걸음, 노래, 지나온 길
   const pat = (L, i) => L[((i % L.length) + L.length) % L.length], yl = (p) => LO + p * S / 2, yh = (p) => HI + p * S / 2;
@@ -25,7 +25,7 @@ export default (N) => {
   const draw = () => {
     const { n } = { n: (x) => pen.n(x) }, tan = R.tangle.v, low = R.low.v, sg = R.song.v, fly = R.fly.v, L = 9.5, go = R.go.v;
     // 오선: 처음에는 여러 목소리처럼 뒤엉켜 있다가 가지런해져요
-    for (let s = 0; s < 2; s++) for (let l = 0; l < 5; l++) { const m = n(26), y = (s ? HI : LO) + (l - 2) * S, b = s ? mix(.16, .30, sg) : mix(.05, .32, low); for (let i = 0; i < m; i++) { const r = rnd(i + l * 40 + s * 300, 3) - .5, r2 = rnd(i + l * 40 + s * 300, 5) - .5, tw = tan * (s ? 1 : .25), a = r * 1.5 * tw + (still ? 0 : Math.sin(time * .5 + i) * .05 * tw), y0 = y + r2 * 3.4 * tw + (i / m - .5) * .012, x0 = -5.9 + 3.6 * (i / m) ** 1.5; pen.t(x0, y0 + a * (x0 - 1) * .55, r * .5 * tw, L, y0 + a * L * .5, -r * .5 * tw, b * (1 - .35 * tw) * .95, s ? IV : mixv(IV, TEAL, .35), .12, .010); } }
+    for (let s = 0; s < 2; s++) for (let l = 0; l < 5; l++) { const m = n(26), y = (s ? HI : LO) + (l - 2) * S, b = s ? mix(.16, .30, sg) : mix(.05, .32, low); for (let i = 0; i < m; i++) { const r = rnd(i + l * 40 + s * 300, 3) - .5, r2 = rnd(i + l * 40 + s * 300, 5) - .5, tw = tan * (s ? 1 : .25), a = r * 1.5 * tw + (still ? 0 : Math.sin(time * .5 + i) * .05 * tw), y0 = y + r2 * 3.4 * tw + (i / m - .5) * .012, x0 = (wide ? -9 : -5.9) + 3.6 * (i / m) ** 1.5; pen.t(x0, y0 + a * (x0 - 1) * .55, r * .5 * tw, L, y0 + a * L * .5, -r * .5 * tw, b * (1 - .35 * tw) * .95, s ? IV : mixv(IV, TEAL, .35), .12, .010); } }
     // 노래하는 음표
     const y = flyY(sing, fly), dy = (flyY(sing + .12, fly) - y) * 1.6, tilt = cl(dy, -.7, .7) * .5 + (still ? 0 : .06 * Math.sin(time * 1.7)), lv = leap.v, puff = still ? 0 : .06 * Math.sin(time * 3.1), up = R.up.v, Nx = -.2, Ny = y + lv * .8, b = mix(.45, 1.25, sg), c0 = Math.cos(tilt), s0 = Math.sin(tilt), P = (u, v) => [Nx + u * c0 + v * s0, Ny - u * s0 + v * c0]; note.x = Nx; note.y = Ny;
     head(n(230), Nx, Ny, .15, 1.28 * up, puff - Math.min(0, lv) * .5, b, IV, .42 - tilt * .5); const a = P(.70 * S, .2 * S), t = P(.70 * S, LEG * 1.05 * up); rod(n(9), a[0], a[1], .15, t[0], t[1], .15, .045, b * 1.1, IV, 0);
@@ -45,7 +45,7 @@ export default (N) => {
   pen.first = true; pen.begin(new Float32Array(N * 12)); draw(); pen.first = false;
   return {
     w: pen.w, lag: (i) => (i / N) * .7,
-    cam: (port) => ({ at: [-.15, .15 + .25 * R.fly.v, 0], size: port ? [10.4, 9.6] : [11.4, 10.6], a: -.20, e: .02, bg: [.010, .017, .019] }),
+    cam: (port) => (wide = port, { at: [-.15, (port ? .55 : .15) + (port ? 1.0 : .25) * R.fly.v, 0], size: port ? [10.4, 10.4] : [11.4, 10.6], a: -.20, e: .02, bg: [.010, .017, .019] }),
     say(m) { k = m; const p = (o) => { for (const q in o) R[q].to(o[q]); };
       if (m === 0) p({ tangle: [[1.6, 0]], wake: 0, go: 0, fill: 0, song: [[1.2, 1]], low: .12, fly: 0, up: [[0, .55], [1.7, 1]] });
       if (m === 1) p({ tangle: 0, wake: [[.5, 1]], go: 0, fill: 0, song: .35, low: 1, fly: 0, up: 1 });
