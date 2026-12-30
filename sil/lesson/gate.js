@@ -35,7 +35,7 @@ export const need = async (c, row) => { const [, m] = await Promise.all([ready(c
 export const modules = (rows) => Promise.all(rows.map((r) => get(r).then((m) => [r.id, m], () => [r.id, null]))).then(Object.fromEntries);
 
 // ---- 첫 실이 지나는 자리
-export const rest = (c) => { const { world, w, h } = c; if (!world || !world.C) return { lo: [w * .45, h], hi: [w * .55, 0], at: [w * .5, h * .46] }; const q = 5.4 / 1.0143, a = world.spot([.17 * -q, -q, 0]), b = world.spot([.17 * q, q, 0]), v = c.port() ? .40 : .46, t = (v - a[1]) / (b[1] - a[1]); return { lo: [a[0] * w, a[1] * h], hi: [b[0] * w, b[1] * h], at: [lerp(a[0], b[0], t) * w, v * h] }; };
+export const rest = (c) => { const { world, w, h } = c; if (!world || !world.C) { const x = (y) => w / 2 + .1687 * (h / 2 - y), y = h * (c.port() ? .40 : .46); return { lo: [x(h), h], hi: [x(0), 0], at: [x(y), y] }; } /* 3D가 없으면 미리 그려 둔 그림(a/f0.jpg) 속 실의 자리 */ const q = 5.4 / 1.0143, a = world.spot([.17 * -q, -q, 0]), b = world.spot([.17 * q, q, 0]), v = c.port() ? .40 : .46, t = (v - a[1]) / (b[1] - a[1]); return { lo: [a[0] * w, a[1] * h], hi: [b[0] * w, b[1] * h], at: [lerp(a[0], b[0], t) * w, v * h] }; };
 // 활동에서 내 실이 걸리는 자리: 잡는 끝(e)과 왼쪽 벽 너머(f)
 const hung = (c) => {
   const W = A && A.scene, L = A && A.L; if (!W || !L.cv) return null; L.VPm = A.cam.mat(c.w / c.h, c.h).VP; let P = [0, 0, 0], Q = [-9, 0, 0]; const hi = W.hi != null ? W.hi : A.cur.hi;
@@ -60,6 +60,15 @@ function strands(c, dt, E, HA, tp) {
   // 매듭: 활동에서 손을 놓은 자리. 짧고 곧은 실 여섯이 엇갈려 묶여요
   if (G.cut && HA > .02) { const q = [kn[2][0] + kn[0] * G.cut.d * h, kn[2][1] + kn[1] * G.cut.d * h], R = Math.max(7, h * .0105); G.knot = q; n = wrap(W, n, at, q, R, [1, .86, .52]); } else G.knot = null;
   W.ln = n; world.hand = HA; G.mv = mv; const m = Math.hypot(sx, sy) || 1; return [sx / m, sy / m];
+}
+// 3D 장치가 아예 없는 기기: 미리 그려 둔 그림 속 하얀 실 위에 물든 실과 매듭을 한 번 겹쳐 그려요. 자리나 색이 바뀔 때만 다시 그려요
+let drawn = '';
+const hide = () => { if (drawn) { drawn = ''; up.flat(false); } };
+function still(c) {
+  const r = rest(c), k = [c.w, c.h, G.c0, G.cut ? G.cut.t : ''].join(); if (!G.c0) return hide(); const cv = up.flat(true); if (k === drawn) return; drawn = k;
+  const q = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'); cv.width = Math.round(c.w * q); cv.height = Math.round(c.h * q); cv.style.opacity = 1; g.setTransform(q, 0, 0, q, 0, 0); g.lineCap = 'round';
+  const lead = (n, a, b, w, col) => { g.strokeStyle = `rgb(${col.map((v) => Math.round(v * 255))})`; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }; lead(0, r.lo, r.hi, 3, lit(G.c0)); G.knot = null; if (!G.cut) return;
+  const dx = r.hi[0] - r.at[0], dy = r.hi[1] - r.at[1], m = Math.hypot(dx, dy); G.knot = [r.at[0] + dx / m * G.cut.d * c.h, r.at[1] + dy / m * G.cut.d * c.h]; wrap({ lead }, 0, (p) => p, G.knot, Math.max(7, c.h * .0105), [1, .86, .52], 1.6);
 }
 // 바탕: 어둠과 번지는 색. from 잡은 끝, dir 반대쪽으로 가는 방향, along 실을 따라 간 길이
 export function ground(c, from, dir, along) {
@@ -87,7 +96,7 @@ export const tug = {
 
 // ---- 문이 서는 자리
 // 활동에서 들고 나온 것(어디서 왔는지, 이어 쥔 실, 매듭)은 바로 다음 자리만 받아요. 사이에 장면이나 글이 끼면 거기서 끝나서, 그 뒤의 문은 제 글로 시작해요. 엔진이 걸음에 들어선 뒤마다 불러요
-export const handed = (c) => { G.keep = false; if (!c.step.act) { G.from = G.cut = null; } };
+export const handed = (c) => { G.keep = false; if (!c.step.act) { G.from = G.cut = null; hide(); } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
 const tellSaid = (c, id, at) => { const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? said[id].replace(/<p class="s">.*$/, `<p class="s">${w}</p>`) : said[id]); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && !c.st.held) tellSaid(c, id, at); }); f.then(re, re); } };
@@ -96,10 +105,10 @@ export function gate(row, words = {}) {
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
     enter(c, jump) {
       const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) tellSaid(c, G.from, row.id); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ G.how = '';
-      if (A) { A.paint(G.dark, true); if (G.cut) A.mark('my', G.cut.t, { cls: 'my', at: () => ({ px: G.knot || [-99, -99] }) }); }
+      if (A) { A.paint(G.dark, true); if (G.cut) { const m = A.mark('my', G.cut.t, { cls: 'my', at: () => { const k = G.knot, w = k ? Math.floor(c.w - k[0] - 14) : 0; if (w !== m.w) m.el.style.maxWidth = `${m.w = w}px`; return k && { px: k }; } }); /* 휴대폰에서는 화면 끝에 닿기 전에 줄을 바꿔요 */ } }
     },
     // 매 장: 당긴 만큼 곡의 색이 실에 물들고, 벽에 조금 스며요
-    frame(c, dt) { const { st, world } = c; G.main = Math.max(0, G.main - dt * 2.2); G.hand = Math.min(1, G.hand + dt * 3); G.tint = G.c1 ? cl((st.p - .06) / .62) : 0; const m = mods[row.id]; if (m && !G.wall) m.then((x) => { if (!G.wall) { G.wall = x.pal.col.wall; G.top = x.pal.col.top.slice(0, 3); } }, () => {}); G.z = G.wall ? .175 * ez(cl((st.p - .30) / .70)) : 0; if (!world) return; G.idle -= dt; if (!st.held && !c.calm && G.idle < 0) { G.idle = 3.4; for (const s of X) s.vib = Math.max(s.vib, .012); c.poke(1); } G.dir = strands(c, dt, null, G.hand, st.held ? st.tp : 0); if (A && G.cut) { if (st.held) A.unmark(/my/); A.pin(); } },
+    frame(c, dt) { const { st, world } = c; G.main = Math.max(0, G.main - dt * 2.2); G.hand = Math.min(1, G.hand + dt * 3); G.tint = G.c1 ? cl((st.p - .06) / .62) : 0; const m = mods[row.id]; if (m && !G.wall) m.then((x) => { if (!G.wall) { G.wall = x.pal.col.wall; G.top = x.pal.col.top.slice(0, 3); } }, () => {}); G.z = G.wall ? .175 * ez(cl((st.p - .30) / .70)) : 0; if (!world) { if (c.still) { still(c); if (A && G.cut) { if (st.held) A.unmark(/my/); A.pin(); } } return; } G.idle -= dt; if (!st.held && !c.calm && G.idle < 0) { G.idle = 3.4; for (const s of X) s.vib = Math.max(s.vib, .012); c.poke(1); } G.dir = strands(c, dt, null, G.hand, st.held ? st.tp : 0); if (A && G.cut) { if (st.held) A.unmark(/my/); A.pin(); } },
     draw(c, W, Z) { const { world, st, hand } = c, gl = up.gl(); plain(gl); ground(c, [hand.x, hand.y], G.dir || [-1, 0], c.w * (.05 + .75 * st.p)); world.fade = G.main * st.fade; world.hand = G.hand * st.fade; world.threads(W, Z); } }] };
 }
 
@@ -112,14 +121,14 @@ export async function enter(c, fast) {
   if (fast) { G.z = 1; G.tint = 1; for (const s of X) s.x = 1; } (c.step.chord || []).slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 }));
 }
 // 활동이 그려질 캔버스와 그림 장치. WebGL2가 없으면 따로 얹은 평면 캔버스에
-export function seat() { if (!A) return; const gl = up.gl(), two = !(gl && gl.two); G.two = two; const cv = two ? up.flat(true) : up.cv(); if (!two) up.flat(false); A.take(cv, two ? null : gl); }
+export function seat() { if (!A) return; const gl = up.gl(), two = !(gl && gl.two); G.two = two; drawn = ''; const cv = two ? up.flat(true) : up.cv(); if (!two) up.flat(false); A.take(cv, two ? null : gl); }
 export const direct = (c, k = 0) => { G.k = k; return enter(c, true); };
 export const cut = () => { if (A) A.cut(); };
 export const idle = (now) => (A && G.ph === 'act' ? A.gap(now) : 0);
 export const input = { down: (e) => { if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => A && G.ph === 'act' && A.key(e), keyUp: (k, t) => A && A.keyUp && A.keyUp(k, t) };
 
 // 하던 것을 그만두고 다른 자리로 갈 때
-export function stop() { G.my = (G.my || 0) + 1; if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two) up.flat(false); phase('gate'); }
+export function stop() { G.my = (G.my || 0) + 1; if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two || drawn) up.flat(false); drawn = ''; phase('gate'); }
 function begin() { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); if (!document.querySelector('#index:not([hidden]), .cr-veil, dialog[open]')) A.el.focus({ preventScroll: true }); /* 들어오는 사이에 차례나 경고가 열렸으면 초점을 빼앗지 않아요 */ if (G.finger) { const e = G.finger; G.finger = null; A.quiet(); A.ev('down', e); } } // 들어오는 동안 이미 짚은 손은 잡은 것으로 쳐요
 // ---- 나오기: 조각이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
 function leave(c, how) {
@@ -146,7 +155,7 @@ export function frame(c, dt) {
   if (G.mod && (G.vis || ph === 'leave') && A.scene) { if (G.two) L.cv.style.opacity = ph === 'act' ? 1 : (fade * cl(G.z * 1.6)).toFixed(3); A.draw(dt, { keep: !G.two && dark, bg: G.z >= 1 || G.two ? A.wall : NIGHT.map((x, i) => (i < 3 ? lerp(x, G.wall[i], cl(G.z)) : 1)), fade: G.two ? 1 : fade, run: ph === 'act' }); if (ph === 'act') { A.pin(); if (A.gap(performance.now())) A.gt = A.gn = 0; else A.gauge(dt); } }
   if (ph === 'leave' && G.out != null) { G.out += dt; if (G.out > .6 && A.scene) { A.scene = null; if (!calm) for (const s of X) s.vib = .02; } }
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
-  if (ph === 'leave' && (G.how !== 'done' || slot('part', c, dt)) && !A.scene && G.z <= 0 && (G.mv < .05 || G.t > 5)) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = !!world; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && (G.how !== 'done' || slot('part', c, dt)) && !A.scene && G.z <= 0 && (G.mv < .05 || G.t > 5)) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 // 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요
