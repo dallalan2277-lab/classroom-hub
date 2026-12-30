@@ -95,7 +95,7 @@ export const PIECES = {
   alone: {
     who: 'bach', lesson: 4, title: '〈브란덴부르크 협주곡 5번〉', full: '바흐, 〈브란덴부르크 협주곡 5번〉 BWV 1050', genre: '협주곡',
     tell: { in: ['바흐가 1721년 3월에 여섯 곡을 묶어 보낸 악보 가운데 다섯 번째 곡이에요.', '브란덴부르크 변경백이라는 귀족에게 바쳤는데, 몇 해 전 그 앞에서 연주했을 때 작품을 부탁받았다고 적었어요.'], out: '여럿이 앞에 나서는 협주곡에서는, 늘 뒤에서 받치던 쳄발로가 언제 앞으로 나오는지 들으면 돼요.' },
-    evidence: { archive: ['work:B-W07', 'event:T35', 'claim-bwv1050-origin', 'claim-bwv1050-solo-length', 'person:christian-ludwig'], links: ['https://www.bachvereniging.nl/en/bwv/bwv-1050'], sure: '1721년 3월 24일의 헌정 악보, 크리스티안 루트비히 변경백', unsure: '실제로 쓴 해(1721년보다 앞섬), 변경백 앞에서 연주했는지' },
+    evidence: { archive: ['work:B-W07', 'event:T35', 'claim-bwv1050-origin', 'claim-bwv1050-solo-length', 'person:christian-ludwig'], links: ['https://www.bachvereniging.nl/en/bwv/bwv-1050'], sure: '1721년 3월 24일의 헌정 악보, 크리스티안 루트비히 변경백', unsure: '실제로 쓴 해(1721년보다 앞섬), 변경백이 이 곡을 연주하게 했는지' },
     memo: ['변경백은 본래 국경 지역을 맡은 귀족의 칭호예요.', '변경백이 이 곡을 연주하게 했는지는 알 수 없어요. ‘한 번도 연주하지 않았다’고도 말할 수 없어요.']
   }
 };

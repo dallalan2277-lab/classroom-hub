@@ -60,7 +60,7 @@ function still({ hand: H }) {
 function paint(c) {
   const { hand: H, world } = c, { M } = T, k = [H.x, H.y], out = 1 - ez(T.q), side = T.side === 'out'; if (!world || !T.on || !T.L) return; const A = app(), slow = c.calm || (A && A.lite);
   if (G.ears && !T.away) world.knot = [H.x / c.w, H.y / c.h, (T.drag ? 46 : 40 + (slow ? 0 : 5 * Math.sin(c.T * 2))) * c.q, T.drag ? .9 : .75]; if (!M || T.p <= .001 || out <= .003) return;
-  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.begin(cv.width, cv.height, cv.width / c.w); M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side) hints(c, k, tint); M.flush(); plain(M.gl);
+  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800; M.begin(cv.width, cv.height, cv.width / c.w); M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side) hints(c, k, tint); M.flush(); plain(M.gl);
 }
 // 나올 때 실이 들을 것을 보여 줘요: 빛이 작곡가의 손에서 내 손으로 걸어와요. 첫 바퀴만 소리가 나요
 function hints(c, k, tint) {
