@@ -9,7 +9,7 @@ import { state as G, app, lit, plain, rest } from './gate.js'; import { Meet, cl
 const IVORY = [1, .93, .80], $ = (s) => document.querySelector(s), body = document.body, ims = {};
 const T = { on: false, k: 0, M: null, world: null, up: null }; let el, tale, face, cord, bt;
 function dom() {
-  if (el) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./talk.css', import.meta.url).href; l.onload = () => { document.fonts.load('800 20px Say').catch(() => {}); }; document.head.append(l);
+  if (el) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./talk.css', import.meta.url).href; l.onload = () => { T.css = 1; document.fonts.load('800 20px Say').catch(() => {}); }; document.head.append(l);
   el = document.createElement('section'); el.id = 'tell'; el.setAttribute('aria-label', '작곡가'); el.innerHTML = '<div class="face" role="img"><img alt="" hidden></div><i class="cord"></i><div class="tale"></div><button type="button" hidden></button>'; [face, cord, tale, bt] = el.children; body.append(el);
   bt.onclick = () => go(); bt.onkeydown = (e) => { if (e.repeat) e.preventDefault(); }; el.oncontextmenu = (e) => e.preventDefault(); // 문의 단추를 누르고 있던 자판이 되풀이되며 이 단추까지 누르지 않게
 }
@@ -20,13 +20,17 @@ function start(piece, side) {
   load(P.who).then((im) => { if (T.k === k) { T.im = im; T.ready = true; } }, () => { if (T.k === k) T.ready = true; }); // 그림이 안 와도 글로 이어 가요
 }
 // 그만두거나 다 끝났을 때. gate.js가 다른 자리로 떠날 때도 불러요
-function off() { T.on = false; T.k++; Object.assign(G, { end: null, last: null, loose: false, face: null, ears: null, rest: 0 }); body.classList.remove('telling'); if (el) { el.hidden = true; el.classList.remove('met'); bt.hidden = true; tale.replaceChildren(); tale.className = 'tale'; face.style.opacity = cord.style.opacity = 0; } }
+function off() { T.on = false; T.k++; Object.assign(G, { end: null, last: null, loose: false, face: null, ears: null, rest: 0 }); body.classList.remove('telling', 'faced'); if (el) { el.hidden = true; bt.hidden = true; tale.replaceChildren(); tale.className = 'tale'; face.style.opacity = cord.style.opacity = 0; } }
 G.off = off;
 
 // 초상과 매듭의 자리. 글은 왼쪽 아래, 초상은 오른쪽(세로 화면에서는 위)
+function room(w, h) { // 세로 화면에서 아래의 글이 차지하는 높이. 매듭과 초상이 글 위로 내려오지 않게
+  if (!T.css) return 0; const key = [w, h, T.P.title, document.documentElement.hasAttribute('data-board'), document.fonts.status].join(); if (T.key === key) return T.room;
+  const g = document.createElement('div'); g.className = 'tale'; g.style.visibility = 'hidden'; el.append(g); T.room = Math.max(...[T.P.tell.in, [T.P.tell.out]].map((L) => { g.innerHTML = L.map((x) => `<p>${x}</p>`).join(''); return h - g.offsetTop; })); g.remove(); T.key = key; return T.room;
+}
 function lay({ w, h }) {
   const [iw, ih] = T.H.size, ar = iw / ih, L = T.L = {}; let pw, ph;
-  if (w / h < .95) { ph = Math.min(.60 * h, w * 1.02 / ar); pw = ph * ar; L.pic = [w - pw + .02 * w, .052 * h, pw, ph]; L.hold = [.15 * w, L.pic[1] + ph + .045 * h]; }
+  if (w / h < .95) { ph = Math.max(.3 * h, Math.min(.60 * h, w * 1.02 / ar, h * .903 - room(w, h) - 26)); pw = ph * ar; L.pic = [w - pw + .02 * w, .052 * h, pw, ph]; L.hold = [.15 * w, L.pic[1] + ph + .045 * h]; }
   else { ph = Math.min(1.06 * h, .60 * w / ar); pw = ph * ar; L.pic = [Math.min(w - pw * .98, .70 * w - pw / 2), Math.max(-.02 * h, h - ph), pw, ph]; L.hold = [(h <= 560 ? .375 : .345) * w, .84 * h]; }
   L.hand = [L.pic[0] + pw * T.H.hand[0], L.pic[1] + ph * T.H.hand[1]]; return L;
 }
@@ -44,7 +48,7 @@ function step(c, dt) {
   if (T.away) T.q = c.calm ? 1 : Math.min(1, T.q + dt * 1.25);
   const lines = T.side === 'in' ? T.P.tell.in : [T.P.tell.out], at = T.side === 'in' ? [.40, .90] : [.72];
   if (!T.hush && !T.away && T.said < lines.length && T.p >= at[T.said] && (!T.said || c.calm || T.t - T.at > .9)) { if (!T.said) app().tell(lines.join(' ')); put(lines[T.said]); if (T.side === 'in') c.note(c.step.chord[3 + T.said * 2], .4, { dur: 2.4 }); T.said++; T.at = T.t; }
-  el.classList.toggle('met', T.p > .3 && T.q < .5); if (!tools(c)) still(c); else if (!face.firstChild.hidden) { face.firstChild.hidden = true; cord.style.opacity = 0; }
+  body.classList.toggle('faced', T.p > .3 && T.q < .5); if (!tools(c)) still(c); else if (!face.firstChild.hidden) { face.firstChild.hidden = true; cord.style.opacity = 0; }
 }
 const put = (html) => { const p = document.createElement('p'); p.innerHTML = html; tale.append(p); };
 // 3D나 WebGL2 없이: 멈춘 초상과 곧은 줄 하나
