@@ -111,7 +111,14 @@ class Pupil3(Pupil):
         if self.mode in HAND: self.poke(*self.at('[(190-329)*W.sx,0,0]'))
         else: self.opt('처음부터'); time.sleep(.5); [(self.opt('뒤 대목'), time.sleep(.5)) for _ in range(5)]
         self.until("document.querySelector('#where').innerText.includes('천둥')", 40, '천둥 자리로 감'); time.sleep(.8); self.shot('q8'); self.do('다음')
+    def cross(self): # '모두'와 '넷' 사이의 장면 '건너간 악보'(S8). 순서 파일에서 빼면 여기서 할 일이 없어요
+        self.until("sil.c.step.row.id!=='tutti'", 25, "'모두'에서 나오기"); t = time.time()
+        while self.js("sil.c.step.row.id==='crossing'"):
+            assert time.time() - t < 150, '건너간 악보에서 멈춤 ' + self.js('sil.c.step.id')
+            if self.js("['pull','wait'].includes(sil.st.mode)"): self.pull()
+            time.sleep(.25)
     def four(self):
+        if self.js("sil.c.step.row.id==='tutti'||sil.c.step.row.id==='crossing'"): self.cross()
         self.enter('four'); self.h2('반대쪽 끝을 잡은 넷'); time.sleep(.6); self.shot('f0')
         for i, (n, b) in enumerate((('돌아오는 베이스', 25), ('조금 전의 나', 10), ('대답하는 다른 목소리', 21), ('모두', 109.5))):
             if i == 0 and self.mode in HAND: self.poke(*self.at('[0,W.at(0),0]'))

@@ -12,7 +12,7 @@ from s3_fix import T
 from s6_size import OLD, one
 from s8 import act, at, drag, ends, go, now, put
 
-OUT = Path('sil/test/out/s8_size'); OUT.mkdir(parents=True, exist_ok=True); s6_size.OUT = OUT; SIZES = [*s3_size.SIZES, '844x390']
+OUT = Path('sil/test/out/s8_size'); OUT.mkdir(parents=True, exist_ok=True); s6_size.OUT = OUT; SIZES = [*s3_size.SIZES, '844x390', '590x410', '320x568']
 def job(size):
     w, h = map(int, size.split('x'))
     with sync_playwright() as play:
