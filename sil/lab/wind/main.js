@@ -4,7 +4,7 @@ import { Sound } from './sound.js'; import { NOTES, BPM, HEAD } from './score.js
 const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, cv = $('#cv'), hit = $('#hit'), say = $('#say'), tipEl = $('#tip'), act = $('#act'), again = $('#again'), lbs = [...document.querySelectorAll('#lb span')], body = document.body, BASE = window.SIL_BASE || './', Q = new URLSearchParams(location.search), PI = Math.PI;
 
 // ---- 소리
-const S = new Sound(BASE); S.from = { o8: window.SIL_BASE ? 'a/' : '../../../baroque/a/', o4: window.SIL_BASE ? 'a/' : '../../../baroque/a/' }; let muted = false;
+const S = new Sound(BASE); S.ext = window.SIL_EXT; S.from = { o8: window.SIL_BASE ? 'a/' : '../../../baroque/a/', o4: window.SIL_BASE ? 'a/' : '../../../baroque/a/' }; let muted = false;
 const O = new Organ(S), T = new Tune(O, NOTES, BPM), W = new Wind(), N = new Noises(S), man = new Treader(W);
 async function wake() { try { await S.unlock(); if (S.ctx) { O.bus(); await Promise.all([S.bank('o8'), S.bank('o4').catch(() => {})]); } } catch (e) { /* 소리 없이도 가요 */ } }
 
