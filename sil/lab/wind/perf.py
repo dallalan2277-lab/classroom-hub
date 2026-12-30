@@ -5,7 +5,7 @@ sys.stdout.reconfigure(encoding='utf-8'); a = sys.argv[1:]; L = a[0] if a else '
 M = '''()=>new Promise(ok=>{const g=[];let l=0,n=0;const f=t=>{if(l)g.push(t-l);l=t;if(++n<90)requestAnimationFrame(f);else{g.sort((a,b)=>a-b);ok({가운데:+g[g.length>>1].toFixed(1),느린쪽5퍼센트:+g[Math.floor(g.length*.95)].toFixed(1),실:lab.n,화질:lab.q,가벼움:lab.H.lite})}};requestAnimationFrame(f)})'''
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
-    for way, i, n, s in [('a', 2, '두 풀무로 잇는 중', 'lab.W.v[0]=.9;lab.W.v[1]=.6'), ('a', 3, '앞모습', ''), ('a', 4, '옆모습(가장 많음)', ''), ('b', 2, '관 앞에서 연주', 'lab.W.v[0]=1')]:
-        pg = b.new_page(viewport={'width': W, 'height': HH}); pg.goto(f'{U}?way={way}&light={L}'); pg.wait_for_function('!!window.lab'); pg.click('#act'); pg.wait_for_function('lab.G.i>=0', timeout=15000)
-        c = pg.context.new_cdp_session(pg); c.send('Emulation.setCPUThrottlingRate', {'rate': 6}); pg.evaluate(f'lab.go({i});{s}'); pg.wait_for_timeout(1500); print(way, n, json.dumps(pg.evaluate(M), ensure_ascii=False)); pg.close()
+    for i, n, s in [(2, '관 앞에서 연주', 'lab.W.v[0]=1'), (3, '앞모습', ''), (4, '뒷모습과 풀무꾼', ''), (5, '금빛 실', '')]:
+        pg = b.new_page(viewport={'width': W, 'height': HH}); pg.goto(f'{U}?light={L}'); pg.wait_for_function('window.lab&&lab.scene.Z.ok'); pg.click('#act'); pg.wait_for_function('lab.G.i>=0', timeout=15000)
+        c = pg.context.new_cdp_session(pg); c.send('Emulation.setCPUThrottlingRate', {'rate': 6}); pg.evaluate(f'lab.go({i});{s}'); pg.wait_for_timeout(1500); print(n, json.dumps(pg.evaluate(M), ensure_ascii=False)); pg.close()
     b.close()
