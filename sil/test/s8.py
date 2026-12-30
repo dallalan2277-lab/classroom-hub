@@ -77,7 +77,7 @@ def short(p):
                 if ms == 'key': p.js("document.activeElement.blur()"); p.g.keyboard.down(' '); time.sleep(.5); p.g.keyboard.up(' ')
                 else: press(p, ms)
                 if id == 'x-hang': time.sleep(1.1); sum('·' in t for t in tags(p)) == n + 1 or bad.append(f'{id} {ms} {n + 1}번째 {tags(p)}')
-            if id == 'x-hang': time.sleep(.3); p.tap('#act')
+            if id == 'x-hang': time.sleep(.6); p.tap('#act') # 셋이 다 걸리고 0.9초 안의 손가락 누름은 일부러 넘기지 않아요(burst). 그보다 뒤에 눌러요
             try: p.g.wait_for_function(f"sil.c.step.id!=='{id}'", timeout=6000)
             except Exception: bad.append(f'{id} {ms} (p {p.js("sil.st.p")})')
     assert not bad, f'되돌아감: {bad}'
@@ -88,6 +88,15 @@ def burst(p):
         at(p, 'x-hang', .6); b = p.g.locator('#act').bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; t = time.time(); k = 0
         while sum('·' in t for t in tags(p)) < 3 and k < 30: p.finger('down', x, y); time.sleep(.04); p.finger('up'); k += 1; time.sleep(max(0, t + gap * k - time.time()))
         t = time.time(); p.finger('down', x, y); time.sleep(.04); p.finger('up'); time.sleep(.35); now(p) == 'x-hang' or bad.append(f'{gap}: {now(p)} ({k}번)')
+    assert not bad, bad
+def twice(p):
+    "'이어서'를 0.15~0.9초 사이로 두 번 톡 눌러도 앞으로 되돌아가지 않고, 새 글을 건너뛰지도 않는다"
+    bad = []
+    for id in ('x-listen', 'x-glory', 'x-two', 'x-buy')[p.half:][:1]:
+        for gap in (.15, .3, .5, .7, .9):
+            at(p, id, .1); p.until("sil.st.mode==='wait'&&!document.querySelector('#act').hidden", 12, id); time.sleep(.5); i = p.js('sil.st.i'); b = p.g.locator('#act').bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; t = time.time()
+            for k in range(2): p.finger('down', x, y); time.sleep(.04); p.finger('up'); time.sleep(max(0, t + gap - time.time())) if not k else None
+            time.sleep(.5); j = p.js('sil.st.i'); j == i + 1 or bad.append(f'{id} {gap}초 → {now(p)}({j - i:+d})')
     assert not bad, bad
 def tap(p):
     "느린 기기(계산을 6, 14배 늦춘 흉내)에서 이 장면을 열고 처음 톡 누른 것이 되돌아가지 않는다"
@@ -149,11 +158,11 @@ def eaten(p):
     assert not bad, f'삼킴 {bad}'
 
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'gone': (gone, TOUCH), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
+ALL = {'gone': (gone, TOUCH), 'twice0': (twice, TOUCH), 'twice1': (twice, S(390)), 'twice2': (twice, TOUCH), 'twice3': (twice, S(390)), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:
-        p = T(play, **o); p.half = int(k[-1]) if k[-1] in '01' and k[:-1] in ('short', 'hang') else 0; p.shots = 'sil/test/out/s8'; t = time.time()
+        p = T(play, **o); p.half = int(k[-1]) if k[-1] in '0123' and k[:-1] in ('short', 'hang', 'twice') else 0; p.shots = 'sil/test/out/s8'; t = time.time()
         try: f(p); return f'{"통과" if not p.errs else "오류"} {k}: {f.__doc__} {p.errs or ""} ({time.time() - t:.0f}초)'
         except Exception as e: return f'실패 {k}: {f.__doc__}\n     {type(e).__name__} {str(e)[:600]} {p.errs[:2]}'
         finally: p.close()

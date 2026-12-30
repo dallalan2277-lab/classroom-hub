@@ -34,17 +34,20 @@ const px = (c, P) => { const l = lens(c), s = spot(l.C, P); return [l.x + s[0] *
 const deep = (c, P) => { const { C } = lens(c); return -((P[0] - C.eye[0]) * C.z[0] + (P[1] - C.eye[1]) * C.z[1] + (P[2] - C.eye[2]) * C.z[2]); };
 const back = (c, [x, y], d) => { const l = lens(c), { C } = l, a = ((x - l.x) / l.w * 2 - 1 - C.shift[0]) / C.f * C.asp, b = (1 - (y - l.y) / l.h * 2 - C.shift[1]) / C.f; return [0, 1, 2].map((i) => C.eye[i] + d * (C.x[i] * a + C.y[i] * b - C.z[i])); };
 
-// ---- 그리기. 무대가 물린 쪽의 자리는 매 장 다시 적어 올려요. 두 쪽이 같은 무대면 한 번만 올리고 둘이 함께 읽어요
-const mem = { world: null, flip: null, a: -1, b: -1 };
+// ---- 그리기. 무대가 물린 쪽의 자리는 바뀐 장마다 다시 적어 올려요. 두 쪽이 같은 무대면 한 번만 올리고 둘이 함께 읽어요
+const mem = { world: null, flip: null, a: -1, b: -1, ka: '', kb: '' };
 function lay(W, to, [O, E], c, flip) {
-  const { gl, D } = W; to.set(O); for (let i = 0, e = c, o = 0; i < W.N; i++, e += 4, o += 12) { D[e] = E[i * 2 + 1]; const v = i * 4 + 1; if (D[v] < E[i * 2]) D[v] = E[i * 2]; if (!flip || !flip[i]) continue; to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } up(gl, c === 2 ? W.ab : W.bb, to);
+  const { gl, D } = W; let buzz = 0; to.set(O); for (let i = 0, e = c, o = 0; i < W.N; i++, e += 4, o += 12) { D[e] = E[i * 2 + 1]; const v = i * 4 + 1; if (E[i * 2] > buzz) buzz = E[i * 2]; if (D[v] < E[i * 2]) D[v] = E[i * 2]; if (!flip || !flip[i]) continue; to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } up(gl, c === 2 ? W.ab : W.bb, to); return buzz;
 }
+// 무대가 앞 장과 똑같은지 견주는 글. 똑같으면 다시 적지 않아서, 가만히 둔 화면에서 느린 기기가 쉬어요. 소리가 나는 동안과 떨리는 실이 있을 때는 늘 다시 적어요('')
+const same = (k) => { if (k === 'end') return calm ? `end ${port()}` : ''; if (k !== 'stage' || band && band.run) return ''; const { mode, u, e, ff, live, h, un, p, dim, bow, act, trail } = now; let lit = 0; if (act) for (const v of act) lit += v; return [mode, port(), live, h, trail.map((t) => t.length), [u, e, ff, lit, ...un, ...p.flat(), ...Object.values(dim), ...bow.map((b) => b.x)].map((v) => v.toFixed(4))].join(); };
 function paint(c, w, h) {
-  const { world } = c, { W, N, list } = world, s = stageOf(N), A = list[world.a].live, B = list[world.b].live, of = (k) => (k === 'stage' ? [s.O, s.E] : k ? [s.X, s.XE] : null); hold(null); if (!now) now = state(still('trio')); if (A === 'stage' || B === 'stage') s.weave(now); if (A === 'end' || B === 'end') s.fin(now);
-  const a = of(A), b = of(B); if (mem.world !== world) { mem.world = world; mem.flip = new Uint8Array(N); mem.a = -1; }
+  const { world } = c, { W, N, list } = world, s = stageOf(N), A = list[world.a].live, B = list[world.b].live, of = (k) => (k === 'stage' ? [s.O, s.E] : k ? [s.X, s.XE] : null); hold(null); if (!now) now = state(still('trio'));
+  if (mem.world !== world) { mem.world = world; mem.flip = new Uint8Array(N); mem.a = -1; } const turn = mem.a !== world.a || mem.b !== world.b; if (turn) mem.ka = mem.kb = '';
+  const ka = same(A), kb = same(B), da = A && !(ka && ka === mem.ka), db = B && !(kb && kb === mem.kb); if ((da && A === 'stage') || (db && B === 'stage')) s.weave(now); if ((da && A === 'end') || (db && B === 'end')) s.fin(now); const a = of(A), b = of(B);
   // 실의 앞뒤를 옮겨 갈 모양에 맞춰요. 안 맞으면 가는 동안 실이 뒤집혀요
-  if (mem.a !== world.a || mem.b !== world.b) { mem.a = world.a; mem.b = world.b; const P = a ? a[0] : W.A, Q = b ? b[0] : W.B; for (let i = 0, o = 4; i < N; i++, o += 12) mem.flip[i] = A !== B && P[o] * Q[o] + P[o + 1] * Q[o + 1] + P[o + 2] * Q[o + 2] < 0 ? 1 : 0; }
-  const one = A && A === B, was = W.bb; if (a) lay(W, W.A, a, 2, !b && mem.flip); if (one) { for (let i = 2; i < N * 4; i += 4) W.D[i + 1] = W.D[i]; W.bb = W.ab; } else if (b) lay(W, W.B, b, 3, mem.flip);
+  if (turn) { mem.a = world.a; mem.b = world.b; const P = a ? a[0] : W.A, Q = b ? b[0] : W.B; for (let i = 0, o = 4; i < N; i++, o += 12) mem.flip[i] = A !== B && P[o] * Q[o] + P[o + 1] * Q[o + 1] + P[o + 2] * Q[o + 2] < 0 ? 1 : 0; }
+  const one = A && A === B, was = W.bb; if (da) { mem.ka = lay(W, W.A, a, 2, !b && mem.flip) ? '' : ka; if (one) for (let i = 2; i < N * 4; i += 4) W.D[i + 1] = W.D[i]; } if (one) W.bb = W.ab; else if (db) mem.kb = lay(W, W.B, b, 3, mem.flip) ? '' : kb;
   try { world.draw(w, h); } finally { W.bb = was; W.LD.fill(0); } if (beads.length) glow(c, w, h); beads = [];
 }
 // 매듭 여럿. 엔진의 매듭과 같은 빛에 색만 입혀요. beads [화면의 점, 반지름, 밝기, 색]
@@ -155,7 +158,8 @@ export default {
   need: (c) => { if (c.world) stageOf(c.world.N); c.S.warm('o8', 'of', 'o4'); c.S.fetchRec('crossing/va'); c.S.fetchRec('crossing/vb'); },
   hush: (c) => { if (band) band.stop(); for (const n of last) if (n) n.stop(0, true); last = []; tags(c, []); },
   steps: [
-    { id: 'x-first', from: 'first', to: 'trio', enter: into('trio', null, true), draw: paint, frame: each(), lag: (i, T) => .7 * cl((X(T, i) + 9) / 18) + .3 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .5], along: true,
+    // door: 실 한 가닥만 서 있는 걸음이라는 엔진의 표시(안내가 실 옆에 서요). 첫 그림을 따로 두어서 여기서 붙여요
+    { id: 'x-first', from: 'first', to: 'trio', enter: into('trio', () => { document.body.classList.add('door'); }, true), draw: paint, frame: each(), lag: (i, T) => .7 * cl((X(T, i) + 9) / 18) + .3 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .5], along: true,
       tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [45, 52, 57, 60, 64, 69, 72],
       now: T2('실 한 가닥이<br>남았어요.', '1711년, 비발디의 협주곡이 암스테르담에서 악보로 인쇄됐어요. 이 실을 당겨 그 음악을 만나 볼까요?'),
       then: T2('바이올린 두 대와 비올라가<br>실을 한 가닥씩 쥐고 있어요.', '세 가닥을 함께 당기면 비발디의 협주곡이 울려요.') },
