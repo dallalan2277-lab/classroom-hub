@@ -49,7 +49,7 @@ export const ORDER = [
   // ---- 4차시. 모두
   { id: 'spring', file: 'spring', lesson: 4, kind: 'act', name: '혼자와 모두 (비발디 봄)', who: '모두', min: 4, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
   { id: 'tutti', file: 'tutti', lesson: 4, kind: 'act', name: '비발디가 부른 모두 (귀로 가려듣기, 돌아오는 모두)', who: '모두', min: 7, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
-  { id: 'crossing', lesson: 4, kind: 'scene', name: '건너간 악보', who: '남의 악보를 제 악기로 옮긴 사람', min: 6, first: ONE, last: ONE, weft: '악보를 산 사람들' },
+  { id: 'crossing', lesson: 4, kind: 'scene', file: 'crossing', name: '건너간 악보', who: '남의 악보를 제 악기로 옮긴 사람', min: 6, first: ONE, last: ONE, weft: '악보를 산 사람들' },
   { id: 'four', file: 'four', lesson: 4, kind: 'act', name: '반대쪽 끝을 잡은 넷', min: 2, first: ONE, last: ONE },
   { id: 'unheard', file: 'unheard', lesson: 4, kind: 'act', name: '처음 듣는 곡', min: 6, first: ONE, last: ONE },
   { id: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
