@@ -157,8 +157,21 @@ def eaten(p):
             for gap in (.05, .2): p.js('void(__e.length=0)'); swipe(p, w * .5, h * .5, w * .5 + dx, h * .5 + dy); time.sleep(gap); p.finger('down', x, y); time.sleep(.05); p.finger('up'); time.sleep(.25); 'snd' in p.js('__e.join()') or bad.append(f'{id} {dx},{dy} {gap}')
     assert not bad, f'삼킴 {bad}'
 
+def paper(p):
+    "악보가 있어야 할 자리에서 종이만큼 밝은 점의 몫"
+    import io
+    from PIL import Image
+    x, y = p.js("(()=>{const s=sil.world.spot([0,1.17,.35]);return [s[0]*innerWidth,s[1]*innerHeight]})()"); im = Image.open(io.BytesIO(p.g.screenshot())).convert('L').crop((int(x - 45), int(y - 18), int(x + 45), int(y + 18))); return sum(im.histogram()[130:]) / (im.width * im.height)
+def sheet(p):
+    "옛 악보가 비발디와 바흐 사이에 올라와 있고, 끝에서는 내려간다. 앞뒤로 오가고, 그림 장치가 끊기고, 가장 가벼운 화면이어도 같다. 악보 그림을 못 받아도 막히지 않는다"
+    on = lambda t: (lambda v: v > .4 or (_ for _ in ()).throw(AssertionError(f'{t}: 악보가 안 보임 {v:.2f}')))(paper(p)); off = lambda t: (lambda v: v < .1 or (_ for _ in ()).throw(AssertionError(f'{t}: 악보가 남음 {v:.2f}')))(paper(p))
+    at(p, 'x-glory'); time.sleep(.5); p.tap('#act'); p.until("sil.c.step.id==='x-two'&&sil.st.mode==='wait'", 9); time.sleep(1.2); on('x-two'); p.tap('#act'); p.until("sil.c.step.id==='x-buy'&&sil.st.mode==='wait'", 9); on('x-buy'); p.blink(); time.sleep(1.5); on('끊긴 뒤'); g = p.js('sil.world.gl.getError()'); assert g == 0, ('끊긴 뒤 그림 장치 오류', g); p.tap('#act'); p.until("sil.c.step.id==='x-thread'", 3); time.sleep(3); assert not p.js("import('/sil/js/scenes/crossing-print.js').then(m=>m.print.p)"), 'x-thread: 악보가 남음'
+    at(p, 'x-buy'); on('바로 열기'); p.tap('#back'); time.sleep(1.2); assert now(p) == 'x-all' and not p.js("import('/sil/js/scenes/crossing-print.js').then(m=>m.print.p)") and not p.errs, (now(p), p.errs)
+    u = p.url; p.url = u.split('&light')[0] + '&light=2'; at(p, 'x-buy'); on('가장 가벼운 화면'); p.url = u; assert not p.errs, p.errs
+    p.g.route('**/print.webp', lambda r: r.abort()); at(p, 'x-two'); time.sleep(1.5); off('그림 없이'); p.tap('#act'); p.until("sil.c.step.id==='x-buy'&&sil.st.mode==='wait'", 9); p.tap('#act'); p.until("sil.c.step.row.id!=='crossing'||sil.st.mode==='wait'&&sil.c.step.id==='x-thread'", 12); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in e]
+
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'gone': (gone, TOUCH), 'twice0': (twice, TOUCH), 'twice1': (twice, S(390)), 'twice2': (twice, TOUCH), 'twice3': (twice, S(390)), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
+ALL = {'gone': (gone, TOUCH), 'twice0': (twice, TOUCH), 'twice1': (twice, S(390)), 'twice2': (twice, TOUCH), 'twice3': (twice, S(390)), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'sheet': (sheet, {**TOUCH, 'init': WAKE}), 'sheet390': (sheet, {**S(390), 'init': WAKE}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

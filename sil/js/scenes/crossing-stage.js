@@ -2,8 +2,8 @@
 // 띠의 끝과 울리는 관이 매 장 달라져서, 실의 자리를 매 장 다시 적어요(weave). 적는 틀은 엔진의 것(실 하나에 수 열둘) 그대로예요. 움직이지 않는 뭉치는 자리를 한 번만 적고 밝기만 고쳐요.
 import { F, GOLD, IVORY, PI, cl, mix, mixc, rnd, sm } from '../shape.js';
 const AMB = [1, .56, .26], GAP = 280; // GAP: 한 가닥만 남을 때 보이는 실의 차례(shape.js의 line)
-export const VC = [IVORY, [1, .72, .34], [1, .40, .22]]; // 멜로디, 잔물결, 되풀이하는 음
-let held = null; export const hold = (v) => { held = v; }, port = () => (held == null ? innerWidth / innerHeight < .95 : held); // hold: 3D가 안 되는 기기에서는 받아 둔 그림의 쪽(가로, 세로)에 맞춰 붙들어요
+export const VC = [IVORY, [.42, .70, 1], [1, .40, .22]]; // 멜로디, 잔물결, 되풀이하는 음. 금빛은 끝에 나오는 '악보를 산 사람들'의 실에만 써요(2026-12-31 선생님: 잔물결이 금빛 실과 살짝 헷갈린다)
+let held = null; export const hold = (v) => { held = v; }, tiny = () => held == null && port() && innerHeight < 620, port = () => (held == null ? innerWidth / innerHeight < .95 : held); // hold: 3D가 안 되는 기기에서는 받아 둔 그림의 쪽(가로, 세로)에 맞춰 붙들어요
 
 // ---- 실의 수마다 뭉치를 줄이는 정도. 다 짜고 나면 그 수를 넘지 않아요(sil/test/s8_count.mjs가 세어요)
 // v 바이올린 두 대, w 비올라, e 함께 연주하던 다섯: [촘촘함, 옆판 건너뛰기, 뒤판 건너뛰기]. O 큰 통의 관, S 작은 통, P 발건반 관: [몸, 발, 빛]. c 장식, k 건반, r 바닥, g 모두의 빛살
@@ -91,9 +91,9 @@ export const joint = () => (port() ? [0, 8.1, 2.2] : [-2.6, 5.3, 2.6]), knotAt =
 const side = (id, k) => { const a = from(id, [0, 0, 0]), b = from(id, [k, 0, 0]); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
 // 세 가닥: 어느 음을(v) 어느 악기가(i) 맡았는지. BACH는 바흐가 건 자리
 export const LINE = [{ v: 'up', i: 1, n: '멜로디', s: '멜로디' }, { v: 'in', i: 0, n: '잔물결', s: '잔물결' }, { v: 'pd', i: 2, n: '되풀이하는 음', s: '되풀이' }], BACH = ['r', 'l', 'f'];
-const FIVE = [GOLD, AMB, IVORY, GOLD, AMB], PRE = { r: 'o', l: 's', f: 'p' };
+const FIVE = [IVORY, AMB, IVORY, AMB, IVORY], PRE = { r: 'o', l: 's', f: 'p' };
 // 끝의 두 사람과 그 사이의 악보
-export const PAIR = () => { const d = port() ? 1.35 : 2.9; return { viv: [-d, 0, 0], man: [d, 0, 0], mid: [0, 1.2, .1], buy: port() ? [2.2, -2.6, 1] : [2.0, -2.7, 1], A: [-d + .22, 1.2, .1], B: [d - .22, 1.2, .1] }; };
+export const PAIR = () => { const d = port() ? 1.62 : 2.9; return { viv: [-d, 0, 0], man: [d, 0, 0], mid: [0, 1.2, .1], buy: port() ? [2.2, -2.6, 1] : [2.0, -2.7, 1], A: [-d + .22, 1.2, .1], B: [d - .22, 1.2, .1] }; };
 
 // ---- 지금 무대의 모습. want에 적은 것만 처음과 달라요
 //   mode trio 세 가닥을 한 손에, hang 하나씩 옮겨 걸기, all 모두의 실까지
