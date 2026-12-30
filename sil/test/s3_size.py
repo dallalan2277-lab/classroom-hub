@@ -167,9 +167,9 @@ def size_run(size, outdir):
             fresh(p); p.login()
 
             def dark():
-                for s in ('one', 'open', 'string', 'seat', 'house', 'air', 'dido', 'ear1', 'send1'):
+                for s in ('one', 'open', 'string', 'seat', 'house', 'when', 'air', 'bass', 'dido', 'heart', 'ear1', 'send1'):
                     def one(s=s):
-                        fresh(p, s); r.measure(f'door-{s}' if s in ('air', 'dido', 'ear1', 'send1') else s, 2.6)
+                        fresh(p, s); r.measure(f'door-{s}' if s in ('when', 'air', 'bass', 'dido', 'heart', 'ear1', 'send1') else s, 2.6)
                     r.step(s, one)
             r.step('dark', dark)
 

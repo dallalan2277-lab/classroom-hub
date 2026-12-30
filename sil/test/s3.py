@@ -64,10 +64,19 @@ class Pupil:
     def prologue(self):
         end = time.time() + 90
         while time.time() < end:
-            if self.js("sil.c.step.id") == 'air' and self.js('sil.st.mode') == 'pull': return
-            if self.js("sil.st.mode") in ('pull', 'wait'): self.pull()
+            id, mode = self.js('[sil.c.step.id,sil.st.mode]')  # 한 번에 물어봐야 그 사이에 넘어간 글의 문을 미리 열지 않아요
+            if id == 'when' and mode == 'pull': return
+            if mode in ('pull', 'wait'): self.pull()
             time.sleep(.25)
         raise AssertionError('프롤로그가 끝나지 않음: ' + self.js("sil.c.step.id+' '+sil.st.mode"))
+    # [S15] 배우는 글: 문을 열고 네 문단을 읽고 나가요
+    def reading(self, id, quick=.5):
+        self.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, f'{id}의 문'); time.sleep(.5); self.shot(f'{id}-gate'); self.pull(); self.until("document.body.classList.contains('reading')", 6, f'{id}의 글')
+        for n in range(4):
+            time.sleep(quick); now = self.js("[...document.querySelectorAll('#read li')].findIndex(l=>l.className==='now')"); assert now == n, (id, n, now); self.shot(f'{id}-{n + 1}')
+            if self.mode == 'key': self.g.keyboard.press('ArrowRight' if n < 3 else 'Enter')
+            else: self.tap('#read .next')
+        self.until(f"sil.c.step.id!=='{id}'", 9, f'{id} 다음'); assert not self.js("document.body.classList.contains('reading')||!!document.querySelector('#read')")
     # 활동 안에서 조각을 잡기와 놓기
     def grab(self):
         if self.mode == 'key': self.js("document.querySelector('#hit').focus()"); self.g.keyboard.down(' ')
@@ -120,8 +129,8 @@ def lesson(o, mode, size):
         try:
             p.open(o.start if o.start != 'one' else ''); p.login(); say('로그인')
             if mode == 'mute': p.tap('#snd')
-            todo = ['one', 'air', 'dido', 'ear1', 'send1']; todo = todo[todo.index(o.start):]
-            for id in todo: {'one': p.prologue, 'air': p.air, 'dido': p.dido, 'ear1': p.ear, 'send1': p.send}[id](); say(f'{id} 끝')
+            todo = ['one', 'when', 'air', 'bass', 'dido', 'heart', 'ear1', 'send1']; todo = todo[todo.index(o.start):]
+            for id in todo: {'one': p.prologue, 'air': p.air, 'dido': p.dido, 'ear1': p.ear, 'send1': p.send}.get(id, lambda: p.reading(id))(); say(f'{id} 끝')
             ok = not p.errs; say('통과' if ok else f'오류: {p.errs}'); return ok
         except Exception as e: say(f'실패: {str(e)[:700]} {p.errs}'); return False
         finally: p.close()

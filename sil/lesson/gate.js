@@ -5,7 +5,7 @@
 //   direct(c,k) 당기지 않고 바로 활동의 k번째 단계로(차례, 주소)
 import { cl, ez } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js'; import { ORDER } from '../js/order.js'; import { Dye } from './dye.js';
 
-export const FIRST = '<p class="b">객석의 불이 꺼지고<br>실 한 가닥이 남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p>';
+export const FIRST = '<p class="b">실 한 가닥이<br>남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p>';
 const BACK = '<p class="b">실 한 가닥으로<br>돌아왔어요.</p>', LOAD = '<p class="b">활동을 받고 있어요.</p>', LOST = '<p class="b">활동을 받지 못했어요.</p><p class="s">인터넷을 확인하고 실을 다시 당겨 보세요.</p>';
 const NS = 10, REACH = 3, THIN = .012, IVORY = [1, .93, .80], NIGHT = [.043, .039, .039, 1]; // REACH 색이 번지는 길이(화면 높이의 몇 배)
 const lerp = (a, b, t) => a + (b - a) * t, lerp3 = (a, b, t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
