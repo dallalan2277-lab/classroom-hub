@@ -186,7 +186,7 @@ body.held { cursor: grabbing; }
 .it { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 34px var(--in) 0; } .it button { min-height: 48px; padding: 0 16px; border: 1.6px solid #fbf2e0; border-radius: 14px; font-weight: 700; font-size: calc(16px * var(--k)); } .it button[aria-pressed=true] { background: #fbf2e0; color: #0b0a0a; } .it p { flex: 1 1 100%; margin: 4px 0 0; font-size: calc(15px * var(--k)); font-weight: 500; }
 .it #btQR.qd-btn { gap: 0; background: none !important; box-shadow: none !important; color: inherit; } #btQR .qd-thumb, #btQR .qd-plus { display: none; }
 dialog h3 { margin: 18px 0 0; font-size: 19px; font-weight: 800; } dialog a { color: #1b4fa8; }
-.mk.my { font-size: clamp(16px, 1.2vw, 21px); font-weight: 700; padding-left: 26px; text-shadow: 0 0 6px #000, 0 0 14px #000; }
+.mk.my { font-size: clamp(16px, 1.2vw, 21px); font-weight: 700; padding-left: 26px; box-sizing: border-box; width: max-content; white-space: normal; word-break: keep-all; line-height: 1.3; text-shadow: 0 0 6px #000, 0 0 14px #000; }
 @media (max-width: 480px) { #top { gap: 4px; padding-left: 6px; padding-right: 6px; } #top button { padding: 0 8px; font-size: 14px; } .mk.n3 { font-size: 20px; } .mk.nt { font-size: 14px; } }
 .mk.nt { text-shadow: 0 0 4px var(--wall), 0 0 9px var(--wall), 0 0 9px var(--wall); }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
