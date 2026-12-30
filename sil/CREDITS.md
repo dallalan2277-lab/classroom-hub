@@ -6,7 +6,8 @@
 |---|---|---|---|
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
-| `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 앞의 그림판 두 장은 아래 판화 | 판화 부분은 CC0 |
+| `a/ropes/wings.webp` | 〈라 핀타 파차〉 1645년 파리 공연의 항구 무대. 자코모 토렐리가 꾸민 무대를 니콜라 코생(1610~1686)이 새긴 에칭, 다섯 장 가운데 둘째. '무대를 바꾸는 줄'에서 학생이 미는 그림판 두 장(왼쪽 성벽, 오른쪽 탑과 배) | [파리 시립 미술관 모음, 프티 팔레 GDUT2208](https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/cinq-decorations-theatrales-pour-la-finta-pazza-drame-de-jules-strozzi-le-port). 원본 파일은 저장소에 넣지 않았고, `lab/ropes/cut.py`가 윤곽대로 오리고 잉크 선만 골라 종이색을 맞춤. 성벽 앞을 지나는 병사의 창 하나를 지움 | CC0(2026-12-31 미술관 페이지에서 확인) |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -53,9 +54,11 @@
 | 양옆에 여덟 장씩 열여섯 장, 무대 밑의 굴대 하나로 한꺼번에 | 비사초니의 1641년 책: «li teatri tutti, che erano sedici, otto per parte». [랑자노의 글 11~12쪽 주 38](https://www.italianisti.it/pubblicazioni/atti-di-congresso/la-letteratura-degli-italiani-4-i-letterati-e-la-scena/Langiano.pdf)이 옮겨 실은 것을 읽음 | 장면 바꿈 하나를 두고 한 말이다. 뒤쪽 풍경까지 같은 줄로 바뀌었다는 근거는 없다 |
 | 돌을 감아 올려 두었다가 신호가 나면 놓음, 1664년에 다른 극장을 찾은 여행자 | 스키폰의 여행기(1732년 인쇄) [506](https://archive.org/download/accountofjourney00skip/page/n153.jpg), [507](https://archive.org/download/accountofjourney00skip/page/n154.jpg), [508쪽](https://archive.org/download/accountofjourney00skip/page/n155.jpg). 산티 조반니 에 파올로 극장 | 노비시모의 기록이 아니어서 '다른 극장'이라고 쓴다. 신호가 소리였는지는 적혀 있지 않다. 휘파람은 만든 것이다 |
 | 층층이 쌓인 작은 칸막이 자리를 귀족과 상인이 돈을 내고 빌림 | 같은 책 506쪽("for the noblemen, merchants, &c. who pay a set rate for every box") | 층 수는 기록마다 달라 말하지 않는다 |
-| 〈디도와 에네아스〉의 마지막 막은 배가 있는 곳에서 시작 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689)) | 디도는 베네치아가 아니라 런던의 무대에 선다 |
+| 다음에 갈 런던의 무대에서도 배가 떠남 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689))의 마지막 막: 배가 있는 곳에서 뱃사람들이 닻을 올림 | 디도는 베네치아가 아니라 런던의 무대에 선다. 작곡가와 오페라 이야기는 디도의 활동 첫머리에서 한다 |
+| 그림판 두 장이 토렐리의 1645년 파리 무대를 새긴 옛 판화 | 판화에 새겨진 이름 «Iacomo Torelli da Fano in.»과 미술관 설명 | **1641년 베네치아 공연의 그림이라고 쓰지 않는다.** 그 공연을 그린 그림은 남아 있지 않다 |
+| 표를 산 관객이 있어서 이런 극장이 열림 | 위의 '표를 산 사람이 들어가는 오페라 극장'과 칸막이 자리의 근거 | '누구나'라고 쓰지 않는다 |
 
-- 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
+- 맨 앞의 항구 그림판 두 장만 옛 판화이고, 나머지 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다. 판화를 못 받으면 그 두 장도 실로 짠 배가 대신 선다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
 
 ## 화면에 적은 사실과 근거
