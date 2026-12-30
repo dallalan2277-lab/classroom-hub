@@ -1,0 +1,47 @@
+/* 활동 사이에서 배우는 글: 글이 주인공. 색과 글꼴은 sil/DESIGN.md를 따라요. read.js가 #read를 만들고, 읽는 동안 body에 reading을 붙여요 */
+@font-face { font-family: ReadTitle; src: url(f/title.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Read; src: url(f/read.woff2) format('woff2'); font-weight: 400 1000; font-display: swap; }
+body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none !important; } body.reading #hit { visibility: hidden; }
+#read { --rf: calc(clamp(19px, min(1.9vw, 3vh), 36px) * (.6 + .4 * var(--k, 1))); --bw: calc(clamp(18px, 1.35vw, 27px) * var(--k, 1)); --gb: max(22px, 3vh, env(safe-area-inset-bottom)); position: fixed; inset: 0; z-index: 4; font-family: Read, Wanted, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink, #fbf2e0); font-size: var(--rf); word-break: keep-all; touch-action: none; user-select: none; -webkit-user-select: none; }
+#read * { box-sizing: border-box; margin: 0; } #read button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+#read :focus-visible { outline: 3px solid #f6e2b8; outline-offset: 3px; border-radius: 8px; } #read h2:focus-visible { outline: 0; }
+#read .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 인형이 선 쪽: 어디를 눌러도 인형이 반응해요 */
+#read .pup { position: absolute; inset: 0 0 0 41vw; touch-action: none; } #read .pup:focus-visible { outline-offset: -8px; }
+#read .pic { position: absolute; left: 42vw; top: 9vh; width: 58vw; height: 86vh; object-fit: contain; pointer-events: none; -webkit-mask: radial-gradient(closest-side, #000 86%, transparent); mask: radial-gradient(closest-side, #000 86%, transparent); }
+#read .page { position: absolute; left: 0; top: 0; bottom: 0; width: 41vw; padding: 74px 0 var(--gb) max(4vw, 22px, env(safe-area-inset-left)); display: flex; flex-direction: column; animation: r-in .9s .55s cubic-bezier(.2, .8, .2, 1) both; }
+/* 인형의 실이 글 뒤로 지나가도 글이 또렷하게 */
+#read .page::before { content: ''; position: absolute; z-index: -1; inset: 0 -9vw 0 0; background: linear-gradient(90deg, rgba(11, 10, 10, .92) 30%, rgba(11, 10, 10, .8) 66%, transparent); pointer-events: none; }
+#read h2 { font: 400 clamp(34px, min(3.7vw, 6.2vh), 74px)/1.2 ReadTitle, Read, sans-serif; -webkit-text-stroke: .014em; letter-spacing: -.01em; margin-bottom: min(3.6vh, 34px); } #read h2 span { display: block; white-space: nowrap; }
+#read .col { flex: 1; min-height: 0; overflow: hidden; position: relative; margin-left: -14px; } #read .col.over { -webkit-mask: linear-gradient(transparent, #000 3.4em); mask: linear-gradient(transparent, #000 3.4em); }
+#read ol { list-style: none; padding: 0; transition: transform .7s cubic-bezier(.22, .8, .24, 1); font-weight: 500; line-height: 1.72; }
+/* 글 곁의 실 한 가닥과 매듭. 읽은 만큼 이어져요 */
+#read li { position: relative; padding: 0 0 .95em calc(14px + 1.35em); color: #a89e8c; transition: color .5s, opacity .5s; text-wrap: pretty; }
+#read li::before { content: ''; position: absolute; left: 13px; top: .86em; bottom: -.86em; width: 2px; background: var(--th); opacity: .5; }
+#read li::after { content: ''; position: absolute; left: 6px; top: .5em; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, var(--th) 26%, transparent 62%); background: radial-gradient(circle, var(--th) 26%, color-mix(in srgb, var(--th) 40%, transparent) 34%, transparent 70%); opacity: .75; }
+#read li.now { color: inherit; animation: r-in .8s cubic-bezier(.2, .8, .2, 1) both; } #read li.now::before { opacity: 0; } #read li.now::after { opacity: 1; background: radial-gradient(circle, #fff6e2 26%, transparent 66%); background: radial-gradient(circle, #fff6e2 26%, color-mix(in srgb, var(--th) 70%, transparent) 40%, transparent 72%); left: 1px; margin-top: -5px; width: 26px; height: 26px; }
+#read li.read { cursor: pointer; } #read li.read:hover { color: inherit; } #read li.read:has(+ .yet)::before { opacity: 0; } #read li.yet { opacity: 0; visibility: hidden; }
+@keyframes r-in { from { opacity: 0; } }
+#read .turn { display: flex; align-items: center; gap: 8px; flex-direction: row-reverse; justify-content: flex-end; padding-top: 14px; }
+#read .turn button { min-height: clamp(52px, 4.2vw, 76px); padding: 0 1.35em; border-radius: 18px; font-weight: 700; font-size: var(--bw); white-space: nowrap; } #read .back { padding: 0 1em; } #read .back:hover { text-decoration: underline; text-underline-offset: .35em; }
+#read .next { background: #f6e2b8; color: #2a1a0c; font-weight: 800; } #read .next:hover { filter: brightness(1.07); } #read .next:active { filter: brightness(.94); }
+/* 이름표: 실 한 가닥에 매달려 위에서 내려오는 오린 종이 */
+#read .tag { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; } #read .tag.on { visibility: visible; }
+#read .tag span { position: absolute; left: 0; bottom: 6px; translate: -50% 0; white-space: nowrap; background: linear-gradient(100deg, #e9dcb9, #cfb988 70%, #bda473); color: #1c130a; font: 900 clamp(25px, min(2.7vw, 4.8vh), 50px)/1.1 Read, sans-serif; letter-spacing: .04em; padding: .22em .55em .26em; clip-path: polygon(-50% -200vh, 150% -200vh, 150% 0, 100% 3%, 99% 52%, 100% 97%, 62% 100%, 30% 97%, 1% 100%, 0 46%, 1% 2%, -50% 0); }
+#read .tag span::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 100vh; background: #cdb68c; }
+#read .tag.on span { animation: r-hang 1.9s 1.5s cubic-bezier(.2, 1.25, .36, 1) both; transform-origin: 50% -30vh; } @keyframes r-hang { from { transform: translateY(-85vh) rotate(-5deg); } 60% { transform: translateY(0) rotate(1.2deg); } to { transform: none; } }
+/* 오려 쓴 옛 그림의 이름 */
+#read .from { position: absolute; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: calc(clamp(13px, 1.05vw, 19px) * var(--k, 1)); font-weight: 500; line-height: 1.6; color: #a89e8c; text-align: right; pointer-events: none; animation: r-in .9s 1.2s both; }
+/* 다 읽음: 글이 먼저 걷히고 인형이 내려가요 */
+#read.out { pointer-events: none; } #read.out > * { animation: r-out .5s both; } @keyframes r-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-aspect-ratio: 95/100) {
+  #read { --rf: clamp(18px, min(5.1vw, 2.75vh), 33px); --gb: max(14px, env(safe-area-inset-bottom)); }
+  #read .pup { inset: 0 0 42vh; } #read .page { width: auto; right: 0; top: 59vh; padding: 0 max(20px, 5vw) var(--gb); } #read .page::before { inset: -8vh 0 0; background: linear-gradient(transparent, rgba(11, 10, 10, .94) 11vh); }
+  #read h2 { position: fixed; top: 58px; left: max(20px, 5vw); font-size: clamp(27px, min(7.4vw, 4vh), 56px); line-height: 1.16; margin: 0; pointer-events: none; text-shadow: 0 0 12px #0b0a0a, 0 0 26px #0b0a0a; }
+  #read .col { margin: 0; } #read li { display: none; padding: 0; line-height: 1.68; } #read li::before, #read li::after { display: none; } #read li.now { display: block; }
+  #read .pic { left: 0; width: 100%; top: 13vh; height: 40vh; }
+  #read .from { left: max(20px, 5vw); right: max(20px, 5vw); bottom: calc(var(--gb) + clamp(52px, 4.2vw, 76px) + 12px); text-align: left; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { #read { --rf: 16.5px; } #read .page { padding-top: 52px; } #read h2 { font-size: 25px; margin-bottom: 8px; } #read h2 span { display: inline; } #read .turn { padding-top: 6px; } #read .turn button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { #read, #read *, #read *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; } }
