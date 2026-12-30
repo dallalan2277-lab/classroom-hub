@@ -26,7 +26,7 @@ export const ORDER = [
   { id: 'theater', file: 'theater', lesson: 1, kind: 'scene', name: '프롤로그: 오페라 극장', min: 1, first: ALL, last: ALL },
   { id: 'seat', file: 'seat', lesson: 1, kind: 'scene', name: '프롤로그: 객석에 앉기', min: 1, first: ALL, last: ONE },
   { id: 'air', file: 'air', lesson: 1, kind: 'act', name: '멈춘 손가락 (바흐 에어)', who: '베이스', min: 13, first: ONE, last: ONE, color: '#086b63', warp: '옥색' },
-  { id: 'ropes', lesson: 1, kind: 'scene', name: '무대를 바꾸는 줄', who: '무대를 움직인 사람들', min: 5, first: ONE, last: ONE, weft: '표를 산 관객' },
+  { id: 'ropes', file: 'ropes', lesson: 1, kind: 'scene', name: '무대를 바꾸는 줄', who: '무대를 움직인 사람들', min: 4, first: ONE, last: ONE, weft: '표를 산 관객' },
   { id: 'dido', file: 'dido', lesson: 1, kind: 'act', name: '버티기 (퍼셀, 디도의 탄식)', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
   { id: 'ear1', file: 'ear', lesson: 1, kind: 'act', name: '귀로 확인', min: 5, first: ONE, last: ONE },
   { id: 'send1', file: 'send', lesson: 1, kind: 'send', name: '1차시 제출', min: 3, first: ONE, last: ONE },
