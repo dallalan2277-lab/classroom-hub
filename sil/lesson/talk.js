@@ -54,9 +54,9 @@ function step(c, dt) {
 }
 const put = (html) => { const p = document.createElement('p'); p.innerHTML = html; tale.append(p); };
 // 3D나 WebGL2 없이: 멈춘 초상과 곧은 줄 하나
-function still({ hand: H }) {
+function still({ hand: H, step }) {
   const { pic: [x, y, w, h], hand: f } = T.L, o = T.away ? 0 : ez(T.p), im = face.firstChild; if (T.im && (im.hidden || im.src !== T.im.src)) { im.src = T.im.src; im.hidden = false; } Object.assign(face.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: o });
-  Object.assign(cord.style, { width: Math.hypot(f[0] - H.x, f[1] - H.y) + 'px', transform: `translate(${H.x}px,${H.y}px) rotate(${Math.atan2(f[1] - H.y, f[0] - H.x)}rad)`, opacity: o });
+  const col = T.side === 'out' ? step.row.color : G.c0; Object.assign(cord.style, { background: col ? `rgb(${lit(col).map((v) => Math.round(v * 255))})` : '', width: Math.hypot(f[0] - H.x, f[1] - H.y) + 'px', transform: `translate(${H.x}px,${H.y}px) rotate(${Math.atan2(f[1] - H.y, f[0] - H.x)}rad)`, opacity: o });
 }
 // 초상은 실보다 먼저 그려요
 function paint(c) {

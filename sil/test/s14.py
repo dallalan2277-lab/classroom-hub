@@ -59,8 +59,11 @@ def next_kid(p):
     p.enter({'at': ['air', 0], 'done': {}, 'seen': {}, 'skip': {}}); p.js("sil.open('air')"); p.until("sil.c.step.id==='air'&&sil.st.mode==='pull'"); time.sleep(.9); drag(p); p.until(TWO, 9); time.sleep(.6); into(p); p.tap('#btPrev'); p.until("sil.c.step.id==='air'&&sil.st.mode==='pull'", 12); time.sleep(.9); drag(p, up=False); t = time.time(); p.finger('up'); p.until(TWO, 9); a = time.time() - t; time.sleep(.6); p.tap('#tell button'); t = time.time(); p.until("sil.lesson.ph==='act'", 9); print(f'   다시 들어갈 때 글까지 {a:.1f}초, 누른 뒤 {time.time() - t:.1f}초'); assert a < 1.2 and time.time() - t < 4
     p.js("document.dispatchEvent(new Event('classroom:switch'))"); p.js("sil.open('air')"); p.until("sil.st.mode==='pull'"); time.sleep(.9); drag(p); p.until(TWO, 9); time.sleep(.6); into(p)
 def flat(p):
-    "3D 없이: 초상이 있는 동안 멈춘 실의 그림이 숨고, 물러나면 돌아온다"
-    gate(p); p.eq(p.js("getComputedStyle(document.querySelector('#still')).opacity"), '1', '문'); p.tap('#act'); p.until(TWO, 9); time.sleep(.8); p.eq(p.js("getComputedStyle(document.querySelector('#still')).opacity"), '0', '초상 곁'); p.tap('#tell button'); p.until(THEN, 9); time.sleep(.8); p.eq(p.js("getComputedStyle(document.querySelector('#still')).opacity"), '1', '물러난 뒤'); p.tap('#tell button'); p.until("sil.lesson.ph==='act'", 12)
+    "3D 없이: 초상이 있는 동안 문에 멈춰 있던 실(그림과 그 위의 물든 실)이 숨고, 물러나면 돌아온다"
+    see = lambda: p.js("['#still', '#cv2'].map((q) => { const e = document.querySelector(q); return e.hidden ? '' : getComputedStyle(e).opacity; }).join()")
+    on, no = '1,1', '0,0'
+    for id in ('air', 'dido'):
+        gate(p, id); time.sleep(.3); p.eq(see(), on, f'{id} 문'); p.tap('#act'); p.until(TWO, 9); time.sleep(.8); p.eq(see(), no, f'{id} 초상 곁'); p.tap('#tell button'); p.until(THEN, 9); time.sleep(.8); p.eq(see(), on, f'{id} 물러난 뒤'); p.tap('#tell button'); p.until("sil.lesson.ph==='act'", 12)
 def nudge(p):
     "두 문장이 떠 있을 때 톡 누르기만 해서는 넘어가지 않는다"
     talk(p); p.finger('down', 400, 300); p.finger('up'); time.sleep(1); assert p.js(TWO), '넘어가 버림'
