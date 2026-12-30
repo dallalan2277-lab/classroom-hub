@@ -3,6 +3,7 @@
   python sil/test/serve.py 8796              (화면)
   python test/mock_hub.py 8797               (시험용 허브. 진짜 허브에는 보내지 않아요)
   python sil/test/s4.py                      손가락, 단추, 자판, 소리 없이, 움직임 줄이기, 3D 없이, WebGL2 없이로 2차시를 지나가요. 1차시는 하지 않은 학생이에요
+  python sil/test/s4.py --fast               노래의 시계를 앞으로 옮겨서 빨리(한 번에 2분쯤). 만지는 것은 똑같아요
   python sil/test/s4.py --mode touch,key --size 390x844 --from seam --shots out/s4
 주소는 SIL_BASE, SIL_HUB로 바꿀 수 있어요.
 """
@@ -61,11 +62,15 @@ class Pupil2(Pupil):
         self.h2('모두 새로 걸어', 25); time.sleep(2.4); self.shot('g5'); self.chord([3, 6]); self.do('노래 이어 듣기'); self.skip(56.4); self.do('연주하러 가기', 25); self.h2('끝까지 연주해'); time.sleep(1.6); self.shot('g6')
         for i in range(3): self.sweep(i % 2 == 0); time.sleep(.5)
         self.do('노래와 함께 연주하기'); self.ready('연주하고 있어요', 15); t = time.time(); i = 0
-        while time.time() - t < 60 and '연주하고' in self.js("document.querySelector('#btDo').innerText"):
+        while self.fast and i < 15:
+            self.skip((22.5, 26.3, 29.3, 32.3, 33.5, 35.4, 38.3, 41.3, 44.3, 47.3, 50.3, 52.3, 53.6, 55.3, 57.4)[i]); self.sweep(i % 2 == 0); i += 1; time.sleep(.2)
+            if i == 6: self.shot('g7')
+        if self.fast: self.skip(59.7)
+        while not self.fast and time.time() - t < 60 and '연주하고' in self.js("document.querySelector('#btDo').innerText"):
             try: self.sweep(i % 2 == 0)
             except Exception: break
             i += 1; time.sleep(1.1)
-            if i == (3 if self.fast else 9): self.shot('g7'); self.skip(58)
+            if i == 9: self.shot('g7')
         self.h2('내가 정했어요', 15); time.sleep(1); self.shot('g8'); self.do('내가 빠지면'); self.until("sil.app.seq&&sil.app.seq.run&&sil.app.scene.bare", 15, '내가 빠진 노래'); time.sleep(1.2); self.shot('g9'); self.lend(); self.do('다 들었어요', 15); time.sleep(.6); self.shot('g10'); self.do('다음')
     # 내 연주를 넣었다 빼기: 손가락은 누르는 동안, 단추와 스페이스는 번갈아
     def lend(self):
@@ -114,7 +119,7 @@ SPY = "(()=>{let b=-1;Object.defineProperty(window,'__b',{value:()=>b,configurab
 def lesson(o, mode, size):
     t0 = time.time(); say = lambda s: print(f'  [{MODES[mode]} {size[0]}x{size[1]}] {s} ({time.time() - t0:.0f}초)', flush=True)
     with sync_playwright() as play:
-        p = Pupil2(play, o.base, o.hub, mode, size, o.shots, num=(1, 8, 1 + list(MODES).index(mode)), name=f'시험{MODES[mode][:2]}')
+        p = Pupil2(play, o.base, o.hub, mode, size, o.shots, num=(1, 8, 1 + list(MODES).index(mode)), name=f'시험{MODES[mode][:2]}'); p.fast = o.fast
         try:
             p.g.add_init_script(SPY); p.open(o.start); p.login(); say('로그인')
             if mode == 'mute': p.tap('#snd')
@@ -124,7 +129,7 @@ def lesson(o, mode, size):
         finally: p.close()
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--base', default=BASE); a.add_argument('--hub', default=HUB); a.add_argument('--mode', default=','.join(MODES)); a.add_argument('--size', default='1180x820'); a.add_argument('--from', dest='start', default='fill'); a.add_argument('--to', dest='end', default='send2'); a.add_argument('--shots'); a.add_argument('--jobs', type=int, default=3); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--base', default=BASE); a.add_argument('--hub', default=HUB); a.add_argument('--mode', default=','.join(MODES)); a.add_argument('--size', default='1180x820'); a.add_argument('--from', dest='start', default='fill'); a.add_argument('--to', dest='end', default='send2'); a.add_argument('--shots'); a.add_argument('--jobs', type=int, default=3); a.add_argument('--fast', action='store_true'); o = a.parse_args()
     jobs = [(m, tuple(map(int, s.split('x')))) for m in o.mode.split(',') for s in o.size.split(',')]
     with ThreadPoolExecutor(o.jobs) as ex: r = list(ex.map(lambda j: lesson(o, *j), jobs))
     print('모두 통과' if all(r) else f'실패 {r.count(False)}'); sys.exit(0 if all(r) else 1)

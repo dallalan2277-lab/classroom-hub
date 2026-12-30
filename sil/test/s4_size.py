@@ -13,6 +13,9 @@ from playwright.sync_api import sync_playwright
 import s3_size as Z
 from s4 import BASE, HUB, SPY, Pupil2
 
+# 빈칸 안에 숨겨 둔 숫자(투명한 글자)는 읽으라고 둔 것이 아니라 대비를 재지 않아요
+contrast = Z.contrast; Z.contrast = lambda g, texts: contrast(g, [q for q in texts if q['c'][3] > 0])
+
 SIZES, PARTS = Z.SIZES, ['fill1', 'fill2', 'seam', 'canon', 'send', 'keys']
 
 def one(size, part, outdir):
