@@ -20,6 +20,8 @@ const c = {
   // 실 몇십 가닥을 떨게 해요
   ring: (a) => { const { world } = c; if (!world || calm) return; for (let i = 0; i < world.N; i += 40) world.W.pluck(i, a * (.45 + .55 * ((i * .0137) % 1))); },
   text, strum, up, done, next, go, quietly: () => quiet(),
+  // 큰 단추의 이름. 한 걸음 안에서 할 일이 바뀔 때 불러요(걸음을 옮기면 그 걸음의 label로 돌아가요)
+  label: (t) => { if (act.textContent === t) return; act.style.minWidth = act.offsetWidth + 'px'; act.textContent = t; }, // 누르고 있는 손가락 밑에서 단추가 줄지 않게 너비는 그대로 둬요
 };
 let over = null; // 걸음 앞에 잠깐 세운 화면('지금까지 내 실')
 let live = 0, raf = 0, last = 0, chain = false, inside = false, beat = 0, cross = null, lastNote = 0, going = false, came = 0; // cross 실을 스치는 손가락의 자리, going 다음 장면을 받는 중, came 이 걸음에 온 시각
@@ -112,8 +114,8 @@ function go(i, jump, o0 = null) {
     const same = world.a === o.a && world.b === o.b; if (jump || !same) world.set(o.a, o.b, o.via, !jump && world.a === o.a); if (o.full && jump) for (let n = 0; n < 160; n++) world.step(1, 1 / 60, true);
     world.grab = [0, 0, 0]; if (jump) { st.fade = 0; world.c = o.full ? 1 : 0; }
   }
-  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2 || !!o.solo; act.hidden = !!o.auto; body.classList.toggle('door', !!o.act || !!o.solo || (!o.auto && !!LIST[o.a] && LIST[o.a].still === 'a/f0.jpg')); /* door: 실 한 가닥만 서 있는 걸음 */ act.textContent = o.label || '실 당기기'; hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
-  hand.a = 0; if (o.enter) o.enter(c, jump); place(); tie(); near(); if (!made) ahead(); c.poke(12);
+  came = performance.now(); if (o.full) st.p = 1; text(o.now || (was && was.then) || ''); back.hidden = i < 2 || !!o.solo; act.hidden = !!o.auto; body.classList.toggle('door', !!o.act || !!o.solo || (!o.auto && !!LIST[o.a] && LIST[o.a].still === 'a/f0.jpg')); /* door: 실 한 가닥만 서 있는 걸음 */ if (!o.auto) { act.style.minWidth = ''; act.textContent = o.label || '실 당기기'; } /* 저절로 가는 걸음에서는 단추가 숨은 채 자리만 지켜요(style.css). 이름을 바꾸면 그 너비만큼 '이전 장면'이 옮겨 와요 */ hit.setAttribute('aria-label', (o.tip || '실 당기기') + '. ' + (o.how || '스페이스를 누르고 있으면 당겨져요'));
+  hand.a = 0; if (o.enter) o.enter(c, jump); lesson.handed(c); place(); tie(); near(); if (!made) ahead(); c.poke(12);
 }
 // 저절로 넘어가던 걸음이 맨 끝이면(self) 처음으로 돌아가지 않고 단추를 기다려요
 const ended = () => st.i + 1 >= U.length && !left;
@@ -123,7 +125,7 @@ async function next(self) {
 }
 // 끝까지 했을 때: 소리와 글이 먼저 오고, 실이 다 자리 잡으면 다음 걸음을 물려요
 function done() { if (st.mode === 'settle') return; const o = c.step; st.held = false; body.classList.remove('pull'); if (o.chord) c.strike(.55, .045); if (o.done) o.done(c); st.p = 1; st.mode = 'settle'; st.wait = 0; if (o.then) text(o.then); act.hidden = true; if (c.still) next(true); }
-function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
+function arrive() { const o = c.step; if (!o.stay && !ended()) { st.mode = 'settle'; st.wait = 0; if (c.still) next(true); return; } st.mode = 'wait'; body.classList.remove('rest'); act.hidden = false; act.style.minWidth = ''; act.textContent = o.button || (ended() ? '처음부터' : '이어 가기'); if (!o.hand.always) act.focus({ preventScroll: true }); c.poke(8); }
 const press = () => { asks++; if (c.step.press) c.step.press(c); else next(); };
 const quiet = () => { S.stopTape(.3); if (c.step.scene.hush) c.step.scene.hush(c); };
 
@@ -151,15 +153,18 @@ let sw = [0, 0, false]; const rolls = (x, top) => { for (; x; x = x.parentElemen
 for (const q of ['#hit', '#top', '#nav', '#hud', '#strip', '#play']) { const el = $(q); el.addEventListener('touchstart', (e) => { const t = e.touches[0]; sw = [t.clientX, t.clientY, rolls(e.target, el)]; }, { passive: true }); el.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (e.cancelable && !sw[2] && Math.hypot(t.clientX - sw[0], t.clientY - sw[1]) > 12) e.preventDefault(); }, { passive: false }); }
 // 큰 단추와 스페이스: 누르고 있으면 그만큼 하고, 톡 누르면 끝까지 해요. 누른 시간은 손가락이 닿고 떨어진 때(timeStamp)로 재요. 지금 시각으로 재면 느린 기기에서 첫 누름(소리 장치를 켜느라 화면이 밀려요)이 길게 누른 것이 돼요
 const TAP = 260, at = (e) => e.timeStamp || performance.now(), release = (ms) => { if (c.grab && c.grab.key === 'hold') { if (ms < TAP) c.grab.key = 'full'; else up(); } }; let pt = 0, thumb = null, held = false;
-const early = () => performance.now() - came < 400; // 걸음이 막 바뀌었을 때 두 번째로 누른 것은 받지 않아요. 같은 자리의 단추가 다른 일을 하게 됐으니까요
+const early = (e) => performance.now() - came < (e && e.detail && st.mode === 'wait' ? 900 : 400); // 걸음이 막 바뀌었을 때 두 번째로 누른 것은 받지 않아요. 같은 자리의 단추가 다른 일을 하게 됐으니까요. 글을 읽고 누르는 '이어서'는 더 기다려요. 두 번 톡 누른 손가락이 새 글을 못 본 채 넘기지 않게요
 act.addEventListener('pointerdown', (e) => { held = false; if (e.button || pt || st.mode !== 'pull' || early()) return; pt = at(e); thumb = e.pointerId; down(0, 0, 'hold'); }); addEventListener('pointerup', (e) => { if (!pt || e.pointerId !== thumb) return; const ms = at(e) - pt; held = ms >= TAP; release(ms); pt = 0; }); addEventListener('pointercancel', (e) => { if (pt && e.pointerId === thumb) { pt = 0; up(true); } });
 act.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
-act.addEventListener('click', (e) => { const skip = held && e.detail; held = false; if (skip || early()) return; if (st.mode === 'wait') return press(); if (st.mode === 'pull' && !st.held) down(0, 0, 'full'); });
+act.addEventListener('click', (e) => { const skip = held && e.detail; held = false; if (skip || early(e)) return; if (st.mode === 'wait') return press(); if (st.mode === 'pull' && !st.held) down(0, 0, 'full'); });
 let typed = '', kt = 0; // 누르고 있는 글쇠와 누른 때
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index')) return; if (st.mode === 'act') return lesson.input.key(e); if (e.target.closest && e.target.closest('header,#back,#act,#strip')) return; if (![' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); if (e.repeat || typed) return; typed = e.key; kt = at(e); if (st.mode === 'wait' && !c.H.always) press(); else down(0, 0, 'hold'); });
 addEventListener('keyup', (e) => { lesson.input.keyUp(e.key, at(e)); if (e.key !== typed) return; typed = ''; e.preventDefault(); release(at(e) - kt); });
 addEventListener('blur', () => { typed = ''; pt = 0; if (finger !== null && seen) lesson.input.up(seen, true); finger = null; up(true); }); // 다른 창으로 가면 떼는 것을 알 수 없어요. 활동에서는 끊긴 것으로 쳐요(스스로 놓은 것으로 치면 못 견디고 놓은 자리나 첫 답으로 적혀요)
-back.addEventListener('click', () => { asks++; let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
+// 누르던 큰 단추가 사라지면 그 자리로 '이전 장면'이 옮겨 와요. 거기서 손가락을 떼면 크롬은 '이전 장면'을 누른 것으로 쳐요. 그래서 다른 데서 누르기 시작한 손가락이 떨어진 것은 받지 않아요. 자판과 화면 읽기 프로그램은 손가락 누름 없이 click만 보내니 그대로 들어요
+// 큰 단추를 누른 자리를 곧바로 다시 누른 것도 받지 않아요(twice). 큰 단추를 두 번 누른 것이지 '이전 장면'을 누르려던 것이 아니에요
+let began = null, lift = 0, spot = null; const twice = (e) => spot && at(e) - spot.t < 1500 && Math.hypot(e.clientX - spot.x, e.clientY - spot.y) < 48; addEventListener('pointerdown', (e) => { clearTimeout(lift); began = e.target; if (act.contains(e.target)) spot = { x: e.clientX, y: e.clientY, t: at(e) }; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(lift); lift = setTimeout(() => { began = null; }, 400); }, true);
+back.addEventListener('click', (e) => { if (e.detail && ((began && !back.contains(began)) || twice(e))) return; asks++; let i = st.i - 1; while (i > 0 && U[i].auto) i--; quiet(); go(i, true); });
 $('#snd').addEventListener('click', () => { S.mute(!S.muted); if (!S.muted) wake(); }); S.addEventListener('mute', () => { const b = $('#snd'); b.textContent = S.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-pressed', S.muted); });
 for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (S.ctx && S.ctx.state !== 'running' && !document.hidden) S.unlock(); }, { capture: true, passive: true }); // 멈춘 소리 장치는 다음에 만질 때 다시 켜요
 $('#src').addEventListener('click', () => { $('#credit').showModal(); $('#credit').scrollTop = 0; }); $('#close').addEventListener('click', () => $('#credit').close());
