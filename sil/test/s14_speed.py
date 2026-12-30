@@ -8,7 +8,7 @@
 import argparse, os, sys, time
 from playwright.sync_api import sync_playwright
 from s3 import Pupil
-from s14 import ONE, TWO
+from s14 import ONE, THEN, TWO
 from speed import GAPS, quiet
 def run(play, o, id):
     p = Pupil(play, o.base, '', 'mouse', (1180, 820), soft=o.slow == 1); p.url = o.base + '/sil/?teacher'; p.g.add_init_script(f'({GAPS})()'); out = []
@@ -19,7 +19,7 @@ def run(play, o, id):
     q = p.js("({x:sil.hand.x,y:sil.hand.y,p:sil.path()})"); p.finger('down', q['x'], q['y'])
     for i in range(1, 26): p.finger('move', q['x'] + q['p']['dx'] * i / 25, q['y'] + q['p']['dy'] * i / 25); time.sleep(.06)
     cut('당기기'); time.sleep(1.2); cut('당긴 채'); p.finger('up')
-    if new: p.until(TWO, 20); time.sleep(.3); cut('두 문장이 뜨는 동안'); time.sleep(2); cut('읽는 동안'); p.g.keyboard.press('Enter') if p.js("document.activeElement.closest('#tell')?1:0") else p.tap('#tell button'); time.sleep(1.4); cut('물러나기')
+    if new: p.until(TWO, 20); time.sleep(.3); cut('두 문장이 뜨는 동안'); time.sleep(2); cut('읽는 동안'); p.g.keyboard.press('Enter') if p.js("document.activeElement.closest('#tell')?1:0") else p.tap('#tell button'); p.until(THEN, 20); cut('물러나기'); time.sleep(2); cut('물음'); p.g.keyboard.press('Enter') if p.js("document.activeElement.closest('#tell')?1:0") else p.tap('#tell button')
     p.until("sil.lesson.ph==='act'", 30); cut('번지기'); time.sleep(1); p.js(f"__g.splice(0);sil.app.D.done.{id}=1;sil.app.up.finish('done')")
     if new: p.until(ONE, 20); time.sleep(.3); cut('나올 때 모이기'); time.sleep(2.5); cut('나올 때 읽기'); time.sleep(.3); p.tap('#tell button')
     p.until(f"sil.c.step.id!=='{id}'&&sil.st.mode==='pull'", 30); n, r = cut('나가기'); print(id, f'실 {n} 선명도 {r}:', ', '.join(out), p.errs and [e for e in p.errs if '404' not in e] or '', flush=True); p.b.close()

@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 sys.stdout.reconfigure(encoding='utf-8'); C = os.path.dirname(os.path.abspath(__file__)); SRC = os.environ.get('SIL_FONTS') or os.path.expanduser('~/Documents/BlenderAI/baroque/fonts'); out = f'{C}/f/say.woff2'
 people = open(f'{C}/people.js', encoding='utf-8').read(); str1 = r"'((?:[^'\\]|\\.)*)'"
 said = ''.join(''.join(re.findall(str1, a + b)) for a, b in re.findall(r"tell: \{ in: \[(.*?)\], out: ('(?:[^'\\]|\\.)*')", people)) + ''.join(re.findall(r"title: " + str1, people)) + '으로 들어가기 다음'
-said += ''.join(x for f in glob.glob(f'{C}/[0-9]/gates.js') for x in re.findall(r"met: " + str1, open(f, encoding='utf-8').read()))
+said += ''.join(x for f in glob.glob(f'{C}/[0-9]/gates.js') for m in re.findall(r"met: \[(.*?)\]", open(f, encoding='utf-8').read()) for x in re.findall(str1, m))
 said = re.sub(r'<[^>]*>', '', said).replace('\\u00a0', '\u00a0').replace('\\u2060', '\u2060'); need = {c for c in said if ord(c) > 32}
 need -= {'\u00a0', '\u2060'}; have = set(map(chr, TTFont(f'{C}/../fonts/wanted.woff2').getBestCmap())); t = need - have or {'가'}
 if '--check' not in sys.argv:

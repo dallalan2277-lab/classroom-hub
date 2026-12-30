@@ -87,12 +87,13 @@ class Pupil:
         else: self.finger('up')
     def hold_until(self, js, t=30): self.grab(); self.until(js, t, js); self.drop()
     def enter(self, id): self.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, f'{id}의 문'); time.sleep(.5); self.shot(f'{id}-gate'); self.pull(); self.meet(id); self.until("sil.lesson.ph==='act'", 20, f'{id} 들어가기'); time.sleep(.8)
-    # [S14] 작곡가: 들어갈 때 두 문장, 나올 때 한 문장. 단추(자판으로는 스페이스)로 이어 가요
+    # [S14] 작곡가: 들어갈 때 두 문장과 물러난 뒤의 물음, 나올 때 한 문장. 단추(자판으로는 스페이스)로 이어 가요
     def meet(self, id, lines=2):
         if id not in ('air', 'dido'): return
         self.until(f"document.querySelectorAll('#tell .tale p').length==={lines}&&!document.querySelector('#tell button').hidden", 20, f'{id} 작곡가의 글'); time.sleep(.6); self.shot(f'{id}-{"in" if lines == 2 else "out"}')
-        if self.mode == 'key': self.g.keyboard.press(' ')
-        else: self.tap('#tell button')
+        press = lambda: self.g.keyboard.press(' ') if self.mode == 'key' else self.tap('#tell button')
+        press()
+        if lines == 2: self.until("document.querySelector('#tell .tale.then')&&!document.querySelector('#tell button').hidden", 9, f'{id} 물러난 뒤의 글'); time.sleep(.6); self.shot(f'{id}-then'); press()
     def bye(self, id): self.meet(id, 1)
     def opt(self, text): self.tap(f'#play .opt:has-text("{text}")')
     def h2(self, t, sec=12): self.until(f"((document.querySelector('#lsay h2')||{{}}).innerText||'').replace(/[\\u2060\\u200a]/g,'').replace(/\\s+/g,' ').includes({json.dumps(t)})", sec, f'제목 {t}')

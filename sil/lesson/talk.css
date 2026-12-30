@@ -2,7 +2,7 @@
 @font-face { font-family: Say; src: url(f/say.woff2) format('woff2'); font-weight: 400 1000; font-display: swap; } /* 공용 글꼴(sil/fonts)에 없는 글자만. 만드는 법은 font.py */
 #tell { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-family: Wanted, Say, WantedAll, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #fbf2e0; }
 /* 위의 단추(차례, 소리 끄기)가 흰 가발 위에서도 읽히게, 초상이 모인 동안만 위쪽을 조금 어둡게 해요 */
-#tell::before { content: ''; position: absolute; inset: 0 0 auto; height: 74px; background: linear-gradient(rgba(11, 10, 10, .86) 45%, transparent); opacity: 0; transition: opacity .4s; } body.faced #tell::before { opacity: 1; }
+#tell::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 74px; background: linear-gradient(rgba(11, 10, 10, .86) 45%, transparent); opacity: 0; transition: opacity .4s; } body.faced #tell::before { opacity: 1; }
 #tell .tale { position: absolute; left: max(3.4vw, 18px); bottom: 24vh; width: min(32vw, 17em); font-size: clamp(22px, 2.2vw, 40px); font-weight: 800; line-height: 1.4; letter-spacing: -.015em; transition: opacity .35s; text-shadow: 0 0 5px #0b0a0a, 0 0 16px #0b0a0a, 0 0 26px #0b0a0a; }
 #tell .tale p { margin: .7em 0 0; text-wrap: balance; animation: tell-in .7s both; } #tell .tale.off { opacity: 0; }
 @keyframes tell-in { from { opacity: 0; transform: translateX(1.2em); } }
@@ -13,6 +13,7 @@ body.telling #hit { cursor: grab; } body.telling #hit:active { cursor: grabbing;
 /* 3D나 WebGL2를 못 쓰는 기기: 멈춘 초상과 곧은 줄 하나 */
 #tell .face { position: absolute; opacity: 0; transition: opacity .6s; --m: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent 2%, #000 20%, #000 80%, transparent 98%); -webkit-mask: var(--m); -webkit-mask-composite: source-in; mask: var(--m); mask-composite: intersect; } #tell .face img { display: block; width: 100%; height: 100%; }
 #tell .cord { position: absolute; left: 0; top: 0; height: 2px; background: #fbf2e0; transform-origin: 0 50%; opacity: 0; }
+#still { transition: opacity .5s; } body.faced #still { opacity: 0; } /* 문에 멈춰 있던 실의 그림. 작곡가의 손에 이은 줄과 두 가닥으로 보이지 않게, 초상이 있는 동안은 숨겨요 */
 /* 칠판(수업 모드)에서는 멀리서도 읽히게 */
 :root[data-board] #tell .tale { font-size: clamp(24px, 2.5vw, 46px); width: min(33vw, 17em); }
 @media (max-aspect-ratio: 95/100) {

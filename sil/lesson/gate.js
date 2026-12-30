@@ -26,7 +26,7 @@ export const wire = (x) => { up = x; };
 //   pull(c, dt, G)  문에서 매 장(당기지 않을 때도). 이것이 있으면 당기는 동안 색이 번지지 않아요. 색은 작곡가가 물러난 뒤에 번져요
 //   meet(c, dt, G)  실을 놓은 뒤, 활동을 열기 전에 매 장. false를 돌려주면 활동을 열지 않고 기다려요
 //   part(c, dt, G)  색이 다 빠져 실 한 가닥이 된 뒤에 매 장. false를 돌려주면 다음 자리로 넘어가지 않고 기다려요
-// 끼운 쪽이 G에 적는 것: end { e 매듭의 자리, f 실의 먼 끝, d 그 사이 } 누가 먼 끝을 잡고 있을 때, last 방금까지의 end, loose 먼 끝을 놓아 실이 제자리로 돌아가는 동안
+// 끼운 쪽이 G에 적는 것: end { e 매듭의 자리, f 실의 먼 끝, d 그 사이 } 누가 먼 끝을 잡고 있을 때, last 방금까지의 end, loose 먼 끝을 놓아 실이 제자리로 돌아간 동안({ e 다시 잡아당긴 자리, tp 당긴 만큼 })
 //   face(c) 실보다 먼저 그릴 것, ears { down, move, up, key } 그동안의 손과 자판, rest 다시 그리기까지 쉬는 시간(ms), way 단추로 당길 때의 방향, off() 그만두고 떠날 때
 const slot = (k, c, dt) => { const f = G.mod && G.mod[k]; return !f || f(c, dt, G) !== false; };
 
@@ -130,14 +130,14 @@ function leave(c, how) {
 export function frame(c, dt) {
   const { world, calm, hand: H, w, h } = c, gl = up.gl(), ph = G.ph; G.t += dt; if (!A) return; if (gl && gl.isContextLost && gl.isContextLost() && !G.two) return; const L = A.L, sc = A.scene; if (L.cv && G.mod) { L.size(); A.step(dt); }
   if (world) { world.t += dt; world.look(up.cv().width, up.cv().height); world.knot = null; world.W.ln = 0; }
-  const E = G.mod || ph === 'leave' ? hung(c) : null, r = rest(c), to = G.end || (G.loose ? { e: r.at } : null) || (ph === 'enter' ? E : ph === 'leave' && G.out != null && G.out < .3 ? G.hold : null), tx = to ? to.e[0] : ph === 'enter' ? H.x : r.at[0], ty = to ? to.e[1] : ph === 'enter' ? H.y : r.at[1];
+  const E = G.mod || ph === 'leave' ? hung(c) : null, r = rest(c), to = G.end || (G.loose ? { e: G.loose.e || r.at } : null) || (ph === 'enter' ? E : ph === 'leave' && G.out != null && G.out < .3 ? G.hold : null), tx = to ? to.e[0] : ph === 'enter' ? H.x : r.at[0], ty = to ? to.e[1] : ph === 'enter' ? H.y : r.at[1];
   if (calm || G.fast) { H.x = tx; H.y = ty; H.vx = H.vy = 0; } else for (const [a, b, q] of [['x', 'vx', tx], ['y', 'vy', ty]]) for (let k = 0; k < 2; k++) { H[b] += ((q - H[a]) * 95 - H[b] * 16) * dt / 2; H[a] += H[b] * dt / 2; }
   // 번진 정도: 들어갈 때는 스미듯 시작해 빨라지고, 나올 때는 끝에서 천천히 실로 빨려 들어가요
   { const v = calm ? 4 : ph === 'leave' ? .62 : .52; if (ph !== 'leave' || G.t > .25) G.z += cl(G.zt - G.z, -v * dt, v * dt); }
   if (ph === 'enter' && !G.wait) G.tint = Math.min(1, G.tint + dt * 3);
   if (ph === 'enter' && G.mod && !G.vis && ((G.t > .6 && G.mv < .03 && E && Math.hypot(H.x - E.e[0], H.y - E.e[1]) < 2.5) || G.t > 1.6 || calm || G.fast || !world)) { G.vis = true; G.hv = 0; G.wT = sc && sc.wT; if (sc && sc.zh) sc.wT = THIN; }
   const weave = !!(sc && sc.zh), HA = ph === 'enter' ? (G.vis ? 1 - cl(G.hv / .35) : 1) : ph === 'leave' ? cl(G.out == null ? 0 : G.out / .25) : 0; let dir = [-1, 0], from = [H.x, H.y];
-  if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]) || 1; dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } } else dir = strands(c, dt, G.end || G.last || (ph === 'enter' ? E : G.hold), HA, G.loose ? 0 : ph === 'enter' || G.end ? 1 : G.out != null && G.out > .3 ? 0 : 1);
+  if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]) || 1; dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } } else dir = strands(c, dt, G.end || G.last || (ph === 'enter' ? E : G.hold), HA, G.loose ? G.loose.tp || 0 : ph === 'enter' || G.end ? 1 : G.out != null && G.out > .3 ? 0 : 1);
   plain(gl); const dark = G.z < 1 || calm || !G.vis; if (dark || G.two) ground(c, from, dir, ph === 'enter' ? w * (.05 + .75 + 8 * cl((G.z - .17) * 4)) : w * 9);
   G.ends = { near: from, far: dir };
   // 활동의 조각

@@ -2,11 +2,13 @@
 // 활동 파일이 맨 아래 내보내는 것에 ...composer('곡')을 더하면 문(gate.js)이 불러요. 글, 초상, 근거는 people.js, 그리기는 meet.js, 모양은 talk.css에 있어요.
 //   pull  문에서 당기는 동안: 당긴 만큼 실의 반대쪽 끝에 초상이 모여요. 놓치면 흩어져요
 //   meet  실을 놓은 뒤: 두 문장을 읽고 단추를 누르거나 한 번 더 당기면 작곡가가 실을 놓고 물러나요.
-//         실이 다시 늘어진 다음에 문의 글(gates.js의 met)이 뜨고, 그 뒤에 활동이 열려요. 작곡가가 '반대쪽 끝은 누가 잡고 있을까'의 답으로 읽히지 않게 하려는 차례예요
+//         실이 다시 늘어지면 문의 글(gates.js의 met)이 떠서 기다려요. 단추를 누르거나 실을 당겨야 활동이 열려요. 작곡가가 '반대쪽 끝은 누가 잡고 있을까'의 답으로 읽히지 않게 하려는 차례예요
+//         활동을 하다 돌아와 다시 들어갈 때는 이미 읽은 글이라 두 문장이 한꺼번에 뜨고 물음은 되풀이하지 않아요
 //   part  활동에서 나와 실 한 가닥이 된 뒤: 장르에서 들을 것 한 문장. 건너뛴 활동에서는 나오지 않아요
 import { state as G, app, lit, plain, rest } from './gate.js'; import { Meet, cl, mix, ez } from './meet.js'; import { PEOPLE, PIECES, GENRE_MEMO } from './people.js';
 
-const IVORY = [1, .93, .80], $ = (s) => document.querySelector(s), body = document.body, ims = {};
+const IVORY = [1, .93, .80], $ = (s) => document.querySelector(s), body = document.body, ims = {}, known = new Set(); // known 이 학생이 이미 만난 곡(창이 열려 있는 동안만. 선생님 화면은 다음 반이 볼 수 있어서 늘 처음처럼)
+document.addEventListener('classroom:switch', () => known.clear());
 const T = { on: false, k: 0, M: null, world: null, up: null }; let el, tale, face, cord, bt;
 function dom() {
   if (el) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./talk.css', import.meta.url).href; l.onload = () => { T.css = 1; document.fonts.load('800 20px Say').catch(() => {}); }; document.head.append(l);
@@ -16,7 +18,7 @@ function dom() {
 const load = (who) => ims[who] || (ims[who] = new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = () => { delete ims[who]; no(new Error('초상을 못 불러왔어요')); }; im.src = new URL(PEOPLE[who].src, import.meta.url).href; }));
 
 function start(piece, side) {
-  off(); dom(); const P = PIECES[piece], H = PEOPLE[P.who], k = ++T.k; Object.assign(T, { on: true, piece, side, P, H, im: null, ready: false, hush: true, p: 0, v: 0, to: 0, q: 0, t: 0, at: 0, said: 0, open: 0, away: false, beat: 0, wait: 0, drag: null, L: null, rang: false }); el.hidden = false; face.setAttribute('aria-label', H.alt);
+  off(); dom(); const P = PIECES[piece], H = PEOPLE[P.who], k = ++T.k; Object.assign(T, { on: true, piece, side, P, H, im: null, ready: false, hush: true, p: 0, v: 0, to: 0, q: 0, t: 0, at: 0, said: 0, open: 0, ask: 0, label: '', away: false, beat: 0, then: null, done: false, moved: 0, again: side === 'in' && known.has(piece) && !(app() && app().T), drag: null, L: null, rang: false }); el.hidden = false; face.setAttribute('aria-label', H.alt);
   load(P.who).then((im) => { if (T.k === k) { T.im = im; T.ready = true; } }, () => { if (T.k === k) T.ready = true; }); // 그림이 안 와도 글로 이어 가요
 }
 // 그만두거나 다 끝났을 때. gate.js가 다른 자리로 떠날 때도 불러요
@@ -46,8 +48,8 @@ function step(c, dt) {
   lay(c); T.t += dt; const g = T.ready || T.t > 1.5 ? T.to : Math.min(T.to, .2);
   if (c.calm) { T.p = g; T.v = 0; } else { for (let k = 0; k < 2; k++) { T.v += ((g - T.p) * 38.4 - T.v * 10.85) * dt / 2; T.p = cl(T.p + T.v * dt / 2); } if (g === 1 && T.p > .992) T.p = 1; }
   if (T.away) T.q = c.calm ? 1 : Math.min(1, T.q + dt * 1.25);
-  const lines = T.side === 'in' ? T.P.tell.in : [T.P.tell.out], at = T.side === 'in' ? [.40, .90] : [.72];
-  if (!T.hush && !T.away && T.said < lines.length && T.p >= at[T.said] && (!T.said || c.calm || T.t - T.at > .9)) { if (!T.said) app().tell(lines.join(' ')); put(lines[T.said]); if (T.side === 'in') c.note(c.step.chord[3 + T.said * 2], .4, { dur: 2.4 }); T.said++; T.at = T.t; }
+  const lines = T.side === 'in' ? T.P.tell.in : [T.P.tell.out], at = T.side === 'out' ? [.72] : T.again ? [.40, .40] : [.40, .90];
+  if (!T.hush && !T.away && T.said < lines.length && T.p >= at[T.said] && (!T.said || c.calm || T.again || T.t - T.at > .9)) { if (!T.said) app().tell(lines.join(' ')); put(lines[T.said]); if (T.side === 'in') c.note(c.step.chord[3 + T.said * 2], .4, { dur: 2.4 }); T.said++; T.at = T.t; if (T.said === lines.length) ask(T.label); }
   body.classList.toggle('faced', T.p > .3 && T.q < .5); if (!tools(c)) still(c); else if (!face.firstChild.hidden) { face.firstChild.hidden = true; cord.style.opacity = 0; }
 }
 const put = (html) => { const p = document.createElement('p'); p.innerHTML = html; tale.append(p); };
@@ -59,7 +61,7 @@ function still({ hand: H }) {
 // 초상은 실보다 먼저 그려요
 function paint(c) {
   const { hand: H, world } = c, { M } = T, k = [H.x, H.y], out = 1 - ez(T.q), side = T.side === 'out'; if (!world || !T.on || !T.L) return; const A = app(), slow = c.calm || (A && A.lite);
-  if (G.ears && !T.away) world.knot = [H.x / c.w, H.y / c.h, (T.drag ? 46 : 40 + (slow ? 0 : 5 * Math.sin(c.T * 2))) * c.q, T.drag ? .9 : .75]; if (!M || T.p <= .001 || out <= .003) return;
+  if (G.ears && (!T.away || T.then)) world.knot = [H.x / c.w, H.y / c.h, (T.drag ? 46 : 40 + (slow ? 0 : 5 * Math.sin(c.T * 2))) * c.q, T.drag ? .9 : .75]; if (!M || T.p <= .001 || out <= .003) return;
   const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800; M.begin(cv.width, cv.height, cv.width / c.w); M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side) hints(c, k, tint); M.flush(); plain(M.gl);
 }
 // 나올 때 실이 들을 것을 보여 줘요: 빛이 작곡가의 손에서 내 손으로 걸어와요. 첫 바퀴만 소리가 나요
@@ -70,25 +72,31 @@ function hints(c, k, tint) {
   if (B.stay && (t > B.stay || c.calm)) { const u = c.calm ? 1 : ez(cl((t - B.stay) / 1.1)) * ez(cl((B.sec - t) / .8)); T.M.line(k, f, { col: tint.map((v) => v * u), b: .55, w: 2.2, bead: .5, len: mix(.02, .34, u), vib: c.calm ? 0 : 1.6 * u }); }
 }
 
-// ---- 읽는 동안의 손과 자판: 단추, 스페이스와 엔터, 실을 한 번 더 당기기
+// ---- 읽는 동안의 손과 자판: 단추, 스페이스와 엔터, 실을 한 번 더 당기기. 작곡가가 물러나 실이 늘어진 뒤에도 똑같아요
 const busy = () => !!$('#index:not([hidden]), .cr-veil, dialog[open]');
 function listen(c, label) {
-  T.hush = false; T.to = 1; T.open = performance.now(); body.classList.add('telling'); bt.textContent = label; bt.hidden = false; const a = document.activeElement; if (!busy() && (!a || a === body || a.closest('#nav, #hud, #lsay, #hit') || a.offsetParent === null)) bt.focus({ preventScroll: true });
+  T.hush = false; T.to = 1; T.label = label; body.classList.add('telling');
   G.ears = {
-    down(e) { if (T.away) return go(); T.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tp: 0, n: 0 }; G.rest = 0; },
+    down(e) { if (T.away && !T.then) return; T.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tp: 0, n: 0 }; G.rest = 0; },
     move(e) { const d = T.drag; if (!d) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; d.tp = cl(Math.hypot(d.dx, d.dy) / (.30 * c.span())); const n = Math.round(d.tp * 6); if (n > d.n) c.note(c.step.chord[n], .42, { dur: 2.6 }); d.n = n; },
-    up(cut) { const d = T.drag; T.drag = null; G.zt = 0; if (d && !cut && d.tp > .5) go(); },
+    up(cut) { const d = T.drag; T.drag = null; T.moved = T.t; if (d && !cut && d.tp > .5) go(true); },
     key(e) { if ((e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.altKey || e.metaKey || (e.target.closest && e.target.closest('button, a, summary')) || busy()) return; e.preventDefault(); if (!e.repeat) go(); },
   };
 }
-// 다 읽었어요: 작곡가가 실을 놓고 물러나요. 그다음 글이 떠 있을 때 누르면 기다리지 않고 이어 가요
-function go() { const now = performance.now(); if (!T.on || !G.ears || now - T.open < 450) return; T.open = now; if (T.away) { T.beat = Math.max(T.beat, T.wait); return; } T.away = true; T.drag = null; G.zt = 0; tale.classList.add('off'); const f = document.activeElement === bt; bt.hidden = true; if (f && $('#hit')) $('#hit').focus({ preventScroll: true }); }
+// 글이 다 뜬 뒤에 단추를 내놓아요. 다른 것을 만지고 있지 않으면 초점도 옮겨요
+function ask(label) { T.ask = T.open = performance.now(); bt.textContent = label; bt.hidden = false; const a = document.activeElement; if (!busy() && (!a || a === body || a.closest('#nav, #hud, #lsay, #hit') || a.offsetParent === null)) bt.focus({ preventScroll: true }); }
+// 누르면 다음으로: 두 문장에서는 작곡가가 실을 놓고 물러나고, 물러난 뒤의 글에서는 활동이 열려요. 단추를 잇달아 두드리는 동안(길어도 2.5초)은 받지 않아서 글이 읽기 전에 지나가지 않아요
+function go(pulled) {
+  const now = performance.now(), fast = now - T.open < 450 && now - T.ask < 2500; T.open = now; if (!T.on || !G.ears || !T.ask || (fast && !pulled)) return; T.ask = 0; const f = document.activeElement === bt; bt.hidden = true; if (f && $('#hit')) $('#hit').focus({ preventScroll: true });
+  if (T.away) T.done = true; else { T.away = true; tale.classList.add('off'); }
+}
 
-// 읽는 동안의 한 장. 작곡가가 실을 놓고 나면 beat가 흘러요
+// 읽는 동안의 한 장. 작곡가가 실을 놓고 나면(loose) beat가 흘러요. 그때 다시 당기면 문에서처럼 당긴 만큼 실이 펴지고 곡의 색이 스며요
 function hold(c, dt) {
-  step(c, dt); const d = T.drag, A = app(), e = [T.L.hold[0] + (d ? d.dx : 0), T.L.hold[1] + (d ? d.dy : 0)], { hand: H } = c; if (d) { H.x = e[0]; H.y = e[1]; H.vx = H.vy = 0; G.zt = .16 * ez(d.tp); }
-  if (!G.loose) { tie(e); if (T.q > .5) { G.last = G.end; G.end = null; G.loose = true; } } else T.beat += dt; G.face = paint;
-  G.rest = T.p === 1 && T.said && !d && !T.away && T.t - T.at > 1.2 ? (T.side === 'out' ? (A.lite ? 28 : 0) : c.calm || A.lite ? 400 : 60) : 0;
+  step(c, dt); const d = T.drag, A = app(), o = G.loose ? rest(c).at : T.L.hold, e = [o[0] + (d ? d.dx : 0), o[1] + (d ? d.dy : 0)], { hand: H } = c; if (d) { H.x = e[0]; H.y = e[1]; H.vx = H.vy = 0; } if (d || !T.done) G.zt = d ? .16 * ez(d.tp) : 0;
+  if (!G.loose) { tie(e); if (T.q > .5) { G.last = G.end; G.end = null; G.loose = {}; } }
+  else { T.beat += dt; if (!d && G.mv < .05) G.last = null; if (!T.done) { G.loose = { e: d && e, tp: d ? d.tp : 0 }; if (T.then) G.tint += ((d && G.c1 ? cl((d.tp - .06) / .62) : 0) - G.tint) * (1 - Math.exp(-dt * 10)); } } G.face = paint;
+  G.rest = T.p === 1 && T.said && !d && T.t - Math.max(T.at, T.moved) > 1.2 && (!T.away || (T.ask && G.mv < .02)) ? (T.side === 'out' ? (A.lite ? 28 : 0) : c.calm || A.lite ? 400 : 60) : 0;
 }
 
 export function composer(piece) {
@@ -98,10 +106,11 @@ export function composer(piece) {
       const r = rest(c).at, [x, y] = T.L.hold, m = Math.hypot(x - r[0], y - r[1]) || 1; G.way = [(x - r[0]) / m, (y - r[1]) / m]; if (Math.abs(T.to - T.p) > .002 || Math.abs(T.v) > .004) c.poke();
     },
     meet(c, dt) {
-      if (!T.on || T.piece !== piece || T.side !== 'in') start(piece, 'in'); if (T.hush) listen(c, `${T.P.title}${ro(T.P.title)} 들어가기`); hold(c, dt); if (!G.loose) return false;
-      // 작곡가는 물러났고 실은 늘어졌어요. 이제 문의 글이 떠요
-      if (!T.wait) { const t = c.step.met; T.wait = t ? 1.3 + t.replace(/<[^>]*>/g, '').length * .075 : .5; if (t) { tale.replaceChildren(); tale.className = 'tale then'; tale.insertAdjacentHTML('beforeend', t); app().tell(tale.innerText); } }
-      if (T.beat < T.wait) return false; off(); return true;
+      if (!T.on || T.piece !== piece || T.side !== 'in') start(piece, 'in'); if (T.hush) listen(c, '다음'); hold(c, dt); if (!G.loose) return false;
+      // 작곡가는 물러났고 실은 늘어졌어요. 이제 문의 글이 떠서 기다려요. 글이 없거나 이미 만난 곡이면 바로 이어 가요
+      if (T.then === null) { const [t, label] = T.again ? [] : [].concat(c.step.met || []); T.then = !!t; if (t) { tale.replaceChildren(); tale.className = 'tale then'; tale.insertAdjacentHTML('beforeend', t); app().tell(tale.innerText); T.label = label || `${T.P.title}${ro(T.P.title)} 들어가기`; T.at = T.t; } }
+      if (T.then && T.label && T.beat > .6) { ask(T.label); T.label = ''; }
+      if (T.then ? !T.done : T.beat < .5) return false; known.add(piece); off(); return true;
     },
     part(c, dt) {
       const A = app(); if (!A.D.done[c.step.row.id]) return true; if (!T.on || T.side !== 'out') { start(piece, 'out'); A.paint(G.dark, true); listen(c, '다음'); G.last = null; }
