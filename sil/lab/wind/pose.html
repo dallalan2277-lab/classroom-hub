@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="icon" href="data:,"><title>자세</title><style>html,body{margin:0;background:#0b0a0a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="cv"></canvas>
+<script type="module">
+import { Scene } from './scene.js'; import { NOTES } from './score.js';
+const cv = document.querySelector('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }), S = new Scene(gl, +(new URLSearchParams(location.search).get('light') || 0), NOTES), H = S.H;
+window.pose = (o) => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; H.reset(); Object.assign(H.dim, { org: 1, bel: 1, man: 0, bell: 1 }, o.dim || {}); H.p = o.p ?? 1; H.up = H.up.map(() => o.up ?? H.p); H.v = o.v || [0, 0]; H.flow = o.flow || [0, 0]; const n = o.n ?? 0; H.go = H.go.map((_, i) => i < n ? 1 : i === n && o.part ? o.part : 0); if (o.lit != null) H.lit[o.lit] = 1; if (o.at) H.at = o.at; H.free.length = 0; S.E = { a: 0, e: .05, at: [0, 4, 0], ht: 10, wd: 11, sh: [0, 0], bg: [.0052, .0036, .0028], ...o.E }; S.look(cv.width, cv.height, true); const c = H.fill(); S.draw(cv.width, cv.height, devicePixelRatio); return c; };
+window.ready = 1;
+</script>
