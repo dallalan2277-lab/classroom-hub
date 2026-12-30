@@ -5,8 +5,8 @@ import { PAL } from '../pal.js';
 import { send } from '../send.js';
 import { bassNotes } from './canon.js';
 
-// 제출 화면에는 오늘 찾은 여덟 박 고리가 걸려요: 베이스는 한 줄로 닫히고 멜로디만 감겨 올라가요
-const ring = (A) => { const f = line(CANON.line, .16), g = line(bassNotes(3), .12), c = PAL.canon.col, W = A.scene = new Stack({ col: { ...PAL.blank.col, dull: c.two }, sx: 1.7, y0: 70, ky: .125, by: 12, keep: 5, step: .0625, mel: (b) => f(b), bass: (b) => g(b), tint: (k) => [c.three, c.two, c.top][k % 3], curl: 1, curlTo: 1, turn: A.still ? 0 : 2, spin: .5 }); W.upto = 24; W.lift = 2; A.view({ at: [0, .5, -2], w: 6.4, h: 4.6, yaw: .4, pitch: .3 }); };
+// 제출 화면에는 오늘 찾은 여덟 박 고리가 걸려요: 베이스는 한 줄로 닫히고 멜로디만 감겨 올라가요. 원본은 쉬지 않고 돌지만, 느린 기기에서 쓸 때 끊기지 않게 한 번 천천히 돌고 멈춰요
+const ring = (A) => { const f = line(CANON.line, .16), g = line(bassNotes(3), .12), c = PAL.canon.col, W = A.scene = new Stack({ col: { ...PAL.blank.col, dull: c.two }, sx: 1.7, y0: 70, ky: .125, by: 12, keep: 5, step: .0625, mel: (b) => f(b), bass: (b) => g(b), tint: (k) => [c.three, c.two, c.top][k % 3], curl: 1, curlTo: 1, spin: A.still ? .5 : -.02 }); if (!A.still) { let v = .85; const f0 = W.frame.bind(W); W.frame = (dt, T) => { f0(dt, T); if (!v) return; W.spin += v * dt; v *= Math.exp(-dt * 1.6); if (v < .012) v = 0; }; } W.upto = 24; W.lift = 2; A.view({ at: [0, .5, -2], w: 6.4, h: 4.6, yaw: .4, pitch: .3 }); };
 
 // 한 문장으로 답할 물음은 원본에 없어서 안을 적어 두었어요. 고르는 분은 선생님이에요. 지금은 '가'를 임시로 넣어 두었고, 바꾸려면 ASK의 글자 하나만 고치면 돼요
 //   가 고리 폭 찾기를 되짚어요. 나 돌아오는 자리와 고리를 함께 되짚어요. 다 사이 채우기를 되짚어요
