@@ -2,36 +2,62 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>실 프롤로그 시제품</title>
-<meta name="description" content="중학교 음악 수업을 위한 바로크 인터랙티브 다큐멘터리 '실'의 프롤로그 시제품. 어둠 속 팽팽한 실 한 가닥을 뜯으면 수천 가닥의 곧은 실이 진주, 물결치는 성당 벽, 카라바조의 그림, 오페라 극장, 쳄발로로 자리를 옮기고, 객석에 앉으면 다시 한 가닥이 남는다. 화면을 잡아당겨 장면을 움직인다.">
+<title>바로크: 시대를 직조하다</title>
+<meta name="description" content="중학교 음악 수업을 위한 바로크 인터랙티브 다큐멘터리. 실 한 가닥의 한쪽 끝을 잡고, 반대쪽 끝을 누가 잡고 있는지 귀와 손으로 찾아요.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0a0a">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lesson/lesson.css">
+<script src="../classroom.js" data-ws="sil" data-title="바로크: 시대를 직조하다"></script>
 </head>
 <body>
 <canvas id="cv" role="img" aria-label="팽팽한 실로 이루어진 바로크 세계"></canvas>
 <div id="still" aria-hidden="true"></div>
+<canvas id="cv2" aria-hidden="true" hidden></canvas>
 <div id="hit" tabindex="0" role="button" aria-label="실 당기기. 스페이스를 누르고 있으면 당겨져요"></div>
-<header>
-  <button type="button" id="snd" aria-pressed="false">소리 끄기</button>
-  <button type="button" id="src">자료 출처</button>
+<div id="marks" aria-hidden="true"></div>
+<header id="top">
+  <button type="button" id="btIndex" aria-expanded="false" aria-controls="index">차례</button>
+  <div class="tools"><button type="button" id="btMemo" hidden>수업 메모</button><button type="button" id="btBoard" aria-pressed="false" hidden>수업 모드</button><button type="button" id="snd" aria-pressed="false">소리 끄기</button><span id="chip"></span></div>
 </header>
 <main aria-live="polite"><h1 class="vh">바로크: 시대를 직조하다. 반대쪽 끝</h1><div id="say"></div></main>
+<section id="lsay" tabindex="-1" aria-label="활동"></section>
+<div id="play"></div>
+<div id="vid" hidden></div>
+<div id="strip" role="status"></div>
 <p id="tip" aria-hidden="true"></p>
-<nav><button type="button" id="back" hidden>이전 장면</button><button type="button" id="act">실 당기기</button></nav>
+<nav id="nav"><button type="button" id="back" hidden>이전 장면</button><button type="button" id="act">실 당기기</button></nav>
+<div id="hud" role="navigation" aria-label="활동 이동">
+  <button type="button" id="btPrev" hidden>이전</button>
+  <p id="where" aria-live="polite"></p>
+  <button type="button" id="btSkip" hidden></button>
+  <button type="button" id="btDo" class="go" hidden></button>
+</div>
+<div id="index" role="dialog" aria-modal="true" aria-label="차례" hidden>
+  <div class="ih"><p>차례</p><button type="button" class="x">닫기</button></div>
+  <div class="il"></div>
+  <div class="it"><button type="button" id="btPrint">인쇄하기</button><button type="button" id="btQR" data-action="class-qr">QR</button><button type="button" id="src">자료 출처</button><button type="button" id="btLite" aria-pressed="false" aria-describedby="ltn">가벼운 화면 켜기</button><button type="button" id="btNext" hidden>다음 반 준비하기</button><p id="ltn">가벼운 화면은 뚝뚝 끊기는 기기에서 켜요. 그림자와 선명도만 줄고 활동과 소리는 그대로예요.</p></div>
+</div>
+<div id="live" class="vh" aria-live="polite"></div>
+<section id="print" hidden></section>
 <dialog id="credit" aria-labelledby="ct">
   <h2 id="ct">자료 출처</h2>
   <dl>
     <dt>그림</dt><dd>카라바조, 〈성 마태오의 소명〉, 1599~1600년. 위키미디어 공용의 퍼블릭 도메인 도판이에요. 그림 속 빛의 기울기대로 놓은 실 위에 비추었기 때문에 원작보다 어둡고 결이 보여요.</dd>
     <dt>진주, 건물, 극장, 악기</dt><dd>모두 곧은 실의 자리를 셈해서 그려요. 벽은 로마의 산 카를로 알레 콰트로 폰타네 성당 정면을 간추린 모양이고, 천사와 조각과 글씨는 뺐어요. 극장은 여러 층 객석을 둔 옛 이탈리아식 극장, 악기는 쳄발로의 모습을 간추린 것이고, 어느 한 곳이나 한 대를 옮긴 것은 아니에요. 진주가 벽이 되는 것은 비유예요.</dd>
-    <dt>음악</dt><dd>팡파르는 몬테베르디 〈오르페오〉 토카타의 1615년판에서 세 성부를 골라 악기 소리로 만든 것으로, ‘바로크란 무엇인가’에서 가져왔어요. 실제 공연 녹음이 아니에요. 당길 때 울리는 음은 이 시제품을 위해 고른 화음이에요.</dd>
+    <dt>음악</dt><dd>팡파르는 몬테베르디 〈오르페오〉 토카타의 1615년판에서 세 성부를 골라 악기 소리로 만든 것으로, ‘바로크란 무엇인가’에서 가져왔어요. 실제 공연 녹음이 아니에요. 당길 때 울리는 음은 이 수업을 위해 고른 화음이에요.</dd>
     <dt>악기 소리</dt><dd>하프시코드는 진짜 악기를 음마다 녹음한 VCSL(CC0), 팡파르는 VSCO 2 Community Edition(CC0)이에요.</dd>
     <dt>글꼴</dt><dd>모이라이 원, 원티드 산스(OFL)예요.</dd>
   </dl>
+  <h3>활동의 악보와 소리</h3>
+  <dl id="credit2"></dl>
   <button type="button" id="close">닫기</button>
 </dialog>
 <noscript><p class="no">이 장면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<script>setTimeout(function () { if (!window.sil) document.getElementById('say').innerHTML = '<p class="b">화면을 열지 못했어요.</p><p class="s">새로고침해도 그대로면 크롬이나 엣지를 최신판으로 바꿔 열어 주세요.</p>'; }, 15000);</script>
 <script type="module" src="js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+<script src="../qr-dock.js?v=1" data-url="https://dallalan2277-lab.github.io/classroom-hub/sil/" data-title="바로크: 시대를 직조하다" data-theme="dark" data-mode="attach" defer></script>
 </body>
 </html>

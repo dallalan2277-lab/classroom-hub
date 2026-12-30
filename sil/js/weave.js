@@ -5,7 +5,7 @@ import { cl, mix, program, set, buf, up, at } from './gl.js';
 export const F = 12; // 모양 하나에서 실 한 가닥이 갖는 수: 가운데 xyz, 반길이 / 방향 xyz, 밝기 / 색 rgb, 빛 모임
 const SEG = 13;
 export class Weave {
-  constructor(gl, N, extra = 40) {
+  constructor(gl, N, extra = 110) {
     this.gl = gl; this.N = N; this.X = extra; this.ia = gl.getExtension('ANGLE_instanced_arrays'); if (!this.ia) throw new Error('instancing');
     this.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const c = []; for (let j = 0; j < SEG; j++) c.push(j / (SEG - 1), -1, j / (SEG - 1), 1); this.cb = buf(gl, new Float32Array(c));
     this.A = new Float32Array(N * F); this.B = new Float32Array(N * F); this.ab = buf(gl, this.A, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); this.bb = buf(gl, this.B, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
@@ -33,7 +33,7 @@ export class Weave {
   lead(k, P, Q, b, col, g, vib) { const o = k * F, { L } = this, x = Q[0] - P[0], y = Q[1] - P[1], z = Q[2] - P[2], l = Math.hypot(x, y, z) || 1e-4; L[o] = (P[0] + Q[0]) / 2; L[o + 1] = (P[1] + Q[1]) / 2; L[o + 2] = (P[2] + Q[2]) / 2; L[o + 3] = l / 2; L[o + 4] = x / l; L[o + 5] = y / l; L[o + 6] = z / l; L[o + 7] = b; L[o + 8] = col[0]; L[o + 9] = col[1]; L[o + 10] = col[2]; L[o + 11] = g; this.LD[k * 4 + 1] = vib; }
   bind(ab, bb, db) { const { gl, ia } = this; for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); at(gl, 0, this.cb, 2); ia.vertexAttribDivisorANGLE(0, 0); at(gl, 1, db, 4); ia.vertexAttribDivisorANGLE(1, 1); for (let k = 0; k < 3; k++) { at(gl, 2 + k, ab, 4, F * 4, k * 16); ia.vertexAttribDivisorANGLE(2 + k, 1); at(gl, 5 + k, bb, 4, F * 4, k * 16); ia.vertexAttribDivisorANGLE(5 + k, 1); } }
   draw(u) {
-    const { gl, ia } = this; gl.useProgram(this.P.p); up(gl, this.db, this.D); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, this.P, { SW: this.swirl, ...u }); this.bind(this.ab, this.bb, this.db); ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, SEG * 2, this.N);
+    const { gl, ia } = this; gl.useProgram(this.P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, this.P, { SW: this.swirl, ...u }); if (u.FADE > .003) { up(gl, this.db, this.D); this.bind(this.ab, this.bb, this.db); ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, SEG * 2, this.N); }
     if (this.ln) { up(gl, this.lb, this.L); up(gl, this.ldb, this.LD); set(gl, this.P, { SW: [0, 0, 0, 0], PA: 0, PB: 0, DM: 0, KW: [0, 0], WD: [.0112, .0112], GV: [0, 0, 0], FADE: u.HAND, T0: .5 }); this.bind(this.lb, this.lb, this.ldb); ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, SEG * 2, this.ln); }
     for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
   }

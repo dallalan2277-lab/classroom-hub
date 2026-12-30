@@ -1,4 +1,4 @@
-# 실 프롤로그 — 자료 출처와 사용 조건
+# 실 — 자료 출처와 사용 조건
 
 화면의 '자료 출처'에도 같은 내용을 쉬운 말로 적었다. 자료를 바꾸면 두 곳을 함께 고친다.
 
@@ -10,6 +10,25 @@
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
 | `fonts/wanted.woff2` | 원티드 산스 | [wanteddev/wanted-sans](https://github.com/wanteddev/wanted-sans) | OFL 1.1 (`fonts/OFL.txt`) |
+
+## 활동의 악보와 소리
+
+화면에는 `lesson/credits.js`가 보여 준다. 활동은 `baroque/`의 것을 옮겨 왔고 소리와 악보 파일도 `baroque/a/`의 것을 그대로 읽는다. 아래도 그 폴더에 적힌 것과 같고, 원래 배포 페이지에서 다시 확인하지는 않았다. 활동을 더하거나 바꾸면 두 곳을 함께 고친다.
+
+| 무엇 | 출처 | 사용 조건 |
+|---|---|---|
+| 바흐 에어(BWV 1068) 악보 | 뮤토피아 프로젝트 [제프 코비(Jeff Covey) 악보 242번](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242) | CC BY-SA 3.0 |
+| 비발디 봄(RV 269) 1악장 악보 | 뮤토피아 프로젝트 [smailliw 악보 301번](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=301) | CC BY-SA 3.0 |
+| 파헬벨 카논 악보 | 뮤토피아 프로젝트, 미하엘 피셔 폰 몰라르트 | CC BY 4.0 |
+| 바흐 푸가 사단조(BWV 578) 악보 | 뮤토피아 프로젝트, 패드라이크 패닝(Padraic Fanning) | CC BY-SA 4.0 |
+| 퍼셀 디도의 탄식 악보 | 파비오 바스케스의 악보에서 음을 옮김 | CC0 |
+| 바흐 파사칼리아(BWV 582), 푸가의 기법 1번, 비발디 조화의 영감 6번(RV 356) 악보 | 뮤토피아 프로젝트의 공개 악보 | `baroque/`에 조건이 따로 적혀 있지 않음 |
+| 위 악보에서 옮긴 음 자료 | 이 저장소 | CC BY-SA 4.0 |
+| 하프시코드와 오르간 낱음 | VCSL(Versilian Community Sample Library) | CC0 |
+| 노토 뮤직 글꼴 | `baroque/fonts/music.woff2` | OFL |
+| 연주 영상 | 유튜브에 공개된 것을 그 자리에서 재생(저장소에 파일 없음). 네덜란드 바흐 협회, 보이시스 오브 뮤직. 곡마다의 주소는 `lesson/data/recs.js` | 유튜브 재생기로만 |
+
+## 만든 것과 확인 범위
 
 - 진주, 벽, 극장, 막, 쳄발로, 의자는 자료 사진 없이 `js/scenes/`의 장면 파일에서 셈해 그린다.
 - 하프시코드와 팡파르의 출처와 조건은 이 저장소의 `baroque/src/credits.js`, `baroque-book/`, `pop-museum/CREDITS.md`에 적힌 것을 따랐다. 원래 배포 페이지에서 다시 확인하지는 않았다.

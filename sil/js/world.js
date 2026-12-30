@@ -40,6 +40,8 @@ export class World {
   depth(P) { const c = this.C; return -((P[0] - c.eye[0]) * c.z[0] + (P[1] - c.eye[1]) * c.z[1] + (P[2] - c.eye[2]) * c.z[2]); }
   // 손에 잡히는 매듭의 빛
   glow(w, h) { const gl = this.gl, k = this.knot; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(this.kp.p); set(gl, this.kp, { K: [k[0], 1 - k[1], k[2] / h, k[3]], ASP: w / h }); off(gl); at(gl, 0, this.kb, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  // 바탕을 두고 실과 매듭만(활동의 문에서 번지는 색 위에)
+  threads(w, h) { const gl = this.gl, C = this.C; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.blank); if (this.knot) this.glow(w, h); this.W.draw({ VP: C.VP, RES: [w, h], PX: C.px, WD: [wide(this.N, THIN), wide(this.N, THIN)], T0: .5, GV: [0, 0, 0], EY: C.eye, FADE: this.fade, HAND: this.hand, DM: 0, TX: 0, PA: 0, PB: 0, MX: 0, PG: 1, PR: [0, 0, 1, 1], KW: [0, 0], KK: [0, 0] }); }
   draw(w, h) {
     const gl = this.gl, C = this.C, X = this.list[this.a], Y = this.list[this.b], A = X.cam, B = Y.cam, c = ez(this.c), P = X.pic || Y.pic, mid = spot(C, [0, 1, 2].map((i) => mix(A.at[i], B.at[i], c)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.out || null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);

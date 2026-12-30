@@ -64,7 +64,7 @@ def main():
         names = o.hash.split(',')
         if not o.hash:
             p = b.new_page()
-            p.goto(f'{base}/sil/?light=2')
+            p.goto(f'{base}/sil/?light=2&teacher&acts=0')
             p.wait_for_function("window.sil&&(sil.all||!('all' in sil))")  # 나누기 전의 판에는 all이 없어요
             names = p.evaluate('sil.U.filter((o)=>!o.auto||o.stay).map((o)=>o.id)')
             p.close()
@@ -77,7 +77,7 @@ def main():
                 c.new_cdp_session(p).send('Emulation.setCPUThrottlingRate', {'rate': o.slow})
             p.add_init_script(f'({GAPS})()')
             noisy = quiet(o.wait)
-            p.goto(f'{base}/sil/#{name}')
+            p.goto(f'{base}/sil/?teacher&acts=0#{name}')
             rows, t = [], time.time()
             for k in range(o.sec):
                 p.wait_for_timeout(max(0, (t + k + 1 - time.time()) * 1000))
