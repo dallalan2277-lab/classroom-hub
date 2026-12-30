@@ -86,14 +86,22 @@ class Pupil:
         if self.mode == 'key': self.g.keyboard.up(' ')
         else: self.finger('up')
     def hold_until(self, js, t=30): self.grab(); self.until(js, t, js); self.drop()
-    def enter(self, id): self.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, f'{id}의 문'); time.sleep(.5); self.shot(f'{id}-gate'); self.pull(); self.until("sil.lesson.ph==='act'", 20, f'{id} 들어가기'); time.sleep(.8)
+    def enter(self, id): self.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, f'{id}의 문'); time.sleep(.5); self.shot(f'{id}-gate'); self.pull(); self.meet(id); self.until("sil.lesson.ph==='act'", 20, f'{id} 들어가기'); time.sleep(.8)
+    # [S14] 작곡가: 들어갈 때 두 문장과 물러난 뒤의 물음, 나올 때 한 문장. 단추(자판으로는 스페이스)로 이어 가요
+    def meet(self, id, lines=2):
+        if id not in ('air', 'dido'): return
+        self.until(f"document.querySelectorAll('#tell .tale p').length==={lines}&&!document.querySelector('#tell button').hidden", 20, f'{id} 작곡가의 글'); time.sleep(.6); self.shot(f'{id}-{"in" if lines == 2 else "out"}')
+        press = lambda: self.g.keyboard.press(' ') if self.mode == 'key' else self.tap('#tell button')
+        press()
+        if lines == 2: self.until("document.querySelector('#tell .tale.then')&&!document.querySelector('#tell button').hidden", 9, f'{id} 물러난 뒤의 글'); time.sleep(.6); self.shot(f'{id}-then'); press()
+    def bye(self, id): self.meet(id, 1)
     def opt(self, text): self.tap(f'#play .opt:has-text("{text}")')
     def h2(self, t, sec=12): self.until(f"((document.querySelector('#lsay h2')||{{}}).innerText||'').replace(/[\\u2060\\u200a]/g,'').replace(/\\s+/g,' ').includes({json.dumps(t)})", sec, f'제목 {t}')
 
     def air(self, k=4):
         self.enter('air'); self.shot('grab'); time.sleep(.3); self.hold_until(f"sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>={k + .35}"); self.h2('왜일까요'); self.shot('why'); time.sleep(.4)
         self.opt('소리가 점점'); time.sleep(.2); assert '크기는' in self.js("document.querySelector('#where').innerText"); self.opt('보이지 않는'); self.h2('파♯ 하나'); time.sleep(5.2); self.shot('unveil'); self.do('다음')
-        self.h2('반대쪽 끝을 잡아요'); time.sleep(.5); self.swap(); self.do('다음'); self.h2('쉬지 않고 걸어요'); time.sleep(.8); self.shot('live'); self.do('다음')
+        self.h2('반대쪽 끝을 잡아요'); time.sleep(.5); self.swap(); self.do('다음'); self.h2('쉬지 않고 걸어요'); time.sleep(.8); self.shot('live'); self.do('다음'); self.bye('air')
     def swap(self):
         if self.mode in ('key', 'button', 'nogl'):
             self.grab() if self.mode == 'key' else self.tap('#btDo'); time.sleep(.9)
@@ -119,8 +127,8 @@ class Pupil:
                 try: self.g.wait_for_function(f"sil.c.step.id!=='{w}'", timeout=9000)
                 except Exception: pass
             time.sleep(.2)
-        self.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'", 20, 'dido'); time.sleep(.9); s = self.js("document.querySelector('#say').innerText"); assert '이번에도' in s and '에어' not in s, f'디도의 문: {s}'
-    def dido(self, k=5): self.enter('dido'); self.shot('dido'); time.sleep(.3); self.hold_until(f"sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>={k + .6}"); self.h2('풀어 주었어요'); time.sleep(5.6); self.shot('dido2'); self.do('다음')
+        self.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'", 20, 'dido'); time.sleep(.9); s = self.js("document.querySelector('#say').innerText"); assert '디도의 탄식' in s and '이번에도' not in s and '퍼셀' not in s and '에어' not in s, f'디도의 문: {s}'
+    def dido(self, k=5): self.enter('dido'); self.shot('dido'); time.sleep(.3); self.hold_until(f"sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>={k + .6}"); self.h2('풀어 주었어요'); time.sleep(5.6); self.shot('dido2'); self.do('다음'); self.bye('dido')
     def ear(self, picks=('위쪽', '아래쪽', '둘 다')):
         self.enter('ear1')
         for i, a in enumerate(picks):

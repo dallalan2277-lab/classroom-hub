@@ -35,7 +35,7 @@ def stay(p):
     "1. 끝까지 당긴 채 손을 떼지 않으면 들어가지 않고, 떼면 들어간다"
     p.open('air'); p.until("sil.st.mode==='pull'"); time.sleep(.5); q = p.js("({x:sil.hand.x,y:sil.hand.y,p:sil.path()})"); p.finger('down', q['x'], q['y'])
     for i in range(1, 21): p.finger('move', q['x'] + q['p']['dx'] * i / 20, q['y'] + q['p']['dy'] * i / 20); time.sleep(.02)
-    time.sleep(3.2); p.eq(p.js('sil.lesson.ph'), 'gate', '3초 넘게 당긴 채'); p.finger('up'); p.until("sil.lesson.ph==='act'", 8, '떼면 들어감')
+    time.sleep(3.2); p.eq(p.js('sil.lesson.ph'), 'gate', '3초 넘게 당긴 채'); p.finger('up'); p.meet('air'); p.until("sil.lesson.ph==='act'", 8, '떼면 들어감')
 def lost(p):
     "2. 그림 장치가 끊겼다 돌아와도 고르던 화면이 그대로 남는다(고르기, 붙드는 중)"
     p.act('air/0'); p.held(); p.drop(); p.h2('왜일까요'); time.sleep(.6); p.opt('소리가 점점'); a = p.js("[document.querySelector('#lsay').innerText,[...document.querySelectorAll('#play .opt')].map(b=>b.className+b.innerText).join()]")
@@ -87,7 +87,7 @@ def skip(p):
     "'그냥 넘어가기'로 지나간 활동(채점하지 않는 에어도)은 차례에 '했어요'가 붙지 않고, 다시 열면 그 활동부터 이어진다. 다시 와서 마치면 '했어요'가 된다"
     p.enter({'at': ['air', 0], 'seen': {'air': 1}}); p.act('air/0'); jump(p); p.eq(p.js('sil.app.st'), 1, '다음 단계'); jump(p); p.do('다음'); p.until("sil.c.step.id==='bass'&&sil.st.mode==='pull'", 15, '글의 문'); time.sleep(.5); assert '물든' not in p.say(), p.say(); L = p.index(); p.eq([L['air'], p.rec()['done']], ['', {}], '에어를 건너뜀')
     p.seed({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}, 'skip': {}}); p.act('dido/0'); jump(p); p.until("sil.c.step.id==='heart'&&sil.st.mode==='pull'", 15, '다음 문'); L = p.index(); p.eq([L['air'], L['dido']], ['했어요', ''], '차례'); p.eq(p.rec()['done'], {'air': 1}, '기록')
-    p.again(); assert '버티기' in p.say(), p.say(); p.act('dido/0'); p.held(5.6); p.drop(); p.until("/^다음/.test(document.querySelector('#btDo').innerText)&&!document.querySelector('#btDo').disabled", 40, '다음'); p.do('다음'); p.until("sil.c.step.id==='heart'&&sil.st.mode==='pull'", 15, '다음 문'); p.eq(p.index()['dido'], '했어요', '다시 마친 뒤')
+    p.again(); assert '버티기' in p.say(), p.say(); p.act('dido/0'); p.held(5.6); p.drop(); p.until("/^다음/.test(document.querySelector('#btDo').innerText)&&!document.querySelector('#btDo').disabled", 40, '다음'); p.do('다음'); p.bye('dido'); p.until("sil.c.step.id==='heart'&&sil.st.mode==='pull'", 15, '다음 문'); p.eq(p.index()['dido'], '했어요', '다시 마친 뒤')
 def edit(p):
     "보낸 뒤에 남은 문항을 더 풀면 차례에 '다시 보내 주세요'가 붙고, 다시 열면 제출부터, 다시 보내면 '보냈어요'"
     e = {k: EAR[k] for k in ('home', 'who1', 'who2')}; p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1, 'send1': 1}, 'ear': e}); p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until(END, 15); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤')
@@ -131,7 +131,7 @@ def slow(p):
     kept = []; p.g.route('**/sil/lesson/1/ear.js*', lambda r: kept.append(r)); p.open('dido'); p.until("sil.all"); p.js("void sil.open('ear1',0)"); p.g.wait_for_timeout(1500); p.eq(p.js("[document.querySelector('#say').innerText,getComputedStyle(document.querySelector('main')).display!=='none']"), ['활동을 받고 있어요.', True], '기다리는 글'); [r.continue_() for r in kept]; p.until("sil.lesson.ph==='act'", 12, '활동'); p.eq(p.js("getComputedStyle(document.querySelector('main')).display"), 'none', '받은 뒤')
 def focus(p):
     "활동으로 들어가는 사이에 차례를 열면 초점이 차례에 남아 Esc로 닫힌다"
-    p.open('dido'); p.until("sil.st.mode==='pull'"); time.sleep(.6); p.tap('#act'); p.until("sil.lesson.ph==='enter'", 8, '들어가는 중'); p.tap('#btIndex'); p.until("sil.lesson.ph==='act'", 12, '활동'); time.sleep(.5); assert p.js("!!document.activeElement.closest('#index')"), p.js("document.activeElement.outerHTML.slice(0,80)"); p.g.keyboard.press('Escape'); time.sleep(.3); assert p.js("document.querySelector('#index').hidden"), '차례가 안 닫힘'
+    p.open('dido'); p.until("sil.st.mode==='pull'"); time.sleep(.6); p.tap('#act'); p.until("sil.lesson.ph==='enter'", 8, '들어가는 중'); p.meet('dido'); p.tap('#btIndex'); p.until("sil.lesson.ph==='act'", 12, '활동'); time.sleep(.5); assert p.js("!!document.activeElement.closest('#index')"), p.js("document.activeElement.outerHTML.slice(0,80)"); p.g.keyboard.press('Escape'); time.sleep(.3); assert p.js("document.querySelector('#index').hidden"), '차례가 안 닫힘'
 def leave(p):
     "실을 잡은 채 다른 창으로 가면 답으로 적지 않고 '잠깐 멈췄어요'가 나온다"
     p.act('dido/0'); p.held(3.4); p.js("window.dispatchEvent(new Event('blur'))"); time.sleep(.4); assert '잠깐 멈췄어요' in p.js("document.querySelector('#where').innerText"); assert not p.js("sil.app.D.ear.home"), '답으로 적힘'; p.finger('up'); time.sleep(.3); assert not p.js("sil.app.D.ear.home"), '뗀 뒤 답으로 적힘'

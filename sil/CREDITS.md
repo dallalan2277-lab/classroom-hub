@@ -14,6 +14,9 @@
 | `read/img/singer.webp` | 〈Female Actor in Ballet Costume〉. '장 베랭을 따라 그린 듯(After ?)', 연도 모름. **판화가 아니라 펜 소묘이고 발레 의상 그림이다.** 배우는 글의 가수 인형 | [메트로폴리탄 미술관 341303](https://www.metmuseum.org/art/collection/search/341303). 조각으로 오리고 색을 맞춤 | 미술관 표기 퍼블릭 도메인 |
 | `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 세 인형을 이 폴더의 코드로 그린 화면 | 위와 같음 |
 | `read/f/read.woff2`, `read/f/title.woff2` | 원티드 산스와 모이라이 원에서 배우는 글의 글자만 | 아래 두 글꼴과 같음 | OFL 1.1 |
+| `lesson/p/bach.webp` | 엘리아스 고틀로프 하우스만, 〈요한 제바스티안 바흐〉, 1748년. 〈에어〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg). 줄이고 가장자리를 어둠에 녹임 | 퍼블릭 도메인 |
+| `lesson/p/purcell.webp` | 존 클로스터만 또는 그 공방, 〈헨리 퍼셀〉, 1695년쯤 또는 그 뒤. 〈디도의 탄식〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Henry_Purcell_Closterman.jpg). 줄이고 가장자리를 어둠에 녹임. 그린 해와 화가는 위키미디어의 표기이고 영국 국립 초상화 미술관 쪽은 열리지 않아 보지 못함 | 퍼블릭 도메인 |
+| `lesson/f/say.woff2` | 원티드 산스에서 작곡가의 글에만 나오는 글자 | 아래 글꼴과 같음 | OFL 1.1 |
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
 | `fonts/wanted.woff2` | 원티드 산스 | [wanteddev/wanted-sans](https://github.com/wanteddev/wanted-sans) | OFL 1.1 (`fonts/OFL.txt`) |
 
@@ -82,3 +85,20 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 모두가 따른 하나의 규칙은 없었다 | A `concept:affect`, `claim-b-v04`, `narr:N8` | 감정 사전이 있었던 것처럼 쓰지 않는다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
+
+### 작곡가와 장르의 글의 근거 (`lesson/people.js`, 1차시의 두 곡)
+
+A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 안의 항목이다. 웹 주소는 2026-12-31에 읽었다. 곡마다의 자세한 근거는 `people.js`의 `evidence`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 바흐가 〈에어〉를 언제 썼는지는 알 수 없고, 1730년쯤 라이프치히에서 옮겨 적은 악보가 남아 있음 | A `work:bwv1068-air`; 위키백과 [관현악 모음곡(바흐)](https://en.wikipedia.org/wiki/Orchestral_suites_%28Bach%29)(1730년쯤의 파트보. 바흐와 아들 카를 필리프 에마누엘, 제자 크렙스가 나누어 적음) | **1730년은 악보의 해이지 작곡한 해가 아니다.** Bach digital은 열리지 않아 보지 못했다 |
+| 누구를 위해 썼는지도 기록이 없음. 그 무렵 바흐는 대학생 악단을 이끌고 커피하우스에서 연주함 | A `event:T42`; 위키백과 [카페 치머만](https://en.wikipedia.org/wiki/Caf%C3%A9_Zimmermann) | 〈에어〉를 거기서 연주했다는 기록은 없다. A의 `work:bwv1068-air`에 있는 '커피하우스 합주단을 위해 다듬던 시기'는 근거 페이지가 그렇게 말하지 않아 쓰지 않았다 |
+| 관현악 모음곡은 춤곡과 〈에어〉 같은 곡을 묶은 것, 곡마다 베이스의 걸음이 다름 | A `genre:suite`, `cue-bwv1068-walk` | 〈에어〉를 춤곡이라고 쓰지 않는다 |
+| 〈디도의 탄식〉은 퍼셀이 1680년대에 쓴 오페라 〈디도와 에네아스〉의 노래 | A `work:B-W02`, `claim-dido-premiere` | 정확한 해는 갈린다(늦어도 1689년) |
+| 누구를 위해 썼는지는 의견이 갈리고, 런던의 한 여학교에서 학생들이 공연한 기록이 있음 | A `claim-dido-premiere`, `event:T25`; [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_%281689%29)의 표지(첼시의 조사이어스 프리스트 여학교) | '초연'이라고 쓰지 않는다. 궁정에서 먼저 했다고 보는 견해가 있다 |
+| 오페라는 이야기를 노래로 이어 가고, 사건이 멈추고 한 사람의 마음에 머무는 노래가 있음 | A `genre:opera`, `genre:aria`; `.project/facts/venice-opera.md` 13, 28 | 화면에는 베네치아라는 말을 넣지 않는다 |
+| (수업 메모) 카발리의 〈라 디도네〉에서는 디도가 살아 이아르바와 결혼함 | `.project/facts/venice-opera.md` 32 | 다른 작곡가의 다른 오페라라고 먼저 말한다. 학생 화면에는 없다 |
+| (수업 메모) 베네치아의 오페라 이야기 넷 | `.project/facts/venice-opera.md` 05, 13, 26, 28 | 퍼셀의 영국 오페라와 따로 말한다 |
+
+작곡가가 실을 쥐거나 놓는 것은 **비유**이고, 실제로 그런 그림이나 기록은 없다.
