@@ -35,8 +35,8 @@ def last(p, id): p.act(f'{id}/0'); p.act(f"{id}/{p.js('sil.app.cur.steps.length-
 
 def done(p):
     "에어를 마치면 바로 다음 글(왜 베이스에서)의 문만 '〈에어〉에서 물든 색'을 이어받고, 이 장면과 디도의 문은 제 글로 시작한다. 디도를 마친 뒤도 같다"
-    p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 3}, 'skip': {}}); last(p, 'air'); p.js('sil.app.next()'); s = read(p, 'bass'); assert '에어' in s and '물든' in s, s; stage(p); assert p.rec()['done'].get('air'), p.rec(); through(p); gate(p)
-    p.js("sil.app.D.done.dido=1"); last(p, 'dido'); p.js("sil.app.D.done.dido=1;sil.app.up.finish('done')"); s = read(p, 'heart'); assert '디도의 탄식' in s and '물든' in s, s; p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 20, '귀로 확인의 문'); time.sleep(.8); s = text(p); assert '물든' not in s and '귀로' in s, s
+    p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 3}, 'skip': {}}); last(p, 'air'); p.js('sil.app.next()'); p.bye('air'); s = read(p, 'bass'); assert '에어' in s and '물든' in s, s; stage(p); assert p.rec()['done'].get('air'), p.rec(); through(p); gate(p)
+    p.js("sil.app.D.done.dido=1"); last(p, 'dido'); p.js("sil.app.D.done.dido=1;sil.app.up.finish('done')"); p.bye('dido'); s = read(p, 'heart'); assert '디도의 탄식' in s and '물든' in s, s; p.until("sil.c.step.id==='ear1'&&sil.st.mode==='pull'", 20, '귀로 확인의 문'); time.sleep(.8); s = text(p); assert '물든' not in s and '귀로' in s, s
 def skipped(p):
     "에어를 건너뛰면 물들었다고 하지 않고, 디도의 문은 제 글로 시작한다"
     p.enter({'at': ['air', 0], 'done': {}, 'seen': {'air': 1}, 'skip': {}}); p.act('air/0'); jump(p)

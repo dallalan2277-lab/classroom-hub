@@ -15,7 +15,7 @@ def ready(p, id): p.g.goto('about:blank'); p.open(id); p.until(f"sil.all&&sil.c.
 def one(p, id, ms):
     "되돌아갔으면 어디로 갔는지, 아니면 빈 글"
     ready(p, id); i = p.js('sil.st.i'); act = p.js('!!sil.c.step.act'); press(p, ms); time.sleep(1.3)
-    if act: p.until("sil.lesson.ph==='act'", 9, f'{id} 들어가기'); time.sleep(.3); k = p.js('sil.app.st'); return '' if p.js('sil.c.step.id') == id and k == 0 else f'{id} {ms}ms → {p.js("sil.c.step.id")}/{k}'
+    if act: p.meet(id); p.until("sil.lesson.ph==='act'", 9, f'{id} 들어가기'); time.sleep(.3); k = p.js('sil.app.st'); return '' if p.js('sil.c.step.id') == id and k == 0 else f'{id} {ms}ms → {p.js("sil.c.step.id")}/{k}'
     return '' if p.js('sil.st.i') >= i else f'{id} {ms}ms → {p.js("sil.c.step.id")}'
 def still(p):
     "자판과 화면 읽기 프로그램(손가락 누름이 없는 click), 손가락, 마우스로는 '이전 장면'이 그대로 눌린다. 화면을 만진 바로 뒤에도 그렇다"
