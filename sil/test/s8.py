@@ -129,6 +129,12 @@ def pupil(p):
         if p.js('sil.st.mode') in ('pull', 'wait'): seen.append(now(p)); p.pull() if p.js('sil.st.mode') == 'pull' else p.tap('#act')
         time.sleep(.25)
     assert p.js('sil.c.step.row.id') == b, f'{now(p)} {seen}'; time.sleep(1); print(f'     앞 {a}, 뒤 {b}의 문:', text(p), '| 지난 시간', round(time.time() - t0), '초'); n = p.rec(); same = ('ear', 'note', 'sent', 'digits'); assert {x: n.get(x) for x in same} == {x: (r or {}).get(x) for x in same} and n['done'] == {'crossing': 1}, (r, n); assert set(p.js("Object.keys(localStorage)")) - set(keys) <= {'sil-v1'}, p.js("Object.keys(localStorage)")
+def gone(p):
+    "순서 파일에서 이 장면의 file을 빼면 장면만 사라지고, '모두' 다음에 바로 '넷'이 온다. 넣으면 '모두' → 이 장면 → '넷'이다"
+    from walk import SIL
+    raw = (SIL / 'js/order.js').read_text('utf8'); rows = "[...new Set(sil.U.map((o)=>o.row.id))].filter((r)=>['tutti','crossing','four'].includes(r)).join()"
+    for text, want in ((raw, 'tutti,crossing,four'), (raw.replace("file: 'crossing', ", ''), 'tutti,four')):
+        p.g.unroute_all(); p.g.route('**/js/order.js', lambda r, _, text=text: r.fulfill(body=text, content_type='text/javascript; charset=utf-8')); p.g.goto('about:blank'); p.open('four'); p.until("sil.all&&sil.c.step.id==='four'", 25); time.sleep(.5); got = p.js(rows); assert got == want and not p.errs, (got, p.errs)
 def lighter(p):
     "화면이 느려져 실을 줄여도(2800 → 1700 → 1000) 그 걸음 그대로 이어진다"
     for n in (0, 1, 2): p.url = p.url.split('&light')[0] + f'&light={n}'; at(p, 'x-hang'); assert p.js('sil.world.N') == (2800, 1700, 1000)[n]; put(p, '멜로디', 'r'); assert '오른손 · 멜로디' in tags(p) and not p.errs, (tags(p), p.errs)
@@ -143,7 +149,7 @@ def eaten(p):
     assert not bad, f'삼킴 {bad}'
 
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
+ALL = {'gone': (gone, TOUCH), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

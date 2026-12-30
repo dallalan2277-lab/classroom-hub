@@ -150,7 +150,7 @@ const roles = (c) => tags(c, LINE.map((l) => ({ P: nut(l.i), t: l.s, s: 0, x: po
 
 export default {
   shapes: {
-    first: dyed(GREEN), trio: live('trio'), play: live('play'), hang: live('hang'), hung: live('hung'), more: live('more'), all: live('all'), two: ends('two'), buyers: ends('buyers'), last: { ...dyed(GREEN), still: pic('last') },
+    first: { ...dyed(GREEN), still: pic('first') }, trio: live('trio'), play: live('play'), hang: live('hang'), hung: live('hung'), more: live('more'), all: live('all'), two: ends('two'), buyers: ends('buyers'), last: { ...dyed(GREEN), still: pic('last') },
   },
   need: (c) => { if (c.world) stageOf(c.world.N); c.S.warm('o8', 'of', 'o4'); c.S.fetchRec('crossing/va'); c.S.fetchRec('crossing/vb'); },
   hush: (c) => { if (band) band.stop(); for (const n of last) if (n) n.stop(0, true); last = []; tags(c, []); },
