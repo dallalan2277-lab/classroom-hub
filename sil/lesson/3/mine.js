@@ -33,7 +33,7 @@ export default { name: '내 멜로디 짓기', work: '내가 짓는 카논', pal
     const k0 = () => L.length, notes = (D, k, at) => lap(D.map((x) => x || 3), k % 3, at).filter((n) => D[Math.floor(n[0] - at + 1e-6)]);
     const build = () => { const X = [...mel(L), ...(cur && cur.some(Boolean) ? notes(cur, k0(), k0() * 8) : [])]; f = X.length ? line(X, .16) : null; W.upto = Math.max(8, (k0() + (cur ? 1 : 0)) * 8); W.solo = cur && k0() ? 1 : 0; W.front = k0(); W.key = ''; };
     // 세 자리: 지금 짓는 바퀴에만 보여요. 고른 번호는 맨 위에 한 줄로 모여요(친구에게 불러 줄 번호)
-    const pegs = (on) => { A.unmark(/^c/); if (!on) return; CELL.forEach((c, i) => [3, 5, 8].forEach((d) => { const s = cur && cur[i] === d; A.mark(`c${i}${d}`, String(d), { cls: 'cell' + (s ? ' on' : '') + (kc === i ? ' kc' : ''), at: () => [W.X(i + .5), s ? W.Y(79) + .5 : W.Y(c[d]), .05] }); })); };
+    const pegs = (on) => { A.unmark(/^c/); if (!on) return; CELL.forEach((c, i) => [3, 5, 8].forEach((d) => { const s = cur && cur[i] === d; A.mark(`c${i}${d}`, String(d), { cls: 'cell' + (s ? ' on' : '') + (kc === i ? ' kc' : '') + (k0() ? ' halo' : '') /* [S5] 앞 바퀴의 실이 번호 뒤로 지나가도 읽히게 */, at: () => [W.X(i + .5), s ? W.Y(79) + .5 : W.Y(c[d]), .05] }); })); };
     const set = (i, d, say) => { if (!cur || i < 0 || i > 7 || cur[i] === d) return; const had = cur.every(Boolean); cur[i] = d; keep(); /* [S5] */ build(); pegs(true); if (say) A.tell(`${i + 1}번째 박 ${d}, ${nm(CELL[i][d])}`); if (S.ready('hf') && !(A.seq && A.seq.run)) { S.play('hf', CELL[i][d], { v: .6, bus: 'up', dur: .7 }); S.play('hf', GR[i], { v: .45, bus: 'low', dur: .7 }); } full(!had); };
     // 다 채우면 한 바퀴를 듣고 나서 감아요
     const full = (just) => {

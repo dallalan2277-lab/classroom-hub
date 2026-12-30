@@ -5,7 +5,7 @@ import { send } from '../send.js';
 import { U, path, calls } from './spring.js';
 
 // [S5] 제출 화면에는 이번 차시에 내가 만든 조각이 걸려요: 〈봄〉에서 내가 모두를 부른 자리마다 굵어지는 밧줄. 아직 안 불렀거나 다시 열었으면 비발디의 것
-const mineRope = (A) => { const m = calls(), H = m && m.u.length > 80 ? m.u : null; A.scene = new Rope({ col: { ...PAL.blank.col, top: PAL.spring.col.top, mid: PAL.spring.col.mid, live: PAL.spring.col.live }, sx: .2, back: 60, step: .2, y0: 78, path: path(), u: H ? (b) => H[Math.max(0, Math.min(H.length - 1, Math.floor(b * 8)))] || 0 : U, t: H ? Math.min(52, H.length / 8) : 121 }); A.view({ at: [-5.2, -.2, 0], w: 11.4, h: 4.4, yaw: .1, pitch: .06 }); };
+const mineRope = (A) => { const m = calls(), H = m && m.u.length > 80 ? m.u : null; A.scene = new Rope({ col: { ...PAL.blank.col, top: PAL.spring.col.top, mid: PAL.spring.col.mid, live: PAL.spring.col.live }, sx: .2, back: 60, step: .2, y0: 78, path: path(), u: H ? (b) => H[Math.max(0, Math.min(H.length - 1, Math.floor(b * 8)))] || 0 : U, t: H ? Math.min(52, H.length / 8) : 121 }); if (innerWidth >= 600) A.mark('whose', H ? '내가 모두를 부른 자리' : '비발디가 모두를 부른 자리', { cls: 'nt', at: () => [-5.2, 1.8, 0] }); /* 누구의 자리인지 적어 둬요. 휴대폰은 밧줄이 글 바로 아래까지 올라와 적을 자리가 없어요 */ A.view({ at: [-5.2, -.2, 0], w: 11.4, h: 4.4, yaw: .1, pitch: .06 }); };
 
 // 한 문장으로 답할 물음. '가'가 원본의 것이고 지금 들어 있어요. 고르는 분은 선생님이에요. 바꾸려면 ASK의 글자 하나만 고치면 돼요
 //   가 원본의 물음. 처음 듣는 곡을 되짚어요. 나 〈봄〉을 되짚어요. 다 네 차시를 모두 모아요

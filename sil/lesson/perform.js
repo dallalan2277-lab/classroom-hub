@@ -18,7 +18,7 @@ export function perform(A, { rec, live, from = 0, end, bpm = 60, tempo, parts, d
   };
   const start = async (at = last) => {
     set(true); if (focus) setTimeout(() => { const d = document.querySelector('#btDo'); if (d && !d.disabled && document.activeElement === b) d.focus({ preventScroll: true }); }, 400); last = at >= end - .1 ? from : at; S.unlock(); const gen = A.gen; A.quiet();
-    if (V) { film(); return; }
+    if (V && A.noVid) plain(); /* [S5] 한 화면에 듣기 단추가 여럿일 때('돌아오는 모두'), 하나에서 영상 없이 듣기로 했으면 나머지도 그렇게 */ if (V) { film(); return; }
     if (F) { A.where('소리를 준비하고 있어요', false); try { const t = await S.tape(rec, { from: secAt(F.map, last), to: secAt(F.map, end), g: (F.g || 1) * g, onend: () => stop(true) }); if (A.gen !== gen || !on) { t && t.stop(0); return; } if (!t) set(false); tape = t; } catch (e) { set(false); } A.where('', false); return; }
     quiet(load(A, ...new Set(parts.flatMap((p) => p.id))).then(() => { if (on) play(A, { bpm, end, events: events(parts), onend: () => stop(true) }).start(last); }));
   };
