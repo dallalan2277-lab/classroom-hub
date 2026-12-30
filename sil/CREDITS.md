@@ -7,6 +7,8 @@
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
 | `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/dance/page.webp` | 라울오제 푀이예, 《콩트르당스 모음》(Recueil de contredanses), 파리, 1706년, 178쪽 〈사슬〉(la Chaîne). '춤추는 길'의 바닥에 놓이는 쪽 | [인터넷 아카이브, 토론토 대학교 음악 도서관의 책](https://archive.org/details/receildecontre00feui)의 [n213번 사진](https://archive.org/download/receildecontre00feui/page/n213_w1600.jpg)에서 `lab/dance/page.py`로 잉크 선만 뽑아 이 저장소의 종이색과 종이결 위에 다시 얹음. 받은 사진은 저장소에 없음 | 1706년에 인쇄된 책이라 저작권이 끝났다. **이 스캔에는 사용 조건이 적혀 있지 않다**(2026-12-31에 책의 페이지와 자료 정보에서 확인). 같은 책의 [다른 쪽](https://commons.wikimedia.org/wiki/File:Matelote_Feuillet_1706.jpg)은 위키미디어 공용에 퍼블릭 도메인으로 올라 있고, 178쪽은 거기에서 찾지 못했다 |
+| `a/dance/*.jpg` | 3D가 안 되는 기기에 보여 줄 '춤추는 길'의 멈춘 장면. 가로 아홉 장, 세로 아홉 장(`*-p.jpg`) | 이 폴더의 코드로 그린 화면(`test/s7_still.py`). `top.jpg`와 `top-p.jpg`에는 위의 쪽이 들어 있음 | 이 저장소. 쪽 부분은 위와 같음 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -14,6 +16,9 @@
 | `read/img/singer.webp` | 〈Female Actor in Ballet Costume〉. '장 베랭을 따라 그린 듯(After ?)', 연도 모름. **판화가 아니라 펜 소묘이고 발레 의상 그림이다.** 배우는 글의 가수 인형 | [메트로폴리탄 미술관 341303](https://www.metmuseum.org/art/collection/search/341303). 조각으로 오리고 색을 맞춤 | 미술관 표기 퍼블릭 도메인 |
 | `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 세 인형을 이 폴더의 코드로 그린 화면 | 위와 같음 |
 | `read/f/read.woff2`, `read/f/title.woff2` | 원티드 산스와 모이라이 원에서 배우는 글의 글자만 | 아래 두 글꼴과 같음 | OFL 1.1 |
+| `lesson/p/bach.webp` | 엘리아스 고틀로프 하우스만, 〈요한 제바스티안 바흐〉, 1748년. 〈에어〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg). 줄이고 가장자리를 어둠에 녹임 | 퍼블릭 도메인 |
+| `lesson/p/purcell.webp` | 존 클로스터만 또는 그 공방, 〈헨리 퍼셀〉, 1695년쯤 또는 그 뒤. 〈디도의 탄식〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Henry_Purcell_Closterman.jpg). 줄이고 가장자리를 어둠에 녹임. 그린 해와 화가는 위키미디어의 표기이고 영국 국립 초상화 미술관 쪽은 열리지 않아 보지 못함 | 퍼블릭 도메인 |
+| `lesson/f/say.woff2` | 원티드 산스에서 작곡가의 글에만 나오는 글자 | 아래 글꼴과 같음 | OFL 1.1 |
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
 | `fonts/wanted.woff2` | 원티드 산스 | [wanteddev/wanted-sans](https://github.com/wanteddev/wanted-sans) | OFL 1.1 (`fonts/OFL.txt`) |
 
@@ -55,6 +60,20 @@
 - 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
 
+## '춤추는 길'의 근거 (`js/scenes/dance.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/dance.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1684년 가을, 루이 14세가 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 옴 | 당조 후작의 일기 1권 [63~64쪽](https://archive.org/stream/journaldumarquis01dang/journaldumarquis01dang_djvu.txt), 10월 27일과 29일: «le roi quitta le billard de bonne heure, et vint au bal voir danser les contredanses» | '보러 왔다'고만 쓴다. 왕이 이 춤을 추었다는 기록은 찾지 못했다. 이날 춘 춤이 〈사슬〉이었다는 말이 아니다 |
+| 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 춤곡이 지금 들리는 멜로디 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 화살 같은 표시는 몸의 앞쪽이지 걸어가는 쪽이 아니다. 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
+| 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 앞에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 '어디에서 추었는지는 몰라요'라고 먼저 쓴다. 만든 해는 글마다 달라 쓰지 않는다 |
+| 루이 14세가 춤 아카데미를 세우고 그 선생들에게 세금을 면제해 줌 | 왕립 무용 아카데미 설립 특허장(1661년)의 «décharge de toutes Tailles & Curatelles». [옮겨 적은 글](http://lafautearousseau.hautetfort.com/media/02/01/1131772938.pdf)로 읽음 | 원본 사진은 보지 못했고, [프랑스 국립기록보존소의 글](https://francearchives.gouv.fr/fr/pages_histoire/39314)은 열리지 않아 읽지 못했다. 왕이 이 춤에 돈을 냈다고 쓰지 않는다 |
+
+- 해와 아치, 춤추는 사람, 무도회장의 모습은 **상상으로 그렸다.** 실제 무도회장을 잰 것이 아니고, 물이 흐르는 계단은 실제보다 넓게 둘렀다. 왕에게서 오는 금빛 실은 비유다.
+- 책에는 멜로디와 길만 있다. 빠르기(한 마디 1.3초)와 받치는 낮은 소리는 이 장면에서 정했다. 소리는 위의 `a/hf.mp3`다.
+
 ## 화면에 적은 사실과 근거
 
 | 화면의 말 | 근거 | 주의 |
@@ -82,3 +101,20 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 모두가 따른 하나의 규칙은 없었다 | A `concept:affect`, `claim-b-v04`, `narr:N8` | 감정 사전이 있었던 것처럼 쓰지 않는다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
+
+### 작곡가와 장르의 글의 근거 (`lesson/people.js`, 1차시의 두 곡)
+
+A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 안의 항목이다. 웹 주소는 2026-12-31에 읽었다. 곡마다의 자세한 근거는 `people.js`의 `evidence`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 바흐가 〈에어〉를 언제 썼는지는 알 수 없고, 1730년쯤 라이프치히에서 옮겨 적은 악보가 남아 있음 | A `work:bwv1068-air`; 위키백과 [관현악 모음곡(바흐)](https://en.wikipedia.org/wiki/Orchestral_suites_%28Bach%29)(1730년쯤의 파트보. 바흐와 아들 카를 필리프 에마누엘, 제자 크렙스가 나누어 적음) | **1730년은 악보의 해이지 작곡한 해가 아니다.** Bach digital은 열리지 않아 보지 못했다 |
+| 누구를 위해 썼는지도 기록이 없음. 그 무렵 바흐는 대학생 악단을 이끌고 커피하우스에서 연주함 | A `event:T42`; 위키백과 [카페 치머만](https://en.wikipedia.org/wiki/Caf%C3%A9_Zimmermann) | 〈에어〉를 거기서 연주했다는 기록은 없다. A의 `work:bwv1068-air`에 있는 '커피하우스 합주단을 위해 다듬던 시기'는 근거 페이지가 그렇게 말하지 않아 쓰지 않았다 |
+| 관현악 모음곡은 춤곡과 〈에어〉 같은 곡을 묶은 것, 곡마다 베이스의 걸음이 다름 | A `genre:suite`, `cue-bwv1068-walk` | 〈에어〉를 춤곡이라고 쓰지 않는다 |
+| 〈디도의 탄식〉은 퍼셀이 1680년대에 쓴 오페라 〈디도와 에네아스〉의 노래 | A `work:B-W02`, `claim-dido-premiere` | 정확한 해는 갈린다(늦어도 1689년) |
+| 누구를 위해 썼는지는 의견이 갈리고, 런던의 한 여학교에서 학생들이 공연한 기록이 있음 | A `claim-dido-premiere`, `event:T25`; [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_%281689%29)의 표지(첼시의 조사이어스 프리스트 여학교) | '초연'이라고 쓰지 않는다. 궁정에서 먼저 했다고 보는 견해가 있다 |
+| 오페라는 이야기를 노래로 이어 가고, 사건이 멈추고 한 사람의 마음에 머무는 노래가 있음 | A `genre:opera`, `genre:aria`; `.project/facts/venice-opera.md` 13, 28 | 화면에는 베네치아라는 말을 넣지 않는다 |
+| (수업 메모) 카발리의 〈라 디도네〉에서는 디도가 살아 이아르바와 결혼함 | `.project/facts/venice-opera.md` 32 | 다른 작곡가의 다른 오페라라고 먼저 말한다. 학생 화면에는 없다 |
+| (수업 메모) 베네치아의 오페라 이야기 넷 | `.project/facts/venice-opera.md` 05, 13, 26, 28 | 퍼셀의 영국 오페라와 따로 말한다 |
+
+작곡가가 실을 쥐거나 놓는 것은 **비유**이고, 실제로 그런 그림이나 기록은 없다.

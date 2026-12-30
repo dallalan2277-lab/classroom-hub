@@ -6,6 +6,7 @@ import { hold, ask, load, quiet, play, mix, D7, near, dist, $ } from '../act.js'
 import { cl, nm } from '../ui.js';
 import { term } from '../words.js';
 import { PAL } from '../pal.js';
+import { composer, memos } from '../talk.js';
 import { perform } from '../perform.js';
 
 const pal = PAL.air, B5 = [50, 49, 47, 45, 43], FS = 78, BPM = 41;
@@ -19,8 +20,8 @@ export const unveil = (A, S, W, L, hi, { sec = 4.4, view = VIEW, peak = -1 } = {
 };
 // 다 하고 나오면 내 실에 매듭이 하나 생겨요: 처음에 손을 놓은 자리
 const knot = (A) => { const k = A.D.found.air; return k == null ? null : { d: .10 + .04 * (4 - k), t: `${k + 3}에서 놓았어요` }; };
-export default { name: '멈춘 손가락', work: '바흐 에어', pal, hi: FS, knot, steps: [
-  {name: '붙들기', memo: ['5분, 태블릿에서 각자', '언제 놓고 싶었나요? 왜요?', '“점점 불편해졌어요”, “무서워졌어요”가 많아요. “내 음은 바뀌었나요?” 하고 되물어 주세요. 답은 “보이지 않는 다른 음이 움직여서”예요.', '한 학생이 칠판에서 한 번만 하고, 나머지는 놓고 싶은 순간에 손을 들어요.', '잡고 있는 동안에는 일부러 내 실만 보여요. 베이스는 고른 뒤에 나타나요. 화면의 도레미는 건반의 자리 이름이에요(도는 다, 레는 라, 솔은 사). 조가 바뀌어도 옮겨 가지 않아요.'], run(A, S) {
+export default { name: '멈춘 손가락', work: '바흐 에어', pal, hi: FS, knot, ...composer('air'), steps: [
+  {name: '붙들기', memo: ['5분, 태블릿에서 각자', '언제 놓고 싶었나요? 왜요?', '“점점 불편해졌어요”, “무서워졌어요”가 많아요. “내 음은 바뀌었나요?” 하고 되물어 주세요. 답은 “보이지 않는 다른 음이 움직여서”예요.', '한 학생이 칠판에서 한 번만 하고, 나머지는 놓고 싶은 순간에 손을 들어요.', '잡고 있는 동안에는 일부러 내 실만 보여요. 베이스는 고른 뒤에 나타나요. 화면의 도레미는 건반의 자리 이름이에요(도는 다, 레는 라, 솔은 사). 조가 바뀌어도 옮겨 가지 않아요.', ...memos('air')], run(A, S) {
     const W = A.scene = weave({ T: 0, fix: true, span: 60, fade: .4, pre: true, veil: true, loop: 'hi' }); let done = false, idx = -1, up = null, go = false, turn = 0; W.hi = W.ch0 = FS; A.wide(W, VIEW); A.pre('o8', 'hf'); /* 이미 푼 소리는 다시 받지 않아요 */
     A.say(`<h2>한쪽 끝을 잡고, 움직이지 마세요.</h2><p>내 음은 이 음 하나예요. 듣다가 <b>더는 못 견디겠다</b> 싶을 때 손을 놓으세요.</p>`);
     const end = () => { up && up.stop(); up = null; A.seq && A.seq.stop(); W.run = go = false; }, bass = (a, b) => { const r = []; for (let i = Math.max(0, Math.ceil(a - 1e-6)); i < b - 1e-6 && i < 5; i++) { const d = i === 4 ? 30 : 1; r.push({ b: i, m: B5[i], id: 'hf', d, v: .62, bus: 'low' }, { b: i, m: B5[i], id: 'o8', d: d * .99, v: .52, bus: 'low' }, { b: i, m: B5[i] + 12, id: 'o8', d: d * .99, v: .26, bus: 'low' }); } return r; };

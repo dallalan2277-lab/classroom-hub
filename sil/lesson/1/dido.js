@@ -4,6 +4,7 @@ import { Weave } from '../scenes.js';
 import { hold, load, quiet, play } from '../act.js';
 import { term } from '../words.js';
 import { PAL } from '../pal.js';
+import { composer, memos } from '../talk.js';
 import { unveil } from './air.js';
 
 const pal = PAL.dido, HI = 74, DOWN = [55, 54, 53, 52, 51, 50];
@@ -11,8 +12,8 @@ const even = (m) => ({ 48: 1.35, 52: 1.25, 53: .75 }[m] || 1); // baroque/src/ch
 const weave = (o) => new Weave({ col: pal.col, sx: 1.02, span: 12, y0: 62, ky: .118, wave: .55, ...o });
 const VIEW = { h: 4.1, y: .05, right: 1.6, yaw: .08, pitch: .04 };
 
-export default { name: '버티기', work: '퍼셀 디도의 탄식', pal, hi: HI, steps: [
-  { name: '버티기', memo: ['5분, 태블릿에서 각자, 점수 있음', '언제 가장 팽팽했나요? 누가 와서 풀어 주었나요?', '마지막 바로 앞에서 가장 팽팽하고, 베이스가 레에 닿는 순간 풀려요.', '칠판에서 다 같이 듣고 “풀렸다” 싶을 때 손을 내려요.', '멈춘 손가락과 거꾸로예요. 거기서는 못 견딜 때 놓고, 여기서는 편안해질 때까지 버텨요. 풀린 뒤 세 박 안에 놓아야 맞은 것으로 남아요. 반음은 “건반에서 바로 옆 음”이라고만 말해도 돼요.'], run(A, S) {
+export default { name: '버티기', work: '퍼셀 디도의 탄식', pal, hi: HI, ...composer('dido'), steps: [
+  { name: '버티기', memo: ['5분, 태블릿에서 각자, 점수 있음', '언제 가장 팽팽했나요? 누가 와서 풀어 주었나요?', '마지막 바로 앞에서 가장 팽팽하고, 베이스가 레에 닿는 순간 풀려요.', '칠판에서 다 같이 듣고 “풀렸다” 싶을 때 손을 내려요.', '멈춘 손가락과 거꾸로예요. 거기서는 못 견딜 때 놓고, 여기서는 편안해질 때까지 버텨요. 풀린 뒤 세 박 안에 놓아야 맞은 것으로 남아요. 반음은 “건반에서 바로 옆 음”이라고만 말해도 돼요.', ...memos('dido', 'opera')], run(A, S) {
     const W = A.scene = weave({ T: 0, fix: true, span: 60, fade: .4, pre: true, veil: true, loop: 'hi' }); let up = null, idx = -1, done = false, go = false, late = false, turn = 0; W.hi = W.ch0 = HI; A.wide(W, VIEW); A.pre('o8', 'hf');
     A.say(`<h2>이번에는 편안해질 때까지 버텨요.</h2><p>내 음은 팽팽해졌다가 언젠가 풀려요. <b>풀렸다</b>고 느낀 순간 바로 손을 놓으세요. 처음 놓은 자리가 점수로 남아요.</p>`);
     const end = () => { up && up.stop(); up = null; A.seq && A.seq.stop(); W.run = go = false; }, bass = (a, b) => { const r = []; for (let i = Math.max(0, Math.ceil(a - 1e-6)); i < b - 1e-6 && i < 6; i++) { const d = i === 5 ? 30 : 1; r.push({ b: i, m: DOWN[i], id: 'hf', d, v: .6 * even(DOWN[i]), bus: 'low' }, { b: i, m: DOWN[i], id: 'o8', d: d * .99, v: .55 * even(DOWN[i]), bus: 'low' }); } return r; };

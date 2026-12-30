@@ -313,7 +313,7 @@ def keys_run(size, outdir):
 
             def gate():
                 fresh(p, 'air'); time.sleep(2.5); g.evaluate('document.activeElement.blur()'); kb.down(' '); time.sleep(2.4); kb.up(' ')
-                p.until("sil.lesson.ph==='act'", 15, '문에서 스페이스로 들어가기'); check('문: 스페이스를 누르고 있으면 들어감', True)
+                p.meet('air'); p.until("sil.lesson.ph==='act'", 15, '문에서 스페이스로 들어가기'); check('문: 스페이스를 누르고 있으면 들어감', True)
             step('문: 스페이스', gate)
 
             def hold():

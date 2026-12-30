@@ -1,0 +1,39 @@
+/* 실 끝의 작곡가: 어두운 글자리는 sil/DESIGN.md와 ../seam/style.css를 따라요 */
+@font-face { font-family: Wanted; src: url(../../../baroque/fonts/wanted.woff2) format('woff2'); font-weight: 400 1000; font-display: swap; }
+@font-face { font-family: WantedSil; src: url(f/say.woff2) format('woff2'); font-weight: 400 1000; font-display: swap; }
+:root { --wall: #0b0a0a; --ink: #fbf2e0; --a: #f6e2b8; --on: #2a1a0c; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #0b0a0a; }
+body { color: var(--ink); font: 600 18px/1.55 Wanted, WantedSil, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: 0; } #gl:focus-visible { outline: 3px solid var(--a); outline-offset: -5px; } .held #gl { cursor: grabbing; } .busy #gl { cursor: default; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 6px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); pointer-events: none; }
+#top button { pointer-events: auto; min-height: 46px; padding: 0 13px; font-size: 16px; font-weight: 700; white-space: nowrap; border-radius: 14px; text-shadow: 0 0 6px #000, 0 0 12px #000; } #btMute { margin-left: auto; }
+.pick { display: flex; gap: 4px; } .pick b { font-weight: 900; margin-right: .3em; } #top [aria-pressed=true]:not(#btMute) { background: var(--ink); color: #0b0a0a; text-shadow: none; }
+#top button:hover:not([aria-pressed=true]) { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1.5px; }
+
+/* 가: 해설은 왼쪽 아래 어두운 자리에, 당기는 만큼 한 문장씩 */
+#tale { position: fixed; z-index: 3; left: max(3.4vw, 18px); bottom: 24vh; width: min(32vw, 17em); pointer-events: none; font-size: clamp(22px, 2.2vw, 40px); font-weight: 800; line-height: 1.4; letter-spacing: -.015em; transition: opacity .35s; text-shadow: 0 0 5px #0b0a0a, 0 0 16px #0b0a0a, 0 0 26px #0b0a0a; }
+#tale p { margin-top: .7em; text-wrap: balance; animation: in .7s both; } #tale.off, #voice.off { opacity: 0; }
+@keyframes in { from { opacity: 0; transform: translateX(1.2em); } }
+/* 나: 말이 실을 타고 건너와요 */
+#voice { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; font-weight: 800; line-height: 1.24; letter-spacing: -.015em; transition: opacity .35s; } .ln { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; opacity: 0; will-change: transform; text-shadow: 0 0 5px #0b0a0a, 0 0 14px #0b0a0a; }
+#tip { position: fixed; z-index: 3; left: 0; top: 0; font-weight: 800; font-size: clamp(17px, 1.3vw, 24px); pointer-events: none; white-space: nowrap; transition: opacity .25s; opacity: 0; text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 18px #000; }
+
+#act { position: fixed; z-index: 3; left: max(3.4vw, 18px); right: max(3.4vw, 18px); top: 10vh; pointer-events: none; outline: 0; } #act h2 { font-size: clamp(28px, 3.1vw, 56px); font-weight: 800; line-height: 1.26; letter-spacing: -.02em; } #act p { margin-top: .6em; max-width: 24em; font-size: clamp(16px, 1.25vw, 22px); }
+#hud { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: flex-end; padding: 10px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)); pointer-events: none; }
+.go { pointer-events: auto; min-height: 54px; padding: 0 28px; border-radius: 18px; background: var(--a); color: var(--on); font-weight: 800; font-size: clamp(19px, 1.35vw, 26px); touch-action: none; transition: background .5s; } .go:hover { filter: brightness(1.07); } .wait #hud { visibility: hidden; }
+/* 3D를 못 쓰는 기기: 멈춘 초상과 곧은 줄 하나 */
+#still { position: fixed; object-fit: contain; opacity: 0; transition: opacity .6s; --m: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent 2%, #000 20%, #000 80%, transparent 98%); -webkit-mask: var(--m); -webkit-mask-composite: source-in; mask: var(--m); mask-composite: intersect; } #cord { position: fixed; left: 0; top: 0; height: 2px; background: var(--ink); transform-origin: 0 50%; }
+p.no { position: fixed; inset: auto 0 40%; text-align: center; }
+@media (max-aspect-ratio: 19/20) {
+  #tale { left: 18px; width: auto; right: 18px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 72px); font-size: clamp(19px, 5.1vw, 38px); line-height: 1.38; } #tale p { margin-top: .45em; }
+  #top { flex-wrap: wrap; gap: 0 10px; } #act { top: 15vh; }
+}
+@media (max-width: 480px) { #top { padding-left: 8px; padding-right: 8px; } #top button { padding: 0 9px; font-size: 14px; min-height: 44px; } }
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { #tale { font-size: 17px; bottom: 20px; width: 31vw; } #tale p { margin-top: .4em; } #act { top: 52px; } #act h2 { font-size: 21px; } #act p { font-size: 15px; } .go { min-height: 46px; font-size: 16px; padding: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; transition: none !important; } }
