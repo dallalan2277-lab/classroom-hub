@@ -17,8 +17,8 @@ export const ITEMS = [ // [S3] 차시마다 네 묶음. '에어도 걸릴까'(no
 ];
 export const EXTRA = [[], [['nofit', '에어도 몇 박 뒤에 겹치면 어울리나', (a) => (a === 0 ? '맞는 폭이 없다' : `${a}박`), '맞는 폭이 없다']], [], []]; // [S3] 점수 없이 고른 답만 함께 보내요
 // 채점하는 것이 있는 자리: [장, 단계]
-const AT = { home: ['dido', 0], who1: ['ear1', 0], who2: ['ear1', 0], who3: ['ear1', 0], seam: ['seam', 0], ring: ['canon', 0], bell: ['marks', 0], why: ['mine', 1], ans: ['fugue', 0], catch: ['fugue', 1], tutti: ['tutti', 0], un1: ['unheard', 0], un2: ['unheard', 0], un3: ['unheard', 0] }; // [S3] 순서 파일의 id
-export const WHERE = { 'dido 0': '버티기', 'ear1 0': '귀로 확인', 'seam 0': '돌아오는 자리', 'canon 0': '고리 폭 찾기', 'marks 0': '표시한 음', 'mine 1': '내 멜로디 짓기', 'fugue 0': '주제와 응답', 'fugue 1': '주제 붙잡기', 'tutti 0': '귀로 가려듣기', 'unheard 0': '처음 듣는 곡' }; // [S3] 아직 안 한 것으로 가는 단추의 이름
+const AT = { home: ['dido', 0], who1: ['ear1', 0], who2: ['ear1', 0], who3: ['ear1', 0], seam: ['seam', 0], ring: ['canon', 0], bell: ['marks', 0], why: ['friend', 0], ans: ['fugue', 0], catch: ['fugue', 1], tutti: ['tutti', 0], un1: ['unheard', 0], un2: ['unheard', 0], un3: ['unheard', 0] }; // [S3] 순서 파일의 id. [S5] 친구의 번호(why)는 순서 파일에서 제 줄을 가져요
+export const WHERE = { 'dido 0': '버티기', 'ear1 0': '귀로 확인', 'seam 0': '돌아오는 자리', 'canon 0': '고리 폭 찾기', 'marks 0': '표시한 음', 'friend 0': '친구의 번호', 'fugue 0': '주제와 응답', 'fugue 1': '주제 붙잡기', 'tutti 0': '귀로 가려듣기', 'unheard 0': '처음 듣는 곡' }; // [S3] 아직 안 한 것으로 가는 단추의 이름
 const uniq = (L) => L.filter((x, i) => L.findIndex((y) => y.join() === x.join()) === i);
 export const todo = (A, n) => uniq(ITEMS.slice(0, n).flat().filter(([id]) => !E(A, id)).map(([id]) => AT[id]));
 // 차례에 적을 말: 채점하는 단계를 다 했는지
@@ -51,7 +51,7 @@ async function post(A, n) {
 // 학생 인쇄: 지금까지 연 차시까지만(n) 넣어요
 export function report(A, n = 4) {
   const D = A.D, s = window.Classroom && window.Classroom.student, w = s && !A.T ? `${esc(s.num)} ${esc(s.name)}` : `학번 (${'&nbsp;'.repeat(14)}) 이름 (${'&nbsp;'.repeat(24)})`;
-  return `<h1>바로크: 시대를 직조하다</h1><p>${w}</p>${ITEMS.slice(0, n).map((X, i) => `<h2>${LESSON[i]}</h2><table><tr><th>귀로 알아낸 것</th><th>처음 고른 답</th></tr>${X.map((x) => `<tr><td>${esc(x[1])}</td><td>${esc(said(A, x))}</td></tr>`).join('')}</table><p class="ps${D.note[i + 1] ? '' : ' no'}">한 문장: ${esc(D.note[i + 1] || '')}</p>`).join('')}${D.digits && n > 2 ? `<h2>내 멜로디의 번호</h2><p>${D.digits.join(' ')}</p>` : ''}<h2>우리가 만난 말</h2>${met(n)}`;
+  return `<h1>바로크: 시대를 직조하다</h1><p>${w}</p>${ITEMS.slice(0, n).map((X, i) => `<h2>${LESSON[i]}</h2><table><tr><th>귀로 알아낸 것</th><th>처음 고른 답</th></tr>${X.map((x) => `<tr><td>${esc(/^un/.test(x[0]) && !E(A, x[0]) ? x[1].replace(/ \(.*$/, '') : x[1]) /* [S5] 처음 듣는 곡의 이름은 답한 뒤에만 */}</td><td>${esc(said(A, x))}</td></tr>`).join('')}</table><p class="ps${D.note[i + 1] ? '' : ' no'}">한 문장: ${esc(D.note[i + 1] || '')}</p>`).join('')}${D.digits && n > 2 ? `<h2>내 멜로디의 번호</h2><p>${D.digits.join(' ')}</p>` : ''}<h2>우리가 만난 말</h2>${met(n)}`;
 }
 // 교사 모드의 인쇄: 모든 단계의 수업 메모
 export const NOTE = ['시간', '물어볼 말', '나올 대답', '늦었으면', '알아 두기', '이어폰이 없으면', '시간이 모자라면', '성취기준'];

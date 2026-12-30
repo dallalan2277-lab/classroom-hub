@@ -40,12 +40,12 @@ export const ORDER = [
   { id: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 진짜 연주', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
   { id: 'send2', lesson: 2, kind: 'send', name: '2차시 제출', min: 4, first: ONE, last: ONE },
   // ---- 3차시. 대답하는 목소리
-  { id: 'marks', lesson: 3, kind: 'act', name: '표시한 음', who: '조금 전의 나', min: 4, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
-  { id: 'mine', lesson: 3, kind: 'act', name: '내 멜로디 짓기', who: '조금 전의 나', min: 9, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
-  { id: 'friend', lesson: 3, kind: 'act', name: '친구의 번호', who: '친구', min: 7, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
+  { id: 'marks', file: 'marks', lesson: 3, kind: 'act', name: '표시한 음 (파헬벨 카논)', who: '조금 전의 나', min: 4, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
+  { id: 'mine', file: 'mine', lesson: 3, kind: 'act', name: '내 멜로디 짓기', who: '조금 전의 나', min: 9, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
+  { id: 'friend', file: 'friend', lesson: 3, kind: 'act', name: '친구의 번호', who: '친구', min: 7, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
   { id: 'wind-maker', lesson: 3, kind: 'scene', name: '바람을 넣는 사람', who: '오르간 뒤의 사람', min: 3, first: ONE, last: ONE, weft: '교회와 도시 (근거를 찾는 중)' },
-  { id: 'fugue', lesson: 3, kind: 'act', name: '푸가: 주제와 응답, 주제 붙잡기, 아홉 번 포개기', who: '대답하는 목소리', min: 12, first: ONE, last: ONE, color: '#f1b512', warp: '치자' },
-  { id: 'send3', lesson: 3, kind: 'send', name: '3차시 제출', min: 4, first: ONE, last: ONE },
+  { id: 'fugue', file: 'fugue', lesson: 3, kind: 'act', name: '푸가 사단조 (주제와 응답, 주제 붙잡기, 아홉 번 포개기)', who: '대답하는 목소리', min: 12, first: ONE, last: ONE, color: '#f1b512', warp: '치자' },
+  { id: 'send3', file: 'send', lesson: 3, kind: 'send', name: '3차시 제출', min: 4, first: ONE, last: ONE },
   // ---- 4차시. 모두
   { id: 'spring', lesson: 4, kind: 'act', name: '혼자와 모두 (비발디 봄)', who: '모두', min: 4, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
   { id: 'tutti', lesson: 4, kind: 'act', name: '귀로 가려듣기, 돌아오는 모두', who: '모두', min: 7, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
