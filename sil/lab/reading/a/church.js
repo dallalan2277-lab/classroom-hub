@@ -6,7 +6,7 @@ export default (N) => {
   // 창에 켜지는 불: 위층 두 창이 눈이에요. 문 안쪽에는 옅은 불
   const E = []; for (let i = 0; i < ne; i++) { const door = i % 5 === 4, s = i % 2 ? 1 : -1, n = door ? Math.floor(ne / 5) : Math.ceil(ne * 4 / 5) / 2, j = door ? Math.floor(i / 5) : Math.floor((i - Math.floor((i + 1) / 5)) / 2), u = ((j + .5) / n * 2 - 1); const [cx, W, y0, h] = door ? [0, .86, G + .05, 1.7] : [3.82 * s, .43, .44, .93]; E.push({ x: cx + u * W, y0: y0, y1: y0 + h + W * Math.sqrt(Math.max(0, 1 - u * u)), u, door, r: rnd(i, 2) }); w[nb + i] = (door ? .05 : .034) / Math.sqrt(q); }
   const M = body(), { R } = M, o3 = M.o, bend = M.bend;
-  const C0 = { at: [0, .35, 0], size: [14.6, 12.4], bg: [.012, .012, .021] };
+  const C0 = { at: [0, .35, 0], size: [16.2, 12.4], bg: [.012, .012, .021] };
   return {
     w, lag: (i) => i < nb ? (S[i * F + 1] - G) / H : 1,
     cam: (port) => ({ ...C0, a: R.a.v, e: -.17, far: R.far.v, size: port ? [13.0, 12.9] : C0.size }),
