@@ -1,24 +1,24 @@
-// 춤추는 길: 맞은편 상대와 실의 두 끝을 잡고 자리를 바꾸며 내려가요. 여덟 마디 뒤에 다음 쌍이 같은 길을 따라와요. 걸은 자리를 밖으로 당기면 무도회장이 솟아요.
+// 춤추는 길: 맞은편 상대와 실의 두 끝을 잡고 자리를 바꾸며 내려가요. 여덟 마디 뒤에 다음 쌍이 같은 길을 따라와요. 내려다보면 걸은 길 밑에 1706년 책의 쪽이 끌려 올라와 겹치고, 걸은 자리를 밖으로 당기면 무도회장이 솟아요.
 // 사람과 무도회장이 저마다 움직이므로 실의 자리를 매 장 다시 적어요(dance-hall.js). 그리기는 걸음의 draw(paint)가 맡고, 실 한 가닥과 오갈 때는 엔진의 용수철이 옮겨 줘요.
 import { cl, dyed, ez, F, mix, x as PX, y as PY, z as PZ } from '../shape.js'; import { up } from '../gl.js'; import { pull } from '../hands.js'; import { Seq } from '../sound.js';
-import { BARS, LOOP, NOTES, notes } from './dance-path.js'; import { at, hand, HAND, stageOf, state, step, SUN, X, Z } from './dance-hall.js';
+import { BARS, LOOP, NOTES, notes } from './dance-path.js'; import { at, hand, HAND, stageOf, state, step, SUN, X, Z } from './dance-hall.js'; import { free, lines, load, ready, sheet } from './dance-page.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, SEC = 1.3; // SEC 한 마디의 길이(초). 빠르기는 이 장면에서 정했어요
 let now = null, u = {}, tune = null, last = [], carry = null; // now 지금의 춤, u 이 걸음에서만 쓰는 것, tune 저 혼자 흐르는 음악, last 마지막에 울리는 멜로디, carry 손을 떼지 않고 다음 걸음으로 넘어온 손가락
 
 // ---- 모양마다의 처음 모습
 const TURN = [0, 3, 7, 11, BARS]; // 책의 길이 가장 넓어지는 마디. 여기서 당기는 쪽이 바뀌어요
 const SET = { t0: {}, t1: { T: TURN[1] }, t2: { T: TURN[2] }, t3: { T: TURN[3] }, t4: { T: BARS }, top: { T: BARS + .01, dim: .4 }, hall: { T: BARS + 2, sk: 1, wv: 1 }, king: { T: BARS + 4, sk: 1, wv: 1 } };
-const still = (k) => state({ ...SET[k], calm });
+const still = (k) => state({ ...SET[k], calm, pg: 0, pgT: 0 }); // pg 책의 쪽이 올라온 만큼, pgT 올라올 만큼
 
 // ---- 눈. need 가로 화면에서 꼭 들어와야 하는 가로세로 비, pn 세로 화면에서의 비, tall 세로 화면에서 적어도 물러설 만큼, up 세로 화면에서 위로 올리는 만큼
 const BG = [.016, .012, .008], fit = (need, pn, tall = 0) => { const r = innerWidth / innerHeight; return [Math.max(1, need / r) / Math.max(1, 1.5 / r), Math.max(tall, pn / r / Math.max(1, .52 / r))]; };
 const turn = (E, A) => { const v = E.map((e, i) => e - A[i]), d = Math.hypot(...v); return { d, a: Math.atan2(v[0], v[2]), e: Math.asin(v[1] / d), at: A }; };
 const eye = (E) => ({ lift: E.up, cam: { ...turn(E.eye, E.at), sh: E.sh, bg: BG, get fit() { return fit(1.5, E.pn, E.tall); } } });
-const TOP = eye({ eye: [0, 18.4, 1.2], at: [0, 0, .1], sh: [.22, 0], up: .26, pn: .62, tall: 1.22 }), HALL = eye({ eye: [0, 10.5, 17.5], at: [0, 1.3, -1.8], sh: [.16, -.04], up: .26, pn: 1.12 });
+const TOP = eye({ eye: [0, 22, .75], at: [0, 0, -.45], sh: [.22, -.05], up: .30, pn: .62, tall: 1.44 }), HALL = eye({ eye: [0, 10.5, 17.5], at: [0, 1.3, -1.8], sh: [.16, -.04], up: .26, pn: 1.12 });
 // 춤추는 동안에는 눈이 내 사람을 따라 내려가요
 const seen0 = { T: -1 }, along = () => { const T = now ? now.T : 0; if (seen0.T !== T) { const t = Math.min(1, T / BARS), z = mix(-4.4, 5.0, mix(t, ez(t), .5)); Object.assign(seen0, turn([0, mix(4.2, 5.6, t), z + 8.6], [0, mix(1.3, 1.0, t), z - 1.0]), { T }); } return seen0; };
 const WALK = { lift: .22, cam: { get d() { return along().d; }, get a() { return along().a; }, get e() { return along().e; }, get at() { return along().at; }, sh: [.12, .04], bg: BG, get fit() { return fit(1.5, 1.06); } } };
-const live = (k, E) => ({ ...E, live: true, still: `a/dance/${k}.jpg`, make: (N) => stageOf(N).weave(still(k)).O.slice() });
+const live = (k, E) => ({ ...E, live: true, still: `a/dance/${k}.jpg`, tall: `a/dance/${k}-p.jpg`, make: (N) => stageOf(N).weave(still(k)).O.slice() });
 
 // ---- 그리기. 무대 쪽의 자리는 매 장 다시 적어 올려요. 두 모양이 다 무대면 같은 것을 둘 다에
 const mem = { W: null, flip: null, a: -1, b: -1, va: -1, vb: -1 }; // va·vb 두 모양에 마지막으로 올린 춤(Stage의 ver). 달라진 것이 없거나 그 모양이 안 보이면 다시 올리지 않아요
@@ -30,7 +30,13 @@ function paint(c, w, h) {
     const far = a && b || t < .022 ? 0 : cl((a ? k : 1 - k) * 2), wide = far ? mix(t, .022, far) : t; D[e + 2] = a ? wide : 0; D[e + 3] = b ? wide : 0; // 넓은 물의 실은 한 가닥으로 모이는 동안 가늘어져요. 안 그러면 두꺼운 띠가 돼요
   }
   const put = (to, buf) => { to.set(O); if (a !== b) for (let i = 0; i < N; i++) if (mem.flip[i]) { const o = i * F, g = to[o + 11]; to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } up(gl, buf, to); };
-  if (a && mem.va !== ver && (lo < .999 || mem.va < 0)) { put(W.A, W.ab); mem.va = ver; } if (b && mem.vb !== ver && (hi > .001 || mem.vb < 0)) { put(W.B, W.bb); mem.vb = ver; } world.draw(w, h);
+  if (a && mem.va !== ver && (lo < .999 || mem.va < 0)) { put(W.A, W.ab); mem.va = ver; } if (b && mem.vb !== ver && (hi > .001 || mem.vb < 0)) { put(W.B, W.bb); mem.vb = ver; }
+  if (now.pg <= .002 || !ready()) return world.draw(w, h); const { bg } = world; world.bg = (o) => { bg(o); sheet(world, now.pg, mix(1, now.dim, .25), calm, now.d, h, c.q); }; try { world.draw(w, h); } finally { world.bg = bg; } // 책의 쪽은 바탕 위, 실 아래에 그려요
+}
+// 책의 쪽을 올리고 내려요. 쪽을 끄는 실은 엔진의 고삐 자리에 이어 적는데, 엔진은 고삐를 매듭과 함께 흐리게 하니 매듭의 실만 제 흐림을 미리 곱해 둬요
+function haul(c, dt) {
+  const to = ready() ? now.pgT : 0; if (now.pg === to && !to) return; const v = calm ? 3 : to > now.pg ? .5 : 1.1; if (now.pg !== to) { now.pg = to > now.pg ? Math.min(to, now.pg + dt * v) : Math.max(to, now.pg - dt * v); c.poke(); }
+  const { world } = c; if (!world || !world.C) return; const { W } = world; for (let i = 0; i < W.ln; i++) W.L[i * F + 7] *= world.hand; world.hand = c.st.fade; lines(world, now.pg, [hand(now, 0, 0), hand(now, 0, 1)], calm);
 }
 
 // ---- 소리: 책에 적힌 네 마디 멜로디. 손으로 당기는 동안에는 당긴 만큼만(play), 그다음에는 저 혼자(clock) 흘러요
@@ -40,13 +46,13 @@ function clock(c, dt) { const { S } = c; if (S.on && !S.deaf && S.ready('hf')) {
 const LOWS = NOTES.filter((e) => e.low && e.v > .4), pile = (c, k, v = .42, t = 0) => { const b = (now.T * 6) % LOOP; let m = 45; for (const e of LOWS) if (e.b <= b) m = e.m; if (m === 47) m = 43; m += [12, 19, 24, 31, 36][k]; c.note(m > 84 ? m - 12 : m, v, { dur: 1.6, ...(t ? { t: c.S.now + t } : {}) }); };
 
 // ---- 매 장, 걸음에 들어설 때
-const each = (f) => (c, dt) => { if (!now) return; if (f) f(c, dt); if (step(now, dt) > .002) c.poke(); };
+const each = (f) => (c, dt) => { if (!now) return; if (f) f(c, dt); haul(c, dt); if (step(now, dt) > .002) c.poke(); };
 // k 이전 장면으로 돌아왔거나 바로 왔을 때의 모습, f 그 밖에 할 일
 const into = (k, f, anew) => (c, jump) => { u = {}; mem.a = -1; if (jump || anew || !now) { hush(); carry = null; now = still(k); } if (c.world) c.world.look(c.w * c.q, c.h * c.q); if (f) f(c, jump); };
 const px = (c, P) => { const s = c.world.spot(P); return [s[0] * c.w, s[1] * c.h]; }, seen = (c) => !!(c.world && c.world.C && now), glow = (c, r) => { c.world.knot = [c.hand.x / c.w, c.hand.y / c.h, (c.st.held ? r + 10 : r + 5 * Math.sin(c.T * 2)) * c.q, c.hand.a]; };
 
 // ---- 글
-const FACE = '<p class="b">맞은편에 춤 상대가 있어요.</p><p class="s">둘 사이의 실을 상대 쪽으로 당기면 두 사람이 자리를 바꿔요.</p>', SWAP = '<p class="b">자리가 바뀌었어요.</p><p class="s">음악은 내가 당긴 만큼 흘러가요.</p>', NEXT = '<p class="b">둘째 쌍이 출발했어요.</p><p class="s">내가 조금 전에 걸은 길을 그대로 따라와요.</p>', tell = (T) => (T < 2.4 ? FACE : T < 8.4 ? SWAP : NEXT);
+const FACE = '<p class="b">맞은편에 춤 상대가 있어요.</p><p class="s">밝은 크림색이 나예요. 둘 사이의 실을 상대 쪽으로 당기면 두 사람이 자리를 바꿔요.</p>', SWAP = '<p class="b">자리가 바뀌었어요.</p><p class="s">음악은 내가 당긴 만큼 흘러가요.</p>', AGAIN = '<p class="b">또 자리가 바뀌었어요.</p><p class="s">바꿀 때마다 조금씩 아래로 내려가요.</p>', NEXT = '<p class="b">둘째 쌍이 출발했어요.</p><p class="s">내가 조금 전에 걸은 길을 그대로 따라와요.</p>', tell = (T) => (T < 2.4 ? FACE : T < 5.4 ? SWAP : T < 8.4 ? AGAIN : NEXT);
 
 // ---- 손짓 1. 상대 쪽으로 당기기. 당긴 만큼 가고 싶은 자리(u.want)가 앞서가고, 사람은 음악의 빠르기로 뒤따라요. 손을 떼지 않고 왼쪽 오른쪽을 이어서 당길 수 있어요
 const side = (c) => (c.step.n % 2 ? -1 : 1), wide = (c) => { if (!seen(c)) return c.w * .4; const { z } = now.d[0]; return Math.max(120, Math.min(c.w * .62, Math.abs(px(c, [X(86), HAND, z])[0] - px(c, [X(17), HAND, z])[0]))); }, reach = (c) => Math.min(64, c.w * .07), mine = (c) => px(c, hand(now, 0, 0));
@@ -95,25 +101,26 @@ function king(c, k, x, b) {
 
 export default {
   shapes: { first: dyed('#6b1d44'), t0: live('t0', WALK), t1: live('t1', WALK), t2: live('t2', WALK), t3: live('t3', WALK), t4: live('t4', WALK), top: live('top', TOP), hall: live('hall', HALL), king: live('king', HALL), last: { ...dyed('#6b1d44'), still: 'a/dance/last.jpg' } },
-  need: (c) => { if (c.world) stageOf(c.world.N); },
-  hush: () => { hush(); for (const n of last) if (n) n.stop(0, true); last = []; },
+  need: (c) => { if (c.world) { stageOf(c.world.N); load(); } },
+  hush: (c) => { hush(); free(c.world); for (const n of last) if (n) n.stop(0, true); last = []; },
   steps: [
     // 첫 실이 둘 사이의 실이 되고, 사람과 방이 그 둘레에 모여요
     { id: 'd-floor', from: 'first', to: 't0', enter: into('t0', null, true), draw: paint, frame: each(), lag: (i, T) => (i % 280 ? .18 + .62 * cl(Math.hypot(PX(T, i), (PZ(T, i) + 5) * .7) / 7) + .2 * ((i * .618) % 1) : 0), spread: 1.3, along: true,
-      tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [45, 52, 57, 60, 64, 69, 72],
-      now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">1684년 가을, 프랑스의 왕은 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 왔어요. 이 실을 당겨 춤추는 자리로 가 볼까요?</p>', then: FACE },
+      tip: '오른쪽으로 당겨 보세요', label: '오른쪽으로 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [45, 52, 57, 60, 64, 69, 72],
+      tipAt: (c, b) => (c.port() && c.h < 620 ? [c.hand.x - 24 - b / 2, c.hand.y - 14] : null), // 아주 작은 화면에서는 오른쪽에 글이 있어요
+      now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">1684년 가을, 프랑스의 왕 루이 14세는 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 왔어요.</p><p class="s">실의 반대쪽 끝은 누가 잡고 있을까요?</p>', then: FACE },
     leg(0), leg(1), leg(2), leg(3),
-    { id: 'd-rise', to: 'top', hand: rise, enter: into('t4', () => { hush(); }), draw: paint, frame: each((c) => { now.dimT = mix(1, .4, cl(c.st.p)); }),
+    { id: 'd-rise', to: 'top', hand: rise, enter: into('t4', () => { hush(); load(); }), draw: paint, frame: each((c) => { now.dimT = mix(1, .4, cl(c.st.p)); }),
       tip: '위로 당겨 보세요', label: '위로 당기기', how: '스페이스를 누르고 있으면 올라가요', rest: [.56, .60], port: [.50, .46], dir: [0, -1], len: .42, chord: [45, 52, 57, 60, 64, 69, 72] },
-    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', () => { now.dimT = .4; }), draw: paint, frame: each(clock),
-      now: '<p class="b">내가 걸은 길이<br>사슬 모양이 됐어요.</p><p class="s">첫째 쌍이 서로 엇갈리며 내려가기 시작하고 여덟 마디가 지나면, 둘째 쌍이 같은 길을 출발해요. 1706년 책에 그려진 춤 〈사슬〉이에요.</p>' },
-    { id: 'd-shell', to: 'hall', hand: open, enter: into('top', () => { u.k = 0; now.skT = now.wvT = 0; now.dimT = .4; }), draw: paint,
-      frame: each((c, dt) => { clock(c, dt); now.skT = cl(c.st.p); now.dimT = mix(.4, 1, now.skT); if (now.sk < u.k / 5 - .25) u.k--; if (u.k < 5 && now.sk > .10 + u.k * .19) pile(c, u.k++); }),
+    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', () => { u.t = 0; now.pg = now.pgT = 0; now.dimT = .4; load(); }), draw: paint, frame: each((c, dt) => { clock(c, dt); u.t += dt; if (u.t > .9 && ready()) now.pgT = 1; if (now.pgT !== now.pg || !now.pgT) c.poke(); if (!u.on && now.pg > .9) { u.on = 1; pile(c, 0); pile(c, 2, .36, .09); } }),
+      now: '<p class="b">내가 걸은 길이<br>사슬 모양이 됐어요.</p><p class="s">이런 춤을 모은 책이 1706년에 나왔는데, 거기에도 이 길이 〈사슬〉이라는 이름으로 그려져 있어요. 맨 위의 춤곡이 지금 들리는 멜로디이고, 그 아래에는 여덟 마디마다 다음 쌍이 출발한다고 적혀 있어요.</p><p class="w">푀이예, 《콩트르당스 모음》 178쪽, 파리, 1706년</p>' },
+    { id: 'd-shell', to: 'hall', hand: open, enter: into('top', (c, jump) => { u.k = 0; now.skT = now.wvT = 0; now.dimT = .4; now.pgT = 1; if (jump) now.pg = 1; load(); }), draw: paint,
+      frame: each((c, dt) => { clock(c, dt); now.skT = cl(c.st.p); now.pgT = 1 - cl(c.st.p * 1.5); now.dimT = mix(.4, 1, now.skT); if (now.sk < u.k / 5 - .25) u.k--; if (u.k < 5 && now.sk > .10 + u.k * .19) pile(c, u.k++); }),
       tip: '밖으로 당겨 보세요', label: '밖으로 당기기', how: '스페이스를 누르고 있으면 솟아요', rest: [.74, .50], port: [.62, .40], dir: [1, 0], len: .28,
       now: '<p class="b">춤추던 자리 둘레에<br>실이 남아 있어요.</p><p class="s">밖으로 당기면 무엇이 될까요?</p>' },
-    { id: 'd-hall', auto: .8, stay: true, button: '이어서', enter: into('hall', (c) => { now.skT = now.wvT = now.dimT = 1; now.sun = calm ? 0 : .6; [0, 1, 2, 4].forEach((k) => pile(c, k, .5, .05 + k * .07)); }), draw: paint, frame: each(clock),
-      now: '<p class="b">춤추던 자리가<br>무도회장이 됐어요.</p><p class="s">베르사유 궁전의 정원에 있던 무도회장을 떠올려 지은 모습이에요. 물이 조개껍데기로 꾸민 계단을 타고 흘러내리고, 그 앞에서 춤을 추었어요.</p>' },
-    { id: 'd-king', to: 'king', auto: 1.3, stay: true, button: '이어서', enter: into('king', () => { now.sun = calm ? 0 : .8; }), draw: paint,
+    { id: 'd-hall', auto: .8, stay: true, button: '이어서', enter: into('hall', (c) => { now.skT = now.wvT = now.dimT = 1; now.pgT = 0; now.sun = calm ? 0 : .6; [0, 1, 2, 4].forEach((k) => pile(c, k, .5, .05 + k * .07)); }), draw: paint, frame: each(clock),
+      now: '<p class="b">춤추던 자리가<br>무도회장이 됐어요.</p><p class="s">〈사슬〉을 어디에서 추었는지는 몰라요. 대신 베르사유 궁전의 정원에 있던 무도회장을 떠올려 지었어요. 물이 조개껍데기로 꾸민 계단을 타고 흘러내리고, 그 앞에서 춤을 추었어요.</p>' },
+    { id: 'd-king', to: 'king', auto: 1.3, stay: true, button: '이어서', enter: into('king', (c) => { now.sun = calm ? 0 : .8; now.pg = now.pgT = 0; free(c.world); }), draw: paint,
       frame: each((c, dt) => { clock(c, dt); const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); king(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) now.ring[0] = calm ? 0 : .8; }),
       now: '<p class="b">금빛 실 한 가닥은<br>왕에게서 왔어요.</p><p class="s">루이 14세는 춤 아카데미를 세우고, 그 선생들에게 세금을 면제해 주었어요.</p>' },
     // 다시 실 한 가닥으로. 둘 사이의 실이 길어져 내 실이 되고, 왕의 실이 그 위를 가로질러요. 멜로디는 다음 활동(카논)의 첫 음인 레에서 멈춰요
