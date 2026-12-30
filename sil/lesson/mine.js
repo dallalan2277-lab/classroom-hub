@@ -2,11 +2,12 @@
 // 손짓 시안이 둘이에요. 주소에 ?my=가, ?my=나를 붙여 견줘요(까닭은 .project/stages/S3.md)
 //   나(고른 것) 훑기: 한 가닥에 지나온 색이 차례로 물들어 있어요. 구슬을 실을 따라 밀어 올리면 지나온 곡이 하나씩 울리고, 끝에 닿아 놓으면 하던 곳으로 들어가요
 //   가 당기기: 지나온 실이 색마다 한 가닥씩 나란히 걸려 있고, 빛나는 실을 당기면 이어 가요
-import { cl } from '../js/gl.js'; import { ORDER, RAW } from '../js/order.js';
+import { cl } from '../js/gl.js'; import { ALL, ORDER, RAW } from '../js/order.js';
 import { store } from './ui.js'; import { did, stale, flying } from './submit.js'; import { state as G, tug, rest, ground, plain, lit, before, enter, app, need, wrap } from './gate.js';
 const lerp = (a, b, t) => a + (b - a) * t, WAY = /[?&]my=(가|%EA%B0%80|a)/i.test(location.search) ? '가' : '나';
 const real = () => { const C = window.Classroom; return !!(C && C.online && !C.teacher); }; // 정말 보내지는 화면인지(교사 모드와 연습 모드는 보내지 않아요)
-const first = ORDER.findIndex((r) => r.kind !== 'scene'), row = (id) => ORDER.findIndex((r) => r.id === id);
+// first: 프롤로그(모든 실을 넘겨받는 장면들) 바로 뒤의 자리. 여기부터는 실 한 가닥에서 시작해서 이어 갈 수 있어요
+const first = ORDER.map((r) => r.first).lastIndexOf(ALL) + 1, act = ORDER.find((r) => r.kind === 'act'), row = (id) => ORDER.findIndex((r) => r.id === id);
 
 // 어디서 이어 갈지. 프롤로그를 보던 중이면 처음부터 봐요(실 한 가닥에서 시작하지 않는 장면이라서). 하던 활동이 있으면 그 단계로 가요.
 // 아니면 이 차시에서 들어가 보고 마치지 못한 활동 → 이 자리와 그 뒤 → 다음 차시 순서로, 아직 안 한 첫 자리예요.
@@ -55,7 +56,7 @@ export function mine(c, base, to, on) {
   return {
     id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
     now: to.end ? bye() : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
-    enter(c) { const w = to.end && r.kind === 'send' && flying(r.lesson); if (w) { const re = () => setTimeout(() => { if (c.step.id === 'my') c.text(bye()); }); w.then(re, re); } if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : ORDER[first]).catch(() => {}); },
+    enter(c) { const w = to.end && r.kind === 'send' && flying(r.lesson); if (w) { const re = () => setTimeout(() => { if (c.step.id === 'my') c.text(bye()); }); w.then(re, re); } if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : act).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
   };
 }
