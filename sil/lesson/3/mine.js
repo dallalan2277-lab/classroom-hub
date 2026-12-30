@@ -21,11 +21,13 @@ export function lap(D, k = 0, at = 0) {
 }
 export const mel = (laps) => laps.flatMap((D, k) => lap(D, k % 3, k * 8));
 // [S5] 문을 드나들 때 내 실이 걸리는 높이: 맨 앞 바퀴의 첫 음. 아직 없으면 첫 박의 가운데 자리
+// 매듭 옆에 적는 번호 여덟 개. 휴대폰에서는 넷씩 두 줄로(한 줄에 여덟은 마지막 숫자 하나만 넘어가요)
+export const tie = (t, D) => (innerWidth < 600 ? `${t}<br>${D.slice(0, 4).join(' ')}<br>${D.slice(4).join(' ')}` : `${t} ${D.join(' ')}`);
 export class Mine extends Stack { get y() { return this.Y((this.mel && this.mel(.1, 0)) || CELL[0][5]); } }
 
 export default { name: '내 멜로디 짓기', work: '내가 짓는 카논', pal,
   // [S5] 다 하고 나오면 내 번호 여덟 개가 내 실에 매듭으로 묶여요
-  knot: (A) => (okD(A.D.digits) ? { d: .2, t: `내 번호${innerWidth < 600 ? '<br>' : ' '}${A.D.digits.join(' ')}` } : null), steps: [
+  knot: (A) => (okD(A.D.digits) ? { d: .2, t: tie('내 번호', A.D.digits) } : null), steps: [
   { name: '내 멜로디 짓기', keys: '키보드에서는 왼쪽·오른쪽 화살표로 박을 옮기고 3, 5, 8을 눌러요.', memo: ['9분, 태블릿에서 각자', '가장 높은 음은 어디에 있나요? 바꾸고 싶은 한 박은 어디인가요?', '틀린 답은 없어요. 꼭대기가 하나면 모양이 또렷해지고, 5 5나 8 8이 이어지면 베이스와 나란히 움직여 비어 들려요.', '한 바퀴만 짓고 다음으로 가요. 두 바퀴째는 먼저 끝난 학생만 해요.', '바로크 작곡가들은 5 5, 8 8처럼 나란한 움직임을 피했어요. 파헬벨은 3과 5를 번갈아 썼어요. 이 단계는 이어폰이 있으면 더 좋아요. 앞 차시에 빠진 학생도 바로 할 수 있어요. 한 바퀴를 감으면 번호 여덟 개가 이 기기에 남아요.' /* [S5] 뒤의 두 문장 */], run(A, S) {
     const L = A.D.lines = (A.D.lines || []).filter(okD).slice(0, 3); let cur = null, f = null, last = -1, drag = false, told = false, fullAt = null, kc = -1; const g = line(bassNotes(64), .12), W = A.scene = new Mine({ col: C, keep: 2.2, dz: .7, dy: .2, link: 2, step: .0625, y0: 70, ky: .125, by: 12, wT: .075, bass: (b) => g(b), tint: (k) => [C.one, C.two, C.three][k % 3], mel: (b) => (f ? f(b) : null) }); A.view({ ...VIEW, at: [0, -.2, -.6], h: 5 }); A.pre('hf', 'o8');
     // [S5] 아직 감지 않은 바퀴도 적어 둬요. 짓다가 화면이 닫혀도 번호가 남아요

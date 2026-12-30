@@ -10,6 +10,7 @@
   small3    휴대폰(390x844)에서 같은 것
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
   still3·4  그 차시의 활동을 모두 해도 앞 차시의 보낼 답이 글자 하나 바뀌지 않는지(바뀌면 '다시 보내 주세요'가 떠요)
+  doors     3, 4차시 활동 뒤의 문마다 글, 물든 실, 매듭. doorsflat은 3D 장치가 없는 기기, 390은 휴대폰
   novid     유튜브가 막힌 곳에서 '영상 없이 듣기'를 한 번만 누르면 되는지(돌아오는 모두)
 """
 import json, sys, time
@@ -82,15 +83,34 @@ def novid(p):
         p.tap(f'#play .opt[data-r="{i}"]'); t = time.time(); p.until('sil.app.seq&&sil.app.seq.run&&!document.querySelector("#vid iframe")', 5, f'{i + 1}번이 바로 화면 소리로'); assert time.time() - t < 4; p.beat(b + 6.5)
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
-ALL = {**{f'after{n}': (after(n), KID) for n in (1, 2, 3, 4)}, **{f'nogl{n}': (after(n), {**KID, 'mode': 'nogl'}) for n in (1, 2, 3, 4)}, 'small3': (after(3), {**KID, 'size': (390, 844)}), 'apart': (apart, KID), 'still3': (still3, {**KID, 'mode': 'button'}), 'still4': (still4, {**KID, 'mode': 'button'}), 'novid': (novid, {})}
+M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', '친구 번호 5 3 3 5 8 3 5 8'), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+        'tutti': (1, '0', '〈봄〉에서 물든 색이', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '처음 듣는 곡에서도', '')}
+SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
+return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
+def doors(p):
+    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다"
+    bad = []
+    def look(id, say, knot):
+        p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
+        if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and q['ink'] > 500)) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
+    for id, (k, set, say, knot) in LAST.items(): p.act(f'{id}/{k}'); p.js(f'(()=>{{const A=sil.app;{set};A.next()}})()'); look(id, say, knot)
+    p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')
+    assert not bad, bad
+
+ALL = {**{f'after{n}': (after(n), KID) for n in (1, 2, 3, 4)}, **{f'nogl{n}': (after(n), {**KID, 'mode': 'nogl'}) for n in (1, 2, 3, 4)}, 'small3': (after(3), {**KID, 'size': (390, 844)}), 'apart': (apart, KID), 'still3': (still3, {**KID, 'mode': 'button'}), 'still4': (still4, {**KID, 'mode': 'button'}), 'novid': (novid, {}), 'doors': (doors, {}), 'doors390': (doors, {'size': (390, 844)}), 'doors360': (doors, {'size': (360, 740)}), 'doorsflat': (doors, {'mode': 'nogl'}), 'doorsflat390': (doors, {'mode': 'nogl', 'size': (390, 844)})}
+SHOTS = None  # --shots 폴더: 찍은 화면을 담아요
 def run(k):
     f, o = ALL[k]; t = time.time()
     with sync_playwright() as play:
         p = L(play, **o)
+        p.shots = SHOTS and f'{SHOTS}/{k}'
         try: f(p); e = [x for x in p.errs if 'ontext' not in x]; return f'{"통과" if not e else "오류"} {k}: {f.__doc__} {e or ""} ({time.time() - t:.0f}초)'
         except Exception as e: return f'실패 {k}: {f.__doc__} ({time.time() - t:.0f}초)\n     {str(e)[:1500]} {p.errs[:2]}'
         finally: p.close()
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    with ThreadPoolExecutor(3) as ex: R = list(ex.map(run, sys.argv[1:] or ALL))
+    a = sys.argv[1:]
+    if '--shots' in a: i = a.index('--shots'); SHOTS = a[i + 1]; del a[i:i + 2]
+    with ThreadPoolExecutor(3) as ex: R = list(ex.map(run, a or ALL))
     print('\n'.join(R)); sys.exit(any(not r.startswith('통과') for r in R))

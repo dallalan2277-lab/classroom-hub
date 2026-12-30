@@ -5,13 +5,13 @@ import { ask, load, quiet, play, events, cl, $, $$ } from '../act.js';
 import { PAL } from '../pal.js';
 import { SLIP } from '../submit.js';
 import { bassNotes } from './marks.js';
-import { Mine, lap, okD, PACH, VIEW } from './mine.js';
+import { Mine, lap, okD, PACH, VIEW, tie } from './mine.js';
 
 const pal = PAL.mine, C = pal.col;
 
 export default { name: '친구의 번호', work: '친구와 짓는 카논', pal,
   // [S5] 나오면 친구의 번호도 내 실에 묶여요
-  knot: (A) => (okD(A.D.made.fr) ? { d: .2, t: `친구 번호${innerWidth < 600 ? '<br>' : ' '}${A.D.made.fr.join(' ')}` } : null), steps: [
+  knot: (A) => (okD(A.D.made.fr) ? { d: .2, t: tie('친구 번호', A.D.made.fr) } : null), steps: [
   { name: '친구의 번호', memo: ['7분, 태블릿에서 둘이, 점수 있음', '번호는 그대로인데 한 박만 밀었더니 왜 부딪혔나요?', '“서로 다른 화음 위에 서게 돼서요”예요. “동시에 시작하지 않아서요”라고 하면 “카논은 여덟 박 늦게 시작해도 어울렸죠?” 하고 되물어 주세요.', '번호 한 쌍을 칠판에 적고 다 같이 두 가지를 들어요.', '짝과 번호 여덟 개를 바꿔요. 짝이 없으면 파헬벨의 번호를 넣게 하세요. 화면의 실을 옆으로 밀어도 되고 단추를 눌러도 돼요. 우리 번호는 멜로디 음 하나, 그 시대 숫자는 함께 치는 화음이에요. 바이올린과 노래는 자기 악보가 따로 있었어요.' /* [S5] 짝이 없을 때와 실 밀기 */], run(A) {
     const my = okD(A.D.digits) ? A.D.digits : PACH; let fr = okD(A.D.made.fr) ? A.D.made.fr : null, sh = 0, b = null; const tried = [0, 0]; let turn = 0, drag = null; /* [S5] */ const g = line(bassNotes(64), .12), a = line(Array.from({ length: 12 }, (_, t) => lap(my, 0, t * 8)).flat(), .16), W = A.scene = new Mine({ col: C, keep: 1.2, dz: .8, dy: .24, y0: 70, ky: .125, by: 12, wT: .07, bass: (x) => g(x), tint: (k) => [C.two, C.one][k % 2], mel: (x, k) => (k % 2 ? a(x) : b ? b(x + 8) : null) }); if (A.short) Object.assign(W, { sx: 1.5, ky: .095 }); A.view(A.short ? { ...VIEW, at: [0, -.55, -.6], w: 12.4, h: 4.2 } : { ...VIEW, at: [0, -.2, -.6], h: 5 }); W.upto = 16; W.lift = 1; A.pre('o8', 'hf', 'hh');
     const mk = () => { b = fr ? line(Array.from({ length: 13 }, (_, t) => lap(fr, 0, t * 8 + sh)).flat(), .16) : null; W.key = ''; };
