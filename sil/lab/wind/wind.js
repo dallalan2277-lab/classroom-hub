@@ -24,7 +24,7 @@ export class Organ {
   close(k, now) { const o = this.live.get(k); if (!o) return; for (const [n] of o.L) n.stop(0, now); this.live.delete(k); }
   hush() { for (const k of [...this.live.keys()]) this.close(k, true); }
   bend(force) { const S = this.S, d = -170 * (1 - this.p) ** 1.5; if (!force && Math.abs(d - this.d) < 2.5) return; this.d = d; for (const { L } of this.live.values()) for (const [n, m] of L) if (!n.dead || n.z > S.now) n.glide(m + d / 100, 0, .03); }
-  step(p) { this.p = p; this.bend(); const g = cl(p) ** .8; if (this.S.ctx && this.S.buses.org && Math.abs(g - (this.g ?? 9)) > .01) { this.g = g; this.S.buses.org.set(g, .02); } }
+  step(p) { this.p = p; this.bend(); const g = p < .02 ? 0 : cl(p) ** .8; if (this.S.ctx && this.S.buses.org && (Math.abs(g - (this.g ?? 9)) > .01 || g === 0 && this.g !== 0)) { this.g = g; this.S.buses.org.set(g, .02); } }
 }
 
 // 멜로디: 바람이 있으면 나아가고, 끊기면 멈춘 음의 처음에서 기다려요
@@ -43,7 +43,7 @@ export class Tune {
     const t = this.now(), beat = (t - this.t0) / this.spb, hb = (t - this.lag() - this.t0) / this.spb;
     if (p < .16) { while (this.i < N.length - 1 && hb >= N[this.i + 1].b) this.i++; this.cancel(); this.cut = true; return -1; }
     while (this.j < N.length && N[this.j].b < beat + .16 / this.spb) { const n = N[this.j], at = this.t0 + n.b * this.spb, d = n.d * this.spb * (n.end ? 1 : .93); this.K.push([this.j, this.O.open(n.m, { t: live ? Math.max(at, t) : 0, dur: Math.max(.06, d - Math.max(0, t - at)) })]); if (this.K.length > 12) this.K.shift(); this.j++; }
-    let c = -1; for (let k = this.i; k < N.length && N[k].b <= hb; k++) { this.i = k; if (hb < N[k].b + N[k].d) c = k; } if (hb >= N[N.length - 1].b + N[N.length - 1].d) { if (this.loop) { this.i = this.j = 0; this.t0 = t + .9; this.K = []; this.again = true; } else { this.end = true; this.run = false; } } return c;
+    let c = -1; for (let k = this.i; k < N.length && N[k].b <= hb; k++) { this.i = k; if (hb < N[k].b + N[k].d) c = k; } if (hb >= N[N.length - 1].b + N[N.length - 1].d) { if (this.loop) { this.i = this.j = 0; this.t0 = t + 3; this.K = []; this.again = true; } else { this.end = true; this.run = false; } } return c;
   }
 }
 

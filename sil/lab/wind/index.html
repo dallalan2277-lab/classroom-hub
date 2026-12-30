@@ -12,11 +12,11 @@
 <body>
 <canvas id="cv" role="img" aria-label="실로 지은 오르간과 풀무 둘"></canvas>
 <div id="hit" tabindex="0" role="button" aria-label="막대 누르기"></div>
-<header><div id="ways" role="group" aria-label="시안 고르기"><button type="button" data-way="a">시안 가</button><button type="button" data-way="b">시안 나</button></div><div><button type="button" id="snd" aria-pressed="false">소리 끄기</button></div></header>
+<header><div id="ways" role="group" aria-label="시안 고르기"><button type="button" data-way="a">시안 가</button><button type="button" data-way="b">시안 나</button></div><div><button type="button" id="again" hidden>처음부터</button><button type="button" id="snd" aria-pressed="false">소리 끄기</button></div></header>
 <main aria-live="polite"><h1 class="vh">바람을 넣는 사람, 손짓 시안</h1><div id="say"></div></main>
 <div id="lb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<p id="tip" aria-hidden="true"></p>
-<nav><button type="button" id="again" hidden>처음부터</button><button type="button" id="act">시작하기</button></nav>
+<p id="tip" aria-hidden="true"></p><p id="tl" class="vh" aria-live="polite"></p>
+<nav><button type="button" id="act">시작하기</button></nav>
 <noscript><p class="no">이 장면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
 <script type="module" src="main.js"></script>
 </body>

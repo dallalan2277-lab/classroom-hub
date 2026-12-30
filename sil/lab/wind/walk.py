@@ -21,7 +21,7 @@ with sync_playwright() as p:
         g.wait_for_timeout(1900); shot('종'); a = E('lab.tread(0)')
         if HOW == 'mouse': z = E('lab.tread(0,1)'); g.mouse.move(*a); g.mouse.down(); g.mouse.move((a[0]+z[0])/2, (a[1]+z[1])/2, steps=6); g.wait_for_timeout(150); shot('누르는중'); g.mouse.move(z[0], z[1], steps=6); g.wait_for_timeout(600); shot('다누름'); g.mouse.up()
         else: lever(0)
-        until('lab.id=="one"'); g.wait_for_timeout(1700); shot('울림'); until('lab.G.x.c', 12); g.wait_for_timeout(700); shot('끊김'); until('lab.id=="keep"', 12); g.wait_for_timeout(500); shot('번갈아'); k = 0
+        until('lab.id=="one"'); g.wait_for_timeout(1700); shot('울림'); until('lab.G.x.c', 12); g.wait_for_timeout(700); shot('끊김'); until('!!lab.G.btn', 6); g.wait_for_timeout(200); (g.click('#act') if HOW != 'key' else g.keyboard.press(' ')); until('lab.id=="keep"', 12); g.wait_for_timeout(500); shot('번갈아'); k = 0
         while E('lab.id') == 'keep' and not E('!!lab.G.x.end') and k < 24:
             i = E('lab.W.next')
             if E(f'lab.W.v[{i}]<.35 && !lab.W.auto[{i}]'): lever(i); k += 1
@@ -57,5 +57,5 @@ with sync_playwright() as p:
     if HOW == 'mouse': g.mouse.move(*a); g.mouse.down(); g.mouse.move(a[0] - W * .2, a[1], steps=10); g.wait_for_timeout(500); shot('돌리는중'); g.mouse.move(a[0] - min(W * .62, 620), a[1], steps=10); g.wait_for_timeout(300); g.mouse.up()
     elif HOW == 'btn': g.click('#act')
     else: g.keyboard.press(' ')
-    until('lab.id=="end"', 12); g.wait_for_timeout(1500); shot('사람'); g.click('#act') if HOW != 'key' else g.keyboard.press(' '); g.wait_for_timeout(2200); shot('금빛'); g.click('#act') if HOW != 'key' else g.keyboard.press(' '); g.wait_for_timeout(2300); shot('한가닥'); until('lab.G.i<0', 8)
+    until('lab.id=="end"', 12); g.wait_for_timeout(1500); shot('사람'); g.click('#act') if HOW != 'key' else g.keyboard.press(' '); g.wait_for_timeout(2200); shot('금빛'); g.click('#act') if HOW != 'key' else g.keyboard.press(' '); g.wait_for_timeout(2900); shot('한가닥'); until('lab.G.i<0', 8); g.wait_for_timeout(1500); shot('다시처음')
     print('오류', er or '없음', '걸린 시간', round(time.time() - t0)); b.close()
