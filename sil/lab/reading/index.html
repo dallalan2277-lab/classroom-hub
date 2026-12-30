@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>바로크를 배우는 글 시안</title>
+<meta name="claude:search" content="바로크 음악 수업 화면의 시안. 활동과 활동 사이에서 바로크 시대, 통주저음, 음악과 감정을 네 문단씩 읽는다. 글 곁에서 성당과 음표와 가수가 글의 뜻대로 움직인다. 실로 지은 캐릭터와 옛 판화 꼭두각시, 두 가지를 위쪽 단추로 바꿔 가며 견준다.">
+<meta name="robots" content="noindex">
+<meta name="description" content="바로크 '실' 제작 시안. 활동 사이에서 읽는 짧은 글과, 글의 뜻대로 움직이는 캐릭터 두 가지를 만져 보고 견준다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="data:,">
+<link rel="preload" href="f/read.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" tabindex="0" role="button" aria-label="캐릭터 건드리기"></canvas>
+<div id="still" hidden><img alt=""></div>
+<header id="lab">
+  <div id="ways" class="pick" role="group" aria-label="시안 고르기"><button type="button" data-way="a"><b>가</b> 실</button><button type="button" data-way="b"><b>나</b> 판화 인형</button></div>
+  <div id="spots" class="pick" role="group" aria-label="자리 고르기"></div>
+  <button type="button" id="btMute" aria-pressed="false">소리 끄기</button>
+</header>
+<main id="page">
+  <h1 id="title" tabindex="-1"></h1>
+  <div id="col"><ol id="paras"></ol></div>
+  <nav id="nav"><button type="button" id="btBack">앞 글</button><button type="button" id="btNext" class="go">다음</button></nav>
+</main>
+<div id="live" class="vh" aria-live="polite"></div>
+<noscript><p class="no">이 화면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
