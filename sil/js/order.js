@@ -47,12 +47,12 @@ export const ORDER = [
   { id: 'fugue', file: 'fugue', lesson: 3, kind: 'act', name: '푸가 사단조 (주제와 응답, 주제 붙잡기, 아홉 번 포개기)', who: '대답하는 목소리', min: 12, first: ONE, last: ONE, color: '#f1b512', warp: '치자' },
   { id: 'send3', file: 'send', lesson: 3, kind: 'send', name: '3차시 제출', min: 4, first: ONE, last: ONE },
   // ---- 4차시. 모두
-  { id: 'spring', lesson: 4, kind: 'act', name: '혼자와 모두 (비발디 봄)', who: '모두', min: 4, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
-  { id: 'tutti', lesson: 4, kind: 'act', name: '귀로 가려듣기, 돌아오는 모두', who: '모두', min: 7, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
+  { id: 'spring', file: 'spring', lesson: 4, kind: 'act', name: '혼자와 모두 (비발디 봄)', who: '모두', min: 4, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
+  { id: 'tutti', file: 'tutti', lesson: 4, kind: 'act', name: '비발디가 부른 모두 (귀로 가려듣기, 돌아오는 모두)', who: '모두', min: 7, first: ONE, last: ONE, color: '#a9cc3f', warp: '쑥' },
   { id: 'crossing', lesson: 4, kind: 'scene', name: '건너간 악보', who: '남의 악보를 제 악기로 옮긴 사람', min: 6, first: ONE, last: ONE, weft: '악보를 산 사람들' },
-  { id: 'four', lesson: 4, kind: 'act', name: '반대쪽 끝을 잡은 넷', min: 2, first: ONE, last: ONE },
-  { id: 'unheard', lesson: 4, kind: 'act', name: '처음 듣는 곡', min: 6, first: ONE, last: ONE },
+  { id: 'four', file: 'four', lesson: 4, kind: 'act', name: '반대쪽 끝을 잡은 넷', min: 2, first: ONE, last: ONE },
+  { id: 'unheard', file: 'unheard', lesson: 4, kind: 'act', name: '처음 듣는 곡', min: 6, first: ONE, last: ONE },
   { id: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
-  { id: 'send4', lesson: 4, kind: 'send', name: '4차시 제출', min: 4, first: ONE, last: ONE },
+  { id: 'send4', file: 'send', lesson: 4, kind: 'send', name: '4차시 제출', min: 4, first: ONE, last: ONE },
   { id: 'weaving', lesson: 4, kind: 'scene', name: '마지막 직조', who: '우리 반', min: 7, first: ONE, last: ONE },
 ];
