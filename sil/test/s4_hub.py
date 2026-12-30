@@ -271,7 +271,7 @@ def t_send(play, o):
                 tag = '[네 차시의 답이 다 있음]'
             else: p.seed(1); tag = '[1차시만 함]'
             open_send(p); H.press(p, '#btDo'); r = log('submit'); d = r[-1]['data'] if r else {}; a = d.get('answers', {})
-            want = BASE_KEYS | {'못 견디고 놓은 자리'} | ({'에어도 몇 박 뒤에 겹치면 어울리나', '더 탄식처럼 들린 베이스', '들어 본 고리 폭'} if all_four else set())
+            want = BASE_KEYS | {'못 견디고 놓은 자리'} | ({'더 탄식처럼 들린 베이스', '들어 본 고리 폭'} if all_four else set())  # 3차시의 활동인 '에어도'는 네 차시의 답이 다 있어도 2차시 묶음에 없어야 해요
             check(set(a) == want and not [i for i in (3, 4) if f'{SECRET}{i}' in json.dumps(a, ensure_ascii=False)], f'{tag} 1~2차시 답만 감', f'더 감 {sorted(set(a) - want)} 빠짐 {sorted(want - set(a))}')
             check(a.get('제출 차시') == '2차시까지' and all('(맞음)' in a.get(k, '') for k in ONE) and a.get('1차시 한 문장') == f'{SECRET}1차시', f'{tag} 1차시 답과 문장이 함께 감', a)
             if all_four:
