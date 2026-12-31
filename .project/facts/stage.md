@@ -219,6 +219,8 @@
 - 위키미디어 공용, 공유 저작물 표시, 가로 약 7500px: https://commons.wikimedia.org/wiki/Category:Feste_teatrali_per_la_Finta_pazza
 - 나무가 늘어선 길, 배가 있는 항구, 기둥이 늘어선 안뜰, 도시 거리, 조각 기둥이 있는 정원.
 - **"1645년 파리 공연의 무대"라고 적어야 한다.** 원본은 프랑스 국립도서관 Gallica에 있고, 그쪽 조건(비상업은 출처를 적으면 무료)은 [요약만, 미확인]이다.
+- **화면에 실제로 쓴 것(2026-12-31 더함)**: 파리 시립 미술관 모음, 프티 팔레 **GDUT2208**. 다섯 장 가운데 둘째(항구)이고, 미술관 페이지에 **CC0**이라고 적혀 있다: https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/cinq-decorations-theatrales-pour-la-finta-pazza-drame-de-jules-strozzi-le-port . 성벽과 탑, 배만 오려 '무대를 바꾸는 줄'의 그림판 두 장으로 썼다(`sil/CREDITS.md`). 판화 비평 때는 이 페이지가 열리지 않아(403) 다시 확인하지 못했다.
+- 새긴 사람은 자료마다 다르다. 빅토리아 앨버트 박물관(O653184)은 니콜라 코생, 위키미디어 공용은 노엘 코생이라고 적었다. 우리는 니콜라 코생을 따랐다.
 
 **라. 《테티스의 결혼》(Les Noces de Thétis) 파리 공연(1654)** — 사용 조건이 가장 분명하다.
 - 메트로폴리탄 미술관(Public Domain): https://www.metmuseum.org/art/collection/search/700411 , https://www.metmuseum.org/art/collection/search/700415
