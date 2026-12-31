@@ -48,10 +48,10 @@ CLOCK = r'''(() => {
     row = o.row; step = s.st.i; for (const k of ['A', 'B', 'D']) { const to = past && past[k].length === v[k].length ? past[k] : new Float32Array(v[k].length); to.set(v[k]); v[k] = to; } past = v; };
   K.last = (r, v) => { if (Array.isArray(r.last)) K.kept.push({ at: `${r.id}의 끝`, ...K.ends(v, r.last, K.dye(r, true)) }); }; K.over = () => { if (row) K.last(row, past); K.promise = () => {}; }; // 끝까지 갔어요. 그 뒤에 처음으로 돌아가는 것은 세지 않아요
   const BA = window.BaseAudioContext; if (BA) { Object.defineProperty(BA.prototype, 'currentTime', { get: () => now / 1000 }); for (const k of ['outputLatency', 'baseLatency']) Object.defineProperty(AudioContext.prototype, k, { get: () => 0 });
-    // 소리가 끝났다는 알림도 우리 시계로(진짜 소리는 진짜 시간으로 흘러서, 컴퓨터가 바쁘면 다음 소리가 앞당겨져요)
+    // 소리가 끝났다는 알림도 우리 시계로(진짜 소리는 진짜 시간으로 흘러서, 컴퓨터가 바쁘면 다음 소리가 앞당겨져요). 우리 시계로 끝난 소리는 진짜로도 꺼요. 안 그러면 진짜 시계로는 아직 안 울린 소리가 모두 쌓여서, 기억을 잴 때 새는 것처럼 보여요
     const AS = AudioScheduledSourceNode.prototype, SP = AudioBufferSourceNode.prototype, st = SP.start, sp = AS.stop; Object.defineProperty(AS, 'onended', { get() { return this.__f; }, set(f) { this.__f = f; } });
     AS.stop = function (t = 0) { this.__e = Math.min(this.__e || 1e9, Math.max(t, now / 1000)); return sp.call(this, t); };
-    const look = (n) => { if (now / 1000 >= n.__e) { if (n.__f) n.__f(new Event('ended')); } else window.setTimeout(() => look(n), 100); }, as = AS.start; // 오실레이터처럼 파일이 아닌 소리는 stop에 적힌 때에 끝나요
+    const look = (n) => { if (now / 1000 >= n.__e) { try { sp.call(n, 0); } catch (e) { /* 켜지 않은 소리 */ } if (n.__f) n.__f(new Event('ended')); } else window.setTimeout(() => look(n), 100); }, as = AS.start; // 오실레이터처럼 파일이 아닌 소리는 stop에 적힌 때에 끝나요
     AS.start = function (at = 0) { const s = now / 1000; if (!K.quiet) K.log.push([+s.toFixed(2), +(at - s).toFixed(3), 'made', this.frequency ? +this.frequency.value.toFixed(2) : 0]); this.__e = this.__e || 1e9; window.setTimeout(() => look(this), 100); return as.call(this, Math.max(0, at)); };
     SP.start = function (at = 0, off = 0, d) { const r = this.playbackRate.value, s = now / 1000; if (!K.quiet) K.log.push([+s.toFixed(2), +(at - s).toFixed(3), +off.toFixed(2), +r.toFixed(4)]);
       const all = this.loop ? 1e9 : (this.buffer ? this.buffer.duration : 0) - off; this.__e = Math.min(this.__e || 1e9, Math.max(at, s) + Math.min(all, d == null ? 1e9 : d) / r); window.setTimeout(() => look(this), 100);
@@ -407,7 +407,7 @@ def main():
                         w.rows.clear()
                         mem.append(w.heap())
                         gl.append(w.p.evaluate('JSON.stringify(__k.gl)'))
-                        w.p.evaluate('sil.go(0,true)')
+                        w.p.evaluate('void sil.open(sil.U[0].row.id)')  # 차례에서 처음으로 가는 것과 같은 길. sil.go(0,true)는 앞 장면을 거두지 않아서(quiet) 화면에는 없는 길이에요
                     js, arrays = (b - a for a, b in zip(mem[0], mem[-1]))
                     if js + arrays > 3:
                         w.errors.append(f'메모리가 새요: 자바스크립트 {js:+.2f}MB, 배열 {arrays:+.2f}MB')
