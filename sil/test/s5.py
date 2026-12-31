@@ -127,7 +127,22 @@ class Pupil3(Pupil):
     def give(self, id, note):
         self.enter(id); self.g.fill('#note', note); time.sleep(.6); self.shot('send'); self.do('선생님께 보내기'); self.until("document.querySelector('#st').innerText.includes('보냈어요')", 12, '보냄'); self.shot('sent'); time.sleep(.4); self.do('이어서 하기'); self.until("sil.lesson.ph!=='act'&&sil.st.mode!=='act'", 20, '제출에서 나오기'); time.sleep(1.2); self.shot('after')
     def send3(self): self.give('send3', '같은 베이스 위에 있어서요')
-    def send4(self): self.give('send4', '맨 아래가 또 나와서요')
+    def lone(self): # '처음 듣는 곡'과 제출 사이의 장면 '혼자 남은 반주자'(S9). 순서 파일에서 빼면 여기서 할 일이 없어요
+        self.until("sil.c.step.row.id!=='unheard'", 25, "'처음 듣는 곡'에서 나오기"); t = time.time(); on = "import('/sil/js/scenes/alone.js').then(m=>m.peek().%s)"
+        while self.js("sil.c.step.row.id==='alone'"):
+            assert time.time() - t < 150, '혼자 남은 반주자에서 멈춤 ' + self.js('sil.c.step.id')
+            m, s = self.js('[sil.st.mode,sil.c.step.id]'); time.sleep(.3)
+            if m == 'wait' or m == 'pull' and s == 'a-first': self.pull()
+            elif m == 'pull': # 꾹 잡고 있다가 놓아요
+                key, hand = self.mode == 'key', self.mode in HAND; key and self.js('document.activeElement.blur()')
+                self.g.keyboard.down(' ') if key else self.finger('down', *self.js(on % 'knot')) if hand else self.tap('#act')
+                t1 = time.time(); time.sleep(1.3)
+                while time.time() - t1 < 12 and self.js(f"sil.c.step.id==='{s}'&&sil.st.mode==='pull'") and '놓아' not in self.js(on % 'tip'): time.sleep(.2)
+                self.g.keyboard.up(' ') if key else self.finger('up') if hand else self.js(f"sil.c.step.id==='{s}'&&sil.st.mode==='pull'") and self.tap('#act')
+            time.sleep(.25)
+    def send4(self):
+        if self.js("['unheard','alone'].includes(sil.c.step.row.id)"): self.lone()
+        self.give('send4', '맨 아래가 또 나와서요')
 
 # 지금 들리는 박
 SPY = "(()=>{let b=-1;Object.defineProperty(window,'__b',{value:()=>b,configurable:true});const t=()=>{const A=window.sil&&sil.app;b=A&&A.seq&&A.seq.run?A.seq.raw:-1;requestAnimationFrame(t)};t()})()"

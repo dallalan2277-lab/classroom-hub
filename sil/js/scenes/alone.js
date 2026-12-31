@@ -13,12 +13,13 @@ const T2 = (b, s = '', w = '') => `<p class="b">${b}</p>` + (s && `<p class="s">
 
 // ---- 무대에서 일어나는 일. G는 장면 내내, u는 걸음마다 새로
 const hall = new Hall(), shell = new Shell(calm), eye = new Eye(); let band = null, brush = null, u = {}, time = 0, was = 0, recent = [], L = [];
-const G = { cam: null, home: 'town', key: '', mus: false, one: 1, pull: 0, up: 0, tieB: 1, n: 0, nT: 0, bar: 0, kd: [0, 0], drag: [0, 0], tie: {}, slip: {}, ga: 0, tip: '', K: null, A: null, town: null, warm: false };
+const G = { cam: null, home: 'town', key: '', mus: false, one: 1, pull: 0, up: 0, tieB: 1, n: 0, nT: 0, bar: 0, kd: [0, 0], drag: [0, 0], tie: {}, slip: {}, ga: 0, tip: '', K: null, A: null, town: null, warm: false, away: false, shot: false }; // shot: 멈춘 그림을 찍는 중(test/s9_still.py)
 const want = (o) => Object.assign(hall.want, o), all = (v) => want({ fl: v, v1: v, v2: v, va: v, vc: v, vn: v });
 const LOW = ['vc', 'vn'], MID = ['fl', 'v1', 'v2', 'va'], BACK = 1.25; // BACK: 실이 날아와 제자리에 서는 데 걸리는 시간. 219마디 첫 박에 맞춰 도착해요
 const player = (v) => { shell.want.man = v > 0 ? 1 : 0; shell.to.man = v; want({ man: v * .85 }); }, lid = (v) => { shell.want.lid = v > 0 ? 1 : 0; shell.to.lid = v; }; // 연주자: 판화를 썼으면 종이가, 못 썼으면 실이 앉아요
 
 // ---- 화면. 3D가 안 되면 그림을 만든 눈으로 셈해서 이름표와 잡을 자리를 그림에 맞춰요. 그림은 가로와 세로 두 벌이고, 처음 열었을 때의 쪽으로 받아요
+const asPic = () => box.still || G.shot; // 멈춘 그림을 쓰거나 찍는 중
 const TALL = innerWidth / innerHeight < .95, pic = (k) => `a/alone/${k}${TALL ? '-p' : ''}.jpg`;
 let box = { x: 0, y: 0, w: 1, h: 1, still: false }; const port = () => (box.still ? TALL : box.w / box.h < .95), flat = () => !port() && box.h < 520;
 function lens(c) { if (c.world) { box = { x: 0, y: 0, w: c.w, h: c.h, still: false }; return; } const r = TALL ? 9 / 16 : 16 / 9, w = Math.max(c.w, c.h * r), h = w / r; box = { x: (c.w - w) / 2, y: (c.h - h) / 2, w, h, still: true }; }
@@ -28,17 +29,17 @@ const E0 = { need: 1.6, pa: .5, bg: [.0056, .0038, .0028] }, EYES = { wide: { //
   seat: { ...E0, eye: [-1.8, 2.3, 7.0], at: [-1.8, 1.9, -.4], sh: [.26, .20], pn: 1, psh: [0, 0] }, town: { ...E0, eye: [-10.7, 2.4, 8.8], at: [-10.7, 2.3, 0], sh: [0, .17], pn: 1, psh: [0, 0] } }, tall: { // 세로 화면
   wide: { ...E0, eye: [.1, 5.1, 12.2], at: [.1, 4.6, -1], sh: [0, 0], pn: .93, psh: [0, .33] }, solo: { ...E0, eye: [.3, 5.2, 14.4], at: [.3, 5.4, -1], sh: [0, 0], pn: .84, psh: [0, .31] },
   seat: { ...E0, eye: [-2.9, 2.8, 8.4], at: [-2.9, 2.3, -.4], sh: [0, 0], pn: .98, psh: [0, .28] }, town: { ...E0, eye: [-11.05, 2.6, 9.0], at: [-11.05, 2.2, 0], sh: [0, 0], pn: 1.26, psh: [0, .30] } } };
-const EY = (id) => { const E = EYES[port() ? 'tall' : 'wide'][id]; return flat() && id !== 'town' ? { ...E, sh: [E.sh[0] + .13, E.sh[1]] } : E; }; // 높이가 낮은 화면에서는 글이 위로 올라오니 무대를 오른쪽으로 더 비켜요
+const EY = (id) => { const E = EYES[port() ? 'tall' : 'wide'][id]; return flat() && id !== 'town' ? { ...E, sh: [E.sh[0] + .13, E.sh[1]] } : id === 'seat' && asPic() ? { ...E, sh: [E.sh[0] + .04, E.sh[1] + .07] } : E; }; // 높이가 낮은 화면에서는 글이 위로 올라오니 무대를 오른쪽으로 더 비켜요
 function camTo(c, id, sec) { G.home = id; const E = EY(id); G.cam = calm || !eye.E ? null : { a: eye.E, b: E, t: 0, d: sec }; if (!G.cam) { if (calm && c && eye.E !== E) c.st.fade = 0; eye.E = E; } }
-const look = (w, h) => eye.look(w, h, calm || box.still);
+const look = (w, h) => eye.look(w, h, calm || asPic());
 
 // ---- 이름표와 안내. 잡고 있는 동안에도 안내가 보여야 해서 엔진의 안내 글을 쓰지 않아요. [{ P 무대의 자리, t 글, x·y 비켜 놓는 만큼, a 진하기, on 고른 자리, w 작은 화면에서는 안내가 보이는 동안 비켜 줌 }]
 let layer = null; const act = document.querySelector('#act'), hit = document.querySelector('#hit'), say = document.querySelector('#say');
 function tags(c) {
   if (!layer) { if (!L.length && !G.tip) return; layer = document.createElement('div'); layer.id = 'al'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#al{position:fixed;inset:0;pointer-events:none}#al>*{position:absolute;left:0;top:0;margin:0;opacity:0;font-weight:800;white-space:nowrap;transition:opacity .25s;text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#al span{font-size:clamp(16px,1.25vw,23px)}#al p{font-size:clamp(17px,1.3vw,24px)}#al .on{color:var(--a)}@media(prefers-reduced-motion:reduce){#al>*{transition:none}}</style>' + '<span></span>'.repeat(6) + '<p></p>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.spans = [...layer.querySelectorAll('span')]; layer.tip = layer.querySelector('p'); }
-  const { w, h } = c, P = port(), hint = G.tip && (P ? h < 760 : flat()), put = (el, o, t, x, y) => { if (el.o !== o) el.style.opacity = el.o = o; if (t && el.t !== t) { el.textContent = el.t = t; el.w = el.offsetWidth; el.h = el.offsetHeight; el.k = ''; } if (!t) return; const [X, Y] = [x(el), y(el)], k = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; if (el.k !== k) el.style.transform = el.k = k; };
+  const { w, h } = c, P = port(), hint = G.tip && (P ? h < 760 || G.tip.length > 16 : flat()), put = (el, o, t, x, y) => { if (el.o !== o) el.style.opacity = el.o = o; if (t && el.t !== t) { el.textContent = el.t = t; el.w = el.offsetWidth; el.h = el.offsetHeight; el.k = ''; } if (!t) return; const [X, Y] = [x(el), y(el)], k = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; if (el.k !== k) el.style.transform = el.k = k; };
   if (layer.cw !== w) { layer.cw = w; for (const el of [...layer.spans, layer.tip]) el.t = ''; }
-  layer.spans.forEach((el, i) => { const l = L[i]; if (!l) return put(el, 0); if (el.on !== !!l.on) el.classList.toggle('on', el.on = !!l.on); const [X, Y] = px(l.P); put(el, +((l.a == null ? 1 : l.a) * (1 - G.one) * (l.w && hint ? 0 : 1)).toFixed(2), l.t, (e) => cl(X + (l.x || 0) - e.w / 2, 8, w - 8 - e.w), (e) => Math.max(flat() ? 42 : P ? 70 : 58, Y + (l.y || 0) - e.h / 2)); });
+  layer.spans.forEach((el, i) => { const l = L[i]; if (!l) return put(el, 0); if (el.on !== !!l.on) el.classList.toggle('on', el.on = !!l.on); const [X, Y] = px(l.P); put(el, +((l.a == null ? 1 : l.a) * (1 - G.one) * (l.w && hint ? 0 : 1)).toFixed(2), l.t, (e) => cl(X + (l.x || 0) - e.w / 2, 8, w - 8 - e.w), (e) => Math.max(flat() ? 48 : P ? 70 : 58, Y + (l.y || 0) - e.h / 2)); });
   if (!G.tip) return put(layer.tip, 0); const [kx, ky] = knot(), on = held(c), side = G.home === 'town', low = !P && h <= 560; if (!layer.top || !(layer.n = (layer.n | 0) + 1 & 15)) layer.top = say.getBoundingClientRect().top;
   put(layer.tip, 1, G.tip, (e) => cl(low ? kx + 24 : kx - e.w / 2, 12, w - e.w - 12), () => cl(ky + (side ? 34 : low ? -40 : P || !on ? 40 : -68), 60, Math.min(h - 40, P ? layer.top - 30 : h)));
 }
@@ -51,15 +52,15 @@ function lights(p) {
 }
 
 // ---- 손에 잡히는 매듭과, 거기서 악기마다 뻗는 실
-const KD = 8, SEAT = ['a-end', 'a-gold', 'a-thread'], low = () => (box.still ? .57 : innerHeight < 720 ? .545 : .60); // 작은 세로 화면에서는 글이 높이 올라와 매듭을 조금 올려요
+const KD = 8, SEAT = ['a-end', 'a-gold', 'a-thread'], low = () => (asPic() ? .57 : innerHeight < 720 ? .545 : .60); // 작은 세로 화면에서는 글이 높이 올라와 매듭을 조금 올려요
 let me = ''; const isTown = () => me === 'a-first' || me === 'a-town' || me === 'a-walk', seat = () => SEAT.includes(me);
-const base = () => (isTown() ? (port() ? [.78, .55] : box.still ? [.77, .64] : [.87, .64]) : seat() ? [port() ? .62 : .70, 1.06] : port() ? [.5, low()] : [.60, .80]), knot = () => { const b = base(); return [box.x + (b[0] + G.kd[0]) * box.w, box.y + (b[1] + G.kd[1]) * box.h]; };
+const base = () => (isTown() ? (port() ? [asPic() ? .74 : .78, .55] : asPic() ? [.80, .64] : [.87, .64]) : seat() ? [port() ? .62 : .70, 1.06] : port() ? [.5, low()] : [.60, .80]), knot = () => { const b = base(); return [box.x + (b[0] + G.kd[0]) * box.w, box.y + (b[1] + G.kd[1]) * box.h]; };
 const from = () => (isTown() ? [hall.bach[0] + .12, 1.42, hall.bach[2] + .1] : seat() ? (shell.ok ? shell.hand() : [-3.02, 1.24, .35]) : cem(.62, .93, .04)); // 내 실의 저쪽 끝: 바흐의 손, 하프시코드의 줄, 연주자의 손
 // b: 내 실의 밝기. 첫 실과 마지막 실에서는 엔진의 실이 보이는 만큼 어두워져요
 function ties(dt, b = 1) {
-  const s = G.kd, k = base(), K = eye.at(k[0] + s[0], k[1] + s[1], KD), asp = box.w / box.h, f = ez(1 - G.one), o1 = eye.at(.5 - .085 / asp, 1, KD), o2 = eye.at(.5 + .085 / asp, 0, KD), M = (A, B) => A.map((v, i) => mix(v, B[i], f)); G.K = K; let hum = 0; for (let i = 0; i < 72; i += 3) hum = Math.max(hum, hall.bin[i]);
+  const s = G.kd, k = base(), K = eye.at(k[0] + s[0], k[1] + s[1], KD), asp = box.w / box.h, f = ez(1 - G.one), lo = eye.at(.5 - .085 / asp, 1, KD), hi = eye.at(.5 + .085 / asp, 0, KD), [o1, o2] = seat() ? [hi, lo] : [lo, hi], M = (A, B) => A.map((v, i) => mix(v, B[i], f)); G.K = K; let hum = 0; for (let i = 0; i < 72; i += 3) hum = Math.max(hum, hall.bin[i]);
   for (const id of SIX) { const t = G.tie[id] = (G.tie[id] || 0) + ((G.slip[id] ? 1 : 0) - (G.tie[id] || 0)) * (1 - Math.exp(-dt * (calm ? 30 : 7))); if (t > .985 || hall.dim[id] < .02 || f < .02) continue; const A = hall.tail(id), B = K.map((v, i) => mix(v, A[i] + (i === 1 ? -.5 : 0), t)), a = hall.act[id] || 0, w = LOW.includes(id) ? .10 : .055; for (let j = -1; j <= 1; j++) hall.tie([A[0] + j * w, A[1], A[2]], [B[0] + j * .035, B[1], B[2]], mixc(GOLD, LOW.includes(id) ? EMBER : IVORY, .4), (.30 + .24 * G.pull + .55 * a) * hall.dim[id] * (1 - t) * f, .012, .03 * a, -.3); }
-  const A0 = from(), A = G.A = G.A && f > .02 && !calm ? G.A.map((v, i) => mix(v, A0[i], isTown() ? 1 : 1 - Math.exp(-dt * 4))) : A0; for (let j = -2; j <= 2; j++) { const e = Math.abs(j), P = M(o1, [A[0] + j * .05 * f, A[1], A[2]]), R = M(o2, [K[0] + j * .035 * f, K[1], K[2]]); if (e && f < .03) continue; hall.tie(P, R, e ? mixc(GREEN, IVORY, .18) : GREEN, (e ? .55 * f : 1.35) * (.72 + .28 * G.pull) * b, e ? .010 : .017, .05 * hum * f, 0, true); }
+  const A0 = me === 'a-thread' && G.keep ? G.keep.A || (G.keep.A = G.A || from()) : from(), A = G.A = G.A && f > .02 && !calm ? G.A.map((v, i) => mix(v, A0[i], isTown() ? 1 : 1 - Math.exp(-dt * 4))) : A0; for (let j = -2; j <= 2; j++) { const e = Math.abs(j), P = M(o1, [A[0] + j * .05 * f, A[1], A[2]]), R = M(o2, [K[0] + j * .035 * f, K[1], K[2]]); if (e && f < .03) continue; hall.tie(P, R, e ? mixc(GREEN, IVORY, .18) : GREEN, (e ? .55 * f : mix(1.35, 2.2, G.one)) * (.72 + .28 * Math.max(G.pull, G.one)) * b, e ? .010 : .017, .05 * hum * f, 0, true); }
 }
 // 종이를 매단 실
 const hang = () => { for (const k of shell.pins()) for (let j = 0; j < k.n; j++) hall.tie([k.P[0] + (j - .5) * .03, k.P[1], k.P[2]], [k.Q[0] + (j - .5) * .12, k.Q[1], k.Q[2]], IVORY, k.b, .010); };
@@ -92,10 +93,10 @@ const sitter = (up) => (up && port() && innerHeight < 700 ? { P: [-3.4, 2.42, .4
 // ---- 매 장
 const held = (c) => c.st.held && !u.brush && me !== 'a-first';
 function each(c, dt) {
-  const { st } = c, o0 = c.step; time += dt; band.tend(); lens(c); shell.bind(c.world ? c.world.gl : null); hall.t = eye.t = calm ? 0 : time; hall.free.length = 0; L = []; G.tip = ''; if (!(me === 'a-thread' && st.p > .9)) c.S.cents = PITCH;
+  const { st } = c, o0 = c.step; time += dt; band.tend(); lens(c); shell.bind(c.world ? c.world.gl : null, c.world); hall.t = eye.t = calm ? 0 : time; hall.free.length = 0; L = []; G.tip = ''; if (!(me === 'a-thread' && st.p > .9)) c.S.cents = PITCH;
   const key = `${port()}${flat()}${box.still}`; if (G.key !== key) { G.key = key; hall.stage(port()); G.cam = null; eye.E = EY(G.home); G.A = null; } if (G.cam) { G.cam.t = Math.min(1, G.cam.t + dt / G.cam.d); eye.E = mixE(G.cam.a, G.cam.b, ez(G.cam.t)); if (G.cam.t >= 1) G.cam = null; c.poke(); } look(box.w, box.h);
-  if (G.mus && !seat() && !band.run) band.again(); if (band.run) c.poke();
-  const K = held(c), dn = isTown() ? [.05, 0] : [0, .035]; G.pull += ((K ? 1 : 0) - G.pull) * (1 - Math.exp(-dt * 8)); G.up += ((K || band.run ? 1 : 0) - G.up) * (1 - Math.exp(-dt * 4)); if (Math.abs(G.pull - (K ? 1 : 0)) + Math.abs(G.up - (K || band.run ? 1 : 0)) > .01) c.poke(); for (let i = 0; i < 2; i++) { const t = K ? dn[i] + cl(G.drag[i] * .5, i ? -.12 : -.16, i ? .10 : .16) : 0; G.kd[i] += (t - G.kd[i]) * (1 - Math.exp(-dt * 10)); }
+  if (G.mus && !seat() && !band.run && !G.away) band.again(); if (band.run) c.poke();
+  const K = held(c), dn = isTown() ? [.05, 0] : [0, .035]; G.pull += ((K ? 1 : 0) - G.pull) * (1 - Math.exp(-dt * 8)); G.up += ((K || band.run ? 1 : 0) - G.up) * (1 - Math.exp(-dt * 4)); if (Math.abs(G.pull - (K ? 1 : 0)) + Math.abs(G.up - (K || band.run ? 1 : 0)) > .01) c.poke(); for (let i = 0; i < 2; i++) { const t = K && !box.still ? dn[i] + cl(G.drag[i] * .5, i ? -.12 : -.16, i ? .10 : .16) : 0; G.kd[i] += (t - G.kd[i]) * (1 - Math.exp(-dt * 10)); }
   o0.tick(c, dt); const o = c.step; if (o !== o0) { hall.free.length = 0; L = []; if (o.tick) o.tick(c, 0); else return; }
   const p = band.pos; players(p); for (const [i, k] of SIX.entries()) hall.lift[k] = -.34 * (1 - G.up) * (1 + .3 * Math.sin(i * 2)); if (hall.touch) { hall.touch.v *= Math.exp(-dt * 1.8); if (hall.touch.v < .02) hall.touch = null; c.poke(); }
   if (hall.light(lights(p), dt) > .004) c.poke(); if (hall.step(dt, calm)) c.poke(); if (shell.step(dt, time)) c.poke(); hall.paper = shell.ok ? 1 : 0; if (shell.ok) { hall.lidA = shell.angle; shell.pose(); } hang(); ties(dt, G.tieB);
@@ -117,7 +118,7 @@ function fresh() { hall.reset(); shell.reset(); for (const k of SIX) hall.way[k]
 // 옮겨 가던 것을 모두 끝난 자리로
 function snap() { players(band.pos); for (const k in hall.want) hall.dim[k] = hall.want[k]; for (const k of SIX) { hall.go[k] = hall.way[k] ? 1 : 0; G.tie[k] = G.slip[k] ? 1 : 0; } hall.open = hall.opening ? 1 : 0; Object.assign(shell.p, shell.want); Object.assign(shell.lit, shell.to); G.cam = null; eye.E = EY(G.home); }
 const into = (f, pre) => (c, jump) => {
-  const was0 = me; me = c.step.id; u = {}; G.drag = [0, 0]; band = band || new Band(c.S); lens(c); const anew = jump || me === 'a-first' || !was0; G.key = `${port()}${flat()}${box.still}`; if (hall.tall !== port()) hall.stage(port()); if (!hall.q) hall.density(1);
+  const was0 = me; me = c.step.id; u = {}; G.away = false; G.drag = [0, 0]; band = band || new Band(c.S); lens(c); const anew = jump || me === 'a-first' || !was0; G.key = `${port()}${flat()}${box.still}`; if (hall.tall !== port()) hall.stage(port()); if (!hall.q) hall.density(1);
   if (anew) { fresh(); band.rest(0); if (pre) pre(c); } f(c, anew); if (anew) snap(); hit.setAttribute('aria-label', `${c.step.aria || '실 당기기'}. ${c.step.how || '스페이스를 눌러도 돼요'}`);
 };
 const hide = (c) => { c.st.mode = 'hold'; document.body.classList.add('rest'); act.hidden = true; }; // 손을 놓은 뒤 다음 걸음까지는 잡을 것이 없어요. 단추는 자리만 지켜요
@@ -141,6 +142,8 @@ let at0 = null; const latched = () => at0 && at0.step.hand === grip && at0.st.mo
 addEventListener('click', (e) => { if (latched() && act.contains(e.target)) { e.stopPropagation(); at0.up(); } }, true);
 addEventListener('pointerup', (e) => { if (latched() && e.target === hit && since() > TAP + 200) at0.up(); }, true);
 addEventListener('keydown', (e) => { if (!e.repeat && [' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key) && latched() && !(e.target.closest && e.target.closest('dialog,header,#back,#index'))) { e.preventDefault(); e.stopPropagation(); at0.up(); } }, true);
+// 자리를 비워 멎은 음악은 돌아와서 무엇이든 만지면 멎은 자리부터 이어져요
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { G.away = false; }, true);
 // 하프시코드의 줄을 쓸면 방금 녹음에서 울린 음 가운데 그 자리에 가까운 것이 작게 따라 울려요. 그래서 음악과 어긋나지 않아요
 function stroke(c, x, y) { if (hall.open < .3) return; let b = 1e9, v = .5; for (let i = 0; i < hall.F.length; i += 9) { const o = hall.F[i]; if (hall.go[o.id] < .8) continue; const a = px(o.S), z = px(o.E), dx = z[0] - a[0], dy = z[1] - a[1], t = cl(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)), d = Math.hypot(a[0] + dx * t - x, a[1] + dy * t - y); if (d < b) { b = d; v = o.u; } } if (b < 60) { hall.touch = { u: v, v: 1 }; echo(c, v); c.poke(1.5); } }
 let eT = 0, eM = 0; function echo(c, v) { const t = clock(); if (t - eT < 105 || !recent.length || !band.run) return; const m = 40 + v * 48; let b = null; for (const r of recent) for (let k = r - 36; k <= 90; k += 12) if (k > 38 && (b === null || Math.abs(k - m) < Math.abs(b - m))) b = k; if (b === null || b === eM && t - eT < 260) return; eT = t; eM = b; c.note(b, .34, { dur: .9 }); }
@@ -164,7 +167,7 @@ const STEPS = [
       const x = G.town, t = clock(), on = held(c); x.lean += ((on && !x.free ? 1 : 0) - x.lean) * (1 - Math.exp(-dt * 6)); if (x.lean > .01 || on || x.free) c.poke();
       if (!x.free && on && since() > 250) { x.f += dt * 4.4; const d = Math.min(26, Math.floor(x.f)); if (d !== x.day) { x.day = d; c.note([50, 53, 57, 62, 65, 69][d % 6] + (d > 13 ? 12 : 0), .2 + d * .008, { dur: .5 }); } if (d >= 26) { x.free = t; shell.jolt.y += 1.4; c.text(T2('12월 2일, 스물여섯 날 만에<br>바흐는 풀려났어요.', '공작의 노여움을 사서 해임됐어요. 이제 실을 놓아 보세요.')); c.note(38, .6, { dur: 3 }); c.note(50, .45, { dur: 3 }); } }
       if (box.still) c.st.p = Math.min(1, x.f / 26); if (u.off && t > u.off) { c.next(); return; } town(dt);
-      L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: day(x.day), on: 1 }, u.off ? null : { P: G.K || from(), t: '새 일자리 쪽', y: -46 }, shell.ok ? null : { P: [-11.5, 4.1, 0], t: '바이마르 성' }]; G.tip = u.off ? '' : x.free ? '이제 놓아 보세요' : on ? '' : x.day ? '다시 꾹 잡아 보세요' : '꾹 잡고 버텨 보세요'; label(c); } },
+      L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: day(x.day), on: 1 }, u.off ? null : { P: G.K || from(), t: '새 일자리 쪽', y: -46, w: port() && c.h < 600 }, shell.ok ? null : { P: [-11.5, 4.1, 0], t: '바이마르 성' }]; G.tip = u.off ? '' : x.free ? '이제 놓아 보세요' : on ? '' : x.day ? '다시 꾹 잡아 보세요' : '꾹 잡고 버텨 보세요'; label(c); } },
   // 걸음은 처음부터 끝까지 한결같아요. 하프시코드 앞에 닿으면 일곱 악기의 실로 흩어져요
   { id: 'a-walk', to: 'all', auto: 7.1, stay: calm, button: '이어서', now: T2('바흐는 쾨텐으로 가서<br>궁정 악단을 맡았어요.', '그해 8월에 이미 쾨텐의 영주와 약속해 둔 자리였어요.', '판화: 〈쾨텐〉, 1650년 독일. 하프시코드 뚜껑에 붙여 보았어요.'),
     enter: into((c) => { camTo(c, 'wide', 5.4); want({ bach: 1, cem: .7 }); lid(.5); shell.want.castle = 1; shell.to.castle = .4; }, () => { G.home = 'town'; slack(1); newTown(26); }),
@@ -193,14 +196,14 @@ const STEPS = [
   { id: 'a-back', to: 'back', auto: 4, stay: true, button: '이어서', now: T2('다섯 악기가 돌아왔는데<br>한 자리가 비어 있어요.', '플루트는 이 악장이 끝날 때까지 쉬어요. 하프시코드 혼자 연주한 예순다섯 마디는 앞과 끝만 들려주었어요.'),
     enter: into((c) => { full(c); shell.lean.to = 0; }, () => { G.home = 'wide'; G.mus = true; G.up = 1; G.slip.fl = 1; band.hold = T219 + .2; play(T219 + .2, 78.2); }), tick(c, dt) { empty(u.e = Math.min(1, (u.e || 0) + dt / (calm ? .3 : 1.6))); L = [{ P: hall.at('fl', [0, 0, 0]), t: '플루트 자리', a: .95 }]; if (!calm) c.poke(); } },
   { id: 'a-end', to: 'end', auto: 3, stay: true, button: '이어서', now: T2('반대쪽 끝은 모두를 받쳐 주던<br>하프시코드 연주자가 잡고 있었어요.', '여럿이 함께 연주할 때 하프시코드는 주로 다른 악기를 받쳐 주었어요. 협주곡에서 이렇게 길게 혼자 나서는 일은 드물었어요.'),
-    enter: into((c) => { band.stop(1.2); shut(); camTo(c, 'seat', 3); }, () => { G.mus = true; G.home = 'seat'; band.hold = 78; }), tick() { L = [sitter()]; } },
+    enter: into((c) => { band.stop(1.2); shut(); camTo(c, 'seat', 3); }, () => { G.mus = true; G.home = 'seat'; band.hold = 78; }), tick(c) { L = [sitter(c.h < 600)]; } },
   { id: 'a-gold', to: 'gold', auto: 4.6, stay: true, button: '이어서', now: GOLDEN,
     enter: into((c) => { shut(); u.g = 0; hall.bach = side(); hall.split = calm ? 0 : 1; want({ bach: 1 }); [62, 66, 69, 74, 78, 81].forEach((m, k) => c.note(m, .42 - k * .02, { t: c.S.now + .2 + k * .13, dur: 2.4 })); }, () => { G.mus = true; G.home = 'seat'; band.hold = 78; }),
     tick(c, dt) { hall.split = Math.max(0, hall.split - dt / 2.2); if (hall.split < .25) u.g += (1 - u.g) * (1 - Math.exp(-dt * (calm ? 30 : 2.2))); if (u.g < .995) c.poke(); for (const [A, B, b, w] of gold(u.g)) hall.tie(A, B, GILT, b, w, 0, -.2); const b = hall.bach; L = [sitter(true), { P: [b[0], 2.45, b[2]], t: '바흐', on: 1, a: sm(.4, 0, hall.split) }]; } },
   // 다시 실 한 가닥으로. 내 실은 그대로 남고, 영주의 금빛 실이 그 실을 가로질러요
-  { id: 'a-thread', to: 'last', auto: 5, stay: calm, button: '이어서', lag: () => .5, now: T2('바흐에게 일을 맡긴<br>영주의 실도 한 가닥 남았어요.'),
-    enter: into((c) => { G.keep = { ...hall.dim, ...Object.fromEntries(Object.entries(shell.p).map(([k, v]) => ['p' + k, v])), sail: hall.sailB, glow: hall.glow }; band.free(); G.mus = false; [57, 62, 66, 69, 74].forEach((m, k) => c.note(m, .5, { t: c.S.now + .4 + k * .7, dur: 2 })); }, () => { shut(); want({ bach: 1 }); hall.bach = side(); G.home = 'seat'; band.hold = 78; G.mus = true; }),
-    tick(c) { const { p } = c.st, w = c.world, k = 1 - ez(p / .42), o = G.keep; for (const id in hall.want) hall.dim[id] = hall.want[id] = (o[id] || 0) * k; for (const id in shell.p) { shell.p[id] = (o['p' + id] || 0) * (id === 'lid' ? k * k : k); shell.want[id] = shell.p[id]; } hall.sailB = o.sail * k; hall.glow = o.glow * k; G.one = ez((p - .05) / .6); let d = 0; if (w) for (let i = 0; i < w.N; i += 280) d += w.W.D[i * 4] / Math.ceil(w.N / 280); G.tieB = w ? 1 - cl(d) : 1; weft(c, calm ? 1 : 1 - ez((p - .90) / .08), ez((p - .08) / .50)); if (p > .9) c.S.cents = 0; } },
+  { id: 'a-thread', to: 'last', auto: 5, stay: calm, button: '이어서', lag: () => 1, now: T2('바흐에게 일을 맡긴<br>영주의 실도 한 가닥 남았어요.'),
+    enter: into((c) => { G.keep = { ...hall.dim, ...Object.fromEntries(Object.entries(shell.p).map(([k, v]) => ['p' + k, v])), sail: hall.sailB, glow: hall.glow }; band.free(); G.keep.A = null; [57, 62, 66, 69, 74].forEach((m, k) => c.note(m, .5, { t: c.S.now + .4 + k * .7, dur: 2 })); }, () => { shut(); want({ bach: 1 }); hall.bach = side(); G.home = 'seat'; band.hold = 78; G.mus = true; }),
+    tick(c) { const { p } = c.st, w = c.world, k = 1 - ez(p / .42), o = G.keep; for (const id in hall.want) hall.dim[id] = hall.want[id] = (o[id] || 0) * k; for (const id in shell.p) { shell.p[id] = (o['p' + id] || 0) * (id === 'lid' ? k * k : k); shell.want[id] = shell.p[id]; } hall.sailB = o.sail * k; hall.glow = o.glow * k; G.one = ez((p - .04) / .46); let d = 0; if (w) for (let i = 0; i < w.N; i += 280) d += w.W.D[i * 4] / Math.ceil(w.N / 280); G.tieB = w ? 1 - cl(d) : 1; weft(c, calm ? 1 : 1 - ez((p - .90) / .08), ez((p - .08) / .50)); if (p > .9) c.S.cents = 0; } },
 ];
 const solo = (c, sec) => { if (sec) camTo(c, 'solo', sec); else G.home = 'solo'; want({ cem: 1 }); player(1.25); lid(.17); hall.glow = 1; };
 
@@ -210,7 +213,7 @@ export default {
   shapes: { first: { ...line, still: pic('first') }, ...Object.fromEntries(['town', 'held', 'all', 'low', 'solo', 'back', 'end', 'gold'].map((k) => [k, dark(k)])), last: { ...line, still: pic('last') } },
   steps: STEPS.map((o) => ({ ...o, enter(c, jump) { at0 = c; o.enter(c, jump); }, frame: each, draw: paint })),
   need: (c) => { load().catch(() => {}); c.S.fetchRec(REC); },
-  hush: (c) => { if (band) band.stop(.2); L = []; G.tip = ''; if (layer) tags(c); clear(); c.S.cents = 0; },
+  hush: (c) => { G.away = true; if (band) band.stop(.2); L = []; G.tip = ''; if (layer) tags(c); clear(); c.S.cents = 0; },
 };
 // 시험이 들여다보는 자리(test/s9*.py)
 export const peek = () => ({ id: me, pos: band ? band.pos : 0, heard: band ? band.heard : 0, use: !!(band && band.use), go: { ...hall.go }, mv: { ...hall.mv }, act: { ...hall.act }, slip: { ...G.slip }, ok: shell.ok, n: brush ? brush.W.n : 0, cap: brush ? brush.cap : 0, knot: knot(), tip: G.tip, bar: G.n, day: G.town ? G.town.day : 0, one: G.one, tieB: G.tieB });

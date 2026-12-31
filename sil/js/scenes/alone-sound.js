@@ -33,7 +33,7 @@ export class Band {
   // 다른 창에 다녀와서 멎은 음악을 멎은 자리부터 이어요
   again() { if (this.run || !this.tune) return; const [z, l] = this.tune; if (!l && this.hold > z - .2) return; this.play([[Math.min(this.hold, z - .1), z], ...(l ? [l] : [])], { loop: !!l }); }
   tick() {
-    if (!this.run) return; this.tend(); const wait = performance.now(); if (!this.use || this.S.on) this.off = wait; if (this.use && (this.S.deaf || wait - this.off > 1200)) this.mute(); else if (!this.use && this.can) this.late(); const n = this.now;
+    if (!this.run) return; this.tend(); const wait = performance.now(); if (!this.use || this.S.on || document.hidden) this.off = wait; if (this.use && (this.S.deaf || wait - this.off > 1200)) this.mute(); else if (!this.use && this.can) this.late(); const n = this.now;
     while (this.next < n + .35) { const l = this.list.shift(); if (!l) { if (n > this.next + .1) { this.run = false; clearInterval(this.tm); this.q = this.q.slice(-1); } break; } if (this.loop && !this.list.length) this.list.push(l); const pv = this.q[this.q.length - 1], p = this.piece(this.next, l[0], l[1], this.fi || FADE); if (pv && pv.end > p.t - .2 && !pv.cut) this.cut(pv, p.t, this.fi || FADE); this.fi = 0; this.next = p.end; } this.q = this.q.filter((p) => p.end > n - 1.5 || p === this.q[this.q.length - 1]);
   }
   // 지금 귀에 들리는 자리(파일 안의 초)

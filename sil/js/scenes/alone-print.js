@@ -29,7 +29,9 @@ const MK = .0037, TIP = [374, 619], SEAT = [-2.70, 1.21, .45], root = [MK, 0, 0,
 export class Shell {
   constructor(calm) { this.calm = calm; this.gl = null; this.ok = false; this.p = { castle: 0, lid: 0, man: 0 }; this.want = { castle: 0, lid: 0, man: 0 }; this.lit = { castle: 1, lid: .6, man: .7 }; this.to = { ...this.lit }; this.arm = new Sp(17, .42); this.nod = new Sp(5, .5); this.lean = new Sp(3, .8); this.jolt = new Sp(7, .16); this.t = 0; this.S = { castle: [], lid: [], man: [] }; }
   // 그림 장치에 올려요. 엔진의 화면이 바뀌면(가벼운 화면, 끊겼다 돌아온 장치) 새 장치에 다시 올려요. gl이 없으면 자리만 셈해요
-  bind(gl) {
+  // key: 엔진의 실의 세계. 끊겼다 돌아온 장치는 이름이 같아도 올려 둔 것이 사라졌으니, 세계가 새것이면 한 번 확인해요
+  bind(gl, key) {
+    if (key !== this.key) { this.key = key; if (gl && gl === this.gl && !(this.tx && gl.isTexture(this.tx))) this.free(); }
     if (gl === this.gl && this.ok) return; if (!gl) { this.ok = true; return; } if (gl !== this.gl) { this.free(); this.gl = gl; }
     if (this.busy === gl) return; this.busy = gl; load().then((im) => { if (this.gl !== gl || this.busy !== gl) return; this.P = program(gl, VS, FS, ['p', 'n', 'u']); const S = (k, nx, ny, z) => new Sheet(gl, k, nx, ny, z);
       this.S = { castle: [['dome', 6, 4], ['cup', 6, 4], ['tower', 2, 8], ['mid', 4, 4], ['wingL', 10, 5], ['wingR', 12, 5], ['gate', 10, 5], ['bridge', 14, 5]].map(([k, a, b]) => S(k, a, b, LAY[k])), lid: [S('lid', 20, 6, 0)], man: [['bench', 2, 2], ['legs', 5, 6], ['body', 6, 8], ['head', 5, 6], ['fore', 7, 3]].map(([k, a, b]) => S(k, a, b, MZ[k])) }; this.paint(im); this.ok = true; }, () => { setTimeout(() => { if (this.busy === gl) this.busy = null; }, 5000); });
@@ -49,7 +51,7 @@ export class Shell {
   joints() { const t = this.t, w = this.calm ? 0 : 1, B = joint(root, 150, 752, .035 * this.lean.v + .006 * Math.sin(t * .9) * w), Hd = joint(B, 134, 486, .05 * this.nod.v + .012 * Math.sin(t * .7 + 1) * w + .05 * this.lean.v), F = joint(B, 217, 604, -1.7 * cl(this.arm.v, -.03, .16)); return { bench: root, legs: root, body: B, head: Hd, fore: F }; }
   pose() {
     if (this.p.castle > 0) for (const s of this.S.castle) s.shape((x, y, o) => this.castle(s.k, x, y, o));
-    if (this.p.lid > 0) { const a = this.angle, s = this.S.lid[0]; s.shape((x, y, o) => { const l = (x - 1080) / 720 * CEM.len(0) + .10, v = (1122 - y) / 198; lidAt(l, v, a, o); o[2] += .05 * Math.sin(l * .9 + this.t * .5) * v; }); }
+    if (this.p.lid > 0) { const a = this.angle; for (const s of this.S.lid) s.shape((x, y, o) => { const l = (x - 1080) / 720 * CEM.len(0) + .10, v = (1122 - y) / 198; lidAt(l, v, a, o); o[2] += .05 * Math.sin(l * .9 + this.t * .5) * v; }); }
     if (this.p.man > 0) { const J = this.J = this.joints(); for (const s of this.S.man) { const m = J[s.k], c = (s.b[0] + s.b[2]) / 2, h = (s.b[2] - s.b[0]) / 2; s.shape((x, y, o) => { const q = (x - c) / h, p = put(m, x, y); o[0] = p[0]; o[1] = p[1]; o[2] = SEAT[2] + s.z + (s.k === 'bench' ? 0 : .16 * (1 - q * q)); }); } }
   }
   up(k) { const p = this.p[k]; return p * p * (3 - 2 * p); }

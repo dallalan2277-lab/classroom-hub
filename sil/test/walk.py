@@ -233,7 +233,7 @@ class Walk:
             if a['mode'] == 'pull':
                 self.tick(900)
                 a = self.info()
-                if a['mode'] != 'pull':  # 누르고 있던 것이 그 사이에 끝났어요
+                if a['mode'] != 'pull':  # 다 당긴 뒤에도 춤이 끝날 때까지 이어지다가, 기다리는 사이에 넘어간 것(춤추는 길)
                     continue
                 self.snap(f'{a["id"]} 쉼', True)
                 self.pull(a, first)
