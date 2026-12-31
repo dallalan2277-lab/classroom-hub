@@ -39,7 +39,7 @@ export function frame(E) {
   const wipe = () => { store.wipe(); if (app()) app().D = store.d; };
   // [S12] 자리 비움 창이 닫히면 자판의 초점을 있던 자리로 돌려줘요. 창은 classroom.js의 것이라 여기서는 닫힌 것만 봐요
   let left = null; document.addEventListener('classroom:away', () => { const a = document.activeElement; if (a && a !== document.body && !a.closest('.cr-veil')) left = a; E.away(); });
-  const home = () => { if (!left || $('.cr-veil')) return; const a = left; left = null; if (document.activeElement !== document.body) return; (a.isConnected && a.offsetParent ? a : $('#read .next') || $('#btDo') || a).focus({ preventScroll: true }); };
+  const home = () => { if (!left || $('.cr-veil')) return; const a = left; left = null; if (document.activeElement !== document.body) return; const b = [a, $('#read .next'), $('#lsay h2') && $('#lsay'), $('#hit')].find((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); if (b) b.focus({ preventScroll: true }); };
   document.addEventListener('classroom:switch', () => { wipe(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
   const chip = () => { const k = $('body > .cr-chip'); if (k) $('#chip').append(k); home(); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
   // 엔진이 걸음을 옮길 때마다: 어디까지 왔는지와 끝까지 본 장면을 적어요

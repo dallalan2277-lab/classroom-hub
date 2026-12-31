@@ -91,9 +91,14 @@ def resume(p):
     "학생: 곡을 하다 창을 닫고 다시 열어도 '지금까지 내 실'에서 작곡가를 만나고 활동으로 들어간다. 처음 듣는 곡은 하던 문제에서 이어지고 답한 뒤에 만난다"
     done = {'fill': 1, 'seam': 1, 'canon': 1, 'fugue': 1}
     for id, who in (('canon', '파헬벨'), ('fugue', '바흐'), ('spring', '비발디')):
-        s14.my(p, id, {'done': {k: 1 for k in done if k != id}}); p.until(TWO, 9, f'{id} 두 문장'); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.6); into(p)
+        s14.my(p, id, {'done': {k: 1 for k in done if k != id}, 'seen': {id: 1}}); p.until(TWO, 9, f'{id} 두 문장'); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.6); into(p)
     p.seed({'at': ['unheard', 0], 'done': {'spring': 1, 'tutti': 1, 'four': 1}, 'seen': {}, 'skip': {}}); p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스'); meet(p, '파사칼리아', '바흐', '다음 문제'); ask(p, 2)
     p.again(); p.until("sil.c.step.id==='my'&&sil.st.mode==='pull'", 20, '지금까지 내 실'); assert not re.search('푸가의|바흐', p.js(SEEN)), p.js(SEEN); time.sleep(.9); p.tap('#act'); ask(p, 2); answer(p, ANS[1][1]); meet(p, '푸가', '바흐', '다음 문제'); ask(p, 3); assert p.js(CLEAN)
+def opening(p):
+    "학생: 제출한 뒤 다음 시간에 다시 열면 새 차시의 첫 활동은 그 문의 여는 글부터 나온다. 들어가 본 활동이면 문을 거치지 않고 하던 자리로 간다"
+    for n, id, say in ((1, 'fill', '그 사이가'), (2, 'marks', '조금 전의 내가'), (3, 'spring', '〈봄〉')):
+        rec = {'done': {f'send{n}': 1}, 'sent': {str(n): 1}}; s14.my(p, id, rec); p.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 12, f'{id}의 문'); time.sleep(.9); t = p.js(SEEN); assert say in t, t; drag(p); p.until(f"(sil.app&&sil.app.ch==='{id}')||{TWO}", 12, f'{id}로 들어감')
+        s14.my(p, id, {**rec, 'seen': {id: 1}}); p.until(f"(sil.app&&sil.app.ch==='{id}')||{TWO}", 12, f'{id}로 바로'); assert say not in p.js(SEEN), p.js(SEEN)
 def reopen(p): p.again(); p.until("sil.c.step.id==='my'&&sil.st.mode==='pull'", 20, '지금까지 내 실'); time.sleep(.9); p.tap('#act')
 def unmet(p):
     "학생: 답을 고른 뒤 작곡가를 만나기 전에, 또는 작곡가가 말하는 동안 창을 닫거나 실로 돌아가도, 다시 들어가면 그 곡부터 이어져 작곡가를 만난다. 틀린 답만 고르고 닫으면 답을 알려 주지 않고 그 문제부터다. 다 만난 곡은 되풀이하지 않는다. 마지막 곡도 같다"
@@ -171,7 +176,7 @@ def memo(p):
 
 NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
 KIDS = {'wrong', 'skip', 'resume', 'unmet', 'last'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm', 'tug': 'touch', 'lateflat': 'nogl'}; INIT = {'webgl1': NO2, 'latelite': "try{sessionStorage.setItem('sil_lite','1')}catch(e){}"}
-ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, unmet, last, whole, joins, tug, late, lateflat, latelite, nogl, webgl1, touch, key, calm, memo]
+ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, opening, unmet, last, whole, joins, tug, late, lateflat, latelite, nogl, webgl1, touch, key, calm, memo]
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
     with ThreadPoolExecutor(j) as ex: r = list(ex.map(s14.run, pick))
