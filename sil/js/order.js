@@ -52,7 +52,7 @@ export const ORDER = [
   { id: 'crossing', lesson: 4, kind: 'scene', file: 'crossing', name: '건너간 악보', who: '남의 악보를 제 악기로 옮긴 사람', min: 6, first: ONE, last: ONE, weft: '악보를 산 사람들' },
   { id: 'four', file: 'four', lesson: 4, kind: 'act', name: '반대쪽 끝을 잡은 넷', min: 2, first: ONE, last: ONE },
   { id: 'unheard', file: 'unheard', lesson: 4, kind: 'act', name: '처음 듣는 곡', min: 6, first: ONE, last: ONE },
-  { id: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
+  { id: 'alone', file: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
   { id: 'send4', file: 'send', lesson: 4, kind: 'send', name: '4차시 제출', min: 4, first: ONE, last: ONE },
   { id: 'weaving', lesson: 4, kind: 'scene', name: '마지막 직조', who: '우리 반', min: 7, first: ONE, last: ONE },
 ];

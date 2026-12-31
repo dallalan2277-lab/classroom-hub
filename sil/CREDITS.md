@@ -18,6 +18,12 @@
 | `a/crossing/vb.mp3` | 비발디 〈두 바이올린을 위한 협주곡 가단조〉 작품 3의 8번(RV 522) 1악장. 원래 녹음(203.9초)에서 115.6초부터 18.0초를 잘라 앞뒤만 서서히 줄임 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Vivaldi_-_Concerto_for_Two_Violins_in_A_minor,_Op._3,_No._8_-_1._Allegro.ogg). 어드벤트 체임버 오케스트라(Advent Chamber Orchestra), 바이올린 Jacques Israelievitch와 Roxana Pavel Goldstein, 2008년 5월 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). **잘라 낸 파일도 같은 조건** |
 | `a/crossing/*.jpg` | 3D가 안 되는 기기에 보여 줄 '건너간 악보'의 멈춘 장면. 가로 열 장, 세로 열 장(`-p`) | 이 폴더의 코드로 그린 화면(`test/s8_still.py`). `two`, `buyers`에는 아래 옛 악보가 들어 있음 | 악보 부분은 퍼블릭 도메인 |
 | `a/crossing/print.webp` | 비발디 작품 3 《조화의 영감》 둘째 권(협주곡 7~12번)의 제1바이올린 책에서 협주곡 8번이 시작하는 곳, 세 줄. 암스테르담 로제 인쇄소. **도서관 목록의 해는 1723년이고, 1711년 첫 판이라고 말하지 않는다** | [바이에른 주립도서관, 뮌헨](https://mdz-nbn-resolving.de/urn:nbn:de:bvb:12-bsb00041801-6)(4 Mus.pr. 1383-1/2, 스캔 6쪽). 잉크 선만 뽑아 오림(`lab/crossing/cut.py`). 받은 원본은 넣지 않음 | 퍼블릭 도메인 마크 1.0(2026-12-31 도서관의 스캔 정보에서 확인) |
+| `a/alone/bb5.mp3` | 바흐, 브란덴부르크 협주곡 5번(BWV 1050) 1악장. 원래 녹음에서 346.3~403.6초(139~160마디 언저리)와 558.3~579.3초(215~223마디 언저리)를 잘라 이어 붙이고, 이은 곳과 앞뒤만 짧게 줄임 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Bach_-_Brandenburg_Concerto_5_-_1._Allegro.ogg). 어드벤트 체임버 오케스트라(Advent Chamber Orchestra), 바이올린 Roxana Pavel Goldstein, 플루트 Constance Schoepflin, 하프시코드 Matthew Ganong, 2008년 2월. 옛 악기로 연주했는지는 확인되지 않아 말하지 않음 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). 잘라 만든 이 파일도 같은 조건 |
+| `a/alone/print.webp` (성, 탑, 다리) | 〈바이마르 영주의 성 빌헬름스부르크〉. 게오르크 노이마르크의 책 《Der Neu-Sprossende Teutsche Palmbaum》(1668년)에 실린 동판화. 새긴 사람은 확인하지 못함 | [바이에른 주립도서관(뮌헨 디지털화 센터), 파사우 주립 도서관 소장본 bsb11347960, 스캔 63](https://api.digitale-sammlungen.de/iiif/image/v2/bsb11347960_00063/full/full/0/default.jpg). 먹만 뽑아 윤곽대로 오림(`lab/alone/cut.py`) | 저작권 끝남. 도서관 표시는 "NoC-NC 1.0"(저작권 없음, 상업적이지 않은 이용) |
+| `a/alone/print.webp` (건반 앞에 앉은 사람) | 〈오르간 연주자〉(Organist). 요한 크리스토프 바이겔의 《Musicalisches Theatrum》, 뉘른베르크, 1720년쯤. **이름이 전하지 않는 연주자이고 바흐가 아니다** | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Weigel_Organist.jpg)(게르만 국립 박물관 HB 18716). 위와 같이 오림 | 퍼블릭 도메인 |
+| `a/alone/print.webp` (하프시코드 뚜껑) | 〈쾨텐〉. 마테우스 메리안의 《Topographia Superioris Saxoniae》, 프랑크푸르트, 1650년. 뚜껑 모양으로 자름 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Superioris_Saxoniae_(Merian)_075.jpg)(뒤셀도르프 대학 도서관). 위와 같이 오림 | 퍼블릭 도메인 |
+| `a/alone/*.jpg` | 3D가 안 되는 기기에 보여 줄 '혼자 남은 반주자'의 멈춘 장면. 가로 열 장, 세로 열 장(`-p`) | 이 폴더의 코드로 그린 화면(`test/s9_still.py`). `first`, `last`를 뺀 그림에는 위 판화가 들어 있음 | 판화 부분은 위와 같음 |
+| `js/scenes/alone-score.js` | 브란덴부르크 협주곡 5번 1악장 139~160마디와 215~223마디의 음, 위 녹음에서 마디마다 잰 때 | 음은 프로젝트 구텐베르크 5190번 악보 파일에서 옮기고 `.project/facts/score.md` 6항대로 고침. 고친 자리는 바흐 전집 19권(1871년) 139~141쪽과 148쪽에서 확인함 | 악보는 저작권 끝남 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -116,6 +122,21 @@
 - 56~61마디를 되풀이하는 것, 62마디 다음에 24~25마디를 붙인 것, 62마디에서 발까지 큰 소리로 한 것은 이 장면을 위해 정한 일이다. 원래 곡이 그렇게 이어지는 것은 아니다.
 - 바이올린 녹음이 옛 악기 연주인지는 확인하지 못했다.
 - 오르간 소리는 `baroque/a/`의 낱음(VCSL, CC0)을 녹음의 높이에 맞춰 8센트 올린 것이다. 오르간과 바이올린의 생김새는 상상으로 지었다.
+
+## '혼자 남은 반주자'의 근거 (`js/scenes/alone.js`)
+
+자세한 것은 `.project/facts/living.md`(바이마르와 쾨텐)와 `.project/facts/score.md`(악보)에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1717년 11월 6일에 갇혔고 12월 2일에 풀려남. 그만두게 해 달라고 고집했기 때문. 공작의 노여움을 샀지만 바라던 대로 그만두게 됨(기록에는 노여움을 알리며 해임을 통보했다고 적힘) | `living.md`: 궁정 서기의 기록(Bach-Dokumente II/84) | 달아났다, 감옥에서 곡을 썼다, 쇠창살과 사슬 같은 말을 쓰지 않는다. 공작의 속마음도 말하지 않는다 |
+| 그해 8월에 이미 쾨텐의 영주와 약속해 둔 자리, 궁정 악단을 맡음, 한 해 400탈러 | `living.md` | 얼마쯤의 돈인지 지금 돈으로 바꾸어 말하지 않는다 |
+| 네 해 뒤인 1721년에 브란덴부르크의 귀족에게 바친 협주곡 여섯 곡 가운데 다섯 번째 | `living.md`, `score.md` | '귀족'은 변경백을 쉽게 쓴 말. 갇힌 일 때문에 이 곡을 썼다고 잇지 않는다. 모두 쾨텐에서 썼다고도 하지 않는다 |
+| 첼로와 비올로네가 먼저, 나머지 네 악기가 나중에 멈추고 하프시코드 혼자 예순다섯 마디. 다섯 악기만 돌아오고 플루트는 끝까지 쉼 | `score.md` 4항: 143, 154, 219마디 | '하나씩 떠난다', '모두 돌아왔다'고 쓰지 않는다 |
+| 하프시코드는 주로 다른 악기를 받쳐 주었고 협주곡에서 이렇게 길게 혼자 나서는 일은 드물었음 | `score.md` 4항 | '첫 건반 협주곡', '반주만 하던 악기', '즉흥 연주', '바흐가 이 독주를 직접 연주했다'고 쓰지 않는다 |
+
+- 하프시코드 뚜껑 안쪽에 풍경을 그려 넣는 것은 그 시대의 버릇이지만, 쾨텐의 악기에 이 그림이 있었다는 기록은 없다. 그래서 '뚜껑에 붙여 보았어요'라고 적는다.
+- 판화 속 사람과 실로 선 바흐는 다른 사람이다. 마지막 화면에 이름표를 따로 단다.
 
 ## 화면에 적은 사실과 근거
 
