@@ -7,6 +7,8 @@
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
 | `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/dance/page.webp` | 라울오제 푀이예, 《콩트르당스 모음》(Recueil de contredanses), 파리, 1706년, 178쪽 〈사슬〉(la Chaîne). '춤추는 길'의 바닥에 놓이는 쪽 | [인터넷 아카이브, 토론토 대학교 음악 도서관의 책](https://archive.org/details/receildecontre00feui)의 [n213번 사진](https://archive.org/download/receildecontre00feui/page/n213_w1600.jpg)에서 `lab/dance/page.py`로 잉크 선만 뽑아 이 저장소의 종이색과 종이결 위에 다시 얹음. 받은 사진은 저장소에 없음 | 1706년에 인쇄된 책이라 저작권이 끝났다. **이 스캔에는 사용 조건이 적혀 있지 않다**(2026-12-31에 책의 페이지와 자료 정보에서 확인). 같은 책의 [다른 쪽](https://commons.wikimedia.org/wiki/File:Matelote_Feuillet_1706.jpg)은 위키미디어 공용에 퍼블릭 도메인으로 올라 있고, 178쪽은 거기에서 찾지 못했다 |
+| `a/dance/*.jpg` | 3D가 안 되는 기기에 보여 줄 '춤추는 길'의 멈춘 장면. 가로 아홉 장, 세로 아홉 장(`*-p.jpg`) | 이 폴더의 코드로 그린 화면(`test/s7_still.py`). `top.jpg`와 `top-p.jpg`에는 위의 쪽이 들어 있음 | 이 저장소. 쪽 부분은 위와 같음 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -57,6 +59,20 @@
 
 - 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
+
+## '춤추는 길'의 근거 (`js/scenes/dance.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/dance.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1684년 가을, 루이 14세가 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 옴 | 당조 후작의 일기 1권 [63~64쪽](https://archive.org/stream/journaldumarquis01dang/journaldumarquis01dang_djvu.txt), 10월 27일과 29일: «le roi quitta le billard de bonne heure, et vint au bal voir danser les contredanses» | '보러 왔다'고만 쓴다. 왕이 이 춤을 추었다는 기록은 찾지 못했다. 이날 춘 춤이 〈사슬〉이었다는 말이 아니다 |
+| 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 춤곡이 지금 들리는 멜로디 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 화살 같은 표시는 몸의 앞쪽이지 걸어가는 쪽이 아니다. 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
+| 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 앞에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 '어디에서 추었는지는 몰라요'라고 먼저 쓴다. 만든 해는 글마다 달라 쓰지 않는다 |
+| 루이 14세가 춤 아카데미를 세우고 그 선생들에게 세금을 면제해 줌 | 왕립 무용 아카데미 설립 특허장(1661년)의 «décharge de toutes Tailles & Curatelles». [옮겨 적은 글](http://lafautearousseau.hautetfort.com/media/02/01/1131772938.pdf)로 읽음 | 원본 사진은 보지 못했고, [프랑스 국립기록보존소의 글](https://francearchives.gouv.fr/fr/pages_histoire/39314)은 열리지 않아 읽지 못했다. 왕이 이 춤에 돈을 냈다고 쓰지 않는다 |
+
+- 해와 아치, 춤추는 사람, 무도회장의 모습은 **상상으로 그렸다.** 실제 무도회장을 잰 것이 아니고, 물이 흐르는 계단은 실제보다 넓게 둘렀다. 왕에게서 오는 금빛 실은 비유다.
+- 책에는 멜로디와 길만 있다. 빠르기(한 마디 1.3초)와 받치는 낮은 소리는 이 장면에서 정했다. 소리는 위의 `a/hf.mp3`다.
 
 ## 화면에 적은 사실과 근거
 
