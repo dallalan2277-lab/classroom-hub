@@ -97,6 +97,14 @@ def back(p):
 def leave(p):
     "학생: 나올 때 한 문장이 떠 있는 동안 창을 닫았다 열면 다음 자리부터다"
     p.enter({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}, 'skip': {}}); p.act('dido/0'); p.held(5.6); p.drop(); p.h2('풀어 주었어요'); time.sleep(5.4); p.do('다음'); p.until(ONE, 12); p.eq(p.rec()['done'].get('dido'), 1, '마친 기록'); s = p.js("document.querySelector('#tell .tale').innerText"); assert '오페라' in s, s; p.again(); p.eq(p.js("sil.c.step.id"), 'my', '다시 열기'); assert '다음' in p.js("document.querySelector('#act').innerText") or p.say(), p.say(); print('   다시 연 화면:', p.say().replace('\n', ' ')[:80])
+def my(p, id, rec):
+    "창을 닫았다 다시 연 학생: '지금까지 내 실'에서 이어 들어가 작곡가를 만나고 활동까지"
+    d = {'at': [id, 0], 'done': {}, 'seen': {}, 'skip': {}, **rec}; (p.seed if p.g.url.startswith('http') else p.enter)(d); p.until("sil.c.step.id==='my'&&sil.st.mode==='pull'", 20, '지금까지 내 실'); time.sleep(.9); p.tap('#act')
+def resume(p):
+    "학생: 곡을 하다 창을 닫고 다시 열어도 '지금까지 내 실'에서 작곡가를 만나고 활동으로 들어가, 끝까지 하고 나온다"
+    for id, rec in (('air', {}), ('dido', {'done': {'air': 1}})):
+        my(p, id, rec); p.until(TWO, 9); s = p.js("document.querySelector('#tell .tale').innerText"); assert ('바흐' if id == 'air' else '퍼셀') in s, s; time.sleep(.6); into(p); assert p.js("sil.lesson.c1&&sil.lesson.c1.length>=3"), '곡의 색'
+    p.held(5.6); p.drop(); p.h2('풀어 주었어요'); time.sleep(5.4); p.do('다음'); p.until(ONE, 12); time.sleep(.6); p.tap('#tell button'); p.until("sil.c.step.id==='heart'&&sil.st.mode==='pull'", 14); assert p.js(CLEAN), '흔적'
 def memo(p):
     "선생님 메모에 작곡가와 장르 이야기가 있고, 칠판에는 안 나온다"
     p.act('dido/0'); p.tap('#btMemo'); s = p.js("document.querySelector('#strip').innerText"); assert '카발리' in s and '안나 렌치' in s and '작곡가' in s and '장르' in s, s; assert '네 음' not in s, s; p.tap('#btMemo'); p.tap('#btBoard'); time.sleep(.6); p.eq(p.js("getComputedStyle(document.querySelector('#btMemo')).display"), 'none', '칠판의 메모 단추'); assert '카발리' not in p.js("document.body.innerText")
@@ -109,8 +117,8 @@ def leak(p):
     for i in range(6):
         p.js(f"sil.open('{'air' if i % 2 else 'dido'}')") if i else gate(p, 'dido'); p.until("sil.st.mode==='pull'&&sil.lesson.ph==='gate'"); time.sleep(.8); drag(p); p.until(TWO, 9); time.sleep(.3); L.append(p.js('({...__n})'))
     assert L[-1] == L[-3] and L[-2] == L[-4], L
-KIDS = {'skipped', 'leave', 'next_kid'}; MODE = {'second': 'touch', 'nudge': 'touch', 'hold': 'key', 'calm': 'calm', 'flat': 'nogl'}; INIT = {'blink': WAKE, 'gone': WAKE, 'leak': COUNT}
-ALL = [loose, again, second, stay, mash, next_kid, flat, nudge, hold, noimg, slow, blink, gone, turn, skipped, back, leave, memo, calm, leak]
+KIDS = {'skipped', 'leave', 'next_kid', 'resume'}; MODE = {'second': 'touch', 'nudge': 'touch', 'hold': 'key', 'calm': 'calm', 'flat': 'nogl'}; INIT = {'blink': WAKE, 'gone': WAKE, 'leak': COUNT}
+ALL = [loose, again, second, stay, mash, next_kid, flat, nudge, hold, noimg, slow, blink, gone, turn, skipped, back, leave, resume, memo, calm, leak]
 def run(f):
     t = time.time()
     with sync_playwright() as play:
