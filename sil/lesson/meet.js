@@ -29,20 +29,27 @@ export class Meet {
   // 느린 기기에서: 움직이는 동안에는 반 크기로 그려 늘리고, 멈추면 제 크기로 한 번만 그려 두고 다시 써요
   fan(o) {
     if (!this.tx || o.p <= .001 || (o.a != null && o.a <= .003)) return; if (!this.lite) { this.had = this.key = ''; return this.full(o); }
-    const { gl, R, q } = this, k = o.p === 1 && o.a === 1 ? [...o.knot.map((v) => Math.round(v * 2)), o.hand, o.pic, o.tint, o.dye, R].join() : '', still = k && k === this.key; this.key = k;
+    const { gl, R, q } = this, k = o.p === 1 && o.a === 1 ? [...o.knot.map((v) => Math.round(v * 2)), o.hand, o.pic, o.tint, o.dye, R].join() : '', still = k && k === this.key, [x0, y0, x1, y1] = this.room(o), box = (s, m) => gl.scissor(Math.floor(x0 * q * s) - m, Math.floor(R[1] * s - y1 * q * s) - m, Math.ceil((x1 - x0) * q * s) + 2 * m, Math.ceil((y1 - y0) * q * s) + 2 * m); this.key = k; gl.enable(gl.SCISSOR_TEST); // [S12] 초상과 실이 닿는 네모 안에서만 지우고 겹쳐요
     if (!still || this.had !== k) {
       const s = still ? 1 : .5, W = Math.max(1, Math.round(R[0] * s)), H = Math.max(1, Math.round(R[1] * s)); gl.activeTexture(gl.TEXTURE0);
       if (!this.fb) { this.fb = gl.createFramebuffer(); this.ft = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.ft); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); if (this.fs !== W + 'x' + H) { this.fs = W + 'x' + H; gl.bindTexture(gl.TEXTURE_2D, this.ft); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.ft, 0); }
-      gl.viewport(0, 0, W, H); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); this.R = [W, H]; this.q = q * s; this.full(o); this.R = R; this.q = q; this.had = still ? k : ''; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, R[0], R[1]);
+      gl.viewport(0, 0, W, H); box(s, 4); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); this.R = [W, H]; this.q = q * s; this.full(o); this.R = R; this.q = q; this.had = still ? k : ''; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, R[0], R[1]);
     }
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ft); this.O.set({}); this.strips(this.rb, 1, 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ft); box(1, 2); this.O.set({}); this.strips(this.rb, 1, 1); gl.disable(gl.SCISSOR_TEST);
+  }
+  // 부채가 닿는 네모(화면 픽셀)
+  room({ knot, hand, pic }) { const { lo, hi, far, aim } = this.span(knot, hand, pic), X = [knot[0]], Y = [knot[1]], d = far * 1.02 + 2; for (let i = 0; i <= 16; i++) { const a = aim + mix(lo, hi, i / 16); X.push(knot[0] + d * Math.cos(a)); Y.push(knot[1] + d * Math.sin(a)); } return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; }
+  // 매듭에서 본 초상의 넓이: aim 작곡가의 손 쪽, lo·hi 부채의 두 끝(aim에서 잰 각도), far 가장 먼 귀퉁이까지
+  span(knot, hand, [x, y, w, h]) {
+    const aim = Math.atan2(hand[1] - knot[1], hand[0] - knot[0]); let lo = 0, hi = 0, far = 0;
+    for (const c of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { let d = Math.atan2(c[1] - knot[1], c[0] - knot[0]) - aim; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; lo = Math.min(lo, d); hi = Math.max(hi, d); far = Math.max(far, Math.hypot(c[0] - knot[0], c[1] - knot[1])); }
+    if (knot[0] > x && knot[0] < x + w && knot[1] > y && knot[1] < y + h) { lo = -Math.PI; hi = Math.PI; } // 손이 초상 위에 있으면 실이 사방으로 퍼져요. 그래야 빈 데가 없어요
+    return { lo, hi, far, aim };
   }
   // knot: 내 손의 매듭, hand: 실이 닿는 작곡가의 자리, pic: [왼쪽, 위, 너비, 높이], p: 모인 정도 0~1, a: 진하기, tint·dye: 물든 색과 정도
   full({ knot, hand, pic, p, a = 1, tint = [1, 1, 1], dye = 0 }) {
-    const q = this.q, [x, y, w, h] = pic, aim = Math.atan2(hand[1] - knot[1], hand[0] - knot[0]); let lo = 0, hi = 0, far = 0;
-    for (const c of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { let d = Math.atan2(c[1] - knot[1], c[0] - knot[0]) - aim; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; lo = Math.min(lo, d); hi = Math.max(hi, d); far = Math.max(far, Math.hypot(c[0] - knot[0], c[1] - knot[1])); }
-    if (knot[0] > x && knot[0] < x + w && knot[1] > y && knot[1] < y + h) { lo = -Math.PI; hi = Math.PI; } // 손이 초상 위에 있으면 실이 사방으로 퍼져요. 그래야 빈 데가 없어요
+    const q = this.q, h = pic[3], { lo, hi, far, aim } = this.span(knot, hand, pic);
     this.tex(); this.F.set({ RES: this.R, K: [knot[0] * q, knot[1] * q], PR: pic.map((v) => v * q), TH: [aim + lo, aim + hi, aim], P: p, N: this.N, LEN: far * q, SL: .62 * h * q, Q: q, A: a, TINT: tint, DYE: dye, }); this.strips(this.rb, 1, this.N);
   }
   // 실 한 가닥: P에서 Q로. b 밝기, w 굵기, vib 떨림, bead·len 실을 타고 가는 빛의 자리와 길이

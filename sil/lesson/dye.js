@@ -3,6 +3,7 @@
 // 색은 둥글게 퍼지지 않아요. 벽도 보이지 않는 곧은 실로 짜여 있어서, 실마다 다른 길이만큼 타고 올라가고 내려가요.
 import { full, NOISE } from '../js/gl.js';
 
+const COPY = 'precision mediump float; varying vec2 u; uniform sampler2D TX; void main(){ gl_FragColor=vec4(texture2D(TX,u).rgb,1.); }';
 const FRAG = `precision highp float; varying vec2 u; uniform vec2 RES,E,D,O; uniform vec3 W,C; uniform float R,S,CW,FLAT;
 ${NOISE}
 void main(){ vec2 q=(u-O)*vec2(RES.x/RES.y,1.); float g=exp(-dot(q,q)*2.6); vec3 c=film(vec3(.0032,.0030,.0036)+C*g*(.75+.5*fb(u*vec2(RES.x/RES.y,1.)*2.5)));
@@ -20,10 +21,15 @@ void main(){ vec2 q=(u-O)*vec2(RES.x/RES.y,1.); float g=exp(-dot(q,q)*2.6); vec3
   gl_FragColor=vec4(c+(h2(gl_FragCoord.xy)-.5)/255.*1.6,1.); }`;
 
 export class Dye {
-  constructor(gl) { this.gl = gl; this.f = full(gl, FRAG); }
+  constructor(gl) { this.gl = gl; this.f = full(gl, FRAG); this.g = this.tx = null; }
+  free() { this.f.free(); if (this.g) this.g.free(); if (this.tx) this.gl.deleteTexture(this.tx); this.g = this.tx = null; }
   // e: 잡은 끝(화면 픽셀, 위가 0), d: 끝에서 반대쪽으로 가는 방향, R: 번진 길이, S: 실을 따라 간 길이, w: 곡의 벽색
-  draw(W, H, { e = [0, 0], d = [-1, 0], R = 0, S = 0, w = [0, 0, 0], q = 1, o = [.5, .5], flat = 0 }) {
+  draw(W, H, { e = [0, 0], d = [-1, 0], R = 0, S = 0, w = [0, 0, 0], q = 1, o = [.5, .5], flat = 0, keep = false }) {
     const gl = this.gl; if (gl.bindVertexArray) gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    this.f({ RES: [W, H], E: [e[0] * q, H - e[1] * q], D: [d[0], -d[1]], O: [o[0], 1 - o[1]], W: w.slice(0, 3), C: [.010, .008, .007], R: R * q, S: S * q, CW: 3.2 * q, FLAT: flat });
+    // [S12] 느린 기기(keep)에서 색이 번지기 전에는 가만히 있는 어둠이라, 한 번 그린 것을 담아 두고 다시 써요. 눈이 천천히 움직여 빛의 자리가 화면의 0.4%쯤 옮겨 가면 새로 담아요
+    const dark = keep && R <= .5 && !flat, k = this.at; if (dark && this.tx && k[0] === W && k[1] === H && Math.hypot(o[0] - k[2], o[1] - k[3]) < .004) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); this.g({}); return; }
+    this.f({ RES: [W, H], E: [e[0] * q, H - e[1] * q], D: [d[0], -d[1]], O: [o[0], 1 - o[1]], W: w.slice(0, 3), C: [.010, .008, .007], R: R * q, S: S * q, CW: 3.2 * q, FLAT: flat }); if (!dark) return;
+    gl.activeTexture(gl.TEXTURE0); if (!this.tx) { this.g = full(gl, COPY); this.tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tx); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
+    gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, W, H, 0); this.at = [W, H, o[0], o[1]];
   }
 }

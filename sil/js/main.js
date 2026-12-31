@@ -177,7 +177,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { up(
 // ---- 매 장
 function frame(now) {
   raf = 0; inside = true; if (st.mode === 'act') { if (now - last >= lesson.idle(now)) { const d = c.dt = Math.min(.05, (now - last) / 1000 || .016); last = now; c.T += d; lesson.frame(c, d); } ask(); inside = false; return; }
-  const o = c.step, real = chain, gap = now - last, dt = c.dt = Math.min(.05, gap / 1000 || .016), { w, h } = c; last = now; c.T += dt;
+  const o = c.step, real = chain, gap = now - last, dt = c.dt = Math.min(.05, gap / 1000 || .016), { w, h } = c; last = now; c.T += dt; c.gap = real ? gap : 0; // [S12] 쉬지 않고 이어 그렸을 때만 앞 장과의 사이(ms). 초상이 느린지 볼 때 써요(talk.js)
   if (st.held) { if (c.grab && c.grab.key) c.H.press(c, dt); c.poke(); }
   if (st.mode === 'auto') { const a = c.step; st.auto += dt / (calm ? .4 : a.auto); st.p = a.full ? 1 : a.to == null ? 0 : cl(st.auto); c.poke(); if (st.auto >= 1) arrive(); }
   else if (free()) c.H.run(c, dt);
