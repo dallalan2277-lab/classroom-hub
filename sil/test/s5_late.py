@@ -107,7 +107,7 @@ def read(p):
     bad = []
     def look(what): q = p.js(CLEAR); min(v for k, v in q.items() if k != 'step') < 4.5 and bad.append((what, q))
     for id, to in (('seam', 'd-floor'), ('friend', 'w-first'), ('tutti', 'x-first'), ('unheard', 'a-first')):
-        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
+        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.on(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
     p.act('friend/0'); p.js("sil.open('w-mute')"); p.until("sil.c.step.id==='w-mute'&&sil.st.mode==='pull'", 20); time.sleep(.6); look('활동 도중에 차례로')
     assert not bad, bad
 

@@ -28,7 +28,7 @@ export const PEOPLE = {
   pachelbel: {
     name: '요한 파헬벨', years: '1653~1706', src: 'p/pachelbel-name.webp', size: [960, 240], paper: true,
     hand: [.075, .560], // 실의 끝: 이름 바로 앞
-    alt: '옛 악보의 맨 윗줄에 손으로 적힌 파헬벨의 이름이에요.',
+    alt: '옛 악보의 맨 위에 손으로 적힌 파헬벨의 이름이에요.',
     out: { src: 'p/pachelbel.webp', size: [960, 640], hand: [.560, .112], alt: '손으로 베껴 쓴 〈카논〉의 악보예요. 맨 위에 파헬벨의 이름이 적혀 있고, 바이올린 셋이 차례로 들어와요.' },
     credit: '〈카논과 지그〉 필사본 첫 쪽, 1838~1842년쯤 다른 사람이 베낌. 베를린 국립도서관 Mus.ms. 16481/8, 저작권 없음(Public Domain Mark 1.0). 사진: 위키미디어 공용 File:Pachelbel\'s_Canon_-_Mus.MS_16481-8_Page_1.jpg'
   }
