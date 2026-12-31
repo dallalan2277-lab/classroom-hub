@@ -91,7 +91,7 @@ async function boot() {
   T = board({ S, c, open, away, app: () => lesson.need(c, U.find((o) => o.act).row).then(lesson.app) }); const to = ACTS && !location.hash ? saved() : null;
   await load(); await load(); const [hash, step] = location.hash.slice(1).split('/'), want = hash || (to && to.id); while (want && find(want) < 0 && await load());
   build(fixed ? +fixed[1] : weak() ? 1 : 0);
-  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); const i = st.i; while (st.i + 1 >= U.length && left) { await load(); if (st.i !== i) return; /* 기다리는 사이 다른 자리로 갔어요 */ } if (ended()) { const r = c.step.row; if (r.kind === 'scene') T.done(r.id); /* [S15] 맨 끝이 배우는 글이면 여기서 했다고 적어요 */ my({ id: r.id, k: 0, end: true }); } else next(true); }, again: () => { size(); go(st.i); } });
+  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); const i = st.i, n = opens; while (st.i + 1 >= U.length && left) { await load(); if (st.i !== i || opens !== n) return; /* 기다리는 사이 다른 자리로 갔어요 */ } if (ended()) { const r = c.step.row; if (r.kind === 'scene') T.done(r.id); /* [S15] 맨 끝이 배우는 글이면 여기서 했다고 적어요 */ my({ id: r.id, k: 0, end: true }); } else next(true); }, again: () => { size(); go(st.i); } });
   size(); if (!to || !my(to)) go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); else S.warm('hf'); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
   while (await load()) near(); window.sil.all = true;
 }
@@ -100,9 +100,10 @@ function place() { const [x, y] = c.home(); hand.x = x; hand.y = y; hand.vx = ha
 function tie() { c.lead = []; if (!c.world || c.step.auto) return; c.world.look(cv.width, cv.height); c.H.tie(c); }
 
 // 다른 자리로 바로. k가 있으면 문을 지나지 않고 그 활동의 k번째 단계로
+let opens = 0; // 차례에서 자리를 고른 횟수. 다음 자리를 기다리는 사이 늘었으면 그 자리에 머물러요
 let asks = 0; // 가고 싶다고 한 차례. 받는 동안 다른 자리를 고르거나 실을 잡으면 먼저 것은 없던 일이 돼요
 async function open(id, k) {
-  const turn = ++asks; if (find(id) < 0 && ORDER.some((r) => r.id === id)) { // 아직 안 온 묶음이면 기다려요
+  opens++; const turn = ++asks; if (find(id) < 0 && ORDER.some((r) => r.id === id)) { // 아직 안 온 묶음이면 기다려요
     const tell = (t) => { if (st.mode === 'act') lesson.app().where(t); else text(`<p class="b">${t}</p>`); }; tell('활동을 받고 있어요.'); while (find(id) < 0 && left && turn === asks) await load(); if (turn !== asks) return; if (find(id) < 0) return tell('이 자리를 받지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.');
   }
   const i = find(id); if (i < 0) return; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k);

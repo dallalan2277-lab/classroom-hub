@@ -15,7 +15,7 @@ const first = ORDER.map((r) => r.first).lastIndexOf(ALL) + 1, act = ORDER.find((
 export function saved() {
   const D = store.d, [id, k] = D.at, n = row(id); if (n < first) return null; const here = ORDER[n], L = here.lesson, sent = !!D.sent[L]; if (!did(D, here) && D.seen[id]) return { id, k };
   const b = ORDER.slice(0, n).reverse().find((r) => r.file); if (b && b.kind === 'send' && real() && D.seen[b.id] && !did(D, b)) return { id: b.id, k: 0 }; // [S4] 보내지 않고(또는 보낸 뒤 고치고) 다음 차시의 첫 문까지만 갔으면 제출부터
-  const rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i === n && r.kind === 'scene' ? 1 /* 보낸 뒤의 글을 읽던 중 */ : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
+  const out = ORDER.findIndex((r) => r.lesson === L && r.kind === 'send'), rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i === n && i > out ? 1 /* 제출 뒤에 있는 글을 읽던 중 */ : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
   const left = ORDER.map((r, i) => ({ r, i, o: i < first || !r.file || did(D, r) ? 9 : rank(r, i) })).filter((x) => x.o < 9).sort((a, b) => a.o - b.o || a.i - b.i)[0]; if (left) return { id: left.r.id, k: 0 };
   const L2 = ORDER.filter((r, i) => i >= first && r.file && did(D, r)); return { id: (L2.pop() || here).id, k: 0, end: true };
 }
