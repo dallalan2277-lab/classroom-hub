@@ -13,7 +13,7 @@ button, input, textarea { font: inherit; color: inherit; } button { touch-action
 /* 어두운 화면과 물든 화면: 한 번에 한쪽 글과 단추만 보여요. busy는 들어가고 나오는 동안이에요 */
 body:not(.act) :is(#lsay, #play, #vid, #hud, #strip) { display: none !important; }
 body.act :is(#nav, #tip), body.act:not(.load) main, body.act::before { display: none !important; } /* load: 활동을 받는 동안에는 받고 있다는 글을 보여요 */
-body.busy #nav { visibility: hidden; }
+body.busy :is(#nav, #tip) { visibility: hidden; } /* [S14] 차례로 바로 온 활동에서 나올 때, 떠나온 자리의 안내 글이 남지 않게 */
 body.wait :is(#lsay, #play, #hud) { visibility: hidden; }
 body.wait #marks { visibility: hidden; } /* [S4] 활동이 시작되기 전에는 이름표가 아직 제자리에 없어요(왼쪽 위 구석에 모여 보였어요) */
 

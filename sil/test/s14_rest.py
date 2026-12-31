@@ -10,6 +10,8 @@ import s14
 from s14 import CLEAN, ONE, THEN, TWO, T, KID, drag, gate, into, lit, talk
 from s3_fix import WAKE, jump
 
+INK = "getComputedStyle(document.querySelector('#say')).color.match(/\\d+/g).slice(0,3).map(Number)" # 장면의 글자색
+OUT = 'sil/test/out/s14_rest' # joins가 찍는 그림(저장소에는 안 넣어요)
 ANS = (('un1', '돌아오는 베이스', '파사칼리아', '바흐'), ('un2', '다른 목소리', '푸가의', '바흐'), ('un3', '모두', '조화의 영감', '비발디'))
 LAST = "document.querySelectorAll('#tell .tale p').length===1&&!document.querySelector('#tell button').hidden&&!document.querySelector('#tell .tale').className.includes('off')"
 WHO = re.compile('바흐|비발디|파사칼리아|푸가의|조화의 영감|토스카나|메디치')
@@ -85,6 +87,24 @@ def resume(p):
         s14.my(p, id, {'done': {k: 1 for k in done if k != id}}); p.until(TWO, 9, f'{id} 두 문장'); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.6); into(p)
     p.seed({'at': ['unheard', 0], 'done': {'spring': 1, 'tutti': 1, 'four': 1}, 'seen': {}, 'skip': {}}); p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스'); meet(p, '파사칼리아', '바흐', '다음 문제'); ask(p, 2)
     p.again(); p.until("sil.c.step.id==='my'&&sil.st.mode==='pull'", 20, '지금까지 내 실'); assert not re.search('푸가의|바흐', p.js(SEEN)), p.js(SEEN); time.sleep(.9); p.tap('#act'); ask(p, 2); answer(p, ANS[1][1]); meet(p, '푸가', '바흐', '다음 문제'); ask(p, 3); assert p.js(CLEAN)
+def story(p, first, to, sec=60):
+    "이야기 장면의 걸음 first부터 단추로만 지나 다음 자리 to까지"
+    p.js(f"sil.open('{first}')"); time.sleep(.8); t = time.time()
+    while p.js('sil.c.step.id') != to and time.time() - t < sec:
+        if p.js("sil.st.mode==='pull'||sil.st.mode==='wait'") and p.js("(()=>{const b=document.querySelector('#act');return b&&!b.hidden&&!b.disabled&&b.innerText.trim()!==''})()"): p.tap('#act')
+        time.sleep(.5)
+    p.eq(p.js('sil.c.step.id'), to, '다음 자리'); p.until("sil.st.mode==='pull'", 12); time.sleep(1.2)
+def joins(p):
+    "이야기 장면과 이어지는 곳: 장면 → 작곡가가 있는 문 → 활동, 작곡가가 물러난 뒤 → 장면의 첫 걸음, 장면 → 다음 문. 흔적이 없고 실이 이어지고 화면 오류가 없다"
+    p.shots = p.shots or OUT; p.open('canon'); p.until('sil.all', 30)
+    for first, id, name, who in (('d-thread', 'canon', '〈카논〉', '파헬벨'), ('w-gold', 'fugue', '〈푸가 사단조〉', '바흐')):
+        story(p, first, id); s = p.say(); assert name in s and who not in s and not p.js("document.body.classList.contains('telling')||(document.querySelector('#tell')||{innerText:''}).innerText.trim()"), s; p.shot(f'j-{id}-gate'); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id); drag(p, up=False); p.shot(f'j-{id}-pull'); p.finger('up'); p.until(TWO, 9); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.7); p.shot(f'j-{id}-meet'); into(p); assert p.js(CLEAN)
+    for id, to, hand in (('friend', 'w-first', 0), ('tutti', 'x-first', 1), ('unheard', 'a-first', 0)):
+        p.js(f"sil.open('{id}',0)"); p.until(f"sil.lesson.ph==='act'&&sil.c.step.id==='{id}'", 15); time.sleep(.7); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')")
+        if hand: p.until(ONE, 12); time.sleep(.6); assert p.js("getComputedStyle(document.querySelector('#tip')).visibility") == 'hidden', '남은 안내 글'; p.shot(f'j-{id}-part'); p.tap('#tell button')
+        p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.2); p.shot(f'j-{to}'); assert p.js(CLEAN) and p.js("!sil.lesson.end&&!sil.lesson.ears&&!sil.lesson.face"), '작곡가의 흔적'; c = p.js(INK); assert min(c) > 180, ('장면의 글이 어두움', to, c); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 15, f'{to} 다음 걸음')
+    for first, id in (('x-thread', 'four'), ('a-gold', 'send4')): story(p, first, id); p.shot(f'j-{id}-gate'); assert p.js(CLEAN); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id); drag(p); p.until("sil.lesson.ph==='act'", 14)
+    assert not p.errs, p.errs
 def nogl(p): "3D 없이 다섯 곡을 만나고 처음 듣는 곡 셋을 끝까지"; doors(p); bye(p); five(p)
 def webgl1(p): "WebGL2가 없는 기기에서"; doors(p); bye(p); five(p)
 def touch(p): "손가락으로"; doors(p); five(p)
@@ -98,7 +118,7 @@ def memo(p):
 
 NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
 KIDS = {'wrong', 'skip', 'resume'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm'}; INIT = {'webgl1': NO2}
-ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, whole, nogl, webgl1, touch, key, calm, memo]
+ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, whole, joins, nogl, webgl1, touch, key, calm, memo]
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
     with ThreadPoolExecutor(j) as ex: r = list(ex.map(s14.run, pick))
