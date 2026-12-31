@@ -19,7 +19,7 @@ const load = (who) => ims[who] || (ims[who] = new Promise((ok, no) => { const im
 
 function start(piece, side) {
   off(); dom(); const P = PIECES[piece], H = PEOPLE[P.who], k = ++T.k; Object.assign(T, { on: true, piece, side, P, H, im: null, ready: false, hush: true, p: 0, v: 0, to: 0, q: 0, t: 0, at: 0, said: 0, open: 0, ask: 0, label: '', away: false, beat: 0, then: null, done: false, moved: 0, again: side === 'in' && known.has(piece) && !(app() && app().T), drag: null, L: null, rang: false }); el.hidden = false; face.setAttribute('aria-label', H.alt);
-  load(P.who).then((im) => { if (T.k === k) { T.im = im; T.ready = true; } }, () => { if (T.k === k) T.ready = true; }); // 그림이 안 와도 글로 이어 가요
+  load(P.who).then((im) => { if (T.k !== k) return; T.im = im; T.ready = true; if (T.M && T.p > .31) { T.p = .31; T.v = 0; } /* 글이 먼저 떴으면 그때부터 모여요 */ }, () => { if (T.k === k) T.ready = true; }); // 그림이 안 와도 글로 이어 가요
 }
 // 그만두거나 다 끝났을 때. gate.js가 다른 자리로 떠날 때도 불러요
 function off() { T.on = false; T.k++; Object.assign(G, { end: null, last: null, loose: false, face: null, ears: null, rest: 0 }); body.classList.remove('telling', 'faced'); if (el) { el.hidden = true; bt.hidden = true; tale.replaceChildren(); tale.className = 'tale'; face.style.opacity = cord.style.opacity = 0; } }
@@ -56,14 +56,14 @@ const bell = (c) => c.step.chord || c.step.bell; // 문의 화음. '지금까지
 const put = (html) => { const p = document.createElement('p'); p.innerHTML = html; tale.append(p); };
 // 3D나 WebGL2 없이: 멈춘 초상과 곧은 줄 하나
 function still({ hand: H, step }) {
-  const { pic: [x, y, w, h], hand: f } = T.L, o = T.away ? 0 : ez(T.p), im = face.firstChild; if (T.im && (im.hidden || im.src !== T.im.src)) { im.src = T.im.src; im.hidden = false; } Object.assign(face.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: o });
+  const { pic: [x, y, w, h], hand: f } = T.L, o = T.away ? 0 : ez(T.p), im = face.firstChild; if (!T.im) im.hidden = true; /* 앞 사람의 얼굴이 남지 않게 */ else if (im.hidden || im.src !== T.im.src) { im.src = T.im.src; im.hidden = false; } Object.assign(face.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: o });
   const col = T.side === 'out' ? step.row.color : G.c0; Object.assign(cord.style, { background: col ? `rgb(${lit(col).map((v) => Math.round(v * 255))})` : '', width: Math.hypot(f[0] - H.x, f[1] - H.y) + 'px', transform: `translate(${H.x}px,${H.y}px) rotate(${Math.atan2(f[1] - H.y, f[0] - H.x)}rad)`, opacity: o });
 }
 // 초상은 실보다 먼저 그려요
 function paint(c) {
   const { hand: H, world } = c, { M } = T, k = [H.x, H.y], out = 1 - ez(T.q), side = T.side === 'out'; if (!world || !T.on || !T.L) return; const A = app(), slow = c.calm || (A && A.lite);
   if (G.ears && (!T.away || T.then)) world.knot = [H.x / c.w, H.y / c.h, (T.drag ? 46 : 40 + (slow ? 0 : 5 * Math.sin(c.T * 2))) * c.q, T.drag ? .9 : .75]; if (!M || T.p <= .001 || out <= .003) return;
-  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800; M.begin(cv.width, cv.height, cv.width / c.w); M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side) hints(c, k, tint); M.flush(); plain(M.gl);
+  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800; M.begin(cv.width, cv.height, cv.width / c.w); if (T.im && T.up === T.im) M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side) hints(c, k, tint); M.flush(); plain(M.gl);
 }
 // 나올 때 실이 들을 것을 보여 줘요: 빛이 작곡가의 손에서 내 손으로 걸어와요. 첫 바퀴만 소리가 나요
 function hints(c, k, tint) {
