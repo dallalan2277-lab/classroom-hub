@@ -10,11 +10,12 @@
 - 4차시로 키우는 계획과 지금 상태: [.project/PLAN.md](../.project/PLAN.md) 7절. 작업 브랜치에서 한다.
 - 틀과 1차시를 만든 기록과 자세한 검증: `.project/stages/S3.md`, 비평은 `S3-review.md`.
 - 2차시 활동(차례의 `fill`, `seam`, `canon`, `send2`, 파일은 `lesson/2/`): `.project/stages/S4.md`, 비평은 `S4-review.md`. 시험은 `test/s4*.py`. 제출 화면의 한 문장은 `lesson/2/send.js`의 `ASK`로 바꾼다(지금은 임시로 (가)).
-- 3, 4차시 활동(차례의 `marks`, `mine`, `friend`, `fugue`, `send3`, `spring`, `tutti`, `four`, `unheard`, `send4`, 파일은 `lesson/3/`, `lesson/4/`): `.project/stages/S5.md`, 비평은 `S5-review.md`. 시험은 `test/s5*.py`. 제출 화면의 한 문장은 `lesson/3/send.js`와 `lesson/4/send.js`의 `ASK`로 바꾼다(지금은 임시로 (가)). 아직 없는 장면(바람을 넣는 사람, 혼자 남은 반주자, 마지막 직조)은 차례의 줄에 `file`이 없어 저절로 건너뛴다.
+- 3, 4차시 활동(차례의 `marks`, `mine`, `friend`, `fugue`, `send3`, `spring`, `tutti`, `four`, `unheard`, `send4`, 파일은 `lesson/3/`, `lesson/4/`): `.project/stages/S5.md`, 비평은 `S5-review.md`. 시험은 `test/s5*.py`. 제출 화면의 한 문장은 `lesson/3/send.js`와 `lesson/4/send.js`의 `ASK`로 바꾼다(지금은 임시로 (가)). 아직 없는 장면(혼자 남은 반주자, 마지막 직조)은 차례의 줄에 `file`이 없어 저절로 건너뛴다.
 - 작곡가와 장르(1차시의 〈에어〉와 〈디도의 탄식〉. 파일은 `lesson/people.js`, `talk.js`, `meet.js`, `talk.css`, `p/`, `f/`): `.project/stages/S14.md`, 비평은 `S14-review.md`. 시험은 `test/s14*.py`. 글은 `lesson/people.js`에서만 고치고 `python sil/fonts/build.py`와 `python sil/lesson/font.py`로 글꼴을 다시 만든다. 나머지 여덟 곡의 글과 초상도 이 파일에 있지만 화면에는 아직 없다. 물음과 작곡가의 차례는 `lesson/1/gates.js`의 `COMPOSER_FIRST`로 되돌린다.
 - 활동 사이의 '바로크를 배우는 글'(차례의 `when`, `bass`, `heart`, 파일은 `read/`): `.project/stages/S15.md`. 글은 `read/text.js`에서만 고치고 `py -3.12 sil/read/font.py`로 글꼴을 다시 묶는다. 인형의 모습이나 연기를 고치면 3D 없는 기기의 그림도 `py -3.12 sil/test/read.py still`로 다시 만든다. 글에 적은 사실의 근거는 [CREDITS.md](CREDITS.md)의 '배우는 글의 근거'에 있다.
 - 에어와 디도 사이의 '무대를 바꾸는 줄'(차례의 `ropes`, 파일은 `js/scenes/ropes*.js`): `.project/stages/S6.md`, 비평은 `S6-review.md`. 시험은 `test/s6*.py`. 3D 없는 기기의 그림은 `a/ropes/`에 있고, 장면을 고치면 `python sil/test/s6_still.py`로 다시 만든다. 학생이 먼저 미는 그림판 두 장은 1645년 무대 판화를 오린 `a/ropes/wings.webp`이고, `lab/ropes/cut.py`로 다시 오린다(받은 원본은 저장소에 없다). 못 받으면 실로 짠 배가 대신 선다.
 - '돌아오는 자리'와 카논 사이의 '춤추는 길'(차례의 `dance`, 파일은 `js/scenes/dance*.js`): `.project/stages/S7.md`, 비평은 `S7-review.md`. 시험은 `test/s7*.py`. 3D 없는 기기의 그림은 `a/dance/`에 가로와 세로 아홉 장씩 있고, `python sil/test/s7_still.py`로 다시 만든다. 바닥에 올라오는 1706년 책의 쪽은 `a/dance/page.webp`이고 `lab/dance/page.py`로 만든다(받은 스캔은 저장소에 없다).
+- '친구의 번호'와 푸가 사이의 '바람을 넣는 사람'(차례의 `wind-maker`, 파일은 `js/scenes/wind-*.js`): `.project/stages/S10.md`, 비평은 `S10-review.md`. 시험은 `test/s10*.py`. 화면의 사실은 `.project/facts/wind.md`에 있다. 판화와 새로 그린 풀무꾼은 `a/wind/print.webp` 한 장이고 `lab/wind/cut.py`로 만든다(판화 원본은 저장소에 없다). 풀무꾼은 옛 그림이 아니니 새로 그렸다는 말을 화면에서 빼지 않는다. 모습을 고치면 `python sil/test/s10_still.py`로 3D 없는 기기의 그림을 다시 찍는다.
 - '돌아오는 모두'와 '반대쪽 끝을 잡은 넷' 사이의 '건너간 악보'(차례의 `crossing`, 파일은 `js/scenes/crossing*.js`): `.project/stages/S8.md`, 비평은 `S8-review.md`. 시험은 `test/s8*.py`. 울리는 음은 `crossing-score.js`에 있고 `.project/facts/score.md`의 표와 같아야 한다. 바이올린 녹음 `a/crossing/vb.mp3`는 CC BY-SA 2.0이라 이름과 조건을 함께 둔다. 3D 없는 기기의 그림은 `a/crossing/`에 가로와 세로 열 장씩 있고 `python sil/test/s8_still.py`로 다시 만든다. 끝에 걸리는 옛 인쇄 악보는 `a/crossing/print.webp`이고 `lab/crossing/cut.py`로 오린다(받은 원본은 저장소에 없다).
 - 어두운 장면과 물든 활동을 잇는 시안: `lab/seam/`(고르신 방법은 (가)). 여는 법과 확인한 것은 `.project/stages/S2.md`, 고칠 것은 `S2-review.md`.
 
@@ -37,7 +38,7 @@
 
 ## 3. 확인한 것과 못 한 것
 
-**틀과 네 차시 (2026-12-31에 '건너간 악보'까지 합친 판. 이 판에서 다시 돌린 것은 `.project/stages/S8.md`에 있고, 1, 2차시의 나머지와 앞의 두 장면은 바로 앞 판에서 돌렸다. 집 PC의 크롬. 느린 기기와 손가락은 흉내)**
+**틀과 네 차시 (2026-12-31에 '바람을 넣는 사람'까지 합친 판. 이 판에서 다시 돌린 것은 `.project/stages/S10.md`에, 바로 앞 판에서 돌린 것은 `S8.md`에 있다. 1, 2차시의 나머지와 그 두 장면은 그보다 앞 판에서 돌렸다. 집 PC의 크롬. 느린 기기와 손가락은 흉내)**
 
 | 항목 | 결과 |
 |---|---|
@@ -46,10 +47,11 @@
 | 원본 `baroque/`와 반응 견주기 (`s3_same.py --long`) | 39가지 가운데 같음 26, 일부러 다르게 한 것 13. 판정과 점수가 다른 것 0 |
 | 시험용 허브: 로그인, 자리 비움, 제출, 다시 열기, 학생 바꾸기, 네 차시의 제출 (`s3_hub.py`, `node test/hub_harness.js`) | 93가지 통과. 여기서 2~4차시는 가짜 답이고, 진짜로 한 답은 아래 `s4_hub.py`와 `s5_hub.py`가 본다 |
 | 다섯 화면 크기(390×844, 820×1180, 1180×820, 1366×768, 1920×1080), 자판만으로 두 크기 (`s3_size.py`) | 겹치거나 잘린 글과 단추 0, 44픽셀보다 작은 단추 0, 자판 57가지씩 통과 |
-| 여정 전체(프롤로그, 배우는 글, 세 장면): 여섯 방법과 기억, 흔치 않은 경우 열여섯 (`walk.py`, `edges.py`) | 통과. 세 바퀴에 +1.59MB(기준 3MB) |
+| 여정 전체(프롤로그, 배우는 글, 네 장면): 여섯 방법과 기억, 흔치 않은 경우 열여섯 (`walk.py`, `edges.py`) | 통과. 세 바퀴에 +1.86MB(기준 3MB) |
 | 활동을 네 바퀴 드나든 뒤의 기억 (`s3_mem.py`) | +0.22MB(기준 3MB) |
 | '무대를 바꾸는 줄': 손짓 26, 판화 그림판 9, 다섯 화면 크기, 앞뒤 자리와 두 번 톡 11, 오래 누르기 7 (`s6.py`, `s6_print.py`, `s6_size.py`, `s6_next.py`, `s6_hold.py`) | 통과. 속도는 아래 줄 |
 | '춤추는 길': 손짓 29, 다섯 화면 크기 (`s7.py`, `s7_size.py`) | 통과. 속도는 아래 줄 |
+| '바람을 넣는 사람': 손짓과 앞뒤 32, 화면 크기(3D가 없을 때도) (`s10.py`, `s10_size.py`) | 통과. **속도는 합친 판에서 재지 않아 미확인**(`.project/stages/S10.md`) |
 | '건너간 악보': 손짓과 앞뒤 36, 울린 음과 악보 견주기, 여덟 화면 크기, 기억 (`s8.py`, `s8_sound.py`, `s8_size.py`, `s8_mem.py`) | 통과. **속도는 합친 판에서 재지 않아 미확인**(`.project/stages/S8.md`) |
 | 2차시: 처음부터 제출까지, 비평에서 나온 흠, 원본과 견주기, 허브, 다섯 화면 크기, 기억, 진짜 유튜브 (`s4.py`, `s4_fix.py`, `s4_same.py`, `s4_hub.py`, `s4_size.py`, `s4_mem.py`, `s4_video.py`) | 통과. 합친 판에서 다시 돌린 것과 만든 쪽만 돌린 것은 `.project/stages/S4.md`에 나누어 적었다. 허브 162가지, 원본과 견주기 35가지 가운데 다름 0. 속도는 만든 쪽이 잰 여섯 화면 모두 기준 안 |
 | 3, 4차시: 처음부터 제출까지, 비평에서 나온 흠, 원본과 견주기, 허브, 다섯 화면 크기, 기억, 진짜 유튜브 (`s5.py`, `s5_late.py`, `s5_same.py`, `s5_hub.py`, `s5_size.py`, `s5_mem.py`, `s5_video.py`) | 통과. '건너간 악보'까지 합친 판에서 모두 다시 돌렸다. 일곱 방법 모두, 허브 370가지, 원본과 견주기 51가지 가운데 다름 0. 자세한 것은 `.project/stages/S5.md`와 `S8.md` |
