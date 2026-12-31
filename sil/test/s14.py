@@ -99,7 +99,7 @@ def leave(p):
     p.enter({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}, 'skip': {}}); p.act('dido/0'); p.held(5.6); p.drop(); p.h2('풀어 주었어요'); time.sleep(5.4); p.do('다음'); p.until(ONE, 12); p.eq(p.rec()['done'].get('dido'), 1, '마친 기록'); s = p.js("document.querySelector('#tell .tale').innerText"); assert '오페라' in s, s; p.again(); p.eq(p.js("sil.c.step.id"), 'my', '다시 열기'); assert '다음' in p.js("document.querySelector('#act').innerText") or p.say(), p.say(); print('   다시 연 화면:', p.say().replace('\n', ' ')[:80])
 def memo(p):
     "선생님 메모에 작곡가와 장르 이야기가 있고, 칠판에는 안 나온다"
-    p.act('dido/0'); p.tap('#btMemo'); s = p.js("document.querySelector('#strip').innerText"); assert '카발리' in s and '안나 렌치' in s and '작곡가' in s and '장르' in s, s; assert '네 음' not in s, s; p.tap('#btMemo'); p.tap('#btBoard'); time.sleep(.6); p.eq(p.js("getComputedStyle(document.querySelector('#btMemo')).display"), 'none', '칠판의 메모 단추'); assert '카발리' not in p.js("document.body.innerText")
+    p.act('dido/0'); p.tap('#btMemo'); s = p.js("document.querySelector('#strip').innerText"); assert '카발리' in s and '안나 렌치' in s and '작곡가' in s and '장르' in s, s; assert '〈미친 척하는 여인〉' in s and '네 음' in s, s; p.tap('#btMemo'); p.tap('#btBoard'); time.sleep(.6); p.eq(p.js("getComputedStyle(document.querySelector('#btMemo')).display"), 'none', '칠판의 메모 단추'); assert '카발리' not in p.js("document.body.innerText")
 def calm(p):
     "움직임 줄이기: 글과 초상이 바로 나오고 움직이는 것이 없다"
     gate(p); p.tap('#act'); p.until(TWO, 5); time.sleep(.5); a = pic(p); time.sleep(.8); d = max(x[1] for x in ImageChops.difference(a, pic(p)).getextrema()); assert d < 3, f'움직임 {d}'; into(p)

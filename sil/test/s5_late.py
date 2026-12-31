@@ -92,7 +92,7 @@ def doors(p):
     "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '모두'(tutti) 다음은 문이 아니라 '건너간 악보'라서 그 장면의 첫 글이 나온다"
     bad = []
     def look(id, say, knot):
-        p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
+        p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
         if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id == 'tutti'))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
     for id, (k, set, say, knot) in LAST.items(): p.act(f'{id}/{k}'); p.js(f'(()=>{{const A=sil.app;{set};A.next()}})()'); look(id, say, knot)
     p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')

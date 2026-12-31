@@ -26,6 +26,7 @@ export const wire = (x) => { up = x; };
 //   pull(c, dt, G)  문에서 매 장(당기지 않을 때도). 이것이 있으면 당기는 동안 색이 번지지 않아요. 색은 작곡가가 물러난 뒤에 번져요
 //   meet(c, dt, G)  실을 놓은 뒤, 활동을 열기 전에 매 장. false를 돌려주면 활동을 열지 않고 기다려요
 //   part(c, dt, G)  색이 다 빠져 실 한 가닥이 된 뒤에 매 장. false를 돌려주면 다음 자리로 넘어가지 않고 기다려요
+//   between(c, dt, G)  활동 도중에 실로 나왔다가(App.up.finish('between')) 같은 활동으로 다시 들어가기 전에 매 장. 처음 듣는 곡에서 써요
 // 끼운 쪽이 G에 적는 것: end { e 매듭의 자리, f 실의 먼 끝, d 그 사이 } 누가 먼 끝을 잡고 있을 때, last 방금까지의 end, loose 먼 끝을 놓아 실이 제자리로 돌아간 동안({ e 다시 잡아당긴 자리, tp 당긴 만큼 })
 //   face(c) 실보다 먼저 그릴 것, ears { down, move, up, key } 그동안의 손과 자판, rest 다시 그리기까지 쉬는 시간(ms), way 단추로 당길 때의 방향, off() 그만두고 떠날 때
 const slot = (k, c, dt) => { const f = G.mod && G.mod[k]; return !f || f(c, dt, G) !== false; };
@@ -159,7 +160,7 @@ export function frame(c, dt) {
   if (G.face) G.face(c);
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
   if (G.wait && G.wait.m.meet(c, dt, G) !== false) { const { ok } = G.wait; G.wait = null; ok(); }
-  if (ph === 'leave' && !A.scene && G.z <= 0 && (G.ears || G.mv < .05 || G.t > 5) && (G.how !== 'done' || slot('part', c, dt))) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && !A.scene && G.z <= 0 && (G.ears || G.mv < .05 || G.t > 5) && (G.how === 'back' || slot(G.how === 'done' ? 'part' : G.how, c, dt))) { if (G.how === 'between') { if (G.two) up.flat(false); G.k = A.st; G.c1 = c.step.row.color || null; enter(c); return; } A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 // 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요

@@ -1,0 +1,98 @@
+"""[S14] 2~4차시의 작곡가: 카논, 푸가, 봄, 처음 듣는 곡 셋. 제자리에 나오는지, 답을 하기 전에 화면이 답을 알려 주지 않는지 크롬에서 봐요.
+
+  python sil/test/serve.py 8781 / python test/mock_hub.py 8783   (먼저 켜 두기. 다른 번호면 SIL_BASE, SIL_HUB)
+  python sil/test/s14_rest.py           모두. 고른 것만: python sil/test/s14_rest.py secret doors   (--jobs 3: 크롬 셋이 나눠서)
+"""
+import re, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from playwright.sync_api import sync_playwright
+import s14
+from s14 import CLEAN, ONE, THEN, TWO, T, KID, drag, gate, into, lit, talk
+from s3_fix import WAKE, jump
+
+ANS = (('un1', '돌아오는 베이스', '파사칼리아', '바흐'), ('un2', '다른 목소리', '푸가의', '바흐'), ('un3', '모두', '조화의 영감', '비발디'))
+LAST = "document.querySelectorAll('#tell .tale p').length===1&&!document.querySelector('#tell button').hidden&&!document.querySelector('#tell .tale').className.includes('off')"
+WHO = re.compile('바흐|비발디|파사칼리아|푸가의|조화의 영감|토스카나|메디치')
+# 눈으로 보는 글과 화면 읽기 프로그램이 읽는 글을 모두 모아요. 차례 창과 자료 출처는 학생이 스스로 열 때만 보여서 따로 봐요
+SEEN = """(()=>{const out=[],hid=(e)=>{for(;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(e.hidden||s.display==='none'||s.visibility==='hidden')return true}return false};
+  for(const e of document.querySelectorAll('body *')){if(hid(e)||/^(SCRIPT|STYLE)$/.test(e.tagName))continue;for(const a of ['aria-label','title','alt'])if(e.getAttribute(a))out.push(e.getAttribute(a));for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim())out.push(n.textContent.trim())}return out.join(' | ')+' | '+document.title})()"""
+
+def ask(p, n):
+    p.until(f"document.querySelector('#lsay').innerText.includes('{n}번째')&&sil.lesson.ph==='act'", 12, f'{n}번째 문제'); time.sleep(.5)
+def answer(p, a, wrong=None):
+    p.opt('듣기'); p.until("(()=>{const b=document.querySelector('#play .opt[data-i]');return b&&!b.disabled})()", 45, '고를 수 있음')
+    for x in ([wrong] if wrong else []) + [a]: p.g.locator('#play .opt[data-i]', has_text=x).first.click(); time.sleep(.5)
+    p.h2('들' if wrong else '알아들었어요')
+def meet(p, word, who, last):
+    "작곡가를 만나 두 문장, 한 문장을 차례로"
+    p.do('누구의 곡인지 보기'); p.until(TWO, 12, '두 문장'); s = p.js("document.querySelector('#tell .tale').innerText").replace('\xa0', ' '); assert word in s and who in s, s; time.sleep(.6); p.tap('#tell button'); p.until(LAST, 9, '한 문장'); s = p.js("document.querySelector('#tell .tale').innerText").replace('\xa0', ' '); assert '나중에' in s and '들어 보세요' in s, s; p.eq(p.js("document.querySelector('#tell button').innerText"), last, '단추'); time.sleep(.6); p.tap('#tell button')
+
+def secret(p):
+    "처음 듣는 곡: 답을 고르기 전에는 글에도, 읽어 주는 글에도, 받는 그림에도 작곡가와 곡 이름이 없다. 고른 뒤의 글에도 없고 작곡가가 말한다"
+    got = []; p.g.on('request', lambda r: got.append(r.url)); gate(p, 'unheard'); s = p.js(SEEN); assert not WHO.search(s), s; drag(p); p.until("sil.lesson.ph==='act'", 12)
+    for i, (id, a, word, who) in enumerate(ANS):
+        ask(p, i + 1); s = p.js(SEEN); assert not WHO.search(s), (id, WHO.findall(s), s); assert p.js(CLEAN); new = [u for u in got if '/lesson/p/' in u and not (i and 'bach' in u)]; assert not new, ('초상을 먼저 받음', new)
+        p.opt('듣기'); time.sleep(2.5); s = p.js(SEEN); assert not WHO.search(s), (id, '듣는 동안', s); p.opt('멈추기'); answer(p, a); s = p.js(SEEN); assert not WHO.search(s), (id, '고른 뒤', s); meet(p, word, who, '다음 문제' if i < 2 else '다음')
+    p.until("sil.c.step.id!=='unheard'", 14); assert p.js(CLEAN), '흔적'; p.eq(p.js("sil.app.D.done.unheard"), 1, '마친 기록')
+def score(p):
+    "카논: 들어갈 때는 악보의 이름 줄만 받고 보여 준다. 여덟 박 늦게 들어오는 줄이 적힌 악보 전체는 마치고 나올 때만 나온다"
+    got = []; p.g.on('request', lambda r: got.append(r.url.split('/')[-1])); talk(p, 'canon'); s = p.js(SEEN); assert not re.search('여덟|8박|두 마디', s), s; assert 'pachelbel-name.webp' in got and 'pachelbel.webp' not in got, got; assert '악보' in p.js("document.querySelector('#tell .face').getAttribute('aria-label')"); into(p); time.sleep(.6); assert 'pachelbel.webp' not in got, got
+    p.js("sil.app.D.done.canon=1;sil.app.up.finish('done')"); p.until(ONE, 12); time.sleep(.6); assert 'pachelbel.webp' in got, got; assert lit(p) > 30, lit(p)
+def doors(p):
+    "세 곡의 문: 이름과 두 문장, 물러난 뒤의 글, 활동. 문의 글은 답을 알려 주지 않는다"
+    for id, name, who, end in (('canon', '〈카논〉', '파헬벨', '조금 전의 내가'), ('fugue', '〈푸가 사단조〉', '바흐', '다른 목소리가'), ('spring', '〈봄〉', '비발디', '모두가')):
+        gate(p, id); s = p.say(); assert name in s and who not in s, s; drag(p); p.until(TWO, 9); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.7); p.tap('#tell button'); p.until(THEN, 9); s = ' '.join(p.js("document.querySelector('#tell .tale').innerText").split()); assert who in s and end in s, s; time.sleep(.6); p.tap('#tell button'); p.until("sil.lesson.ph==='act'", 12); assert p.js(CLEAN), '흔적'
+def bye(p):
+    "카논, 푸가, 모두(봄)에서 나올 때 한 문장. 봄의 앞 활동(혼자와 모두)에서 나올 때는 없다"
+    for id, word in (('canon', '다른 카논을'), ('fugue', '다른 푸가를'), ('tutti', '다른 협주곡을')):
+        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.until(ONE, 12); s = p.js("document.querySelector('#tell .tale').innerText").replace('\xa0', ' '); assert word in s, s; time.sleep(.6); p.tap('#tell button'); p.until(f"sil.c.step.id!=='{id}'", 14); assert p.js(CLEAN), '흔적'
+    p.act('spring/0'); p.js("sil.app.D.done.spring=1;sil.app.up.finish('done')"); p.until("sil.c.step.id==='tutti'&&sil.st.mode==='pull'", 14); assert p.js(CLEAN); time.sleep(.6); drag(p); p.until("sil.lesson.ph==='act'", 12); assert p.js(CLEAN), '두 번째 활동에서 또 만남'
+def wrong(p):
+    "학생: 처음에 틀리게 골라도 작곡가는 맞힌 뒤에만 나오고, 기록은 처음 고른 답 그대로다. 만나는 동안 창을 닫았다 열면 다음 문제부터다"
+    p.enter({'at': ['unheard', 0], 'done': {'spring': 1, 'tutti': 1, 'four': 1}, 'seen': {}, 'skip': {}}); p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스', '모두'); a = p.rec()['ear']; assert list(a) == ['un1'] and not a['un1'].get('ok'), a
+    p.do('누구의 곡인지 보기'); p.until(TWO, 12); p.eq(p.rec()['ear'], a, '기록'); assert not p.rec()['done'].get('unheard'), '마친 것으로 적힘'; p.again(); p.js("sil.open('unheard',0)"); ask(p, 2); p.eq(p.rec()['ear'], a, '다시 연 뒤의 기록')
+def skip(p):
+    "학생: 답하지 않고 건너뛰면 작곡가도 이름도 나오지 않는다"
+    p.enter({'at': ['unheard', 0], 'done': {'spring': 1, 'tutti': 1, 'four': 1}, 'seen': {}, 'skip': {}}); p.act('unheard/0')
+    for n in (1, 2, 3): ask(p, n); assert p.js(CLEAN) and not WHO.search(p.js(SEEN)); jump(p)
+    p.until("sil.c.step.id!=='unheard'", 14, '다음 자리'); assert p.js(CLEAN), '흔적'; assert not p.js("sil.app.heard"), '들은 곡이 남음'
+def over(p):
+    "선생님: 문제마다 건너뛰면 작곡가 없이 다음 문제로 간다"
+    p.act('unheard/0')
+    for n in (1, 2, 3): ask(p, n); assert p.js(CLEAN); p.tap('#btSkip'); time.sleep(.4)
+    p.until("sil.c.step.id!=='unheard'", 14); assert p.js(CLEAN), '흔적'
+def away(p):
+    "작곡가를 만나는 동안 차례로 다른 활동에 가면 흔적이 없고, 귀로 확인(1차시)도 처음부터 제대로 열린다"
+    p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스'); p.do('누구의 곡인지 보기'); p.until(TWO, 12); time.sleep(.5); p.js("sil.open('ear1',0)"); p.until("sil.lesson.ph==='act'&&sil.c.step.id==='ear1'", 12); time.sleep(.5); assert p.js(CLEAN), '흔적'; p.eq(p.js("[sil.app.nth,sil.app.heard]"), [0, ''], '남은 자리'); assert '1번째' in p.js("document.querySelector('#lsay').innerText"), p.js("document.querySelector('#lsay').innerText")
+    p.opt('듣기'); time.sleep(1); p.js("sil.open('unheard',0)"); ask(p, 2)
+def home(p):
+    "작곡가를 만난 뒤 두 번째 문제에서 실로 돌아가면 문으로 가고, 다시 들어가면 두 번째 문제부터다"
+    p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스'); meet(p, '파사칼리아', '바흐', '다음 문제'); ask(p, 2); p.tap('#btPrev'); p.until("sil.c.step.id==='unheard'&&sil.st.mode==='pull'", 12); assert p.js(CLEAN); time.sleep(.9); drag(p); ask(p, 2); assert p.js(CLEAN)
+def whole(p):
+    "문마다 실이 화면 끝까지 이어져 있다(뒤 장면의 눈을 미리 당겨 오지 않는다)"
+    p.open(); p.until('sil.all', 30)
+    for id in ('air', 'dido', 'canon', 'fugue', 'spring', 'tutti', 'unheard'): p.js(f"sil.open('{id}')"); p.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'"); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id)
+    p.js("sil.open('fugue')"); p.until("sil.st.mode==='pull'"); time.sleep(.9); drag(p); p.until(TWO, 9); time.sleep(.6); p.tap('#tell button'); p.until(THEN, 9); time.sleep(.8); r = p.js("import('/sil/lesson/gate.js').then(m=>{const r=m.rest(sil.c);return [r.lo[1],r.hi[1],innerHeight]})"); assert r[0] > r[2] and r[1] < 0, r
+def five(p):
+    "처음 듣는 곡 셋을 끝까지(이 판의 기기로)"
+    p.act('unheard/0')
+    for i, (id, a, word, who) in enumerate(ANS): ask(p, i + 1); answer(p, a); meet(p, word, who, '다음 문제' if i < 2 else '다음')
+    p.until("sil.c.step.id!=='unheard'", 14); assert p.js(CLEAN), '흔적'
+def nogl(p): "3D 없이 다섯 곡을 만나고 처음 듣는 곡 셋을 끝까지"; doors(p); bye(p); five(p)
+def webgl1(p): "WebGL2가 없는 기기에서"; doors(p); bye(p); five(p)
+def touch(p): "손가락으로"; doors(p); five(p)
+def key(p): "자판으로 처음 듣는 곡 셋"; five(p)
+def calm(p): "움직임 줄이기에서"; doors(p); bye(p); five(p)
+def memo(p):
+    "수업 메모: 곡마다 작곡가 이야기가 있고, 디도에는 이탈리아 오페라의 네 음 이야기가 있다. 칠판에는 안 나온다"
+    for id, words in (('dido', ('〈미친 척하는 여인〉', '네 음')), ('canon', ('작곡가',)), ('fugue', ('작곡가',)), ('spring', ('작곡가',)), ('unheard', ('작곡가', '1번', '2번', '3번'))):
+        p.act(f'{id}/0'); p.tap('#btMemo'); time.sleep(.3); s = p.js("document.querySelector('#strip').innerText"); assert all(w in s for w in words), (id, s)
+    p.act('dido/0'); s = p.js(SEEN); assert '미친 척' not in s and '이탈리아' not in s, s
+
+NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
+KIDS = {'wrong', 'skip'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm'}; INIT = {'webgl1': NO2}
+ALL = [secret, score, doors, bye, wrong, skip, over, away, home, whole, nogl, webgl1, touch, key, calm, memo]
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
+    with ThreadPoolExecutor(j) as ex: r = list(ex.map(s14.run, pick))
+    print('모두 통과' if all(r) else f'실패 {r.count(False)}'); sys.exit(0 if all(r) else 1)

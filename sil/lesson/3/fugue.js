@@ -6,6 +6,7 @@ import { ask, lock, nope, Hum, mix, cl, $, $$ } from '../act.js';
 import { term } from '../words.js';
 import { PAL } from '../pal.js';
 import { perform } from '../perform.js';
+import { composer, memos } from '../talk.js';
 
 const pal = PAL.fugue, C = pal.col, LEN = 17.5;
 // [S5] 문을 드나들 때 내 실이 걸리는 높이: 주제가 시작하는 솔
@@ -16,10 +17,10 @@ export const ENT = [[0, 0], [1, 20], [2, 46], [3, 66], [0, 100], [1, 128], [3, 1
 const lines = () => FUGUE.v.map((n) => line(n, .14, .02)), PARTS = FUGUE.v.map((n, i) => ({ n, id: i === 3 ? ['o8', 'o4'] : i === 0 ? ['o8', 'o4'] : 'o8', v: i === 3 ? [.5, .2] : i === 0 ? [.42, .16] : .44, bus: 'satb'[i] }));
 const near4 = () => new Voices({ col: C, v: lines(), y0: 63, ky: .088, sx: .4, back: 24 });
 
-export default { name: '대답하는 목소리', work: '바흐 푸가 사단조', pal,
+export default { name: '대답하는 목소리', work: '바흐 푸가 사단조', pal, ...composer('fugue'), // [S14]
   // [S5] 다 하고 나오면 처음 들으며 붙잡은 주제의 수가 내 실에 매듭으로 묶여요
   knot: (A) => (A.D.ear.catch && A.D.ear.catch.a ? { d: .2, t: `주제를 ${A.D.ear.catch.a}번${innerWidth < 600 ? '<br>' : ' '}붙잡았어요` } : null), steps: [
-  { name: '주제와 응답', memo: ['4분, 태블릿에서 각자, 점수 있음', '조금 전에 서로 안 듣고 만든 두 멜로디가 왜 어울렸죠? 이번에는: 두 번째 목소리는 어디에서 시작했나요?' /* [S5] 이제 같은 차시라 되짚기가 아니에요 */, '더 낮게 시작해요. 솔이 아니라 아래의 레예요. “같은 높이”라고 하면 처음 다섯 음만 견주어 다시 들려주세요.', '듣기 한 번(30초)만 하고 답을 알려 줘요.', '혼자 시작하는 부분을 먼저 다 같이 흥얼거려 보세요. 셋째는 다시 솔(주제), 넷째는 다시 레(응답)예요.' /* [S5] 차례를 여는 말은 이 차시의 첫 활동으로 갔어요 */], run(A, S) {
+  { name: '주제와 응답', memo: ['4분, 태블릿에서 각자, 점수 있음', '조금 전에 서로 안 듣고 만든 두 멜로디가 왜 어울렸죠? 이번에는: 두 번째 목소리는 어디에서 시작했나요?' /* [S5] 이제 같은 차시라 되짚기가 아니에요 */, '더 낮게 시작해요. 솔이 아니라 아래의 레예요. “같은 높이”라고 하면 처음 다섯 음만 견주어 다시 들려주세요.', '듣기 한 번(30초)만 하고 답을 알려 줘요.', '혼자 시작하는 부분을 먼저 다 같이 흥얼거려 보세요. 셋째는 다시 솔(주제), 넷째는 다시 레(응답)예요.' /* [S5] 차례를 여는 말은 이 차시의 첫 활동으로 갔어요 */, ...memos('fugue')], run(A, S) {
     A.scene = new Hum(A, C, { y: -.2 }); A.view({ w: 8, h: 4.4 }); A.pre('o8', 'o4'); A.say(`<h2>한 목소리가 <br>혼자 시작해요.</h2><p>잠시 뒤 두 번째 목소리가 <b>같은 멜로디</b>를 들고 들어와요. 그림 없이 끝까지 들어 보세요.</p><p>두 번째 목소리는 첫 목소리보다 높게 들어왔을까요, 낮게 들어왔을까요? 처음 고른 답이 점수가 돼요.</p>`);
     let ps = null, free = false, eye = null; const P = ask(A, 'ans', '', ['더 낮게', '같은 높이', '더 높게'], 0, () => reveal(), { why: { 1: '처음 다섯 음과 견주어 보세요. 출발한 음이 달라요.', 2: '첫 목소리가 위에 남아 있는 동안, 새 목소리는 어디에서 들렸나요?' } }), b = document.createElement('button'); b.type = 'button'; b.className = 'opt snd'; b.textContent = '듣기'; P.prepend(b); lock(P, true); A.where('두 번째 목소리가 들어오면 고를 수 있어요.', false);
     ps = perform(A, { rec: 'fugue', end: 38, bpm: 74, slot: P, label: '듣기', parts: PARTS, tick: () => { if (ps && ps.on && A.mutely && A.seq && A.seq.run) { if (!eye) { eye = A.scene = near4(); A.eyed = true; A.wide(eye, { h: 4.3, y: 0, right: 1.1, yaw: .1, pitch: .05 }); A.where('소리가 나지 않아서 그림으로 보여 줘요. 두 번째 목소리가 들어오면 고를 수 있어요.', false); } eye.t = Math.max(.01, ps.beat); } /* [S5] 소리가 안 나는 기기에서는 두 목소리를 실로 보여 줘요 */ if (!free && ps && ps.on && ps.beat > 26) { free = true; lock(P, false); A.where(''); A.tell('이제 고를 수 있어요.'); } } });

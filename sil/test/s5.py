@@ -112,7 +112,7 @@ class Pupil3(Pupil):
         else: self.opt('처음부터'); time.sleep(.5); [(self.opt('뒤 대목'), time.sleep(.5)) for _ in range(5)]
         self.until("document.querySelector('#where').innerText.includes('천둥')", 40, '천둥 자리로 감'); time.sleep(.8); self.shot('q8'); self.do('다음')
     def cross(self): # '모두'와 '넷' 사이의 장면 '건너간 악보'(S8). 순서 파일에서 빼면 여기서 할 일이 없어요
-        self.until("sil.c.step.row.id!=='tutti'", 25, "'모두'에서 나오기"); t = time.time()
+        self.on("sil.c.step.row.id!=='tutti'", 25, "'모두'에서 나오기"); t = time.time()
         while self.js("sil.c.step.row.id==='crossing'"):
             assert time.time() - t < 150, '건너간 악보에서 멈춤 ' + self.js('sil.c.step.id')
             if self.js("['pull','wait'].includes(sil.st.mode)"): self.pull()
@@ -130,7 +130,7 @@ class Pupil3(Pupil):
         for i, (a, b) in enumerate(zip(picks, (30, 20, 26))):
             self.h2('누가 잡고 있나요'); time.sleep(.4); self.shot(f'x{i}'); self.opt('듣기'); self.beat(b + .3, 40); self.opened(); self.opt(a); self.h2('바로 알아들었어요'); time.sleep(1.5); self.shot(f'x{i}b')
             if i == 0: self.opt('그림 보며 듣기'); self.beat(8); self.shot('x0c')
-            self.do('다음'); time.sleep(.5)
+            self.do('누구의 곡인지 보기'); self.on(f"document.querySelector('#lsay').innerText.includes('{i + 2}번째')&&sil.lesson.ph==='act'" if i < 2 else "sil.c.step.id!=='unheard'", 25, '작곡가를 만나고 다음 문제로'); time.sleep(.5)
     def give(self, id, note):
         self.enter(id); self.g.fill('#note', note); time.sleep(.6); self.shot('send'); self.do('선생님께 보내기'); self.until("document.querySelector('#st').innerText.includes('보냈어요')", 12, '보냄'); self.shot('sent'); time.sleep(.4); self.do('이어서 하기'); self.until("sil.lesson.ph!=='act'&&sil.st.mode!=='act'", 20, '제출에서 나오기'); time.sleep(1.2); self.shot('after')
     def send3(self): self.give('send3', '같은 베이스 위에 있어서요')
