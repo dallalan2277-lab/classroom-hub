@@ -286,7 +286,7 @@ def t_send(play, o):
 # ---- 다시 열기
 def carry_on(p, tag):
     """새로 고친 뒤 '지금까지 내 실'에서 이어 가요."""
-    H.reload(p); p.until("sil.c.step.id==='my'", 20, '지금까지 내 실'); time.sleep(1); p.g.click('#act'); p.until(H.GONE_ON, 20, '실 따라가기'); time.sleep(1.2)
+    H.reload(p); p.until("sil.c.step.id==='my'", 20, '지금까지 내 실'); time.sleep(1); p.g.click('#act'); p.on(H.GONE_ON, 20, '실 따라가기'); time.sleep(1.2)
     at = p.js("({step:sil.c.step.id,ph:sil.lesson.ph,k:sil.app&&sil.app.st,h2:(document.querySelector('#lsay h2')||{}).innerText})")
     if at['ph'] != 'act': p.pull(); p.on("sil.lesson.ph==='act'", 20, '문 지나기'); time.sleep(.8)
     at = p.js("({ch:sil.app.ch,k:sil.app.st,h2:(document.querySelector('#lsay h2')||{}).innerText})"); note(f'{tag} 새로 고친 뒤 이어진 자리: {at}')

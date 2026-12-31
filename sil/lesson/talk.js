@@ -53,9 +53,10 @@ function step(c, dt) {
   if (T.away) T.q = c.calm ? 1 : Math.min(1, T.q + dt * 1.25);
   if (T.turn === 1 && (c.calm || T.t - T.at > .4)) { T.turn = 2; tale.replaceChildren(); tale.className = 'tale'; T.label = T.last; } // 처음 듣는 곡: 두 문장이 걷히고 한 문장
   const two = T.side !== 'out' && !T.turn, lines = two ? T.P.tell.in : [T.P.tell.out], at = T.side === 'out' ? [.72] : T.again ? [.40, .40] : [.40, .90];
-  if (!T.hush && !T.away && T.turn !== 1 && T.said < lines.length && T.p >= at[T.said] && (!T.said || c.calm || T.again || T.t - T.at > .9)) { if (!T.said) app().tell(lines.join(' ')); put(lines[T.said]); if (two) c.note(c.step.chord[3 + T.said * 2], .4, { dur: 2.4 }); T.said++; T.at = T.t; if (T.said === lines.length) ask(T.label); }
+  if (!T.hush && !T.away && T.turn !== 1 && T.said < lines.length && T.p >= at[T.said] && (!T.said || c.calm || T.again || T.t - T.at > .9)) { if (!T.said) app().tell(lines.join(' ')); put(lines[T.said]); if (two) c.note(bell(c)[3 + T.said * 2], .4, { dur: 2.4 }); T.said++; T.at = T.t; if (T.said === lines.length) ask(T.label); }
   body.classList.toggle('faced', T.p > .3 && T.q < .5); if (!tools(c)) still(c); else if (!face.firstChild.hidden) { face.firstChild.hidden = true; cord.style.opacity = 0; }
 }
+const bell = (c) => c.step.chord || c.step.bell; // 문의 화음. '지금까지 내 실'에서 이어 들어갈 때는 그 문의 화음을 따로 받아요(mine.js)
 const put = (html) => { const p = document.createElement('p'); p.innerHTML = html; tale.append(p); };
 // 3D나 WebGL2 없이: 멈춘 초상과 곧은 줄 하나
 function still({ hand: H, step }) {
@@ -82,7 +83,7 @@ function listen(c, label) {
   T.hush = false; T.to = 1; T.label = label; body.classList.add('telling');
   G.ears = {
     down(e) { if (T.away && !T.then) return; T.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tp: 0, n: 0 }; G.rest = 0; },
-    move(e) { const d = T.drag; if (!d) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; d.tp = cl(Math.hypot(d.dx, d.dy) / (.30 * c.span())); const n = Math.round(d.tp * 6); if (n > d.n) c.note(c.step.chord[n], .42, { dur: 2.6 }); d.n = n; },
+    move(e) { const d = T.drag; if (!d) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; d.tp = cl(Math.hypot(d.dx, d.dy) / (.30 * c.span())); const n = Math.round(d.tp * 6); if (n > d.n) c.note(bell(c)[n], .42, { dur: 2.6 }); d.n = n; },
     up(cut) { const d = T.drag; T.drag = null; T.moved = T.t; if (d && !cut && d.tp > .5) go(true); },
     key(e) { if ((e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.altKey || e.metaKey || (e.target.closest && e.target.closest('button, a, summary')) || busy()) return; e.preventDefault(); if (!e.repeat) go(); },
   };

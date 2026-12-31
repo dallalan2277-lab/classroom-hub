@@ -78,6 +78,13 @@ def five(p):
     p.act('unheard/0')
     for i, (id, a, word, who) in enumerate(ANS): ask(p, i + 1); answer(p, a); meet(p, word, who, '다음 문제' if i < 2 else '다음')
     p.until("sil.c.step.id!=='unheard'", 14); assert p.js(CLEAN), '흔적'
+def resume(p):
+    "학생: 곡을 하다 창을 닫고 다시 열어도 '지금까지 내 실'에서 작곡가를 만나고 활동으로 들어간다. 처음 듣는 곡은 하던 문제에서 이어지고 답한 뒤에 만난다"
+    done = {'fill': 1, 'seam': 1, 'canon': 1, 'fugue': 1}
+    for id, who in (('canon', '파헬벨'), ('fugue', '바흐'), ('spring', '비발디')):
+        s14.my(p, id, {'done': {k: 1 for k in done if k != id}}); p.until(TWO, 9, f'{id} 두 문장'); s = p.js("document.querySelector('#tell .tale').innerText"); assert who in s, s; time.sleep(.6); into(p)
+    p.seed({'at': ['unheard', 0], 'done': {'spring': 1, 'tutti': 1, 'four': 1}, 'seen': {}, 'skip': {}}); p.act('unheard/0'); ask(p, 1); answer(p, '돌아오는 베이스'); meet(p, '파사칼리아', '바흐', '다음 문제'); ask(p, 2)
+    p.again(); p.until("sil.c.step.id==='my'&&sil.st.mode==='pull'", 20, '지금까지 내 실'); assert not re.search('푸가의|바흐', p.js(SEEN)), p.js(SEEN); time.sleep(.9); p.tap('#act'); ask(p, 2); answer(p, ANS[1][1]); meet(p, '푸가', '바흐', '다음 문제'); ask(p, 3); assert p.js(CLEAN)
 def nogl(p): "3D 없이 다섯 곡을 만나고 처음 듣는 곡 셋을 끝까지"; doors(p); bye(p); five(p)
 def webgl1(p): "WebGL2가 없는 기기에서"; doors(p); bye(p); five(p)
 def touch(p): "손가락으로"; doors(p); five(p)
@@ -90,8 +97,8 @@ def memo(p):
     p.act('dido/0'); s = p.js(SEEN); assert '미친 척' not in s and '이탈리아' not in s, s
 
 NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
-KIDS = {'wrong', 'skip'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm'}; INIT = {'webgl1': NO2}
-ALL = [secret, score, doors, bye, wrong, skip, over, away, home, whole, nogl, webgl1, touch, key, calm, memo]
+KIDS = {'wrong', 'skip', 'resume'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm'}; INIT = {'webgl1': NO2}
+ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, whole, nogl, webgl1, touch, key, calm, memo]
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
     with ThreadPoolExecutor(j) as ex: r = list(ex.map(s14.run, pick))

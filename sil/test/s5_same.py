@@ -33,6 +33,11 @@ S3.KNOWN += [
     (r'^four', r'글$', sub(r'세 시간 동안 네 곡을 만났어요\. 처음 듣는 곡으로 가기 전에 하나씩 다시 들어 보세요\.', 'X'), sub(r'반대쪽 끝을 잡은 것은 곡마다 달랐어요\. 처음 듣는 곡으로 가기 전에 실을 하나씩 건드려 다시 들어 보세요\.', 'X'), '[S5] 네 차시로 나뉘어서 세 시간이라는 말을 뺐고, 실을 만질 수 있어요' + N),
     (r'^four', r'처음 이름표$', SAME, sub(r'^.*$', '[]'), '[S5] 네 가닥에 이름을 적었어요' + N),
 ]
+S3.KNOWN += [
+    (r'^un\d', r'글$', sub(r' ?(바흐의 파사칼리아예요\.|바흐가 말년에 쓴 푸가의 기법 첫 곡이에요\.|비발디의 다른 협주곡, 조화의 영감 여섯 번째 곡이에요\.)', ''), SAME, '[S14] 곡과 작곡가의 이름은 바로 다음에 나타나는 작곡가가 말해요 (.project/stages/S14.md)'),
+    (r'^un\d', r'큰 단추$', sub(r'^"다음( 문제)?"$', 'X'), sub(r'^"누구의 곡인지 보기"$', 'X'), '[S14] 답한 뒤에 작곡가를 만나러 가는 단추예요 (.project/stages/S14.md)'),
+    (r'^un\d', r'읽어 주는 말$', SAME, lambda s: json.dumps([x for x in json.loads(s) if not re.match(r'(바흐가 .*|.*나중에.*들어 보세요\.|처음 듣는 곡\.)$', x)], ensure_ascii=False), '[S14] 답한 뒤에 작곡가의 두 문장과 한 문장을 읽어 줘요 (.project/stages/S14.md)'),
+]
 
 class Side(S3.Side):
     first = 'marks/0'
@@ -57,6 +62,10 @@ class Side(S3.Side):
         for k in ks: self.g.keyboard.press(k); time.sleep(.06)
     def do_(self, label, t=20): self.until(f"(()=>{{const x=__T.btn('#btDo');return x.startsWith({json.dumps(label)})&&!x.includes('(꺼짐)')}})()", t, f'단추 {label}'); self.click('#btDo'); time.sleep(.6)
     def title(self, x, t=12): self.until(f"__T.snap()['큰 글'].includes({json.dumps(x)})", t, x); time.sleep(.4)
+    def who(self, n):  # [S14] 새 화면은 작곡가의 두 문장과 한 문장을 지나 다음 문제로 가요
+        if self.which == OLD: return
+        for _ in range(2): self.until("(()=>{const e=document.querySelector('#tell');return !!e&&!e.hidden&&!e.querySelector('button').hidden})()", 12, '작곡가의 글'); time.sleep(.7); self.g.click('#tell button'); time.sleep(.6)
+        self.until(f"document.querySelector('#lsay').innerText.includes('{n}번째')", 15, '다음 문제')
     def mute(self): self.g.click('#btMute' if self.which == OLD else '#snd')
     def open_choice(self, o, n):
         a = self.snap(); o[f'{n} 듣기 전 보기'] = [x for x in a['보기'] if '듣기' not in x]; self.until("!document.querySelector('#play .opt[data-i]').disabled", 40, '보기 켜짐'); o[f'{n} 보기가 켜진 때(반 박 단위)'] = round(self.js('__T.app.seq.raw') * 2) / 2
@@ -213,7 +222,7 @@ def un(id, *picks, mute=False, see=True):
         for p in picks: put(o, f'{p}번 고름', s.pick(p))
         time.sleep(.6); o['이름표'] = s.marks()
         if see: s.click('#play .snd'); s.run(); time.sleep(.4); put(o, '그림 보며 듣기', s.snap()); s.click('#play .snd'); time.sleep(.3); put(o, '멈춤', s.snap())
-        if i < 2: s.click('#btDo'); time.sleep(.9); put(o, '다음', s.snap()) # 마지막 문항 다음은 두 화면이 다른 곳으로 가요
+        if i < 2: s.click('#btDo'); s.who(i + 2); time.sleep(.9); put(o, '다음', s.snap()) # 마지막 문항 다음은 두 화면이 다른 곳으로 가요
         tell(o, s)
         if mute: s.mute()
         return o
