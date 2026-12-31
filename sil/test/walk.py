@@ -256,10 +256,11 @@ class Walk:
                 if self.mode == 'touch' and (a['goal'] or a['id'] == 'show'):
                     self.p.touchscreen.tap(*self.p.evaluate('(()=>{const s=sil.goal?sil.goal():(p=>[p[0]*innerWidth,p[1]*innerHeight])(sil.world.spot([1.35,-3.4,-5.4]));return s})()'))
                 elif self.mode == 'key':
-                    for _ in range(8):  # 단추까지 탭으로 가요
-                        if self.p.evaluate("document.activeElement&&document.activeElement.id==='act'"):
-                            break
-                        self.p.keyboard.press('Tab')
+                    if self.p.evaluate("document.querySelector('#act').hidden"):  # 단추가 쉬는 동안(보기 번호가 들어가는 중)
+                        still += 1
+                        continue
+                    if not self.tab():
+                        return False
                     self.p.keyboard.press('Enter')
                 else:
                     self.p.click('#act')
@@ -269,6 +270,18 @@ class Walk:
                 self.snap(f'{a["id"]} 가는 중')
             still += 1
         self.errors.append(f'막힘: {self.info()}')
+        return False
+
+    def tab(self, most=40):
+        """큰 단추까지 탭으로 가요. 앞에 있는 단추의 수는 걸음마다 달라요(칠판의 번호 넣기는 열이 넘어요). 못 닿으면 엉뚱한 단추를 누르지 않고 멈춰요"""
+        on = "(e=>!e||e===document.body?'':(e.id?'#'+e.id:'')+' '+(e.textContent||'').trim().slice(0,12))(document.activeElement)"
+        way = [self.p.evaluate(on)]
+        while not way[-1].startswith('#act ') and len(way) <= most:
+            self.p.keyboard.press('Tab')
+            way.append(self.p.evaluate(on))
+        if way[-1].startswith('#act '):
+            return True
+        self.errors.append(f'{self.info()["id"]}: 탭 {most}번으로도 큰 단추에 닿지 못함, 지나간 곳 {list(dict.fromkeys(way))}')
         return False
 
     def read(self, id):
