@@ -55,7 +55,7 @@ def after(n):
         except AssertionError: bad.append(('답이 온 뒤', p.say()))
         if n == 4 and any(x in p.say() for x in SAYS): time.sleep(1.5); s = p.say(); any(x in s for x in SAYS) and bad.append(('답이 온 뒤', s))
         go(); p.do('이어서 하기'); want('보낸 뒤', end); p.eq(p.index()[f'send{n}'], '보냈어요', '보낸 뒤 차례'); p.tap('#index .x')
-        go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btDo'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
+        go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btSkip'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
         assert not bad, bad
     f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
     return f

@@ -1,6 +1,6 @@
 // 틀: 위쪽 줄과 차례, 수업 모드, 인쇄, QR, 학생이 바뀔 때와 자리를 비울 때. 엔진(js/main.js)이 처음 한 번 불러요
 import { $, $$, esc, store } from './ui.js';
-import { report, plan, mark, did, stale, LESSON } from './submit.js';
+import { report, plan, mark, did, stale, LESSON, NOTE } from './submit.js';
 import { ORDER } from '../js/order.js';
 import { before, modules } from './gate.js';
 import { CREDITS } from './credits.js';
@@ -27,11 +27,17 @@ export function frame(E) {
   };
   btn.onclick = () => show(true); $('.x', box).onclick = () => show(false);
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); show(false); return; } if (e.key !== 'Tab') return; const F = $$('button,summary,a', box).filter((x) => x.offsetParent), a = F[0], z = F[F.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+  // ---- 시대 장면의 수업 메모(notes.js). 활동의 메모는 활동이 띄워요(host.js). 단추 하나를 나눠 써요
+  const bm = $('#btMemo'), strip = $('#strip'), body = document.body; let notes = {}, row = null; const live = () => !!(app() && app().live), noted = T ? import('./notes.js').then((m) => { notes = m.default; if (row) hang(row); }).catch(() => {}) : null;
+  const tuck = () => { if (!body.classList.contains('noted')) return; const had = strip.contains(document.activeElement); body.classList.remove('noted'); strip.textContent = strip.style.top = ''; if (had && !bm.hidden) bm.focus({ preventScroll: true }); };
+  const hang = (r) => { if (!row || row.id !== r.id) tuck(); row = r; if (!live()) bm.hidden = r.kind !== 'scene' || !notes[r.id]; };
+  bm.addEventListener('click', () => { if (live() || !row || !notes[row.id]) return; if (body.classList.contains('noted')) return tuck(); strip.innerHTML = `<p class="memo" tabindex="0">${notes[row.id].map((t, i) => (t ? `<span><b>${NOTE[i]}</b> ${esc(t)}</span>` : '')).join('')}</p><button type="button">닫기</button>`; $('button', strip).onclick = tuck; strip.style.top = `${$('#top').offsetHeight}px`; body.classList.add('noted'); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.hidden) tuck(); });
   // ---- 수업 모드, 인쇄, 출처, 가벼운 화면, 다음 반
-  const bb = $('#btBoard'); bb.hidden = !T; bb.onclick = () => { const on = !ROOT.hasAttribute('data-board'); ROOT.toggleAttribute('data-board', on); bb.setAttribute('aria-pressed', on); bb.textContent = on ? '수업 모드 끄기' : '수업 모드'; if ($('#strip .memo') && app()) app().strip(); if (on && ROOT.requestFullscreen) ROOT.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTimeout(() => { const A = app(); if (A) A.relay(); E.c.poke(1); }, 80); };
-  $('#btPrint').onclick = () => { const go = () => window.print(); if (T) modules(acts).then((x) => { mods = x; go(); }); else go(); };
+  const bb = $('#btBoard'); bb.hidden = !T; bb.onclick = () => { const on = !ROOT.hasAttribute('data-board'); ROOT.toggleAttribute('data-board', on); bb.setAttribute('aria-pressed', on); bb.textContent = on ? '수업 모드 끄기' : '수업 모드'; tuck(); if ($('#strip .memo') && app()) app().strip(); if (on && ROOT.requestFullscreen) ROOT.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTimeout(() => { const A = app(); if (A) A.relay(); E.c.poke(1); }, 80); };
+  $('#btPrint').onclick = () => { const go = () => window.print(); if (T) Promise.all([modules(acts), noted]).then(([x]) => { mods = x; go(); }); else go(); };
   if (T) setTimeout(() => modules(acts).then((x) => { mods = x; }).catch(() => {}), 5000); // 자판으로 바로 인쇄해도 메모가 나오게 미리 받아 둬요
-  addEventListener('beforeprint', () => { const n = Math.max(1, ...ORDER.map((r) => (D().seen[r.id] && r.lesson) || 0)); $('#print').innerHTML = T ? plan(acts.filter((r) => mods[r.id]).map((r) => ({ name: r.name, lesson: r.lesson, steps: mods[r.id].steps }))) : report({ D: D(), T }, n); });
+  addEventListener('beforeprint', () => { const n = Math.max(1, ...ORDER.map((r) => (D().seen[r.id] && r.lesson) || 0)); $('#print').innerHTML = T ? plan(ORDER.filter((r) => r.file && (mods[r.id] || notes[r.id])).map((r) => ({ name: r.name, lesson: r.lesson, steps: mods[r.id] ? mods[r.id].steps : [{ memo: notes[r.id] }] }))) : report({ D: D(), T }, n); });
   $('#credit2').innerHTML = CREDITS.map(([a, t]) => `<dt>${esc(a)}</dt><dd>${esc(t).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</dd>`).join('');
   const lt = $('#btLite'), lite = () => { let on = false; try { on = app() ? app().lite : localStorage.getItem('sil_lite') === '1'; } catch (e) { /* */ } lt.setAttribute('aria-pressed', on); lt.textContent = on ? '가벼운 화면 끄기' : '가벼운 화면 켜기'; return on; };
   lt.onclick = () => { const on = !lite(); try { localStorage.setItem('sil_lite', on ? '1' : '0'); } catch (e) { /* */ } E.app().then((A) => { A.setLite(on, true); lite(); }).catch(() => {}); };
@@ -42,5 +48,5 @@ export function frame(E) {
   document.addEventListener('classroom:switch', () => { wipe(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
   const chip = () => { const k = $('body > .cr-chip'); if (k) $('#chip').append(k); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
   // 엔진이 걸음을 옮길 때마다: 어디까지 왔는지와 끝까지 본 장면을 적어요
-  return { show, at(r) { if (D().at[0] !== r.id) { D().at = [r.id, 0]; store.save(); } }, done(id) { if (!D().done[id]) { D().done[id] = 1; store.save(); } } };
+  return { show, at(r) { hang(r); if (D().at[0] !== r.id) { D().at = [r.id, 0]; store.save(); } }, done(id) { if (!D().done[id]) { D().done[id] = 1; store.save(); } } };
 }

@@ -284,12 +284,12 @@ def s_only3(p):
 
     print('  -- 고쳐서 다시 보내기, 허브가 꺼졌을 때, 실패를 답할 때', flush=True)
     p.g.fill('#note', '고친 문장'); check('고친' in state(p)['st'], "고치면 '고친 내용이 있어요'라고 알림", state(p))
-    press('#btSkip'); r = log('submit')
+    press('#btDo'); r = log('submit')
     check(len(r) == 2 and r[-1]['data']['attempt'] == 2 and r[-1]['data']['answers']['3차시 한 문장'] == '고친 문장' and '선생님께 보냈어요' in state(p)['st'], '다시 보내기가 두 번째 제출로 감', (len(r), state(p)))
     sent = p.store()['sent'].get('3')
     p.g.fill('#note', '꺼졌을 때 문장'); stop_hub()
     try:
-        press('#btSkip'); s = state(p)
+        press('#btDo'); s = state(p)
         check('선생님께 보냈어요' not in s['st'] + s['where'] and '다시' in s['do'] and s['where'], '허브가 꺼져 있으면 실패를 알리고 다시 보내기가 남음', s); note(f'허브 꺼짐 안내: {s}')
         check(p.store()['sent'].get('3') == sent, '실패한 것은 보냄 표시를 새로 저장하지 않음', p.store()['sent'])
     finally: start_hub()
@@ -457,7 +457,7 @@ def t_all4(play, o):
         p.seed(4); p.js(f"(async()=>{{const {{store}}=await import('/sil/lesson/ui.js');Object.assign(store.d,{{digits:{MINE},lines:[{MINE}]}});store.save()}})()"); d0 = snap(p); p.new_page(); check(snap(p)['digits'] == MINE and snap(p) == d0, '3차시에 지은 번호가 창을 닫고 다시 열어도 남음', snap(p)['digits'])
         open_send(p, 'send4'); H.press(p, '#btDo'); r = log('submit'); d = r[-1]['data'] if r else {}; a = d.get('answers', {}); want = KEYS4 | ALL_DONE
         check(set(a) == want, '네 차시의 답이 다 감', f'더 감 {sorted(set(a) - want)} 빠짐 {sorted(want - set(a))}'); check(d.get('score') == 14 and d.get('total') == 14 and a.get('차시별 점수') == '1차시 4/4 · 2차시 2/2 · 3차시 4/4 · 4차시 4/4', '14/14와 차시별 점수', (d.get('score'), d.get('total'), a.get('차시별 점수'))); check(a.get('내 번호 여덟 개') == words(MINE) and a.get('4차시 한 문장') == f'{SECRET}4차시', '번호 여덟 개와 4차시 한 문장', (a.get('내 번호 여덟 개'), a.get('4차시 한 문장')))
-        p.g.fill('#note', '고친 문장'); H.press(p, '#btSkip'); r = log('submit'); check(len(r) == 2 and r[-1]['data']['attempt'] == 2 and r[-1]['data']['answers']['4차시 한 문장'] == '고친 문장', '다시 보내기가 두 번째 제출로 감', len(r))
+        p.g.fill('#note', '고친 문장'); H.press(p, '#btDo'); r = log('submit'); check(len(r) == 2 and r[-1]['data']['attempt'] == 2 and r[-1]['data']['answers']['4차시 한 문장'] == '고친 문장', '다시 보내기가 두 번째 제출로 감', len(r))
         open_send(p, 'send3'); H.press(p, '#btDo'); b = log('submit')[-1]['data']['answers']; check(b.get('제출 차시') == '3차시까지' and not [k for k in FOUR if k in b], '3차시를 다시 보내도 4차시 답은 안 감', b.get('제출 차시'))
         # 학생이 바뀌면
         H.reload(p); time.sleep(1.5); p.g.click('.cr-chip'); p.g.wait_for_selector('#crGrade', timeout=15000); time.sleep(1); H.wiped(p, '4차시'); p.who = ((2, 3, 4), '다음이'); p.login(); time.sleep(1.5); open_send(p, 'send4'); check(p.g.input_value('#note') == '' and p.txt('#lsay .sc b') == '0', '학생이 바뀌면 4차시 제출 화면이 비어 있음', (p.g.input_value('#note'), p.txt('#lsay .sc b')))

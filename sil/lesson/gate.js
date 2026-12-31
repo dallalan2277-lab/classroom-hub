@@ -3,7 +3,7 @@
 //   gate(row)   엔진(js/main.js)이 받아 가는 장면. 걸음 하나이고 손짓은 아래의 tug예요
 //   frame(c,dt) st.mode가 'act'인 동안(들어가기, 활동, 나오기) 엔진이 매 장 불러요
 //   direct(c,k) 당기지 않고 바로 활동의 k번째 단계로(차례, 주소)
-import { cl, ez } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js'; import { ORDER } from '../js/order.js'; import { Dye } from './dye.js'; import { unsent, flying } from './submit.js';
+import { cl, ez } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js'; import { ORDER } from '../js/order.js'; import { Dye } from './dye.js'; import { did, unsent, flying } from './submit.js';
 
 export const FIRST = '<p class="b">실 한 가닥이<br>남았어요.</p><p class="b">반대쪽 끝은<br>누가 잡고 있을까요?</p>';
 const BACK = '<p class="b">실 한 가닥으로<br>돌아왔어요.</p>', LOAD = '<p class="b">활동을 받고 있어요.</p>', LOST = '<p class="b">활동을 받지 못했어요.</p><p class="s">인터넷을 확인하고 실을 다시 당겨 보세요.</p>';
@@ -103,7 +103,7 @@ export const tug = {
 export const handed = (c) => { if (G.off) G.off(); G.keep = false; if (!c.step.act) { G.from = G.cut = null; hide(); if (A) A.paint(G.dark, true); /* [S14] 이야기 장면은 어두워요. 앞 활동의 짙은 글자색이 남지 않게 */ } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
-export const tellSaid = (c, id, at, t = said[id]) => { /* [S15] t 다음 자리가 배우는 글이면 그 자리의 글 */ const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? t.replace(/<p class="s">.*$/, '') + `<p class="s">${w}</p>` : t); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && c.st.mode === 'pull' && !c.st.held) tellSaid(c, id, at, t); }); f.then(re, re); } };
+export const tellSaid = (c, id, at, t = said[id], ok = '') => { /* [S15] t 다음 자리가 배우는 글이면 그 자리의 글, ok 정말 보냈을 때 앞에 붙일 말 */ const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? t.replace(/<p class="s">.*$/, '') + `<p class="s">${w}</p>` : ok && A && r && did(A.D, r) ? t.replace('<p class="s">', `$&${ok}`) : t); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && c.st.mode === 'pull' && !c.st.held) tellSaid(c, id, at, t, ok); }); f.then(re, re); } };
 export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, met: t.met, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
@@ -132,7 +132,7 @@ export const idle = (now) => (A && G.ph === 'act' ? A.gap(now) : G.rest || 0);
 export const input = { down: (e) => { if (G.ears) G.ears.down(e); else if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ears) { if (on) G.ears.move(e); } else if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (G.ears) G.ears.up(x); if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => (G.ears ? G.ears.key(e) : A && G.ph === 'act' && A.key(e)), keyUp: (k, t) => A && A.keyUp && A.keyUp(k, t) };
 
 // 하던 것을 그만두고 다른 자리로 갈 때
-export function stop() { G.my = (G.my || 0) + 1; G.wait = null; if (G.off) G.off(); if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two || drawn) up.flat(false); drawn = ''; phase('gate'); }
+export function stop() { if (A) { A.ret = A.to; A.to = null; } /* 제출에서 '아직 안 한 것'을 눌러 간 자리(send.js). 다른 데로 가면 잊어요 */ G.my = (G.my || 0) + 1; G.wait = null; if (G.off) G.off(); if (A && A.live) A.close(); if (A) A.unmark(); Object.assign(G, { vis: false, mod: null, out: null, hold: null, keep: false, how: '', finger: null, cut: null }); if (G.two || drawn) up.flat(false); drawn = ''; phase('gate'); }
 function begin() { const W = A.scene; phase('act'); if (W) { W.lrTo = null; } A.L.fade = 1; A.show(); A.relay(); A.stir(4000); if (up.shown) up.shown(); if (!document.querySelector('#index:not([hidden]), .cr-veil, dialog[open]')) A.el.focus({ preventScroll: true }); /* 들어오는 사이에 차례나 경고가 열렸으면 초점을 빼앗지 않아요 */ if (G.finger) { const e = G.finger; G.finger = null; A.quiet(); A.ev('down', e); } } // 들어오는 동안 이미 짚은 손은 잡은 것으로 쳐요
 // ---- 나오기: 조각이 내 실로 감겨 올라가고, 색이 빠져 실에만 남고, 실이 다시 서요
 function leave(c, how) {
@@ -152,7 +152,7 @@ export function frame(c, dt) {
   if (ph === 'enter' && G.mod && !G.vis && ((G.t > .6 && G.mv < .03 && E && Math.hypot(H.x - E.e[0], H.y - E.e[1]) < 2.5) || G.t > 1.6 || calm || G.fast || !world)) { G.vis = true; G.hv = 0; G.wT = sc && sc.wT; if (sc && sc.zh) sc.wT = THIN; }
   const weave = !!(sc && sc.zh), HA = ph === 'enter' ? (G.vis ? 1 - cl(G.hv / .35) : 1) : ph === 'leave' ? cl(G.out == null ? 0 : G.out / .25) : 0; let dir = [-1, 0], from = [H.x, H.y];
   if (ph === 'act' || (ph === 'leave' && G.out == null)) { if (E) { const m = Math.hypot(E.f[0] - E.e[0], E.f[1] - E.e[1]) || 1; dir = [(E.f[0] - E.e[0]) / m, (E.f[1] - E.e[1]) / m]; from = E.e; H.x = E.e[0]; H.y = E.e[1]; H.vx = H.vy = 0; } } else dir = strands(c, dt, G.end || G.last || (ph === 'enter' ? E : G.hold), HA, G.loose ? G.loose.tp || 0 : ph === 'enter' || G.end ? 1 : G.out != null && G.out > .3 ? 0 : 1);
-  plain(gl); const dark = G.z < 1 || calm || !G.vis; if (dark || G.two) ground(c, from, dir, ph === 'enter' ? w * (.05 + .75 + 8 * cl((G.z - .17) * 4)) : w * 9);
+  plain(gl); const dark = G.z < 1 || (calm && ph !== 'act') || !G.vis; /* 활동 안에서는 움직임을 줄여도 활동이 벽을 칠해요. 안에서 벽 색을 바꾸는 활동(four)이 있어요 */ if (dark || G.two) ground(c, from, dir, ph === 'enter' ? w * (.05 + .75 + 8 * cl((G.z - .17) * 4)) : w * 9);
   G.ends = { near: from, far: dir };
   // 활동의 조각
   let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(); } }
@@ -162,7 +162,7 @@ export function frame(c, dt) {
   if (G.face) G.face(c);
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
   if (G.wait && G.wait.m.meet(c, dt, G) !== false) { const { ok } = G.wait; G.wait = null; ok(); }
-  if (ph === 'leave' && !A.scene && (G.ears || (G.z <= 0 && (G.mv < .05 || G.t > 5))) && (G.how === 'back' || slot(G.how === 'done' ? 'part' : G.how, c, dt))) { if (G.how === 'between') { if (G.two) up.flat(false); G.k = A.st; G.c1 = c.step.row.color || null; enter(c); return; } A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && !A.scene && (G.ears || (G.z <= 0 && (G.mv < .05 || G.t > 5))) && (G.how === 'back' || slot(G.how === 'done' ? 'part' : G.how, c, dt))) { if (G.how === 'between') { if (G.two) up.flat(false); G.k = A.st; G.c1 = c.step.row.color || null; enter(c); return; } A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how !== 'done') up.again(); else if (A.ret && A.ret[0] === c.step.row.id) up.open(A.ret[1]); else up.next(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 // 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요

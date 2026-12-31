@@ -176,7 +176,7 @@ def t_send(play, o):
         check(a.get('제출 차시') == '1차시까지' and a.get('차시별 점수') == '1차시 4/4' and a.get('1차시 한 문장') == '가짜 한 문장' and all(k in a for k in NAMES[0]), '답, 제출 차시, 차시별 점수가 있음', a)
         note('1차시 제출(화면 단추)의 답 이름: ' + ', '.join(a))
         p.g.fill('#note', '고친 문장'); s = state(); check('고친' in s['st'], "고치면 '고친 내용이 있어요'라고 알림", s)
-        p.x.set_offline(True); press(p, '#btSkip'); s = state()
+        p.x.set_offline(True); press(p, '#btDo'); s = state()
         check('선생님께 보냈어요' not in s['st'] and '다시' in s['do'], '보낸 뒤 고쳐서 끊긴 채 다시 보내도 보냈다고 하지 않음', s)
         p.x.set_offline(False); press(p, '#btDo'); r = log('submit')
         check('보냈어요' in state()['st'] and r[-1]['data']['attempt'] == 2 and r[-1]['data']['answers']['1차시 한 문장'] == '고친 문장', '다시 보내기가 두 번째 제출로 감', r[-1]['data'])

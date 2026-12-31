@@ -109,7 +109,7 @@ export function read(id, cast) {
       enter(c, jump) {
         ctx = c; style(); R.force = true; if (el && !bye && R.ph === 'read') { c.st.mode = 'wait'; c.text(''); return; } // 그림 장치가 끊겼다 돌아왔어요. 읽던 문단에서 이어요
         shut(); const A = app(), keep = !jump && G.keep; Object.assign(R, { ph: 'gate', q: 0, n: 0, far: 0, main: keep ? 0 : 1, hand: keep ? 1 : 0, vib: 0, at: null, keep, cut: keep ? G.cut : null, knot: null, acc: 0 }); if (R.man) { free(); R.man = null; who = cast(); } /* 다시 들어오면 새 인형으로. 마지막 문단의 모습이 먼저 올라오지 않게 */ who.say(0, true);
-        if (keep && P.after && (!A || A.D.done[G.from])) tellSaid(c, G.from, id, P.after); /* 제출 뒤라면 아직 안 보냈다는 말도 함께 */ G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
+        if (keep && P.after && (!A || A.D.done[G.from])) tellSaid(c, G.from, id, P.after, P.sent); /* 제출 뒤라면 아직 안 보냈다는 말도 함께 */ G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
       } }],
   };
   return scene;

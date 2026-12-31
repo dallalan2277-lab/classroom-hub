@@ -243,12 +243,12 @@ def t_send(play, o):
 
         print('  -- 다시 보내기, 허브가 꺼져 있을 때', flush=True)
         p.g.fill('#note', '고친 문장'); check('고친' in state(p)['st'], "고치면 '고친 내용이 있어요'라고 알림", state(p))
-        press('#btSkip'); r = log('submit')
+        press('#btDo'); r = log('submit')
         check(len(r) == 2 and r[-1]['data']['attempt'] == 2 and r[-1]['data']['answers']['2차시 한 문장'] == '고친 문장' and '선생님께 보냈어요' in state(p)['st'], '다시 보내기가 두 번째 제출로 감', (len(r), state(p)))
         sent = p.store()['sent'].get('2')
         p.g.fill('#note', '꺼졌을 때 문장'); stop_hub()
         try:
-            press('#btSkip'); s = state(p)
+            press('#btDo'); s = state(p)
             check('선생님께 보냈어요' not in s['st'] + s['where'] and '다시' in s['do'] and s['where'], '허브가 꺼져 있으면 실패를 알리고 다시 보내기가 남음', s); note(f"허브 꺼짐 안내: {s}")
             check(p.store()['sent'].get('2') == sent, '실패한 것은 보냄 표시를 새로 저장하지 않음', p.store()['sent'])
         finally: start_hub()

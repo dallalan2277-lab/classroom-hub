@@ -159,7 +159,7 @@ const GOLDEN = T2('금빛 실의 끝은<br>쾨텐의 영주가 잡고 있어요.
 
 const STEPS = [
   { id: 'a-first', from: 'first', to: 'town', lag: () => .5, along: true, tip: '오른쪽으로 당겨 보세요', label: '오른쪽으로 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [50, 57, 62, 66, 69, 74, 78],
-    now: T2('혼자 남은 반주자', '브란덴부르크 협주곡 5번 이야기예요. 바흐가 이 곡을 바치기 네 해 전으로 먼저 가요.'),
+    now: T2('혼자 남은 반주자', '이번 협주곡에서는 다른 악기를 받쳐 주던 사람이 혼자 남아요. 브란덴부르크 협주곡 5번이에요. 바흐가 이 곡을 바치기 네 해 전으로 먼저 가요.'),
     enter: into(() => { document.body.classList.add('door'); G.home = 'town'; slack(1); G.one = 1; G.tieB = 0; }),
     // 당긴 만큼 성이 올라오고, 내 실의 저쪽 끝을 바흐가 잡아요
     tick(c) { const { p } = c.st, w = c.world; G.one = 1 - ez(p); shell.p.castle = shell.want.castle = sm(.04, 1, p); shell.lit.castle = shell.to.castle = 1.35; hall.dim.bach = hall.want.bach = sm(.2, .95, p); let d = 0; if (w) for (let i = 0; i < w.N; i += 280) d += w.W.D[i * 4] / Math.ceil(w.N / 280); G.tieB = w ? cl(d) : 1; } },
