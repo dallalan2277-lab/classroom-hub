@@ -17,6 +17,17 @@ TODO = ['fill', 'seam', 'canon', 'send2']
 
 class Pupil2(Pupil):
     fast = False
+    def enter(self, id):
+        "캐논의 문은 '춤추는 길'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
+        if id == 'canon':
+            self.until("['d-floor','canon'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '춤추는 길이나 캐논의 문'); t = time.time()
+            while self.js('sil.c.step.id') != 'canon' and time.time() - t < 120:
+                if self.js('sil.st.mode') in ('pull', 'wait'):
+                    w = self.js('sil.c.step.id'); time.sleep(.45); self.pull()
+                    try: self.g.wait_for_function(f"sil.c.step.id!=='{w}'", timeout=9000)
+                    except Exception: pass
+                time.sleep(.2)
+        super().enter(id)
     # 크기만 재는 시험(s4_size.py)에서는 노래의 시계를 b박으로 옮겨서 기다리지 않아요
     def skip(self, b):
         if self.fast: self.until('sil.app.seq&&sil.app.seq.run', 15, '소리 시작'); self.js(f'(()=>{{const q=sil.app.seq;if(q.raw<{b})q.b0+={b}-q.raw}})()')

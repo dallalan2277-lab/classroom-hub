@@ -216,6 +216,6 @@ function paint() { const { world } = c; if (!world) return; cv.width = Math.roun
 function show(W, Z) { if (c.step.draw) c.step.draw(c, W, Z); else c.world.draw(W, Z); }
 // 실의 수를 줄여 화면을 새로 만들어요. 지금 모양과 손짓은 그대로 이어져요
 function lighten(n) { const o = c.step, e = c.world.c, t = c.world.t; build(n); const { world } = c; if (!world) return; world.set(o.a, o.b, o.via); for (let i = 0; i < 90; i++) world.step(st.p, 1 / 60, true); world.c = e; world.t = t; tie(); ahead(); }
-// 3D를 못 쓰는 기기: 미리 그려 둔 그림을 한 만큼 겹쳐 넘겨요
-function flat(o) { const el = $('#still'); if (!el.firstChild) el.innerHTML = '<img alt=""><img alt="">'; const pic = (k) => { while (k > 0 && !LIST[k].still) k--; return LIST[k].still; }, [A, B] = el.children, a = pic(o.full ? o.b : o.a), b = pic(o.b); if (!A.src.endsWith(a)) A.src = a; if (!B.src.endsWith(b)) B.src = b; B.style.opacity = o.full || o.to == null ? 0 : cl(st.p); }
+// 3D를 못 쓰는 기기: 미리 그려 둔 그림을 한 만큼 겹쳐 넘겨요. 세로 화면용 그림(모양의 tall)이 따로 있으면 그것을 써요
+function flat(o) { const el = $('#still'); if (!el.firstChild) el.innerHTML = '<img alt=""><img alt="">'; const pic = (k) => { while (k > 0 && !LIST[k].still) k--; return (c.port() && LIST[k].tall) || LIST[k].still; }, [A, B] = el.children, a = pic(o.full ? o.b : o.a), b = pic(o.b); if (!A.src.endsWith(a)) A.src = a; if (!B.src.endsWith(b)) B.src = b; B.style.opacity = o.full || o.to == null ? 0 : cl(st.p); }
 boot();

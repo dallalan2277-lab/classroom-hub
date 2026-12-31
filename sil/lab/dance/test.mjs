@@ -1,0 +1,6 @@
+// 걸음의 자리가 책의 좌표와 맞는지, 멜로디의 길이가 맞는지 세어 봐요: node test.mjs
+import { step, MARKS, NOTES, stand, notes } from './dance.js';
+let worst = 0; for (const w of [0, 1]) MARKS[w].forEach((m, i) => { const p = step(w, i + 1), d = Math.hypot(p[0] - m[0], p[1] - m[1]); worst = Math.max(worst, d); }); console.log('마디 끝 자리의 가장 큰 차이(쪽 너비 100):', worst.toFixed(3), worst <= 2 ? '통과' : '실패');
+const dep = [0, 8, 16, 24]; let jump = 0, near = 9e9, at = 0; for (let c = 0; c < 4; c++) for (const w of [0, 1]) for (let T = 0; T < 44; T += .02) { const a = stand(c, w, T, dep), b = stand(c, w, T + .02, dep); jump = Math.max(jump, Math.hypot(a[0] - b[0], a[1] - b[1])); } console.log('한 걸음에 가장 많이 옮겨 간 거리:', jump.toFixed(2));
+for (let T = 0; T < 40; T += .05) { const P = []; for (let c = 0; c < 4; c++) for (const w of [0, 1]) P.push([c, ...stand(c, w, T, dep)]); for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) if (P[i][0] !== P[j][0]) { const d = Math.hypot(P[i][1] - P[j][1], P[i][2] - P[j][2]); if (d < near) { near = d; at = T; } } } console.log('다른 쌍 사이의 가장 가까운 거리:', near.toFixed(1), '마디', at.toFixed(2));
+console.log('멜로디 길이(4분음표):', NOTES.filter((n) => !n.low).reduce((s, n) => s + n.d / .92, 0).toFixed(2), '네 마디 뒤 첫 음:', notes(24, 24.1)[0].m);
