@@ -37,7 +37,7 @@ class L(T, Pupil3):
         self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); s = self.say()
         if n < 4: return s
         # 4차시는 배우는 글을 읽고 끝 화면까지. 글의 문과 끝 화면이 같은 말을 해야 해요
-        self.reading('ending', .15); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
+        self.reading('ending'); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
     def sends(self): return self.js("(async()=>{const {store}=await import('/sil/lesson/ui.js'),{ORDER}=await import('/sil/js/order.js'),{did,stale}=await import('/sil/lesson/submit.js');return Object.fromEntries(ORDER.filter(r=>r.kind==='send').map(r=>[r.id,did(store.d,r)?'보냄':stale(store.d,r)?'고침':'']))})()")
 
 def after(n):
@@ -87,7 +87,7 @@ def novid(p):
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
 M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
-LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', '친구 번호 5 3 3 5 8 3 5 8'), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
         'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '혼자 남은 반주자', '')}
 SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
 return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
