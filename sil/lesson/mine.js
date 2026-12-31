@@ -15,7 +15,7 @@ const first = ORDER.map((r) => r.first).lastIndexOf(ALL) + 1, act = ORDER.find((
 export function saved() {
   const D = store.d, [id, k] = D.at, n = row(id); if (n < first) return null; const here = ORDER[n], L = here.lesson, sent = !!D.sent[L]; if (!did(D, here) && D.seen[id]) return { id, k };
   const b = ORDER.slice(0, n).reverse().find((r) => r.file); if (b && b.kind === 'send' && real() && D.seen[b.id] && !did(D, b)) return { id: b.id, k: 0 }; // [S4] 보내지 않고(또는 보낸 뒤 고치고) 다음 차시의 첫 문까지만 갔으면 제출부터
-  const rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
+  const rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i === n && r.kind === 'scene' ? 1 /* 보낸 뒤의 글을 읽던 중 */ : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
   const left = ORDER.map((r, i) => ({ r, i, o: i < first || !r.file || did(D, r) ? 9 : rank(r, i) })).filter((x) => x.o < 9).sort((a, b) => a.o - b.o || a.i - b.i)[0]; if (left) return { id: left.r.id, k: 0 };
   const L2 = ORDER.filter((r, i) => i >= first && r.file && did(D, r)); return { id: (L2.pop() || here).id, k: 0, end: true };
 }
@@ -54,9 +54,9 @@ export function mine(c, base, to, on) {
   // 끝 화면의 글. 정말 보내지는 화면에서는 보냈는지에 따라 달라요
   const bye = () => `<p class="b">오늘은<br>여기까지예요.</p><p class="s">${z.kind !== 'send' || !real() || did(store.d, z) ? (r.lesson < ORDER[ORDER.length - 1].lesson ? '다음 시간에 이 실을 이어서 당겨요.' : '차례에서 언제든 다시 만질 수 있어요.') /* [S5] 마지막 차시에는 다음 시간이 없어요 */ : flying(z.lesson) ? '선생님께 보내는 중이에요.' : stale(store.d, z) ? '보낸 뒤에 고친 내용이 있어요.<br>차례에서 다시 보낼 수 있어요.' : '아직 선생님께 보내지 않았어요.<br>차례에서 보낼 수 있어요.'}</p>`;
   return {
-    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
+    id: 'my', hand: WAY === '가' && isAct ? tug : slide, draw, solo: true, auto: 0, stay: true, chord: null, bell: base.chord /* [S14] 작곡가가 말할 때 */, to: null, label: to.end ? '차례 보기' : WAY === '가' && isAct ? '실 당기기' : '실 따라가기', tip: to.end ? '' : WAY === '가' && isAct ? '실을 잡고 옆으로 당겨 보세요' : '구슬을 잡고 위로 밀어 올려 보세요',
     now: to.end ? bye() : `<p class="b">지금까지<br>내 실이에요.</p><p class="s">${WAY === '가' && isAct ? '당기면' : '끝까지 밀어 올리면'} ‘${next}’부터 이어져요.</p>`, press: on.list,
-    enter(c) { const w = to.end && z.kind === 'send' && flying(z.lesson); if (w) { const re = () => setTimeout(() => { if (c.step.id === 'my') c.text(bye()); }); w.then(re, re); } if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); } need(c, isAct ? r : act).catch(() => {}); },
+    enter(c) { const w = to.end && z.kind === 'send' && flying(z.lesson); if (w) { const re = () => setTimeout(() => { if (c.step.id === 'my') c.text(bye()); }); w.then(re, re); } if (base.enter && isAct) base.enter(c, true); else { G.main = 1; G.hand = 0; G.c0 = before(r); if (isAct) G.c1 = r.color || null; /* [S14] 문에서 들어갈 때처럼 곡의 색으로 물들게 */ } need(c, isAct ? r : act).catch(() => {}); },
     frame: WAY === '가' && isAct ? base.frame : null,
   };
 }

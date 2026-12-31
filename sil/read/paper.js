@@ -17,9 +17,9 @@ export class Paper {
   // who 인형(church.js, score.js, singer.js). p 올라온 정도(0~1), want 가려는 정도, tied 당기는 손에 묶여 바로 따라감
   constructor(who) { this.who = who; this.p = this.want = 0; this.shake = 0; this.ready = this.fail = false; this.s = null; }
   // 무대에 올려요. W 엔진의 직물(실을 그리는 데 같이 써요), light 가장 가벼운 화면이면 그림자를 빼요
-  take(stage, W, light) {
+  take(stage, W, light, wake = () => {}) { // wake 그림이 오거나 못 왔을 때 화면을 다시 그리게 해요(움직임 줄이기에서는 저절로 다시 그리지 않아요)
     this.drop(); const gl = this.gl = stage.gl, { who } = this; this.s = stage; this.W = W; this.light = light; this.P = program(gl, VS, FS, ['p', 'n', 'u']); if (this.ready) for (const s of who.sheets) s.wake(gl);
-    const put = (im) => { if (this.s !== stage) return; this.paint(im); if (!this.ready) who.build((r, nx, ny) => new Sheet(gl, r, im.width, im.height, nx, ny)); this.ready = true; }; if (got[who.src]) put(got[who.src]); else load(who.src).then(put, () => { this.fail = true; });
+    const put = (im) => { if (this.s !== stage) return; this.paint(im); if (!this.ready) who.build((r, nx, ny) => new Sheet(gl, r, im.width, im.height, nx, ny)); this.ready = true; wake(); }; if (got[who.src]) put(got[who.src]); else load(who.src).then(put, () => { this.fail = true; if (this.s === stage) wake(); });
   }
   paint(im) { const { gl } = this, t = this.tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   // 무대에서 내려요
