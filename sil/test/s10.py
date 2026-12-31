@@ -115,18 +115,21 @@ def lighter(p):
         p.url = p.url.split('&light')[0] + f'&light={n}'
         for id in ('w-play', 'w-turn', 'w-gold'): at(p, id); q = p.js(PEEK); assert p.js('sil.world.N') == (2800, 1700, 1000)[n] and q['lite'] == n and q['n'] <= q['cap'], (id, q); p.shot(f'light{n}-{id}')
         assert not p.errs, p.errs
+def pull(p): # 오르간이 저절로 마저 돌아 다음 걸음으로 넘어가는 사이에 잡으면 당길 것이 없어요. 그때는 손을 떼고 다시 봐요
+    try: p.pull()
+    except KeyError: p.finger('up')
 def noprint(p):
     "판화 그림을 못 받아도 실로만 그려진 채 끝까지 간다"
     p.g.route('**/wind/print.webp', lambda r: r.abort()); p.g.goto('about:blank'); p.open('wind-maker'); p.until("sil.all&&sil.st.mode==='pull'"); t = time.time()
     while now(p) != 'w-thread' and time.time() - t < 80:
-        if p.js('sil.st.mode') in ('pull', 'wait'): p.pull()
+        if p.js('sil.st.mode') in ('pull', 'wait'): pull(p)
         time.sleep(.2)
     assert now(p) == 'w-thread', now(p); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in str(e)]
 def pupil(p):
     "학생으로 앞 활동에서 이 장면을 지나 푸가까지 간다. 점수와 저장 이름은 그대로이고, 문의 글이 이어진다"
     p.open('fugue'); p.login(); p.js("sil.go(sil.U.findIndex(o=>o.id==='w-first'),true)"); time.sleep(.8); k = sorted(p.js("Object.keys(localStorage)")); r = p.rec(); t0 = time.time(); seen = []
     while now(p) != 'fugue' and time.time() - t0 < 110:
-        if p.js('sil.st.mode') in ('pull', 'wait'): seen.append(now(p)); p.pull()
+        if p.js('sil.st.mode') in ('pull', 'wait'): seen.append(now(p)); pull(p)
         time.sleep(.2)
     assert now(p) == 'fugue', f'{now(p)} {seen}'; time.sleep(1.2); p.shot('gate'); print('     푸가의 문:', text(p), '| 지난 시간', round(time.time() - t0), '초'); a = p.rec(); ks = ('ear', 'note', 'sent', 'digits'); assert {k: a.get(k) for k in ks} == {k: (r or {}).get(k) for k in ks} and 'wind-maker' in a['done'], (r, a); assert set(p.js("Object.keys(localStorage)")) - set(k) <= {'sil-v1'}, p.js("Object.keys(localStorage)")
 

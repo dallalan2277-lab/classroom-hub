@@ -1,11 +1,11 @@
 // 무대를 바꾸는 줄: 그림판을 한 장씩 밀어 보고, 무대 밑의 굴대에 줄을 모두 걸고, 돌을 매단 긴 줄을 신호에 맞춰 놓으면 궁전이 한꺼번에 항구가 돼요. 끝에는 무대 앞의 객석이 보여요.
-// 사실의 근거는 .project/stages/S6.md에 있어요. 무대와 객석의 모양은 ropes-stage.js, 소리는 ropes-sound.js
-import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { program, up } from '../gl.js'; import { pull } from '../hands.js';
-import { ROPE, slot, stageOf, state } from './ropes-stage.js'; import { Works } from './ropes-sound.js';
+// 사실의 근거는 .project/stages/S6.md에 있어요. 무대와 객석의 모양은 ropes-stage.js, 판화 그림판은 ropes-paper.js, 소리는 ropes-sound.js
+import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { at, buf, program, set, up } from '../gl.js'; import { pull } from '../hands.js';
+import { GAP, ROPE, slot, stageOf, state } from './ropes-stage.js'; import { Flats } from './ropes-paper.js'; import { Works } from './ropes-sound.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---- 이 장면의 기억. now 지금 무대, u 이 걸음에서만 쓰는 것, fall 돌을 놓은 뒤의 시계, works 소리
-let now = null, u = {}, fall = null, works = null, last = [];
+let now = null, u = {}, fall = null, works = null, last = []; const flats = new Flats();
 // 걸음마다 시작하는 무대의 모습(이전 장면으로 돌아왔을 때와 멈춘 그림에도 써요)
 const GLOW = .26, one = [0, 1], two = [1, 1], full = { p: 1, ln: 1 }, SET = {
   palace: {}, one: { p: [...one, ...Array(14).fill(0)] }, two: { p: [...two, ...Array(14).fill(0)] }, whole: { under: 1, house: 1 }, hooked: { ln: 1, under: 1, house: 1 }, dropped: { ...full, under: 1, house: 1 },
@@ -21,18 +21,32 @@ const live = (k, E) => ({ ...E, live: true, still: `a/ropes/${k}.jpg`, make: (N)
 
 // ---- 그리기. 무대가 물린 쪽의 자리는 매 장 다시 적어 올려요. 무대끼리는 모습이 하나라 한쪽만 올리고(ONLY), 실 한 가닥과 오갈 때는 엔진의 용수철이 둘 사이를 옮겨 줘요
 const mem = { world: null, P: null, E: null, flip: null, a: -1, b: -1 };
-function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); } mem.E = new Float32Array(world.N * 2); mem.flip = new Uint8Array(world.N); mem.a = -1; }
+function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const [A, B, D] = [F, F, 4].map((n) => new Float32Array(12 * n)), [a, b, d] = [A, B, D].map((q) => buf(gl, q, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW)); mem.cord = { A, B, D, a, b, d }; } mem.E = new Float32Array(world.N * 2); mem.flip = new Uint8Array(world.N); mem.a = -1; }
 function paint(c, w, h) {
   const { world } = c, { W, N, list } = world, { gl, D } = W; loom(world); if (!now) now = state(still('palace')); const { E, flip, P } = mem, a = !!list[world.a].live, b = !!list[world.b].live, to = a ? W.A : W.B, by = a ? W.B : W.A; stageOf(N).weave(now, to, E);
   // 실의 앞뒤를 옮겨 갈 모양에 맞춰요. 안 맞으면 가는 동안 실이 뒤집혀요
   if (mem.a !== world.a || mem.b !== world.b) { mem.a = world.a; mem.b = world.b; for (let i = 0; i < N; i++) { const o = i * F; flip[i] = a !== b && to[o + 4] * by[o + 4] + to[o + 5] * by[o + 5] + to[o + 6] * by[o + 6] < 0 ? 1 : 0; } }
   for (let i = 0; i < N; i++) { const o = i * F, e = i * 4, v = E[i * 2], t = E[i * 2 + 1]; if (flip[i]) { to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } if (D[e + 1] < v) D[e + 1] = v; D[e + 2] = a ? t : 0; D[e + 3] = b ? t : 0; }
-  if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to); gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P; W.P = P; try { world.draw(w, h); } finally { W.P = was; }
+  if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to); gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P, leaf = now.paper > 0 && now.sink < 1 && flats.take(gl, world); W.P = P; if (leaf) W.draw = (o) => layers(world, o); try { world.draw(w, h); } finally { W.P = was; if (leaf) delete W.draw; }
+}
+// 종이 그림판이 있을 때: 그 뒤의 실, 종이, 그 앞의 실(긴 줄, 기계, 기둥과 막) 차례로 나눠 그려요. 손에 잡힌 실은 엔진이 맨 끝에 그려요
+// 긴 줄은 종이 뒤의 실 사이에 GAP마다 섞여 있어서, 따로 모아(cord) 종이 앞에 그리고 처음 그릴 때는 숨겨요(D.z = -1)
+function layers({ W, C, N }, o) {
+  if (o.FADE > .003) {
+    const { gl, ia, D } = W, k = stageOf(N).split(now), n = now.house > .003 ? Math.ceil(k / GAP) : 0, { cord } = mem, go = (n) => ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, n);
+    for (let i = 0; i < n; i++) { const e = i * GAP, f = e * F; cord.A.set(W.A.subarray(f, f + F), i * F); cord.B.set(W.B.subarray(f, f + F), i * F); cord.D.set(D.subarray(e * 4, e * 4 + 4), i * 4); D[e * 4 + 2] = -1; }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); up(gl, W.db, D); for (let i = 0; i < n; i++) D[i * GAP * 4 + 2] = cord.D[i * 4 + 2];
+    gl.useProgram(W.P.p); set(gl, W.P, { SW: W.swirl, ...o }); W.bind(W.ab, W.bb, W.db); go(k); for (let i = 0; i < 8; i++) ia.vertexAttribDivisorANGLE(i, 0);
+    flats.draw(now, C.VP, o.FADE, !gl.rough); gl.useProgram(W.P.p);
+    if (n) { up(gl, cord.a, cord.A); up(gl, cord.b, cord.B); up(gl, cord.d, cord.D); W.bind(cord.a, cord.b, cord.d); go(n); } else W.bind(W.ab, W.bb, W.db);
+    at(gl, 1, W.db, 4, 16, k * 16); for (let i = 0; i < 3; i++) { at(gl, 2 + i, W.ab, 4, F * 4, k * F * 4 + i * 16); at(gl, 5 + i, W.bb, 4, F * 4, k * F * 4 + i * 16); } go(N - k); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
+  }
+  if (W.ln) Object.getPrototypeOf(W).draw.call(W, { ...o, FADE: 0 });
 }
 
 // ---- 매 장
 const near = (a, b, k) => a + (b - a) * Math.min(1, k);
-function tick(c, dt) { if (!now) return; if (c.world) { if (stageOf(c.world.N).step(now, dt, calm) > .002) c.poke(); } else { now.pp.set(now.p); now.hs = now.h; } works.tend(); }
+function tick(c, dt) { if (!now) return; if (now.paper < 1 && c.world && flats.im) { now.paper = Math.min(1, now.paper + (calm ? 1 : dt * 1.6)); c.poke(); } if (c.world) { if (stageOf(c.world.N).step(now, dt, calm) > .002) c.poke(); } else { now.pp.set(now.p); now.hs = now.h; } works.tend(); }
 // 돌을 놓은 뒤. 돌이 떨어지고 → 그림판이 한꺼번에 미끄러지고 → 무대 밑이 어두워진 다음에야 바닥과 뒤쪽 풍경이 바뀌어요(이 둘은 굴대가 움직인 것이 아니에요)
 function falling(c, dt) {
   if (!fall) return; const t = fall.t += dt, f = cl(t / .62), k = ez((t - .75) / .85); if (t > 5) { fall = null; return; } now.h = 1 - f * f; if (!fall.hit && f >= 1) { fall.hit = true; works.thud(1); } for (let j = 0; j < 16; j++) now.p[j] = ez((t - .06 - .012 * (j >> 1)) / .62); works.roll(t < 1 ? 1 - .5 * t : 0);
@@ -40,7 +54,7 @@ function falling(c, dt) {
 }
 const each = (f) => (c, dt) => { if (f) f(c, dt); tick(c, dt); };
 // 걸음에 들어설 때. k 이전 장면으로 돌아왔거나 바로 왔을 때의 무대, f 그 밖에 할 일
-const into = (k, f, anew) => (c, jump) => { works = works || new Works(c.S); u = {}; mem.a = -1; if (jump || anew || !now) { now = state(still(k)); fall = null; } if (c.world) c.world.look(c.w * c.q, c.h * c.q); if (f) f(c, jump); };
+const into = (k, f, anew) => (c, jump) => { works = works || new Works(c.S); u = {}; mem.a = -1; if (jump || anew || !now) { now = state({ ...still(k), paper: flats.im && c.world ? 1 : 0 }); fall = null; } if (c.world) c.world.look(c.w * c.q, c.h * c.q); if (f) f(c, jump); };
 const px = (c, P) => { const s = c.world.spot(P); return [s[0] * c.w, s[1] * c.h]; }, seen = (c) => !!(c.world && c.world.C), glow = (c, x, y, r = 48) => { c.world.knot = [x / c.w, y / c.h, (c.st.held ? r + 10 : r + 5 * Math.sin(c.T * 2)) * c.q, c.hand.a]; };
 
 // ---- 손짓 1. 그림판 밀기: 무거워서 손보다 늦게 따라오고, 놓은 자리에 그대로 서 있어요
@@ -85,11 +99,11 @@ const sweep = {
     const { st, step } = c; if (u.auto && u.n < 16) { u.k += dt; if (u.k > .12) { u.k = 0; hook(c, free()); } c.poke(); } const rest = !st.held && !u.auto && u.n < 16; st.p = rest && c.world ? 0 : u.n / 16; if (rest && u.n !== u.told) { u.told = u.n; step.tip = u.n ? `${16 - u.n}자리가 남았어요. 마저 쓸어 보세요` : TIP; }
     if (u.n > 15) { u.end = (u.end || 0) + dt; c.poke(); if (u.end > .7) c.done(); }
   },
-  // 쉬는 동안에는 매듭이 쓸 길을 따라 미끄러지며 어디를 쓸지 보여 줘요
-  knot(c) { const { world, st, hand } = c; if (hand.a <= .01 || u.n > 15 || u.auto) return; if (st.held) { if (u.at) glow(c, u.at[0], u.at[1], 38); return; } const t = calm ? 0 : (c.T * .32) % 1.35, a = px(c, from), b = px(c, to), v = ez(cl(t)); world.knot = [mix(a[0], b[0], v) / c.w, mix(a[1], b[1], v) / c.h, 46 * c.q, hand.a * (calm ? 1 : t > 1 ? 0 : .25 + .75 * Math.sin(Math.PI * t) ** .5)]; if (!calm) c.poke(); },
-  tipAt: (c, w) => { if (!seen(c)) return pull.tipAt(c, w); const [x, y] = px(c, c.port() ? [0, -4.6, .5] : [0, -3.75, .5]); return [x, y + 6]; },
+  // 쉬는 동안에는 매듭이 왼쪽 끝에서 밝게 기다렸다가 쓸 길을 따라 미끄러지며 어두워져요. 멈춘 화면으로 봐도 어디서 시작할지 보이게
+  knot(c) { const { world, st, hand } = c; if (hand.a <= .01 || u.n > 15 || u.auto) return; if (st.held) { if (u.at) glow(c, u.at[0], u.at[1], 38); return; } const t = calm ? 0 : (c.T * .32) % 1.6, a = px(c, from), b = px(c, to), m = cl(t - .45), v = ez(m); world.knot = [mix(a[0], b[0], v) / c.w, mix(a[1], b[1], v) / c.h, 46 * c.q, hand.a * (1 - ez(m * 1.05)) * (t > .45 ? 1 : cl(t * 8))]; if (!calm) c.poke(); },
+  tipAt: (c, w) => { if (!seen(c)) return pull.tipAt(c, w); const [x, y] = px(c, c.port() ? [0, -4.6, .5] : [0, -3.75, .5]); return [c.h < 520 && !c.port() ? c.w - w / 2 - 12 : x, y + 6]; },
   path: (c) => { const a = c.home(), b = seen(c) ? px(c, to) : [c.w * .9, a[1]]; return { dx: b[0] - a[0], dy: b[1] - a[1] }; },
-}, TIP = '무대 밑의 늘어진 줄을 오른쪽으로 쓸어 보세요';
+}, TIP = '왼쪽 끝에서 오른쪽으로 줄을 쓸어 보세요';
 // ---- 손짓 4. 긴 줄을 당겨 돌을 올리고, 잡고 있다가 신호에 놓기. 놓는 것에 뜻이 있어서, 놓은 것(up)과 끊긴 것(cut)을 갈라요
 const PULL = '꾹 눌러 당기기', WAIT = '<p class="b">꼭 잡고<br>신호를 기다리세요.</p><p class="s">그때 이 줄을 잡고 있던 사람은<br>누구였을까요?</p>', NOW = '<p class="b">신호가 났어요.<br>지금 손을 놓으세요!</p>';
 const haul = {
@@ -130,16 +144,16 @@ export default {
   shapes: {
     first: dyed('#086b63'), palace: live('palace', FRONT), one: live('one', FRONT), two: live('two', FRONT), whole: live('whole', WHOLE), hooked: live('hooked', WHOLE), dropped: live('dropped', WHOLE), harbour: live('harbour', SEA), hall: live('hall', HALL), guest: live('guest', HALL), last: { ...dyed('#086b63'), still: 'a/ropes/last.jpg' },
   },
-  need: (c) => { if (c.world) { stageOf(c.world.N); loom(c.world); } },
-  hush: () => { if (works) works.hush(); for (const n of last) if (n) n.stop(0, true); last = []; },
+  need: (c) => { if (c.world) { stageOf(c.world.N); loom(c.world); } flats.need(() => c.poke()); },
+  hush: () => { flats.drop(); if (works) works.hush(); for (const n of last) if (n) n.stop(0, true); last = []; },
   steps: [
     { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', null, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
-      tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [41, 48, 53, 57, 60, 65, 69], done: () => works.play(false),
+      tip: '실을 오른쪽으로 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [41, 48, 53, 57, 60, 65, 69], done: () => works.play(false),
       now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
       then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">무대와 기계는 토렐리라는 사람이 맡았어요. 양옆에 그림판이 여덟 장씩 서 있으니, 한 장씩 밀어서 바꿔 볼까요?</p>' },
     { id: 'r-push', to: 'one', j: 1, hand: push, enter: into('palace', (c, jump) => { now.dark = 1; now.mark = 1; if (jump) works.play(false); }), draw: paint, frame: each(),
       tip: '옆에 선 그림판을 안으로 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.90, .42], port: [.86, .36], dir: [-1, 0],
-      then: '<p class="b">한 장이 바뀌었어요.</p><p class="s">음악은 멈춰서 기다려요.</p>' },
+      then: '<p class="b">한 장이 바뀌었어요.</p><p class="s">토렐리의 1645년 파리 무대를 새긴 옛 판화예요.</p>' },
     { id: 'r-push2', to: 'two', j: 0, hand: push, enter: into('one', () => { now.mark = 0; now.mk = 0; }), draw: paint, frame: each(),
       tip: '반대쪽도 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.30, .42], port: [.14, .36], dir: [1, 0],
       then: '<p class="b">두 장을 바꾸는 동안<br>음악이 멈춰 있었어요.</p><p class="s">그림판은 아직 열네 장이나 남았어요. 두 장은 제자리로 돌려놓고, 무대 밑을 들여다볼까요?</p>' },
@@ -161,15 +175,15 @@ export default {
       now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">그 무렵 베네치아의 극장에는 작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
     { id: 'r-who', to: 'guest', auto: 1.3, stay: true, button: '이어서', enter: into('hall'), draw: paint,
       frame: each((c, dt) => { const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); guest(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) c.note(72, .5, { dur: 2.4 }); }),
-      now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 돌을 놓았다고 적었어요.</p><p class="s">이제 런던으로 가요. 작곡가 퍼셀의 오페라 〈디도와 에네아스〉는 마지막 막이 배가 있는 곳에서 시작해요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
+      now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 매달린 돌을 떨어뜨렸다고 적었어요.</p><p class="s">이제 런던의 무대로 가요. 거기서도 배가 떠나요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
     // 다시 실 한 가닥으로. 디도의 탄식을 받치는 베이스처럼 낮은 음이 한 칸씩 내려가요
-    { id: 'r-thread', to: 'last', auto: 5, stay: calm, button: '이어서', now: '<p class="b">표를 산 관객의 실도<br>한 가닥 남았어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); guest(c, 1, ez((p - .10) / .42), calm ? 1 : 1 - ez((p - .92) / .08)); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
+    { id: 'r-thread', to: 'last', auto: 5, stay: calm, button: '이어서', now: '<p class="b">표를 산 관객이 있어서<br>이런 극장이 열렸어요.</p><p class="s">그래서 금빛 실 한 가닥을 내 실에 엮어 두어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); if (!calm && now.sink < 1 && (now.sink = ez(p / .34)) >= 1) flats.drop(); guest(c, 1, ez((p - .10) / .42), calm ? 1 : 1 - ez((p - .92) / .08)); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
   ],
 };
 
 // weave.js의 그리기에서 진주와 그림을 빼고 둘을 더했어요: 밝기가 음수면 뒤를 가리는 어둠(그림판 뒤, 객석의 바닥), ONLY면 두 모양을 섞지 않고 첫째 것만
 const VS = `precision highp float; attribute vec2 c; attribute vec4 D,A0,A1,A2,B0,B1,B2; uniform mat4 VP; uniform vec2 RES; uniform float PX,T0,ONLY; uniform vec2 WD; uniform vec3 GV; uniform vec4 SW; varying vec4 vc,vs; varying float vf,vd; varying vec3 vx; uniform float DM;
-void main(){ float x=D.x*(1.-ONLY), xc=clamp(x,0.,1.), li=mix(A1.w,B1.w,xc); if(abs(li)<1e-4){ gl_Position=vec4(2.,2.,2.,1.); return; }
+void main(){ float x=D.x*(1.-ONLY), xc=clamp(x,0.,1.), li=mix(A1.w,B1.w,xc); if(abs(li)<1e-4||D.z<-.5){ gl_Position=vec4(2.,2.,2.,1.); return; }
   vec3 m=mix(A0.xyz,B0.xyz,x), d=normalize(mix(A1.xyz,B1.xyz,x)+vec3(1e-6)); float h=max(0.,mix(A0.w,B0.w,x));
   if(SW.w!=0.){ float r=SW.w*sin(3.14159*xc),co=cos(r),si=sin(r); m.xz-=SW.xz; m.xz=vec2(m.x*co+m.z*si,-m.x*si+m.z*co)+SW.xz; d.xz=vec2(d.x*co+d.z*si,-d.x*si+d.z*co); }
   float t=c.x<.5?c.x*2.*T0:T0+(c.x-.5)*2.*(1.-T0); vec3 P=m+d*h*(2.*t-1.), dw=d*2.*h; float g=(1.-xc)*(1.-ONLY); float tri=t<T0?t/T0:(1.-t)/(1.-T0); P+=GV*tri*g; dw+=GV*g*(c.x<.5?1./T0:c.x>.5?-1./(1.-T0):0.);

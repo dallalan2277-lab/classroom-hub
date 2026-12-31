@@ -31,8 +31,9 @@ function view(c, dt) { const k = `${port()}${low()}${box.still}`; if (G.look !==
 // ---- 이름표와 그늘. 맨 위와 오른쪽 아래의 작은 단추 뒤는 종이를 어둡게 해서 글자가 읽혀요. [{ P 무대의 자리, t 글, y 비켜 놓는 만큼, on 고른 자리 }]. 그림만 보이는 기기에서는 누를 자리의 빛도 여기에 얹어요
 let layer = null; const act = document.querySelector('#act'), hit = document.querySelector('#hit');
 function tags(c) {
-  const mark = box.still && dot; if (!layer) { if (G.sky > .99) return; layer = document.createElement('div'); layer.id = 'wl'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#wl{position:fixed;inset:0;pointer-events:none}#wl>*{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;transition:opacity .25s}#wl span{font-weight:800;font-size:clamp(16px,1.25vw,23px);text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#wl .on{color:var(--a)}#wl b{opacity:1;transition:none;left:auto;right:0}#wl b:nth-of-type(1){left:0;height:96px;background:linear-gradient(180deg,rgba(6,5,5,.90),rgba(6,5,5,.74) 48%,transparent)}#wl b:nth-of-type(2){top:auto;bottom:0;width:min(46vw,620px);height:210px;background:radial-gradient(ellipse 100% 100% at 72% 100%,rgba(6,5,5,.90),rgba(6,5,5,.76) 46%,transparent 78%)}#wl i{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#ffe2dd 0 14%,rgba(255,189,184,.55) 18%,rgba(255,189,184,.16) 46%,transparent 70%)}@media(max-height:519px){#wl b:nth-of-type(1){height:66px}#wl b:nth-of-type(2){height:104px}}@media(prefers-reduced-motion:reduce){#wl>*{transition:none}}</style><b></b><b></b><i></i><span></span><span></span><span></span>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.all = [...layer.querySelectorAll('span')]; layer.dot = layer.querySelector('i'); layer.dim = [...layer.querySelectorAll('b')]; }
+  const mark = box.still && dot; if (!layer) { if (G.sky > .99) return; layer = document.createElement('div'); layer.id = 'wl'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#wl{position:fixed;inset:0;pointer-events:none}#wl>*{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;transition:opacity .25s}#wl span{font-weight:800;font-size:clamp(16px,1.25vw,23px);text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#wl .on{color:var(--a)}#wl.turn~#tip::before{content:"";position:absolute;inset:-16px -30px;z-index:-1;background:radial-gradient(closest-side,rgba(6,5,5,.62),rgba(6,5,5,.45) 55%,transparent)}#wl b{opacity:1;transition:none;left:auto;right:0}#wl b:nth-of-type(1){left:0;height:96px;background:linear-gradient(180deg,rgba(6,5,5,.90),rgba(6,5,5,.74) 48%,transparent)}#wl b:nth-of-type(2){top:auto;bottom:0;width:min(46vw,620px);height:210px;background:radial-gradient(ellipse 100% 100% at 72% 100%,rgba(6,5,5,.90),rgba(6,5,5,.76) 46%,transparent 78%)}#wl i{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#ffe2dd 0 14%,rgba(255,189,184,.55) 18%,rgba(255,189,184,.16) 46%,transparent 70%)}@media(max-height:519px){#wl b:nth-of-type(1){height:66px}#wl b:nth-of-type(2){height:104px}}@media(prefers-reduced-motion:reduce){#wl>*{transition:none}}</style><b></b><b></b><i></i><span></span><span></span><span></span>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.all = [...layer.querySelectorAll('span')]; layer.dot = layer.querySelector('i'); layer.dim = [...layer.querySelectorAll('b')]; }
   const { w } = c, up = low() ? 48 : port() ? 70 : 58, put = (el, o, k) => { if (el.o !== o) el.style.opacity = el.o = o; if (k && el.k !== k) el.style.transform = el.k = k; }; if (layer.w !== w) { layer.w = w; for (const el of layer.all) el.t = ''; }
+  const on = me === 'w-turn'; if (layer.turn !== on) layer.classList.toggle('turn', layer.turn = on); // 오르간 받침의 밝은 종이 위에 놓이는 안내 글 뒤만 살짝 어둡게
   for (const el of layer.dim) put(el, +(1 - G.sky).toFixed(2));
   layer.all.forEach((el, i) => { const l = L[i]; if (!l) return put(el, 0); if (el.on !== !!l.on) el.classList.toggle('on', el.on = !!l.on); if (el.t !== l.t) { el.textContent = el.t = l.t; el.w = el.offsetWidth; el.h = el.offsetHeight; } const [x, y] = px(l.P); put(el, +(1 - G.one).toFixed(2), `translate(${cl(x - el.w / 2, 8, w - 8 - el.w).toFixed(1)}px,${Math.max(up, y + (l.y || 0) - el.h / 2).toFixed(1)}px)`); });
   if (mark) { const [x, y] = px(dot); put(layer.dot, 1, `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`); } else put(layer.dot, 0);
@@ -141,8 +142,8 @@ const tug = {
   path: () => ({ dx: 0, dy: unit() * .8 }),
 };
 // ---- 손 셋: 오르간 돌리기. 어느 쪽으로 당겨도 뒤가 보여요
-const spin = {
-  ...tug, tipAt: (c, w) => side(c, w, ...tug.home(c), 30),
+const BASE = [0, 1.2, 1.08], spin = { // 잡는 곳: 오르간 받침의 한가운데. 손잡이는 눕힌 화면에서 단추 쪽 그늘에 가려 잘 안 보여요
+  ...tug, home: () => px(BASE), tipAt: (c) => { const [x, y] = px(BASE); return [x, y + (port() && c.h >= 640 ? 30 : -46)]; },
   down(c) { u.v = G.turnT; u.d = clock(); u.m = 0; if (c.grab.key) u.k = true; },
   move(c, dx) { u.m = Math.max(u.m, Math.abs(dx)); G.turnT = cl(u.v + Math.abs(dx) / Math.min(c.w * .5, 520)); },
   press(c, dt) { G.turnT = Math.min(1, G.turnT + dt * (c.grab.key === 'full' ? .85 : .6)); if (c.grab.key === 'full' && G.turnT >= 1) c.up(); },
@@ -182,7 +183,7 @@ const STEPS = [
     offKey(c) { if (G.i < HEAD || u.n) return; u.n = u.t || .001; c.text(T2('바흐의 푸가가 시작되는<br>열한 음을 연주했어요.')); hide(c); },
     tick(c) { c.st.p = (G.i - u.i0) / (HEAD - u.i0) * .995; if (u.n) { c.poke(); if (u.t - u.n > 3.4) c.next(); } } },
   { id: 'w-see', to: 'front', auto: 3, now: WHO, enter: into((c) => { camTo(c, 'front', 3); G.song = 0; man.begin(); }, () => { sung(HEAD); air(1, .5); }), tick(c, dt) { hum(dt); } },
-  { id: 'w-turn', to: 'behind', hand: spin, tip: '옆으로 당겨 뒤를 보세요', label: '뒤쪽 보기', how: '스페이스를 누르고 있으면 오르간이 돌아가요', now: WHO, aim: () => (G.turnT < .1 || G.turn < .5 ? hand() : null),
+  { id: 'w-turn', to: 'behind', hand: spin, tip: '옆으로 당겨 뒤를 보세요', label: '뒤쪽 보기', how: '스페이스를 누르고 있으면 오르간이 돌아가요', now: WHO, aim: () => (G.turnT < .1 || G.turn < .5 ? BASE : null),
     enter: into(() => { G.turnT = 0; man.begin(); if (!G.cam) G.home = 'turn'; }, () => { G.home = 'turn'; G.song = 1.7; sung(G.shot ? 99 : 0); air(1, .5); }),
     tick(c, dt) { hum(dt); if (!G.cam) G.home = 'turn'; const t = G.turn; want({ bel: sm(.12, .5, t), man: sm(.3, .65, t), bell: sm(.12, .5, t) }); c.st.p = t * .995; if (G.turnT >= .98 && t > .94) c.next(); } },
   { id: 'w-end', to: 'end', auto: .6, stay: true, button: '이어서', now: T2('반대쪽 끝에는<br>바람을 넣는 사람이 있었어요.', '이런 사람을 풀무꾼이라고 해요. 막대를 밟아 커다란 바람 주머니인 풀무를 채우고 있어요.'),
@@ -203,7 +204,7 @@ export default {
   shapes: { first: { ...line, still: pic('first') }, ...Object.fromEntries(['mute', 'wind', 'spent', 'back', 'half', 'front', 'behind', 'end', 'gold'].map((k) => [k, dark(k === 'behind' ? 'end' : k)])), last: { ...line, still: pic('last') } },
   steps: STEPS.map((o) => ({ ...(o.hand && { dir: [0, 0] }), ...o, frame: (c, dt) => { print.ready = () => c.poke(2); each(c, dt); }, draw: paint })),
   need: (c) => { load().catch(() => {}); c.S.warm('o8', 'o4'); },
-  hush: () => { G.away = true; mum(); L = []; dot = null; if (layer) for (const el of [...layer.all, layer.dot, ...layer.dim]) el.style.opacity = el.o = 0; clear(); },
+  hush: () => { G.away = true; mum(); L = []; dot = null; if (layer) layer.classList.toggle('turn', layer.turn = false); if (layer) for (const el of [...layer.all, layer.dot, ...layer.dim]) el.style.opacity = el.o = 0; clear(); },
 };
 // 시험이 들여다보는 자리(test/s10*.py)
 export const peek = () => ({ id: me, p: W.p, v: [...W.v], i: G.i, song, one: G.one, tieB: G.tieB, turn: G.turn, dim: { ...loft.dim }, ok: print.ok, n: brush ? brush.W.n : 0, cap: brush ? brush.W.N : 0, lite: loft.lite, live: O ? O.live.size : 0, knob: tug.home(), pipes: PIPES.map((_, k) => px(foot(k))), go: loft.go.reduce((a, b) => a + b, 0), away: G.away });

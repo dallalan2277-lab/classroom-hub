@@ -6,7 +6,10 @@
 |---|---|---|---|
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
-| `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 앞의 그림판 두 장은 아래 판화 | 판화 부분은 CC0 |
+| `a/ropes/wings.webp` | 〈라 핀타 파차〉 1645년 파리 공연의 항구 무대. 자코모 토렐리가 꾸민 무대를 니콜라 코생(1610~1686)이 새긴 에칭, 다섯 장 가운데 둘째. '무대를 바꾸는 줄'에서 학생이 미는 그림판 두 장(왼쪽 성벽, 오른쪽 탑과 배) | [파리 시립 미술관 모음, 프티 팔레 GDUT2208](https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/cinq-decorations-theatrales-pour-la-finta-pazza-drame-de-jules-strozzi-le-port). 원본 파일은 저장소에 넣지 않았고, `lab/ropes/cut.py`가 윤곽대로 오리고 잉크 선만 골라 종이색을 맞춤. 성벽 앞을 지나는 병사의 창 하나를 지움 | CC0(2026-12-31 미술관 페이지에서 확인) |
+| `a/dance/page.webp` | 라울오제 푀이예, 《콩트르당스 모음》(Recueil de contredanses), 파리, 1706년, 178쪽 〈사슬〉(la Chaîne). '춤추는 길'의 바닥에 놓이는 쪽 | [인터넷 아카이브, 토론토 대학교 음악 도서관의 책](https://archive.org/details/receildecontre00feui)의 [n213번 사진](https://archive.org/download/receildecontre00feui/page/n213_w1600.jpg)에서 `lab/dance/page.py`로 잉크 선만 뽑아 이 저장소의 종이색과 종이결 위에 다시 얹음. 받은 사진은 저장소에 없음 | 1706년에 인쇄된 책이라 저작권이 끝났다. **이 스캔에는 사용 조건이 적혀 있지 않다**(2026-12-31에 책의 페이지와 자료 정보에서 확인). 같은 책의 [다른 쪽](https://commons.wikimedia.org/wiki/File:Matelote_Feuillet_1706.jpg)은 위키미디어 공용에 퍼블릭 도메인으로 올라 있고, 178쪽은 거기에서 찾지 못했다 |
+| `a/dance/*.jpg` | 3D가 안 되는 기기에 보여 줄 '춤추는 길'의 멈춘 장면. 가로 아홉 장, 세로 아홉 장(`*-p.jpg`) | 이 폴더의 코드로 그린 화면(`test/s7_still.py`). `top.jpg`와 `top-p.jpg`에는 위의 쪽이 들어 있음 | 이 저장소. 쪽 부분은 위와 같음 |
 | `a/wind/print.webp`의 오르간과 풀무 나무판 | 새 방식으로 꾸민 오르간의 그림(1724년 또는 그 뒤, 아우크스부르크). '바람을 넣는 사람'의 종이 인형. 조각으로 오리고, 가려진 왼쪽을 오른쪽으로 채우고, 종이색으로 바꿈 | 요한 야코프 쉬블러 도안, 요한 마티아스 슈타이들린 새김. [라익스뮈세윔 RP-P-2015-47](https://id.rijksmuseum.nl/200457476) | 퍼블릭 도메인, CC0 1.0(소장처 표기) |
 | `a/wind/print.webp`의 막대와 가로대 | 《음악 대전》 2권 그림 모음 26번 판 '풀무와 풀무꾼'(1620, 볼펜뷔텔)에서 가로대의 나뭇결만 펴서 씀 | 미하엘 프레토리우스의 책. 새긴 사람은 확인하지 못함. [스캔](https://archive.org/details/SyntagmaMusicumBd.21619/page/n296) | 퍼블릭 도메인(항목 표기) |
 | `a/wind/print.webp`의 풀무꾼 | **옛 판화가 아니다.** 이 장면을 위해 2026-12-31에 새로 그린 그림을 여섯 조각으로 나눔 | 이미지 생성 AI(Codex)가 그림. 그림체의 본보기로 위의 오르간 판화 일부를 보여 줌 | 이 저장소를 위해 만든 그림. 실제 인물이 아님 |
@@ -58,10 +61,26 @@
 | 양옆에 여덟 장씩 열여섯 장, 무대 밑의 굴대 하나로 한꺼번에 | 비사초니의 1641년 책: «li teatri tutti, che erano sedici, otto per parte». [랑자노의 글 11~12쪽 주 38](https://www.italianisti.it/pubblicazioni/atti-di-congresso/la-letteratura-degli-italiani-4-i-letterati-e-la-scena/Langiano.pdf)이 옮겨 실은 것을 읽음 | 장면 바꿈 하나를 두고 한 말이다. 뒤쪽 풍경까지 같은 줄로 바뀌었다는 근거는 없다 |
 | 돌을 감아 올려 두었다가 신호가 나면 놓음, 1664년에 다른 극장을 찾은 여행자 | 스키폰의 여행기(1732년 인쇄) [506](https://archive.org/download/accountofjourney00skip/page/n153.jpg), [507](https://archive.org/download/accountofjourney00skip/page/n154.jpg), [508쪽](https://archive.org/download/accountofjourney00skip/page/n155.jpg). 산티 조반니 에 파올로 극장 | 노비시모의 기록이 아니어서 '다른 극장'이라고 쓴다. 신호가 소리였는지는 적혀 있지 않다. 휘파람은 만든 것이다 |
 | 층층이 쌓인 작은 칸막이 자리를 귀족과 상인이 돈을 내고 빌림 | 같은 책 506쪽("for the noblemen, merchants, &c. who pay a set rate for every box") | 층 수는 기록마다 달라 말하지 않는다 |
-| 〈디도와 에네아스〉의 마지막 막은 배가 있는 곳에서 시작 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689)) | 디도는 베네치아가 아니라 런던의 무대에 선다 |
+| 다음에 갈 런던의 무대에서도 배가 떠남 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689))의 마지막 막: 배가 있는 곳에서 뱃사람들이 닻을 올림 | 디도는 베네치아가 아니라 런던의 무대에 선다. 작곡가와 오페라 이야기는 디도의 활동 첫머리에서 한다 |
+| 그림판 두 장이 토렐리의 1645년 파리 무대를 새긴 옛 판화 | 판화에 새겨진 이름 «Iacomo Torelli da Fano in.»과 미술관 설명 | **1641년 베네치아 공연의 그림이라고 쓰지 않는다.** 그 공연을 그린 그림은 남아 있지 않다 |
+| 표를 산 관객이 있어서 이런 극장이 열림 | 위의 '표를 산 사람이 들어가는 오페라 극장'과 칸막이 자리의 근거 | '누구나'라고 쓰지 않는다 |
 
-- 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
+- 맨 앞의 항구 그림판 두 장만 옛 판화이고, 나머지 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다. 판화를 못 받으면 그 두 장도 실로 짠 배가 대신 선다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
+
+## '춤추는 길'의 근거 (`js/scenes/dance.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/dance.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 1684년 가을, 루이 14세가 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 옴 | 당조 후작의 일기 1권 [63~64쪽](https://archive.org/stream/journaldumarquis01dang/journaldumarquis01dang_djvu.txt), 10월 27일과 29일: «le roi quitta le billard de bonne heure, et vint au bal voir danser les contredanses» | '보러 왔다'고만 쓴다. 왕이 이 춤을 추었다는 기록은 찾지 못했다. 이날 춘 춤이 〈사슬〉이었다는 말이 아니다 |
+| 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 춤곡이 지금 들리는 멜로디 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 화살 같은 표시는 몸의 앞쪽이지 걸어가는 쪽이 아니다. 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
+| 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 앞에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 '어디에서 추었는지는 몰라요'라고 먼저 쓴다. 만든 해는 글마다 달라 쓰지 않는다 |
+| 루이 14세가 춤 아카데미를 세우고 그 선생들에게 세금을 면제해 줌 | 왕립 무용 아카데미 설립 특허장(1661년)의 «décharge de toutes Tailles & Curatelles». [옮겨 적은 글](http://lafautearousseau.hautetfort.com/media/02/01/1131772938.pdf)로 읽음 | 원본 사진은 보지 못했고, [프랑스 국립기록보존소의 글](https://francearchives.gouv.fr/fr/pages_histoire/39314)은 열리지 않아 읽지 못했다. 왕이 이 춤에 돈을 냈다고 쓰지 않는다 |
+
+- 해와 아치, 춤추는 사람, 무도회장의 모습은 **상상으로 그렸다.** 실제 무도회장을 잰 것이 아니고, 물이 흐르는 계단은 실제보다 넓게 둘렀다. 왕에게서 오는 금빛 실은 비유다.
+- 책에는 멜로디와 길만 있다. 빠르기(한 마디 1.3초)와 받치는 낮은 소리는 이 장면에서 정했다. 소리는 위의 `a/hf.mp3`다.
 
 ## '바람을 넣는 사람'의 근거 (`js/scenes/wind-maker.js`)
 

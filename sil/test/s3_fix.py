@@ -106,7 +106,7 @@ def again(p):
 def place(p):
     "어디서 이어 갈지를 기록 열여덟 가지로 견준다(2차시가 생겼을 때도 흉내)"
     p.open('air'); p.until('sil.all'); R = p.js("""(async()=>{const [{saved},{store},{ORDER},{sign}]=await Promise.all(['/sil/lesson/mine.js','/sil/lesson/ui.js','/sil/js/order.js','/sil/lesson/submit.js'].map(x=>import(x)));
-      const keep=JSON.stringify(store.d), two=ORDER.filter(r=>r.lesson>=2&&r.kind!=='scene'), f=two.map(r=>r.file), E={home:{a:5,ok:1,n:1},who1:{a:0,ok:1,n:1},who2:{a:1,ok:1,n:1},who3:{a:2,ok:1,n:1}}, all={air:1,dido:1,ear1:1}, S={air:3,dido:1,ear1:1,send1:1};
+      const keep=JSON.stringify(store.d), two=ORDER.filter(r=>r.lesson>=2), f=two.map(r=>r.file), E={home:{a:5,ok:1,n:1},who1:{a:0,ok:1,n:1},who2:{a:1,ok:1,n:1},who3:{a:2,ok:1,n:1}}, all={air:1,dido:1,ear1:1}, S={air:3,dido:1,ear1:1,send1:1};
       const t=(at,done,seen,o={})=>{Object.assign(store.d,{at,done,seen,ear:o.ear||E,sent:{},skip:{},note:{}}); if(o.sent)store.d.sent[1]=o.sent===2?'old':sign({D:store.d},1); two.forEach((r,i)=>{r.file=o.two?'x':''}); const x=saved(); two.forEach((r,i)=>{r.file=f[i]}); return x?x.id+'/'+x.k+(x.end?' end':''):'처음'};
       const out=[['프롤로그 중',t(['one',0],{},{}),'처음'],['모르는 이름',t(['zzz',2],{},{}),'처음'],['하던 단계',t(['air',1],{},{air:2}),'air/1'],['에어를 마치고 문 앞',t(['dido',0],{air:1},{air:3}),'dido/0'],['디도를 건너뛰고 문 앞',t(['ear1',0],{air:1},{air:3,dido:1}),'dido/0'],
         ['차례로 뛰어 온 문 앞',t(['ear1',0],{},{}),'ear1/0'],['뛰어 와서 마친 뒤',t(['send1',0],{ear1:1},{ear1:1}),'send1/0'],['안 보냄',t(['send1',0],all,S),'send1/0'],['보냄',t(['send1',0],all,S,{sent:1}),'send1/0 end'],['보내고 디도가 남음',t(['send1',0],{air:1,ear1:1},S,{sent:1}),'dido/0'],

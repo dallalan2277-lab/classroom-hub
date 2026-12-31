@@ -1,14 +1,24 @@
 // 무대: 양옆 그림판 열여섯 자리(자리마다 궁전 한 장과 항구 한 장), 바닥, 뒤쪽 풍경, 무대 밑의 굴대와 줄, 높이 매단 돌, 그리고 무대 앞의 객석.
 // 다른 장면의 모양은 만들어 두고 옮겨 가지만, 이 무대는 그림판과 돌이 따로 움직여서 매 장 실의 자리를 다시 적어요(weave). 적는 틀은 엔진의 것(실 하나에 수 열둘) 그대로예요.
 // 실은 모두 곧아요. 그림판은 판째로 미끄러지고, 실은 저마다 조금씩 늦게 따라가요.
-import { CANDLE, F, GOLD, IVORY, L, N3, PI, RED, cl, dot, ez, mix, mixc, rnd, sm } from '../shape.js';
+import { CANDLE, F, GOLD, IVORY, L, N3, PI, RED, cl, dot, ez, mix, mixc, rnd, sm } from '../shape.js'; import CUT from './ropes-cut.js';
 const AMB = [1, .56, .26], MOON = [.90, .95, 1], TIDE = [.22, .42, .66], SAIL = [1, .90, .74], K0 = [0, 0, 0];
 const gold = (b) => mixc(AMB, IVORY, cl(.12 + b * 1.1)), moon = (b) => mixc([.30, .44, .66], MOON, cl(.10 + b * 1.1)), sail = (b) => mixc([.62, .56, .54], SAIL, cl(.10 + b)), tone = (b) => mixc(AMB, IVORY, cl(.12 + b * 1.15)), lit = (n, p = 2.2) => Math.max(0, dot(n, L)) ** p;
 export const AX = { y: -2.75, r: .46 }, ROPE = { x: 6.95, y: 5.4, z: .55, top: 8.7 }, STONE = { x: 8.55, lo: .9, hi: 6.75 };
 // 그림판 자리 j(0~15): 짝수는 왼쪽, 홀수는 오른쪽. 뒤로 갈수록 작고 안쪽으로 모여요
 export const slot = (j) => { const i = j >> 1, s = j & 1 ? 1 : -1, k = 1 - .078 * i; return { i, s, k, x: s * (4.35 * k + .28), z: -.75 - 1.32 * i, y: .085 * i, out: 2.55 * k + .35 }; };
 const SLOT = Array.from({ length: 16 }, (_, j) => slot(j)), WING = 1, MORPH = 2, HANG = 3, AXLE = 4, WEIGHT = 5, FIX = 6, LONG = 7, SEA = 8;
-const GAP = 280; // 한 가닥만 남을 때 보이는 실의 차례(shape.js의 line). 그 자리에 긴 줄을 두어, 학생이 당기던 줄이 마지막 한 가닥이 돼요
+// ---- 판화에서 오린 그림판 두 장(자리 0 왼쪽 성벽, 1 오른쪽 탑과 배). 가장 앞자리의 항구 그림판이에요. 그리는 일은 ropes-paper.js가 해요
+// (a, t)는 오린 그림 안의 자리(왼쪽 위가 0, 0). 밑이 먼저 미끄러지고 꼭대기가 늦게 따라와요. 탑은 둥글게 앞으로 나와 있고, 바람이 들면 배와 깃발만 흔들려요
+const TALL = [5.75, 6.35], round = (d) => (Math.abs(d) < 1 ? Math.cos(d * PI / 2) : 0), ROUND = [(a) => .34 * round((a - .22) / .24) + .20 * round((a - .56) / .13) + .30 * round((a - .84) / .16), (a) => .42 * round((a - .83) / .27) + .16 * round((a - .32) / .24)];
+export function board(st, j, a, t, o) {
+  const S = SLOT[j], [x0, y0, x1, y1] = j ? CUT.r : CUT.l, H = TALL[j], v = 1 - t, e = v ** 1.4, lag = st.tp[j] - st.pp[j], sail = j && !st.calm ? st.ww * sm(.56, .22, a) : 0;
+  o[0] = S.x + S.s * (-.98 + H * (x1 - x0) / (y1 - y0) * (j ? a : 1 - a) + S.out * (1 - st.pp[j] - lag * e)) + sail * .06 * v * Math.sin(st.t * .8 + v * 2.2);
+  o[1] = S.y + H * v - 7.5 * st.sink + sail * .05 * Math.sin(st.t * 1.05 + a * 3); o[2] = S.z + ROUND[j](a) + 1.5 * Math.abs(lag) * Math.sin(v * 2.6) + sail * .16 * Math.sin(st.t * 1.05 + v * 3.4); return o;
+}
+// 종이를 매단 실의 매듭 [a, t]: 지붕과 돛대 끝
+const PIN = [[[.060, .060], [.212, .030], [.475, .005], [.704, .170], [.844, .218], [.918, .268]], [[.815, .004], [.600, .104], [.532, .232], [.402, .316], [.176, .370], [.128, .446]]];
+export const GAP = 280; // 한 가닥만 남을 때 보이는 실의 차례(shape.js의 line). 그 자리에 긴 줄을 두어, 학생이 당기던 줄이 마지막 한 가닥이 돼요
 // 실의 수마다 뭉치를 줄이는 정도 [무대, 객석]. 다 짜고 나면 그 수를 넘지 않아요(sil/test/s6_count.mjs가 세어요)
 const LESS = (N) => (N >= 2800 ? [.588, .47] : N >= 1700 ? [.325, .30] : [.165, .13]);
 
@@ -42,14 +52,15 @@ function pair(A, B) { const n = A.length, C = Math.round(Math.sqrt(n) * .8), sor
 // ---- 지금 무대의 모습. want에 적은 것만 처음과 달라요
 //   p 그림판마다 궁전(0)에서 항구(1)로 밀린 만큼, ln 줄이 굴대에 걸린 정도, h 돌의 높이, under 무대 밑, house 돌과 도르래, off 무대 옆에서 기다리는 그림판의 밝기
 //   dark 그림판 뒤의 어둠, mark 지금 밀 자리(기다리는 그림판이 밝아져요)
+//   paper 판화 그림판이 실로 짠 배를 대신하는 정도, sink 판화 그림판이 바닥 밑으로 내려간 정도
 //   morph 바닥과 뒤쪽 풍경이 바다와 배가 되는 정도, wind 돛에 든 바람, sp 객석이 짜인 정도, bd 객석이 물결치는 정도
 const sixteen = (v) => (typeof v === 'number' ? new Float32Array(16).fill(v) : Float32Array.from(v));
 export function state(want = {}) {
-  const o = { h: 0, under: 0, house: 0, off: .34, dark: 1, mark: -1, mk: 0, morph: 0, wind: 0, sp: 0, bd: 0, ...want }, p = sixteen(want.p || 0), ln = sixteen(want.ln || 0);
-  return { ...o, p, pp: p.slice(), pv: new Float32Array(16), ln, lp: ln.slice(), lv: new Float32Array(16), hs: o.h, mm: o.morph, ww: o.wind, lamp: 1, ropeA: 0, cord: null, t: 0, rest: 1, o: null, v: null, a: null };
+  const o = { h: 0, under: 0, house: 0, off: .34, dark: 1, mark: -1, mk: 0, morph: 0, wind: 0, sp: 0, bd: 0, paper: 0, sink: 0, ...want }, p = sixteen(want.p || 0), ln = sixteen(want.ln || 0);
+  return { ...o, p, pp: p.slice(), pv: new Float32Array(16), ln, lp: ln.slice(), lv: new Float32Array(16), hs: o.h, mm: o.morph, ww: o.wind, lamp: 1, ropeA: 0, calm: false, tp: p.slice(0, 2), tv: new Float32Array(2), cord: null, t: 0, rest: 1, o: null, v: null, a: null };
 }
 
-const cache = {};
+const cache = {}, knot = [0, 0, 0];
 export const stageOf = (N) => cache[N] || (cache[N] = new Stage(N));
 export class Stage {
   constructor(N) {
@@ -60,7 +71,7 @@ export class Stage {
   line(seq) { const o = new Uint16Array(this.r.length), { keep, N } = this, mine = new Set(), M = Math.min(keep.length, Math.ceil(N / GAP)); for (let n = 0; n < M; n++) { o[keep[n]] = n * GAP; mine.add(keep[n]); } let k = 0; for (const i of seq) { if (mine.has(i)) continue; while (k % GAP === 0 && k / GAP < M) k++; o[i] = k++; } return o; }
   add(type, P, Q, b, c, g = 0, w = .0125, more) { this.r.push({ type, P, Q, b, c, g, w, ...more }); }
   n(x, least = 3) { return Math.max(least, Math.round(x * this.q)); }
-  build() { this.floor(); this.back(); for (let i = 7; i >= 0; i--) for (const s of [0, 1]) { this.palace(i * 2 + s); this.harbour(i * 2 + s); } this.machine(); this.frame(); }
+  build() { this.floor(); this.back(); for (let i = 7; i >= 0; i--) for (const s of [0, 1]) { this.palace(i * 2 + s); const n = this.r.length; this.harbour(i * 2 + s); if (!i) this.rig(s, n); } this.fore = this.r.length; this.machine(); this.frame(); }
   // 바닥: 궁전에서는 한 점으로 모이는 돌바닥, 항구에서는 물결
   floor() {
     const n = this.n(190, this.q > .3 ? 60 : 44), fat = Math.min(1.7, Math.sqrt(.62 / this.q)); for (let i = 0; i < n; i++) { const u = (i + .5) / n, z = -.2 - 11.2 * u ** 1.15, k = 1 - .078 * (-z / 1.32), X = 5.0 * k + .4, y = .085 * (-z / 1.32); let P, Q, b, g = 0;
@@ -111,6 +122,8 @@ export class Stage {
     else { const n = this.n(26 * fine, few ? 5 : 6), yT = mh - .55, yB = 2.05, m = yard > 1 ? 2 : 1; for (const [v, w] of [[yT, .86], [yB, 1.06]]) for (let c = 0; c < m; c++) a(P(mu - w, v - .10 + c * .02, .1), P(mu + w, v + .10 + c * .02, .1), .85, .3, .017 * Math.sqrt(2 / m));
       for (let c = 0; c < n; c++) { const t = c / (n - 1) * 2 - 1, b = .30 + 1.05 * Math.exp(-(((t + .30) / .42) ** 2)), A = [mu + t * .86, yT + t * .10], bow = Math.sin((t + 1) / 2 * PI); a(P(A[0], A[1], .1), P(A[0], A[1] - .34, .12), b * .5, -.8, sw, P(A[0], A[1], .1), P(mu + t * .62 + .30 * bow - .10, yB + t * .10 + .12 * bow, .3 + .8 * bow), b * 2.7); } }
   }
+  // 판화 그림판이 오면 실로 짠 배는 사라지고, 그 실 몇 가닥이 종이를 매단 줄이 돼요. 판화를 못 받으면 실로 짠 배가 그대로 남아요
+  rig(j, n) { const own = this.r.slice(n).filter((e) => !e.veil), m = this.q < .3 ? 1 : 2; own.forEach((e) => { e.ship = true; }); PIN[j].forEach((q, i) => { for (let c = 0; c < m; c++) { const e = own[Math.floor((i * m + c + .5) * own.length / PIN[j].length / m)]; e.pin = q; e.lean = (c - (m - 1) / 2) * .05 + .10 * (rnd(i, 51 + j) - .5); } }); }
   // 무대 밑: 굴대, 그림판을 실은 수레와 줄. 그리고 돌과 긴 줄
   machine() {
     const few = this.q < .3, an = this.n(24, few ? 6 : 8), rn = this.n(18, few ? 5 : 7); for (let g = 0; g < 4; g++) for (let c = 0; c < an; c++) this.add(AXLE, [0, 0, .55 - g * 2.85], [0, 0, .55 - (g + 1) * 2.85 + .12], c % 6 ? .42 : 1.5, gold(c % 6 ? .4 : .9), 0, .030, { h0: c / an * 2 * PI, tw: .9 }); for (let g = 0; g <= 4; g++) for (let c = 0; c < rn; c++) this.add(AXLE, [0, 0, .5 - g * 2.85], [0, 0, .5 - g * 2.85], .7, gold(.6), 1.2, .022, { h0: c / rn * 2 * PI, ring: 1 });
@@ -142,6 +155,7 @@ export class Stage {
   step(s, dt, calm) {
     if (!s.o || s.o.length !== this.r.length) this.arm(s); const { r, k } = this, { o, v, a, p, pp, pv, ln, lp, lv } = s, n = Math.max(1, Math.ceil(dt / .017)), h = dt / n, N = r.length, z = calm ? 2 : 1.3, near = (x, y, f) => x + (y - x) * (1 - Math.exp(-dt * f)); s.t += dt; let mv = 0;
     for (let j = 0; j < 16; j++) { for (let e = 0; e < n; e++) { pv[j] += ((p[j] - pp[j]) * 110 - pv[j] * 21) * h; pp[j] += pv[j] * h; lv[j] += ((ln[j] - lp[j]) * 190 - lv[j] * (calm ? 28 : 9)) * h; lp[j] += lv[j] * h; } mv = Math.max(mv, Math.abs(pv[j]), Math.abs(lv[j]) * .3); }
+    s.calm = calm; for (let j = 0; j < 2; j++) { if (calm) { s.tp[j] = pp[j]; continue; } for (let e = 0; e < n; e++) { s.tv[j] += ((pp[j] - s.tp[j]) * 58 - s.tv[j] * 6) * h; s.tp[j] += s.tv[j] * h; } if (s.paper > 0) mv = Math.max(mv, Math.abs(s.tv[j]), Math.abs(pp[j] - s.tp[j])); }
     s.hs = near(s.hs, s.h, 26); s.mm = near(s.mm, s.morph, calm ? 60 : 1.9); s.ww = near(s.ww, s.wind, calm ? 60 : 1.5); if (s.sp > .62) { s.bd = near(s.bd, 1, calm ? 60 : 1.35); mv = Math.max(mv, 1 - s.bd); } s.ropeA *= Math.exp(-dt * 1.6); s.lamp = near(s.lamp, 1, 1.4); s.mk = near(s.mk, s.mark < 0 ? 0 : 1, 3); mv = Math.max(mv, Math.abs(s.morph - s.mm), Math.abs(s.wind - s.ww), Math.abs(s.h - s.hs), s.ropeA, (s.lamp - 1) * .2);
     const fade = Math.exp(-dt * 2.3); for (let i = 0; i < N; i++) { const e = r[i]; a[i] *= fade; if (e.type !== WING) continue; const j = e.j; if (e.veil || e.low) { o[i] = e.set ? 1 - pp[j] : pp[j]; continue; } const u = e.set ? 1 - p[j] : p[j], kk = k[i]; let x = o[i], y = v[i]; if (x === u && y === 0) continue; for (let c = 0; c < n; c++) { y += ((u - x) * kk * kk - y * z * kk) * h; x += y * h; } if (Math.abs(u - x) + Math.abs(y) < 1e-4) { x = u; y = 0; } o[i] = x; v[i] = y; if (!calm) { const q = Math.min(.05, Math.abs(y) * .012); if (a[i] < q) a[i] += (q - a[i]) * .3; } }
     s.rest = mv; return mv;
@@ -155,7 +169,7 @@ export class Stage {
     const put = (i, px, py, pz, qx, qy, qz, b, c0, c1, c2, g, amp, w) => { const k = ix[i], e = k * F, x = (qx - px) / 2, y = (qy - py) / 2, z = (qz - pz) / 2, h = Math.sqrt(x * x + y * y + z * z) || 1e-4; O[e] = px + x; O[e + 1] = py + y; O[e + 2] = pz + z; O[e + 3] = h; O[e + 4] = x / h; O[e + 5] = y / h; O[e + 6] = z / h; O[e + 7] = b; O[e + 8] = c0; O[e + 9] = c1; O[e + 10] = c2; O[e + 11] = g; B[k * 2] = amp; B[k * 2 + 1] = w; };
     for (let i = 0; i < N; i++) {
       const e = r[i]; if (full && e.don) continue; const { P, Q, c } = e; let b = e.b; switch (e.type) {
-        case WING: { const S = SLOT[e.j], x = e.s * S.out * o[i], d = cl(o[i]), li = e.veil ? s.dark * (1 - sm(.5, .95, d)) : mix(1, e.set && e.j === s.mark ? mix(s.off, 1.1, s.mk) : s.off, ez(d * 1.25)); b *= e.low ? un * mix(1, .7, d) : li; if (e.P2 && ww > .001) { const w = cl(ww * 1.5 - .5 * ((i * .618) % 1)), q = w * w * (3 - 2 * w), sway = Math.sin(t * .9 + e.j * 1.3 + i * .02) * .05 * q; put(i, mix(P[0], e.P2[0], q) + x, mix(P[1], e.P2[1], q), mix(P[2], e.P2[2], q), mix(Q[0], e.Q2[0], q) + x + sway, mix(Q[1], e.Q2[1], q), mix(Q[2], e.Q2[2], q) + sway, mix(b, e.b2 * li, q), mix(c[0], e.c2[0], q), mix(c[1], e.c2[1], q), mix(c[2], e.c2[2], q), e.g, a[i], e.w); } else put(i, P[0] + x, P[1], P[2], Q[0] + x, Q[1], Q[2], b, c[0], c[1], c[2], e.g, a[i], e.w); break; }
+        case WING: { const S = SLOT[e.j], x = e.s * S.out * o[i], d = cl(o[i]); let li = e.veil ? s.dark * (1 - sm(.5, .95, d)) : mix(1, e.set && e.j === s.mark ? mix(s.off, 1.1, s.mk) : s.off, ez(d * 1.25)); b *= e.low ? un * mix(1, .7, d) : li; if (e.ship || (e.veil && e.set && e.j < 2)) { const pa = s.paper; if (e.pin && pa > .5) { board(s, e.j, e.pin[0], e.pin[1], knot); put(i, knot[0], knot[1], knot[2], knot[0] + e.lean, 8.3 - 7.5 * s.sink, knot[2] - .15, (.30 + .45 * li) * (2 * pa - 1) * s.dark, 1, .86, .62, -1.3, a[i], .015); break; } if (pa > 0) { b *= 1 - pa; li *= 1 - pa; } } if (e.P2 && ww > .001) { const w = cl(ww * 1.5 - .5 * ((i * .618) % 1)), q = w * w * (3 - 2 * w), sway = Math.sin(t * .9 + e.j * 1.3 + i * .02) * .05 * q; put(i, mix(P[0], e.P2[0], q) + x, mix(P[1], e.P2[1], q), mix(P[2], e.P2[2], q), mix(Q[0], e.Q2[0], q) + x + sway, mix(Q[1], e.Q2[1], q), mix(Q[2], e.Q2[2], q) + sway, mix(b, e.b2 * li, q), mix(c[0], e.c2[0], q), mix(c[1], e.c2[1], q), mix(c[2], e.c2[2], q), e.g, a[i], e.w); } else put(i, P[0] + x, P[1], P[2], Q[0] + x, Q[1], Q[2], b, c[0], c[1], c[2], e.g, a[i], e.w); break; }
         case SEA: case MORPH: { const m = cl(mm * 1.7 - .7 * e.d), q = m * m * (3 - 2 * m), sea = e.type === SEA, u = !sea && ww > .001 ? cl(ww * 1.4 - .4 * e.d) : 0, w = sea ? Math.sin(t * .9 + e.ph) * e.amp * q : Math.sin(t * .7) * .03 * q, w2 = sea ? Math.sin(t * .9 + e.ph + 1.1) * e.amp * q : w, f = (A, B, C, n) => A[n] + ((u ? mix(B[n], C[n], u) : B[n]) - A[n]) * q; put(i, f(P, e.P1, e.P2, 0), f(P, e.P1, e.P2, 1) + w, f(P, e.P1, e.P2, 2), f(Q, e.Q1, e.Q2, 0), f(Q, e.Q1, e.Q2, 1) + w2, f(Q, e.Q1, e.Q2, 2), mix(b, u ? mix(e.b1, e.b2, u) : e.b1 * (sea ? .72 + .28 * Math.sin(t * 1.3 + e.ph * 2.1) : 1), q), mix(c[0], e.c1[0], q), mix(c[1], e.c1[1], q), mix(c[2], e.c1[2], q), q < .5 ? e.g : e.g1, a[i], e.w); break; }
         case HANG: { const S = SLOT[e.j], u = e.set ? 1 - pp[e.j] : pp[e.j], x = S.x + e.s * S.out * u, l = lp[e.j], tx = e.s * AX.r * .55, ty = AX.y + (e.set ? 1 : -1) * AX.r * .84, sw = Math.sin(t * 1.1 + e.j + e.set) * .06 * (1 - cl(l)), y1 = -2.40 - .50 * ((e.j * .37 + e.set * .5) % 1); put(i, x, -1.05, e.z, mix(x + sw + e.e * .05, tx, l), mix(y1, ty, l), e.z, b * un * mix(3.2, 1.25, cl(l)), c[0], c[1], c[2], 0, a[i], e.w); break; }
         case AXLE: { const h = e.h0 + tn, R = AX.r * (e.ring ? 1.5 : 1), h2 = h + (e.ring ? .9 : e.tw), li = e.ring ? 1 : .35 + .9 * Math.max(0, Math.cos(h + e.tw / 2) * L[0] + Math.sin(h + e.tw / 2) * L[1] + .3); put(i, Math.cos(h) * R, AX.y + Math.sin(h) * R, P[2], Math.cos(h2) * R, AX.y + Math.sin(h2) * R, Q[2], b * li * un * mix(.42, 1, tied), c[0], c[1], c[2], e.g, a[i], e.w); break; }
@@ -167,6 +181,8 @@ export class Stage {
     }
     if (on) this.cover(s, O, B, ix, skin, put);
   }
+  // 종이 그림판을 끼울 자리: 이 차례 앞의 실은 종이 뒤에, 나머지는 종이 앞에 와요. 그 앞에 섞여 있는 긴 줄(GAP마다)은 종이 앞에 다시 놓아야 해요
+  split(s) { return (s.sp > 0 ? this.wear().ord : this.id)[this.fore]; }
   bare(O, B, k) { const e = k * F; O[e] = ROPE.x; O[e + 1] = 3; O[e + 2] = ROPE.z; O[e + 3] = 5.7; O[e + 4] = 0; O[e + 5] = 1; O[e + 6] = 0; O[e + 7] = 0; O[e + 8] = IVORY[0]; O[e + 9] = IVORY[1]; O[e + 10] = IVORY[2]; O[e + 11] = 0; B[k * 2] = 0; B[k * 2 + 1] = .017; }
   // sp 0~.17: 어둠 속의 실이 무대 옆으로 모여요. 그다음 앞자락이 말굽을 따라 걸으며, 실이 저마다 제자리에 남아요. 바닥은 그동안 무대 발치에서 앞으로 미끄러져 나와요
   cover(s, O, B, ord, { S, G }, put) {
