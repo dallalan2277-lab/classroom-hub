@@ -2,7 +2,7 @@
 멈춘 화면만 재면 움직이는 동안의 겹침을 놓쳐요. 그래서 처음부터 끝까지 0.05초마다 이름표와 안내가 글이나 단추를 지나가는지도 재요(WATCH).
 
   SIL_BASE=http://localhost:8940 SIL_HUB=http://localhost:8941/ python sil/test/s11_size.py [390x844,1366x768] [nogl] [none] [said]      그림은 sil/test/out/s11_size
-  said: 칠판에 모둠의 번호를 한 벌, 세 벌, 여덟 벌 넣었을 때의 글만. 크롬은 한 번에 하나만 띄워요
+  said: 남은 실을 한 번에 건넌 뒤의 글, 모둠에게 하는 말, 칠판에 모둠의 번호를 한 벌, 세 벌, 여덟 벌 넣었을 때의 글만. 크롬은 한 번에 하나만 띄워요
   none: 기록이 없는 학생(물들지 않은 실, 가장 긴 글)
 """
 import json, sys, time
@@ -41,6 +41,7 @@ def job(a):
         def board(): at(p, 'v-class'); snap('11class', .9)
         def said():
             def ring(k): time.sleep(.5); p.tap('#act'); to(p, 'v-ring', 5); snap(f'{k}ring', 1.2)
+            at(p, 'v-weave2', 1.2); p.tap('#vsub'); to(p, 'v-tight', 9, 'pull'); snap('07all', .8); at(p, 'v-class'); snap('11class', .9)
             at(p, 'v-enter', 1.4); fill(p, NUM); ring('20one'); go(); to(p, 'v-heard', 5); snap('21one', .8); time.sleep(.4); p.tap('#vsub'); to(p, 'v-enter', 5); time.sleep(.6)
             fill(p, NUM[::-1]); time.sleep(.3); fill(p, NUM); ring('22three'); p.tap('#btIndex'); time.sleep(.6); p.tap('#index .x'); snap('23cut', 1); go(); to(p, 'v-heard', 5); snap('24three', .8); time.sleep(.4); p.tap('#vsub'); to(p, 'v-enter', 5); time.sleep(.6)
             for _ in range(5): fill(p, NUM); time.sleep(.3)

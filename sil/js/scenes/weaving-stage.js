@@ -12,8 +12,8 @@ export class Eye {
 
 // ---- 판화: 씨실의 반대쪽 끝에 매달린 옛 판화 한 조각. 한 번에 하나만 나오고 실의 빛을 받아요. 그림은 a/weaving/era.webp(test/s11_cut.py가 앞 장면들의 판화에서 오려요)
 export const ART = { ropes: [4, 4, 430, 433], dance: [444, 4, 420, 427], wind: [4, 450, 500, 406], crossing: [514, 450, 500, 257], alone: [514, 720, 500, 275] }; // [x, y, 너비, 높이], 1024짜리 한 장에서
-let sheet = null, tries = 0; export const art = { im: null, ready: null }; // 못 받으면 세 번 더 받아 보고, 그래도 안 되면 글과 실만으로 이어 가요
-export function load() { if (sheet) return; sheet = new Image(); sheet.onload = () => { art.im = sheet; if (art.ready) art.ready(); }; sheet.onerror = () => { sheet = null; if (tries++ < 3) setTimeout(load, 900 * tries); }; sheet.src = 'a/weaving/era.webp' + (tries ? '?r=' + tries : ''); }
+let sheet = null, tries = 0; export const art = { im: null, ready: null, lost: false }; // 못 받으면 세 번 더 받아 보고, 그래도 안 되면 글과 실만으로 이어 가요
+export function load() { if (sheet) return; sheet = new Image(); sheet.onload = () => { art.im = sheet; art.lost = false; if (art.ready) art.ready(); }; sheet.onerror = () => { sheet = null; if (tries++ < 3) setTimeout(load, 900 * tries); else art.lost = true; }; sheet.src = 'a/weaving/era.webp' + (tries ? '?r=' + tries : ''); }
 // p: { id, c 가운데, w 너비의 반, ry 옆으로 돈 각, rz 기운 각, a 밝기 }
 export function frameOf(p) { const r = ART[p.id], h = p.w * r[3] / r[2], a = Math.cos(p.ry), b = Math.sin(p.ry), c = Math.cos(p.rz), s = Math.sin(p.rz); return { X: [a * c * p.w, s * p.w, -b * c * p.w], Y: [-a * s * h, c * h, b * s * h], h, r }; }
 
