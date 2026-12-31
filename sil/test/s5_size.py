@@ -42,6 +42,9 @@ def one(lesson, size, part, outdir):
             for _ in range(45): # 다 닿으면 멈춰요. 마지막에서 Tab을 더 누르면 초점이 화면 밖(주소창)으로 나가 '자리 비움'이 돼요
                 if set(want) <= {f"{f['who']}|{f['t']}" for f in seq}: break
                 g.keyboard.press('Tab'); f = g.evaluate(Z.FOCUS)
+                for _ in range(4): # 유튜브 창을 지날 때는 초점이 0.05~0.2초 비었다가 다음 단추로 가요
+                    if f or not g.evaluate('document.hasFocus()'): break
+                    time.sleep(.1); f = g.evaluate(Z.FOCUS)
                 if f is None or (seq and (f['who'], f['t']) == (seq[0]['who'], seq[0]['t'])): break
                 seq.append(f)
             got = {f"{f['who']}|{f['t']}" for f in seq}; now = g.evaluate(Z.WANT); want = [x for x in want if x in now]
