@@ -44,7 +44,7 @@ export class Canon {
   sort() { return this.S.deaf ? 2 : this.S.on ? 1 : 0; }
   step() {
     if (!this.run) return; const { S } = this;
-    if (this.kind !== this.sort()) { this.kind = this.sort(); this.clk = !S.on; this.at = this.now - this.raw * SP; } this.raw = (this.now - this.at) / SP; // 울리는 도중에 소리를 켜거나 끄면 시계가 바뀌어요. 부르던 박에서 이어 가요
+    if (this.kind !== this.sort()) { this.kind = this.sort(); this.clk = !S.on; this.at = this.now - this.raw * SP; } else if (this.kind !== 1 && (this.now - this.at) / SP - this.raw > 1) this.at = this.now - this.raw * SP; /* 소리 없이 흐르는 동안 화면을 떠났다 돌아온 것 */ this.raw = (this.now - this.at) / SP; // 울리는 도중에 소리를 켜거나 끄면 시계가 바뀌어요. 부르던 박에서 이어 가요
     while (this.i < this.E.length && this.at + this.E[this.i].b * SP < this.now + .3) {
       const e = this.E[this.i++], t = this.at + e.b * SP, say = (id, v, k, bus) => S.ready(id) && S.play(id, e.m, { t, v, dur: e.d * SP * k, bus }); if (this.clk || !S.on || t < this.now - .1) continue; // 화면이 멈춘 동안 지나간 음은 몰아서 울리지 않아요
       if (e.low) { if (this.deep) { say('hf', .6, 1.5, 'low'); say('o8', .34, .95, 'wv8'); } } else if (!this.off[e.g]) say(e.g % 2 ? 'hf' : 'o8', (e.g % 2 ? .5 : .34) / Math.sqrt(Math.max(1, this.G.length / 3)), .92, 'wvg' + e.g % 4);
