@@ -17,7 +17,7 @@ AT = dict(palace='r-push', one='r-push2', two='r-lift', whole='r-hook', hooked='
 BACK = 'last',  # 걸음의 끝 모양으로 찍을 것
 SHOT = '''async ([id, W, H, end]) => {
   const { World } = await import('/sil/js/world.js'), K = window.__s = window.__s || {}; if (!K.w) { const cv = K.cv = document.createElement('canvas'); cv.width = W; cv.height = H; K.w = new World(cv.getContext('webgl', { antialias: true, alpha: false }), 2800, sil.LIST); }
-  const o = sil.U.find((o) => o.id === id), w = K.w; o.scene.need({ ...sil.c, poke() {} }); await (await import('/sil/read/paper.js')).load(new URL('/sil/a/ropes/wings.webp', location.href).href); /* 판화 그림판까지 받은 뒤에 찍어요 */ const c = { ...sil.c, world: w, w: W, h: H, q: 1, st: { ...sil.st, p: end ? .9 : 0, fade: 1 }, port: () => false, text() {}, note() {}, label() {}, next() {}, done() {}, poke() {}, S: { ctx: null, deaf: true, now: 0 } };
+  const o = sil.U.find((o) => o.id === id), w = K.w; o.scene.need({ ...sil.c, poke() {} }); await (await import('/sil/js/scenes/ropes-paper.js')).bring(); /* 판화 그림판까지 받은 뒤에 찍어요 */ const c = { ...sil.c, world: w, w: W, h: H, q: 1, st: { ...sil.st, p: end ? .9 : 0, fade: 1 }, port: () => false, text() {}, note() {}, label() {}, next() {}, done() {}, poke() {}, S: { ctx: null, deaf: true, now: 0 } };
   const k = o.full || end ? o.b : o.a; w.a = -1; w.set(k, k); w.hand = 0; w.W.ln = 0; w.t = 0; w.c = 0; for (let i = 0; i < 90; i++) w.step(0, 1 / 60, false); o.enter(c, true); w.look(W, H); if (id === 'r-who' || end) for (let i = 0; i < 40; i++) o.frame(c, 1 / 20); /* 관객의 실이 다 건너간 뒤 */ o.draw(c, W, H); return K.cv.toDataURL('image/png').split(',')[1]; }'''
 
 
