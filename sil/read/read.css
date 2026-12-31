@@ -13,7 +13,7 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
 /* 인형의 실이 글 뒤로 지나가도 글이 또렷하게 */
 #read .page::before { content: ''; position: absolute; z-index: -1; inset: 0 -9vw 0 0; background: linear-gradient(90deg, rgba(11, 10, 10, .92) 30%, rgba(11, 10, 10, .8) 66%, transparent); pointer-events: none; }
 #read h2 { font: 400 clamp(34px, min(3.7vw, 6.2vh), 74px)/1.2 ReadTitle, Read, sans-serif; -webkit-text-stroke: .014em; letter-spacing: -.01em; margin-bottom: min(3.6vh, 34px); } #read h2 span { display: block; white-space: nowrap; }
-#read .col { flex: 1; min-height: 0; overflow: hidden; position: relative; margin-left: -14px; } #read .col.over { -webkit-mask: linear-gradient(transparent, #000 3.4em); mask: linear-gradient(transparent, #000 3.4em); }
+#read .col { flex: 1; min-height: 0; overflow: hidden; position: relative; margin-left: -14px; } #read .col.over { -webkit-mask: linear-gradient(transparent, #000 min(3.4em, var(--fade, 3.4em))); mask: linear-gradient(transparent, #000 min(3.4em, var(--fade, 3.4em))); }
 #read ol { list-style: none; padding: 0; transition: transform .7s cubic-bezier(.22, .8, .24, 1); font-weight: 500; line-height: 1.72; }
 /* 글 곁의 실 한 가닥과 매듭. 읽은 만큼 이어져요 */
 #read li { position: relative; padding: 0 0 .95em calc(14px + 1.35em); color: #a89e8c; transition: color .5s, opacity .5s; text-wrap: pretty; }
@@ -32,15 +32,18 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
 #read .tag.on span { animation: r-hang 1.9s 1.5s cubic-bezier(.2, 1.25, .36, 1) both; transform-origin: 50% -30vh; } @keyframes r-hang { from { transform: translateY(-85vh) rotate(-5deg); } 60% { transform: translateY(0) rotate(1.2deg); } to { transform: none; } }
 /* 작은 이름표: 첫 문단에서 옛것과 새것의 귀퉁이에 짧은 실로 달려 있어요 */
 #read .tag.sm span { bottom: auto; top: .85em; font-size: clamp(14px, min(1.45vw, 2.5vh), 27px); font-weight: 800; letter-spacing: .02em; padding: .24em .6em .3em; transform-origin: 50% -.85em; clip-path: polygon(0 -1em, 100% -1em, 100% 3%, 99% 52%, 100% 97%, 62% 100%, 30% 97%, 1% 100%, 0 46%, 1% 2%); }
-#read .tag.sm span::before { height: .85em; } #read .tag.sm:nth-of-type(2) span { background: linear-gradient(100deg, #cfdcdc, #a3b8bb 70%, #93a9ad); }
+#read .tag.sm span::before { height: .85em; } #read .tag:not(.sm) + .tag.sm span { background: linear-gradient(100deg, #cfdcdc, #a3b8bb 70%, #93a9ad); }
 #read .tag.sm.on span { animation: r-tie 1.6s .7s ease-out both; } #read .tag.sm.on + .tag.sm.on span { animation-delay: 3s; } @keyframes r-tie { from { opacity: 0; transform: rotate(16deg); } 35% { opacity: 1; transform: rotate(-9deg); } 68% { transform: rotate(4deg); } to { opacity: 1; transform: none; } }
 /* 오려 쓴 옛 그림의 이름 */
 #read .from { position: absolute; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: calc(clamp(13px, 1.05vw, 19px) * var(--k, 1)); font-weight: 500; line-height: 1.6; color: #a89e8c; text-align: right; pointer-events: none; animation: r-in .9s 1.2s both; }
+/* 긴 문단이 작은 화면을 넘칠 때(read.js의 fit) */
+#read.bare h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 /* 다 읽음: 글이 먼저 걷히고 인형이 내려가요 */
 #read.out { pointer-events: none; } #read.out > * { animation: r-out .5s both; } @keyframes r-out { from { opacity: 1; } to { opacity: 0; } }
 
 @media (max-aspect-ratio: 95/100) {
   #read { --rf: clamp(18px, min(5.1vw, 2.75vh), 33px); --gb: max(14px, env(safe-area-inset-bottom)); }
+  #read.bare h2 { width: auto; height: auto; overflow: visible; clip-path: none; position: fixed; } #read.bare .from { visibility: hidden; }
   #read .pup { inset: 0 0 42vh; } #read .page { width: auto; right: 0; top: 59vh; padding: 0 max(20px, 5vw) var(--gb); } #read .page::before { inset: -8vh 0 0; background: linear-gradient(transparent, rgba(11, 10, 10, .94) 11vh); }
   #read h2 { position: fixed; top: 58px; left: max(20px, 5vw); font-size: clamp(27px, min(7.4vw, 4vh), 56px); line-height: 1.16; margin: 0; pointer-events: none; text-shadow: 0 0 12px #0b0a0a, 0 0 26px #0b0a0a; }
   #read .col { margin: 0; } #read li { display: none; padding: 0; line-height: 1.68; } #read li::before, #read li::after { display: none; } #read li.now { display: block; }

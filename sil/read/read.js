@@ -1,9 +1,9 @@
-// 활동과 활동 사이에서 배우는 글: 실 한 가닥을 당기면 옛 판화로 만든 인형이 끌려 올라오고, 그 곁에서 네 문단을 읽어요.
+// 활동과 활동 사이에서 배우는 글: 실 한 가닥을 당기면 옛 판화로 만든 인형이 끌려 올라오고, 그 곁에서 두 문단에서 네 문단을 읽어요(글은 text.js).
 // 인형은 지금 읽는 문단의 뜻을 연기해요. 다 읽으면 인형이 내려가고 다시 실 한 가닥이 남아 다음 활동으로 이어져요.
 //   read(id, cast)  장면 파일(js/scenes/when.js 같은 것)이 부르는 것. id는 순서 파일의 id, cast는 인형을 만드는 함수
 // 그림 장치와 실은 엔진의 것을 같이 써요(한 화면에서 이어 그려요). 글은 여기서 만드는 #read에 있고, 읽는 동안 body에 reading이 붙어요.
 import { cl, ez, mix, sm } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js';
-import { state as G, app, before, lit, plain, rest, wrap } from '../lesson/gate.js';
+import { state as G, app, before, lit, onward, plain, rest, tellSaid, wrap } from '../lesson/gate.js';
 import { Stage } from './stage.js'; import { Paper, load } from './paper.js'; import { PLACES } from './text.js';
 
 const $ = (s, r = document) => r.querySelector(s), body = document.body, HAIR = Array.from({ length: 10 }, (_, j) => (((j * .7548) % 1) - .5) * .7); // 한 가닥처럼 겹친 실 열 올이 벌어진 정도. 활동의 문(gate.js)과 같아요
@@ -11,7 +11,7 @@ const RISE = .68, OPEN = .62, reach = (c) => .34 * c.span(); // 끝까지 당겼
 let css = null; const style = () => { if (css) return; css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('./read.css', import.meta.url).href; css.onload = () => { for (const f of ['400 40px ReadTitle', '500 20px Read']) document.fonts.load(f, '바로크').catch(() => {}); }; css.onerror = () => { css.remove(); css = null; }; document.head.append(css); };
 
 export function read(id, cast) {
-  const P = PLACES.find((p) => p.id === id), c0 = before({ id }), who = cast();
+  const P = PLACES.find((p) => p.id === id), END = P.paras.length - 1, c0 = before({ id }), who = cast(); // END 마지막 문단
   // ph gate 실 한 가닥, read 읽는 중, out 인형이 내려가는 중. q 당긴 정도, n 지금 문단, far 읽은 데까지, main 엔진의 실, hand 여기서 그리는 실
   const R = { ph: 'gate', q: 0, n: 0, far: 0, main: 1, hand: 0, vib: 0, cut: null, knot: null, keep: false, stage: null, on: null, man: null, T: 0, acc: 0, busy: 0, idle: 3, go: true, force: true, W: 0, Z: 0, turned: 0 }; let el = null, bye = false, ctx = null;
 
@@ -34,7 +34,7 @@ export function read(id, cast) {
   const line = (t) => t.map((x) => `<span>${x}</span>`).join(' ');
   function build(c) {
     el = document.createElement('section'); el.id = 'read'; el.setAttribute('aria-label', '배우는 글'); el.style.setProperty('--th', `rgb(${lit(c0).map((v) => Math.round(v * 255))})`);
-    el.innerHTML = `<button type="button" class="pup"></button><img class="pic" alt="" hidden><p class="tag" aria-hidden="true"><span>바로크</span></p>${(who.names || []).map((q) => `<p class="tag sm" aria-hidden="true"><span>${q[0]}</span></p>`).join('')}<div class="page"><h2 tabindex="-1">${line(P.title)}</h2><div class="col"><ol>${P.paras.map((p) => `<li>${p.t}</li>`).join('')}</ol></div><div class="turn"><button type="button" class="back">앞 글</button><button type="button" class="next">다음</button></div></div><p class="from">${P.from}</p><p class="vh" aria-live="polite"></p>`;
+    el.innerHTML = `<button type="button" class="pup"></button><img class="pic" alt="" hidden>${who.tag ? '<p class="tag" aria-hidden="true"><span>바로크</span></p>' : ''}${(who.names || []).map((q) => `<p class="tag sm" aria-hidden="true"><span${q[3] ? ` style="animation-delay:${q[3]}s"` : ''}>${q[0]}</span></p>`).join('')}<div class="page"><h2 tabindex="-1">${line(P.title)}</h2><div class="col"><ol>${P.paras.map((p) => `<li>${p.t}</li>`).join('')}</ol></div><div class="turn"><button type="button" class="back">앞 글</button><button type="button" class="next">다음</button></div></div><p class="from">${P.from}</p><p class="vh" aria-live="polite"></p>`;
     body.append(el); $('.next', el).onclick = () => next(c, true); $('.back', el).onclick = () => turn(c, R.n - 1); $('ol', el).onclick = (e) => { const li = e.target.closest('li.read'); if (li) turn(c, [...li.parentNode.children].indexOf(li)); };
     // 인형 건드리기
     const pup = $('.pup', el); let held = null; const touch = (x, y) => { sing(c); if (!c.world || c.calm || !R.man || !R.man.ready || R.ph !== 'read') return; const u = x / c.w, v = y / c.h; R.man.shake = Math.min(.09, R.man.shake + .025); who.poke(R.stage.plane(u, v)); R.busy = 2.5; c.poke(); };
@@ -54,20 +54,23 @@ export function read(id, cast) {
     e.stopPropagation(); if (on && b) { if (e.repeat) e.preventDefault(); return; } e.preventDefault(); if (e.repeat) return; if (r) turn(ctx, R.n - 1); else next(ctx, on);
   }
   // 글이 자리보다 길어지면 읽은 글부터 위로 물러나요
-  function fit() { R.force = true; if (!el) return; const ol = $('ol', el), col = $('.col', el), li = ol.children[R.n]; if (innerWidth / innerHeight < .95) { ol.style.transform = ''; col.classList.remove('over'); return; } const over = li.offsetTop + li.offsetHeight - col.clientHeight; ol.style.transform = `translateY(${-Math.max(0, over)}px)`; col.classList.toggle('over', over > 0); }
+  function fit() { R.force = true; if (!el) return; const ol = $('ol', el), col = $('.col', el), li = ol.children[R.n], up = innerWidth / innerHeight < .95, bot = (q) => $(q, el).getBoundingClientRect().top - 8; el.classList.remove('bare');
+    // 긴 글이 넘치면 글자를 조금 줄이고, 그래도 넘치면 이 문단에서만 그림 이름(세운 화면)이나 제목(눕힌 화면)을 비켜 줘요
+    for (const k of [1, .96, .92, 0, .96, .92, .88]) { if (!k) el.classList.add('bare'); li.style.fontSize = k && k < 1 ? k + 'em' : ''; const y = li.getBoundingClientRect(); if (up ? y.bottom <= bot(el.classList.contains('bare') ? '.turn button.next' : '.from') : li.offsetHeight <= col.clientHeight) break; }
+    if (up) { ol.style.transform = ''; col.classList.remove('over'); return; } const over = li.offsetTop + li.offsetHeight - col.clientHeight; ol.style.transform = `translateY(${-Math.max(0, over)}px)`; col.classList.toggle('over', over > 0); col.style.setProperty('--fade', Math.max(0, col.clientHeight - li.offsetHeight) + 'px'); }
   function turn(c, n, first) {
-    if (R.ph !== 'read' || n < 0 || n > 3 || (n === R.n && !first)) return; R.n = n; R.far = Math.max(R.far, n); R.turned = performance.now(); [...$('ol', el).children].forEach((li, i) => { li.className = i === n ? 'now' : i <= R.far ? 'read' : 'yet'; if (i === n) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
-    $('.next', el).textContent = n === 3 ? '다음 활동으로' : '다음'; const back = $('.back', el); if (!n && document.activeElement === back) $('.next', el).focus({ preventScroll: true }); back.hidden = !n; $('.pup', el).setAttribute('aria-label', '인형 건드리기. ' + P.paras[n].pic); if (!first) $('.vh', el).textContent = P.paras[n].t; fit(); who.say(n); R.busy = 2.5; c.poke(1);
+    if (R.ph !== 'read' || n < 0 || n > END || (n === R.n && !first)) return; R.n = n; R.far = Math.max(R.far, n); R.turned = performance.now(); [...$('ol', el).children].forEach((li, i) => { li.className = i === n ? 'now' : i <= R.far ? 'read' : 'yet'; if (i === n) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
+    $('.next', el).textContent = n === END ? P.go || '다음 활동으로' : '다음'; const back = $('.back', el); if (!n && document.activeElement === back) $('.next', el).focus({ preventScroll: true }); back.hidden = !n; $('.pup', el).setAttribute('aria-label', '인형 건드리기. ' + P.paras[n].pic); if (!first) $('.vh', el).textContent = P.paras[n].t; fit(); who.say(n); R.busy = 2.5; c.poke(1);
   }
   // 앞 문단에서 두 번 빠르게 누른 것이 다음 활동으로 넘기지 않게 조금 기다려요
-  function next(c, on) { if (R.ph !== 'read') return; if (R.n < 3) turn(c, R.n + 1); else if (on && performance.now() - R.turned > 450) close(c); }
+  function next(c, on) { if (R.ph !== 'read') return; if (R.n < END) turn(c, R.n + 1); else if (on && performance.now() - R.turned > 450) close(c); }
 
   // ---- 열고 닫기
   function open(c) {
     ctx = c; style(); if (R.man && R.man.fail) { R.man.fail = false; R.on = null; } c.st.mode = 'wait'; R.ph = 'read'; R.n = R.far = 0; c.text(''); unmark(); R.cut = null; shut(); build(c); el.classList.add('in'); body.classList.add('reading'); turn(c, 0, true); $('h2', el).focus({ preventScroll: true }); P.chord.slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 })); c.poke(3);
   }
   function close(c) { R.ph = 'out'; el.classList.remove('in'); el.classList.add('out'); [...P.chord].reverse().forEach((n, j) => c.note(n, .32 - j * .02, { t: c.S.now + .1 + j * .16, dur: 2.4 })); R.busy = 3; c.poke(3); if (!c.world || !R.man || !R.man.ready || c.calm) leave(c); }
-  function leave(c) { shut(); R.ph = 'gone'; free(); G.keep = R.keep && !!c.world; G.from = null; c.next(); }
+  function leave(c) { shut(); R.ph = 'gone'; free(); G.keep = R.keep && !!c.world; G.from = null; onward(); } // 뒤에 자리가 없으면 '지금까지 내 실'로 끝나요
   function shut() { if (!el) return; removeEventListener('keydown', key, true); removeEventListener('resize', fit); el.remove(); el = null; body.classList.remove('reading'); }
   function free() { if (R.man) R.man.drop(); if (R.stage && !R.stage.gl.isContextLost()) R.stage.free(); R.stage = R.on = null; } // 인형(R.man)의 자세와 그물은 두었다가 다시 올 때 써요
 
@@ -90,7 +93,7 @@ export function read(id, cast) {
       if (R.cut) { const q = R.knot = [H[0] + ux * R.cut.d * h, H[1] + uy * R.cut.d * h]; n = wrap(X, n, at, q, Math.max(7, h * .0105), [1, .86, .52]); }
       X.ln = n; world.fade = R.main * a; world.hand = R.hand * a; if (R.ph !== 'gate') world.knot = null; world.threads(W, Z); }
     if (p > 0) { const q = (v) => stage.plane((r.lo[0] + (v * h - r.lo[1]) / ly * lx) / w, v), A = q(.95), B = q(.05); man.draw((y) => A[0] + (B[0] - A[0]) * (y - A[1]) / (B[1] - A[1] || 1), col); }
-    if (el && who.tag) [[3, who.tag], ...who.names.map((q) => [0, q[1]])].forEach(([n, at], i) => { const t = el.querySelectorAll('.tag')[i], on = R.n === n && R.ph === 'read' && man.ready; t.classList.toggle('on', on); if (on) { const s = stage.spot(at()); t.style.transform = `translate(${(s[0] * w).toFixed(1)}px,${(s[1] * h).toFixed(1)}px)`; } });
+    if (el && (who.tag || who.names)) [...(who.tag ? [[3, who.tag]] : []), ...(who.names || []).map((q) => [q[2] || 0, q[1]])].forEach(([n, at], i) => { const t = el.querySelectorAll('.tag')[i], on = R.n === n && R.ph === 'read' && man.ready; t.classList.toggle('on', on); if (on) { const s = stage.spot(at()); t.style.transform = `translate(${(s[0] * w).toFixed(1)}px,${(s[1] * h).toFixed(1)}px)`; } });
   }
   // 3D가 안 되는 기기와 인형 그림을 못 받았을 때: 문단마다 멈춘 그림 한 장
   function still(c) { const im = $('.pic', el), on = !c.world || !!(R.man && R.man.fail); im.hidden = !on; if (!on) return; const src = new URL(`./still/${PLACES.indexOf(P) + 1}${R.n + 1}.webp`, import.meta.url).href; if (im.src !== src) im.src = src; }
@@ -105,7 +108,7 @@ export function read(id, cast) {
       enter(c, jump) {
         ctx = c; style(); R.force = true; if (el && !bye && R.ph === 'read') { c.st.mode = 'wait'; c.text(''); return; } // 그림 장치가 끊겼다 돌아왔어요. 읽던 문단에서 이어요
         shut(); const A = app(), keep = !jump && G.keep; Object.assign(R, { ph: 'gate', q: 0, n: 0, far: 0, main: keep ? 0 : 1, hand: keep ? 1 : 0, vib: 0, at: null, keep, cut: keep ? G.cut : null, knot: null, acc: 0 }); if (R.man) { R.man.p = R.man.want = 0; } who.say(0, true);
-        if (keep && P.after && (!A || A.D.done[G.from])) c.text(P.after); G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
+        if (keep && P.after && (!A || A.D.done[G.from])) tellSaid(c, G.from, id, P.after); /* 제출 뒤라면 아직 안 보냈다는 말도 함께 */ G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
       } }],
   };
   return scene;

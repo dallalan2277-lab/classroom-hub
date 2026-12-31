@@ -21,6 +21,7 @@ let A = null, dye = null, dyeOn = null, mods = {}, up = null, host = null;
 export const state = G, app = () => A;
 // 엔진이 처음 한 번 건네는 것 { gl(), cv(), flat() 활동용 평면 캔버스, open(id, k), next() }
 export const wire = (x) => { up = x; };
+export const onward = () => up.next(); // [S15] 다음 자리로. 맨 끝이면 '지금까지 내 실'로
 
 // 들어갈 때와 나올 때 끼울 자리(작곡가와 장르를 알리는 짧은 글, talk.js). 활동 파일에 ...composer('곡')을 더하면 그 활동에서만 불러요
 //   pull(c, dt, G)  문에서 매 장(당기지 않을 때도). 이것이 있으면 당기는 동안 색이 번지지 않아요. 색은 작곡가가 물러난 뒤에 번져요
@@ -101,7 +102,7 @@ export const tug = {
 export const handed = (c) => { if (G.off) G.off(); G.keep = false; if (!c.step.act) { G.from = G.cut = null; hide(); } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
-const tellSaid = (c, id, at) => { const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? said[id].replace(/<p class="s">.*$/, `<p class="s">${w}</p>`) : said[id]); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && !c.st.held) tellSaid(c, id, at); }); f.then(re, re); } };
+export const tellSaid = (c, id, at, t = said[id]) => { /* [S15] t 다음 자리가 배우는 글이면 그 자리의 글 */ const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? t.replace(/<p class="s">.*$/, '') + `<p class="s">${w}</p>` : t); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && c.st.mode === 'pull' && !c.st.held) tellSaid(c, id, at, t); }); f.then(re, re); } };
 export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
   return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, met: t.met, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,

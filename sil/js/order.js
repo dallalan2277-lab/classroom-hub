@@ -36,6 +36,7 @@ export const ORDER = [
   // ---- 2차시. 조금 전의 나
   { id: 'fill', file: 'fill', lesson: 2, kind: 'act', name: '세어 걸기, 사이 채우기 (숫자저음)', who: '베이스', min: 11, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
   { id: 'seam', file: 'seam', lesson: 2, kind: 'act', name: '돌아오는 자리', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
+  { id: 'suite', file: 'suite', lesson: 2, kind: 'scene', name: '춤곡마다 무엇이 달랐을까요', min: 1, first: ONE, last: ONE },
   { id: 'dance', file: 'dance', lesson: 2, kind: 'scene', name: '춤추는 길', who: '자리를 바꾸는 춤 상대', min: 7, first: ONE, last: ONE, weft: '왕' },
   { id: 'canon', file: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 진짜 연주', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
   { id: 'send2', file: 'send', lesson: 2, kind: 'send', name: '2차시 제출', min: 4, first: ONE, last: ONE },
@@ -43,6 +44,7 @@ export const ORDER = [
   { id: 'marks', file: 'marks', lesson: 3, kind: 'act', name: '표시한 음 (파헬벨 카논)', who: '조금 전의 나', min: 4, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
   { id: 'mine', file: 'mine', lesson: 3, kind: 'act', name: '내 멜로디 짓기', who: '조금 전의 나', min: 9, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
   { id: 'friend', file: 'friend', lesson: 3, kind: 'act', name: '친구의 번호', who: '친구', min: 7, first: ONE, last: ONE, color: '#f6a5b4', warp: '연지' },
+  { id: 'point', file: 'point', lesson: 3, kind: 'scene', name: '서로 다른 멜로디를 어떻게 맞추었을까요', min: 1, first: ONE, last: ONE },
   { id: 'wind-maker', file: 'wind-maker', lesson: 3, kind: 'scene', name: '바람을 넣는 사람', who: '오르간 뒤의 사람', min: 3, first: ONE, last: ONE, weft: '교회와 도시' },
   { id: 'fugue', file: 'fugue', lesson: 3, kind: 'act', name: '푸가 사단조 (주제와 응답, 주제 붙잡기, 아홉 번 포개기)', who: '대답하는 목소리', min: 12, first: ONE, last: ONE, color: '#f1b512', warp: '치자' },
   { id: 'send3', file: 'send', lesson: 3, kind: 'send', name: '3차시 제출', min: 4, first: ONE, last: ONE },
@@ -54,5 +56,6 @@ export const ORDER = [
   { id: 'unheard', file: 'unheard', lesson: 4, kind: 'act', name: '처음 듣는 곡', min: 6, first: ONE, last: ONE },
   { id: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
   { id: 'send4', file: 'send', lesson: 4, kind: 'send', name: '4차시 제출', min: 4, first: ONE, last: ONE },
+  { id: 'ending', file: 'ending', lesson: 4, kind: 'scene', name: '바로크는 언제 끝났을까요', min: 1, first: ONE, last: ONE },
   { id: 'weaving', lesson: 4, kind: 'scene', name: '마지막 직조', who: '우리 반', min: 7, first: ONE, last: ONE },
 ];

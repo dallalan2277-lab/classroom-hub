@@ -89,7 +89,7 @@ async function boot() {
   T = board({ S, c, open, away, app: () => lesson.need(c, U.find((o) => o.act).row).then(lesson.app) }); const to = ACTS && !location.hash ? saved() : null;
   await load(); await load(); const [hash, step] = location.hash.slice(1).split('/'), want = hash || (to && to.id); while (want && find(want) < 0 && await load());
   build(fixed ? +fixed[1] : weak() ? 1 : 0);
-  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); while (st.i + 1 >= U.length && left) await load(); if (ended()) my({ id: c.step.row.id, k: 0, end: true }); else next(true); }, again: () => { size(); go(st.i); } });
+  lesson.wire({ gl: () => (c.world ? gl : null), cv: () => cv, flat: (on) => { const e = $('#cv2'); e.hidden = !on; return e; }, open, next: async () => { size(); while (st.i + 1 >= U.length && left) await load(); if (ended()) { const r = c.step.row; if (r.kind === 'scene') T.done(r.id); /* [S15] 맨 끝이 배우는 글이면 여기서 했다고 적어요 */ my({ id: r.id, k: 0, end: true }); } else next(true); }, again: () => { size(); go(st.i); } });
   size(); if (!to || !my(to)) go(Math.max(0, find(want)), true); if (step && c.step.act) lesson.direct(c, +step); else S.warm('hf'); window.sil = { lesson: lesson.state, get app() { return lesson.app(); }, open, st, hand, go, U, LIST, c, path: () => (free() ? c.H.path(c) : null), goal: () => (c.step.goal ? c.step.goal(c) : null), get q() { return c.q; }, get world() { return c.world; } };
   while (await load()) near(); window.sil.all = true;
 }
