@@ -10,6 +10,11 @@
 | `a/ropes/wings.webp` | 〈라 핀타 파차〉 1645년 파리 공연의 항구 무대. 자코모 토렐리가 꾸민 무대를 니콜라 코생(1610~1686)이 새긴 에칭, 다섯 장 가운데 둘째. '무대를 바꾸는 줄'에서 학생이 미는 그림판 두 장(왼쪽 성벽, 오른쪽 탑과 배) | [파리 시립 미술관 모음, 프티 팔레 GDUT2208](https://www.parismuseescollections.paris.fr/fr/petit-palais/oeuvres/cinq-decorations-theatrales-pour-la-finta-pazza-drame-de-jules-strozzi-le-port). 원본 파일은 저장소에 넣지 않았고, `lab/ropes/cut.py`가 윤곽대로 오리고 잉크 선만 골라 종이색을 맞춤. 성벽 앞을 지나는 병사의 창 하나를 지움 | CC0(2026-12-31 미술관 페이지에서 확인) |
 | `a/dance/page.webp` | 라울오제 푀이예, 《콩트르당스 모음》(Recueil de contredanses), 파리, 1706년, 178쪽 〈사슬〉(la Chaîne). '춤추는 길'의 바닥에 놓이는 쪽 | [인터넷 아카이브, 토론토 대학교 음악 도서관의 책](https://archive.org/details/receildecontre00feui)의 [n213번 사진](https://archive.org/download/receildecontre00feui/page/n213_w1600.jpg)에서 `lab/dance/page.py`로 잉크 선만 뽑아 이 저장소의 종이색과 종이결 위에 다시 얹음. 받은 사진은 저장소에 없음 | 1706년에 인쇄된 책이라 저작권이 끝났다. **이 스캔에는 사용 조건이 적혀 있지 않다**(2026-12-31에 책의 페이지와 자료 정보에서 확인). 같은 책의 [다른 쪽](https://commons.wikimedia.org/wiki/File:Matelote_Feuillet_1706.jpg)은 위키미디어 공용에 퍼블릭 도메인으로 올라 있고, 178쪽은 거기에서 찾지 못했다 |
 | `a/dance/*.jpg` | 3D가 안 되는 기기에 보여 줄 '춤추는 길'의 멈춘 장면. 가로 아홉 장, 세로 아홉 장(`*-p.jpg`) | 이 폴더의 코드로 그린 화면(`test/s7_still.py`). `top.jpg`와 `top-p.jpg`에는 위의 쪽이 들어 있음 | 이 저장소. 쪽 부분은 위와 같음 |
+| `a/wind/print.webp`의 오르간과 풀무 나무판 | 새 방식으로 꾸민 오르간의 그림(1724년 또는 그 뒤, 아우크스부르크). '바람을 넣는 사람'의 종이 인형. 조각으로 오리고, 가려진 왼쪽을 오른쪽으로 채우고, 종이색으로 바꿈 | 요한 야코프 쉬블러 도안, 요한 마티아스 슈타이들린 새김. [라익스뮈세윔 RP-P-2015-47](https://id.rijksmuseum.nl/200457476) | 퍼블릭 도메인, CC0 1.0(소장처 표기) |
+| `a/wind/print.webp`의 막대와 가로대 | 《음악 대전》 2권 그림 모음 26번 판 '풀무와 풀무꾼'(1620, 볼펜뷔텔)에서 가로대의 나뭇결만 펴서 씀 | 미하엘 프레토리우스의 책. 새긴 사람은 확인하지 못함. [스캔](https://archive.org/details/SyntagmaMusicumBd.21619/page/n296) | 퍼블릭 도메인(항목 표기) |
+| `a/wind/print.webp`의 풀무꾼 | **옛 판화가 아니다.** 이 장면을 위해 2026-12-31에 새로 그린 그림을 여섯 조각으로 나눔 | 이미지 생성 AI(Codex)가 그림. 그림체의 본보기로 위의 오르간 판화 일부를 보여 줌 | 이 저장소를 위해 만든 그림. 실제 인물이 아님 |
+| `a/wind/*.jpg` | 3D가 안 되는 기기에 보여 줄 '바람을 넣는 사람'의 멈춘 장면 열 장. 가로와 세로 두 벌 | 위 세 가지를 이 폴더의 코드로 그린 화면(`test/s10_still.py`) | 위와 같음 |
+| `js/scenes/wind-score.js` | 바흐 〈푸가 사단조〉(BWV 578)의 첫 주제 | `baroque/src/data/score.js`의 소프라노를 옮김. 뮤토피아 프로젝트, 패드라이크 패닝(Padraic Fanning) | CC BY-SA 4.0. 옮긴 이 파일도 같은 조건 |
 | `a/crossing/vb.mp3` | 비발디 〈두 바이올린을 위한 협주곡 가단조〉 작품 3의 8번(RV 522) 1악장. 원래 녹음(203.9초)에서 115.6초부터 18.0초를 잘라 앞뒤만 서서히 줄임 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Vivaldi_-_Concerto_for_Two_Violins_in_A_minor,_Op._3,_No._8_-_1._Allegro.ogg). 어드벤트 체임버 오케스트라(Advent Chamber Orchestra), 바이올린 Jacques Israelievitch와 Roxana Pavel Goldstein, 2008년 5월 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). **잘라 낸 파일도 같은 조건** |
 | `a/crossing/*.jpg` | 3D가 안 되는 기기에 보여 줄 '건너간 악보'의 멈춘 장면. 가로 열 장, 세로 열 장(`-p`) | 이 폴더의 코드로 그린 화면(`test/s8_still.py`). `two`, `buyers`에는 아래 옛 악보가 들어 있음 | 악보 부분은 퍼블릭 도메인 |
 | `a/crossing/print.webp` | 비발디 작품 3 《조화의 영감》 둘째 권(협주곡 7~12번)의 제1바이올린 책에서 협주곡 8번이 시작하는 곳, 세 줄. 암스테르담 로제 인쇄소. **도서관 목록의 해는 1723년이고, 1711년 첫 판이라고 말하지 않는다** | [바이에른 주립도서관, 뮌헨](https://mdz-nbn-resolving.de/urn:nbn:de:bvb:12-bsb00041801-6)(4 Mus.pr. 1383-1/2, 스캔 6쪽). 잉크 선만 뽑아 오림(`lab/crossing/cut.py`). 받은 원본은 넣지 않음 | 퍼블릭 도메인 마크 1.0(2026-12-31 도서관의 스캔 정보에서 확인) |
@@ -79,6 +84,21 @@
 
 - 해와 아치, 춤추는 사람, 무도회장의 모습은 **상상으로 그렸다.** 실제 무도회장을 잰 것이 아니고, 물이 흐르는 계단은 실제보다 넓게 둘렀다. 왕에게서 오는 금빛 실은 비유다.
 - 책에는 멜로디와 길만 있다. 빠르기(한 마디 1.3초)와 받치는 낮은 소리는 이 장면에서 정했다. 소리는 위의 `a/hf.mp3`다.
+
+## '바람을 넣는 사람'의 근거 (`js/scenes/wind-maker.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/wind.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 사람이 막대를 밟아 풀무를 채웠고 풀무꾼이라고 불렀다 | [독일어 위키백과 Bälgetreter](https://de.wikipedia.org/wiki/B%C3%A4lgetreter), [katholisch.de](https://www.katholisch.de/kirche-in-deutschland/baelgetreter-gloeckner-und-hundepeitscher-vergessene-kirchenberufe) | 풀무꾼이 어린이였다고 쓰지 않는다. 그림이 젊어 보일 뿐 근거가 약하다 |
+| 손잡이를 당기면 오르간 뒤에서 작은 종이 울린다 | 위의 두 자료, 아들룽의 1768년 책, 브레슬라우 성 엘리자베트 교회 1657년 오르간의 목록 | 확인된 것은 당기는 손잡이다. 종까지 이어진 분홍 실은 이 수업의 비유다 |
+| 1705년 독일 베르벤의 교회가 오르간 연주자에게 13탈러 12그로셴, 풀무꾼에게 4탈러 3그로셴을 주었다 | 베르벤 연대기의 [교회 금고 장](https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/) | 나중 사람이 장부를 보고 쓴 연대기다. 장부는 보지 못했다. 바흐가 있던 교회의 이야기가 아니다 |
+| 도시가 품삯을 준 곳도 있다 | [우징겐 1633년](https://usingen.evangelisch-hochtaunus.de/ueber-uns/historisches/s63mdl5760/orgel-report-neu-ii.pdf), [아르네마위던 1648/49년 도시 장부](http://www.arnehistorie.com/onderzoek/stadsrekeningen/172-stadsrekeningen-arnemuiden-1641-1682.html) | |
+
+- 오르간의 겉모습은 실제로 지은 악기가 아니라 1724년쯤의 설계 그림이다. 풀무의 짜임은 책의 설명을 보고 새로 지었고, 오르간과 풀무꾼을 한자리에 둔 장면은 **상상이다.** 화면에서도 밝힌다.
+- 여섯 음 만에 바람이 다하는 것은 이 활동을 위해 줄인 것이다. 실제 풀무가 버티는 시간이 아니다.
+- 오르간 소리는 `baroque/a/`의 낱음(VCSL, CC0)이고, 종과 바람과 나무 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/wind-air.js`).
 
 ## '건너간 악보'의 근거 (`js/scenes/crossing.js`)
 

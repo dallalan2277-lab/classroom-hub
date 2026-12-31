@@ -236,9 +236,10 @@ class Walk:
                 if a['mode'] != 'pull':  # 다 당긴 뒤에도 춤이 끝날 때까지 이어지다가, 기다리는 사이에 넘어간 것(춤추는 길)
                     continue
                 self.snap(f'{a["id"]} 쉼', True)
+                at = self.p.evaluate('sil.st.p')
                 self.pull(a, first)
                 first = False
-                still += limit // 8  # 여덟 번 당겨도 그대로면 막힌 것
+                still += limit // (16 if self.p.evaluate('sil.st.p') > at + .02 else 8)  # 여덟 번 당겨도 그대로면 막힌 것. 한 음씩 나아가는 걸음(바람을 넣는 사람)은 열여섯 번까지
             elif a['mode'] == 'wait' and self.p.evaluate("document.body.classList.contains('reading')"):
                 self.read(a['id'])
                 if a['last']:
