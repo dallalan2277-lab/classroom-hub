@@ -175,7 +175,7 @@ def memo(p):
     p.act('dido/0'); s = p.js(SEEN); assert '미친 척' not in s and '이탈리아' not in s, s
 
 NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
-KIDS = {'wrong', 'skip', 'resume', 'unmet', 'last'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm', 'tug': 'touch', 'lateflat': 'nogl'}; INIT = {'webgl1': NO2, 'latelite': "try{sessionStorage.setItem('sil_lite','1')}catch(e){}"}
+KIDS = {'wrong', 'skip', 'resume', 'opening', 'unmet', 'last'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm', 'tug': 'touch', 'lateflat': 'nogl'}; INIT = {'webgl1': NO2, 'latelite': "try{sessionStorage.setItem('sil_lite','1')}catch(e){}"}
 ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, opening, unmet, last, whole, joins, tug, late, lateflat, latelite, nogl, webgl1, touch, key, calm, memo]
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
