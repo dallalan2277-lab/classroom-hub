@@ -91,7 +91,7 @@ export const joint = () => (port() ? [0, 8.1, 2.2] : [-2.6, 5.3, 2.6]), knotAt =
 const side = (id, k) => { const a = from(id, [0, 0, 0]), b = from(id, [k, 0, 0]); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
 // 세 가닥: 어느 음을(v) 어느 악기가(i) 맡았는지. BACH는 바흐가 건 자리
 export const LINE = [{ v: 'up', i: 1, n: '멜로디', s: '멜로디' }, { v: 'in', i: 0, n: '잔물결', s: '잔물결' }, { v: 'pd', i: 2, n: '되풀이하는 음', s: '되풀이' }], BACH = ['r', 'l', 'f'];
-const FIVE = [IVORY, AMB, IVORY, AMB, IVORY], PRE = { r: 'o', l: 's', f: 'p' };
+const FIVE = [.62, .58, .53], PRE = { r: 'o', l: 's', f: 'p' };
 // 끝의 두 사람과 그 사이의 악보
 export const PAIR = () => { const d = port() ? 1.62 : 2.9; return { viv: [-d, 0, 0], man: [d, 0, 0], mid: [0, 1.2, .1], buy: port() ? [2.2, -2.6, 1] : [2.0, -2.7, 1], A: [-d + .22, 1.2, .1], B: [d - .22, 1.2, .1] }; };
 
@@ -142,7 +142,7 @@ export class Stage {
       const A = nut(l.i), ua = side('v' + l.i, .017), z = Z.rib + i * 5, n = s.trail[i], c = VC[i]; if (K) return this.ribbon(z, 5, A, K, ua, P ? [.05, 0, 0] : [0, .05, 0], { c, b: .55, n, s: 1.5, m: s.live ? .02 : 0 });
       const at = many ? BACH[i] : s.h[i]; this.ribbon(z, 5, A, many ? hook(at) : s.p[i], ua, wide, { c, b: many ? .5 : at ? .62 : .5, n: at ? n : null, s: 1.5, m: at ? .012 : 0 }); });
     this.shut(Z.fan, this.pipes.length); if (!K) LINE.forEach((l, i) => { const at = many ? BACH[i] : s.h[i]; if (at && (many || s.un[i] > .02)) this.fan(at, hook(at), many ? 1 : s.un[i], VC[i], act); });
-    if (many) { const J = s.K || allAt(s.e); for (let i = 0; i < 5; i++) this.ribbon(Z.er + i * D.er, D.er, from('e' + i, [0, 1.37, .09]), J, side('e' + i, .014), P ? [.03, 0, 0] : [0, .03, 0], { c: FIVE[i], b: .55 * cl(dim.e / .4), w: .012, m: s.live ? .02 : 0 }); if (D.f2) { if (s.ff > .01) for (const k of ['r', 'l', 'f']) this.fan(k, J, s.ff, AMB, act, .8, Z.f2, Math.round(this.pipes.length / D.f2)); else this.shut(Z.f2, D.f2); } } else { this.shut(Z.er, 5 * D.er); this.shut(Z.f2, D.f2); }
+    if (many) { const J = s.K || allAt(s.e); for (let i = 0; i < 5; i++) this.ribbon(Z.er + i * D.er, D.er, from('e' + i, [0, 1.37, .09]), J, side('e' + i, .014), P ? [.03, 0, 0] : [0, .03, 0], { c: FIVE, b: .55 * cl(dim.e / .4), w: .012, m: s.live ? .02 : 0 }); if (D.f2) { if (s.ff > .01) for (const k of ['r', 'l', 'f']) this.fan(k, J, s.ff, AMB, act, .8, Z.f2, Math.round(this.pipes.length / D.f2)); else this.shut(Z.f2, D.f2); } } else { this.shut(Z.er, 5 * D.er); this.shut(Z.f2, D.f2); }
     this.spare(this.O, this.E);
   }
   // 이름마다의 빛: 울리는 동안 1, 멈추면 천천히 꺼져요. want { 이름: 빛 }

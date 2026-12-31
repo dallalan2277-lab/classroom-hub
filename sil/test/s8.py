@@ -8,6 +8,7 @@ import itertools, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 from s3_fix import KID, LOG, SIZES, T, WAKE, press, swipe
+from s3_hub import BLUR, SHOW
 
 STEPS = ('x-first', 'x-pull', 'x-listen', 'x-hang', 'x-all', 'x-glory', 'x-two', 'x-buy', 'x-thread')
 def at(p, id, wait=.9): p.g.goto('about:blank'); p.open(id); p.until(f"sil.all&&sil.c.step.id==='{id}'&&sil.st.mode!=='auto'", 25); time.sleep(wait)
@@ -17,6 +18,9 @@ def text(p): return p.say().replace('\n', ' ').replace('\u2060', '')
 def act(p): return p.js("document.querySelector('#act').textContent")
 def spot(p): return p.js("({x:sil.hand.x,y:sil.hand.y,...sil.path()})")
 def level(p, n=6): return max(p.js("sil.c.S.level?sil.c.S.level():-1") for _ in range(n))
+def loud(p, sec=2.2):
+    "한순간이 아니라 sec초 동안의 평균 크기. 음 사이의 조용한 순간에 재어 흔들리지 않게"
+    return p.js("(async()=>{const S=sil.c.S,t=performance.now();let s=0,n=0;while(performance.now()-t<%d){s+=S.level()**2;n++;await new Promise(r=>setTimeout(r,20))}return Math.sqrt(s/n)})()" % (sec * 1000))
 def drag(p, k=1, up=True, sec=.5):
     "매듭을 잡고 알려 준 길의 k만큼 끌어요"
     q = spot(p); go(p, q['x'], q['y'], q['x'] + q['dx'] * k, q['y'] + q['dy'] * k, up, sec); return q
@@ -108,7 +112,7 @@ def tap(p):
     p.cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1}); assert not bad, bad
 def every(p):
     "모두의 실을 조금 당겼다 놓으면 돌아오고, 끝까지 당기면 다음 마디에서 큰 소리로 바뀌고 글이 바뀐다"
-    at(p, 'x-all'); drag(p, .35); time.sleep(1.8); a = level(p, 12); assert now(p) == 'x-all' and p.js('sil.st.p') < .05, p.js('sil.st.p'); drag(p, 1.05); p.until("sil.c.step.id==='x-glory'", 3); p.until("document.querySelector('#say').innerText.includes('큰 소리를 내요')", 5, '모두의 글'); time.sleep(.6); b = level(p, 12); print(f'     소리 크기: 세 가닥 {a:.4f}, 모두 {b:.4f}'); assert b > a > .001, (a, b); p.until("sil.st.mode==='wait'", 10); assert act(p) == '이어서'
+    at(p, 'x-all'); drag(p, .35); time.sleep(1.8); a = loud(p); assert now(p) == 'x-all' and p.js('sil.st.p') < .05, p.js('sil.st.p'); drag(p, 1.05); p.until("sil.c.step.id==='x-glory'", 3); p.until("document.querySelector('#say').innerText.includes('큰 소리를 내요')", 5, '모두의 글'); time.sleep(.6); b = loud(p); print(f'     소리 크기: 세 가닥 {a:.4f}, 모두 {b:.4f}'); assert b > a > .001, (a, b); p.until("sil.st.mode==='wait'", 10); assert act(p) == '이어서'
 def back(p):
     "'이전 장면'으로 한 걸음씩 되돌아가도 그 걸음의 무대가 서고, 다시 앞으로 갈 수 있다"
     at(p, 'x-buy'); n = 0
@@ -121,6 +125,24 @@ def quiet(p):
 def tape(p):
     "녹음을 끝까지 들으면(16초쯤) 저절로 다음으로 가고, '이어서'를 누르면 바로 간다"
     at(p, 'x-pull'); drag(p, 1.05); t = time.time(); p.until("sil.c.step.id==='x-hang'", 25, '저절로 다음'); s = time.time() - t; assert 14 < s < 21, s; at(p, 'x-pull'); drag(p, 1.05); p.until("sil.c.step.id==='x-listen'&&sil.st.mode==='wait'", 9); time.sleep(1); p.tap('#act'); p.until("sil.c.step.id==='x-hang'", 1); time.sleep(.6); assert level(p) < .004, level(p)
+def late(p):
+    "녹음이 20초 넘게 늦으면 조용한 채로 지나가지 않고, 받고 있다고 알리며 기다렸다가 처음부터 들려준다. 기다리는 동안 '이어서'로 먼저 갈 수 있다"
+    held = []; wait = lambda: p.g.route('**/crossing/vb.mp3', lambda r: held.append(r)); wait(); at(p, 'x-pull'); drag(p, 1.05); p.until("sil.c.step.id==='x-listen'", 3); t = time.time(); p.until("document.querySelector('#say').innerText.includes('받고 있어요')&&sil.st.mode==='wait'&&!document.querySelector('#act').hidden", 3, '기다린다는 글과 단추'); assert act(p) == '이어서' and set(tags(p)) == set(LINE), (act(p), tags(p))
+    p.g.wait_for_timeout(22000); assert now(p) == 'x-listen' and '받고 있어요' in text(p) and level(p) < .002, ('22초 뒤', now(p), text(p), level(p)); p.g.unroute('**/crossing/vb.mp3')
+    for r in held:
+        try: r.continue_()
+        except Exception: pass # 20초가 지나 화면이 먼저 그만둔 것
+    p.until("document.querySelector('#say').innerText.includes('다른 일을 하고')", 12, '받은 뒤의 글'); t = time.time(); time.sleep(1.2); assert loud(p, 1.5) > .002, '받은 뒤 소리'; p.until("sil.c.step.id==='x-hang'", 20, '끝까지 들은 뒤 다음'); s = time.time() - t; assert 14 < s < 19, ('처음부터 들려줌', s)
+    held.clear(); wait(); at(p, 'x-pull'); drag(p, 1.05); p.until("document.querySelector('#say').innerText.includes('받고 있어요')&&sil.st.mode==='wait'", 4); time.sleep(1); p.tap('#act'); p.until("sil.c.step.id==='x-hang'", 1, "기다리다 '이어서'"); time.sleep(.6); put(p, '멜로디', 'r'); time.sleep(1); assert loud(p, 1) > .001, '오르간은 울림'
+    at(p, 'x-pull'); p.tap('#snd'); time.sleep(.4); drag(p, 1.05); p.until("sil.c.step.id==='x-listen'", 3); time.sleep(2.5); assert '받고 있어요' not in text(p), '소리를 끈 기기는 기다리지 않음'; p.tap('#snd'); p.until("document.querySelector('#say').innerText.includes('받고 있어요')", 3, '다시 켜면 기다림'); p.errs[:] = [e for e in p.errs if 'ERR_' not in e]
+def again(p):
+    "학생이 녹음을 듣다가 자리를 비우면 멎고, 돌아와 경고를 닫아도 저절로 울리지 않는다. 큰 단추가 '다시 듣기'가 되고, 누르면 처음부터 울린다"
+    p.open('air'); p.login(); p.until('sil.all', 25); p.js("sil.open('x-pull')"); p.until("sil.c.step.id==='x-pull'&&sil.st.mode==='pull'", 20); time.sleep(.9); drag(p, 1.05); p.until("sil.c.step.id==='x-listen'", 3); time.sleep(2); assert loud(p, 1) > .002, '비우기 전 소리'
+    p.js(BLUR); time.sleep(3.6); assert level(p) < .002 and p.g.locator('.cr-warn').count() == 1, ('비운 동안', level(p)); p.js(SHOW); p.g.click('.cr-warn button'); time.sleep(1.5); assert p.g.locator('.cr-veil').count() == 0 and loud(p, 1) < .001 and now(p) == 'x-listen', '저절로 울리지 않음'
+    p.until("sil.st.mode==='wait'&&document.querySelector('#act').textContent==='다시 듣기'", 6, '다시 듣기'); time.sleep(1); p.tap('#act'); time.sleep(1.2); assert now(p) == 'x-listen' and act(p) == '이어서' and loud(p, 1.2) > .002, (now(p), act(p)); p.tap('#act'); p.until("sil.c.step.id==='x-hang'", 1)
+def still(p):
+    "'움직임 줄이기'에서는 '이어서'와 함께 '모두가 함께 연주하던 대목'이라는 글이 바로 나온다"
+    at(p, 'x-all', .5); p.pull(); p.until("sil.c.step.id==='x-glory'", 4); time.sleep(.45); assert '큰 소리를 내요' in text(p), text(p); p.until("sil.st.mode==='wait'", 3); assert '큰 소리를 내요' in text(p)
 def blink(p):
     "무대가 보이는 중에 그림 장치가 끊겼다 돌아와도 그 걸음에서 이어진다"
     for id in ('x-pull', 'x-hang', 'x-buy'):
@@ -171,7 +193,7 @@ def sheet(p):
     p.g.route('**/print.webp', lambda r: r.abort()); at(p, 'x-two'); time.sleep(1.5); off('그림 없이'); p.tap('#act'); p.until("sil.c.step.id==='x-buy'&&sil.st.mode==='wait'", 9); p.tap('#act'); p.until("sil.c.step.row.id!=='crossing'||sil.st.mode==='wait'&&sil.c.step.id==='x-thread'", 12); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in e]
 
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'gone': (gone, TOUCH), 'twice0': (twice, TOUCH), 'twice1': (twice, S(390)), 'twice2': (twice, TOUCH), 'twice3': (twice, S(390)), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'sheet': (sheet, {**TOUCH, 'init': WAKE}), 'sheet390': (sheet, {**S(390), 'init': WAKE}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
+ALL = {'gone': (gone, TOUCH), 'twice0': (twice, TOUCH), 'twice1': (twice, S(390)), 'twice2': (twice, TOUCH), 'twice3': (twice, S(390)), 'gather': (gather, TOUCH), 'gather390': (gather, S(390)), 'flick': (flick, TOUCH), 'flick390': (flick, S(390)), 'hang0': (hang, TOUCH), 'hang1': (hang, S(390)), 'swap': (swap, TOUCH), 'swap820': (swap, S(820)), 'poke': (poke, TOUCH), 'poke390': (poke, S(390)), 'cut': (cut, TOUCH), 'short0': (short, TOUCH), 'short1': (short, TOUCH), 'burst': (burst, TOUCH), 'tap': (tap, TOUCH), 'every': (every, TOUCH), 'every390': (every, S(390)), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'tape': (tape, TOUCH), 'late': (late, TOUCH), 'again': (again, {**KID, **TOUCH}), 'still': (still, {'mode': 'calm'}), 'blink': (blink, {'init': WAKE}), 'turn': (turn, TOUCH), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'sheet': (sheet, {**TOUCH, 'init': WAKE}), 'sheet390': (sheet, {**S(390), 'init': WAKE}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**S(390), 'init': LOG})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

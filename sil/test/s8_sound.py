@@ -30,6 +30,8 @@ for l in body.splitlines():  # 구간 B: 한 줄에 오른손, 왼손, 발. 괄�
     n = int(l[:2]); WANT[n] = set(); under = re.search(r'\(아래에 ([^)]*)\)', l); l = re.sub(r'\(아래에 [^)]*\)', '', l)
     for h, s in re.findall(r'(오른손|왼손|발)\s+(.*?)(?=\s+(?:왼손|발)\s|$)', l[2:]): t = line(s, 0, h == '발', WANT[n]); t == 4 or n == 55 or odd.append((n, h, t))
     if under: line('r/2 ' + under[1], 0, False, WANT[n])
+# 표를 옮길 때 빠뜨린 음은 표와 견주어서는 못 찾아요. 25마디 셋째 박의 화음은 옛 악보 그림(인쇄된 쪽 번호 159, 셋째 단 둘째 마디)을 2026-12-31에 다시 보고 따로 적어요: 오른손 A4 E4 C4, 왼손 A3, 발 A2
+LAST = {69, 64, 60, 57, 45}; have = {m for x, m in WANT[25] if x == 2.0}; have == LAST or odd.append((25, '셋째 박', sorted(have)))
 HEAR = '''async (ms)=>{const S=sil.c.S,a=new Float32Array(1024);let s=0,n=0,pk=0;const t=performance.now();while(performance.now()-t<ms){S.an.getFloatTimeDomainData(a);for(const v of a){s+=v*v;n++;pk=Math.max(pk,Math.abs(v))}await new Promise(r=>setTimeout(r,21))}return [10*Math.log10(s/n),20*Math.log10(pk)]}'''
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--mute-audio', '--autoplay-policy=no-user-gesture-required']); g = b.new_page(viewport={'width': 1180, 'height': 820}); bad = []; g.on('pageerror', lambda e: bad.append(str(e)[:120]))

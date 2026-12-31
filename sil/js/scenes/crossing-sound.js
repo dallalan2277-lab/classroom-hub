@@ -4,20 +4,21 @@ import { cl, mix } from '../gl.js'; import { read } from './crossing-score.js';
 const A = [35.77, 36.293, 36.827, 37.338, 37.86, 38.383, 38.917, 39.451, 39.938, 40.472, 40.995, 41.575, 42.109, 42.655, 43.178, 43.723, 44.257, 44.791, 45.349, 45.859, 46.417, 46.928, 47.485, 47.996, 48.553, 49.11, 49.679, 50.19, 50.805, 51.351, 51.839, 52.361, 52.872, 53.429, 53.928, 54.42];
 const B = [115.763, 116.274, 116.796, 117.319, 117.83, 118.364, 118.909, 119.443, 119.978, 120.512, 121.046, 121.556, 122.091, 122.613, 123.159, 123.693, 124.192, 124.726, 125.237, 125.759, 126.27, 126.816, 127.338, 127.872, 128.383, 128.894, 129.428, 129.95, 130.45, 130.984, 131.553, 132.087, 132.62];
 const EARLY = .045; // 녹음의 활은 박자표보다 이만큼 먼저 소리가 나요(재어 본 값). 오르간과 함께 울리게 표를 앞당겨요
-export const PART = { A: { id: 'crossing/va', cut: 35.60, t: A.map((x) => x - EARLY), N: read(17, 25), bar: 17 }, B: { id: 'crossing/vb', cut: 115.60, t: B.map((x) => x - EARLY), N: read(55, 62), bar: 55 } };
+// A는 오르간으로만 울려서 녹음이 없어요. 박의 때만 원래 녹음을 따라가요
+export const PART = { A: { t: A.map((x) => x - EARLY), N: read(17, 25), bar: 17 }, B: { id: 'crossing/vb', cut: 115.60, t: B.map((x) => x - EARLY), N: read(55, 62), bar: 55 } };
 const tm = (P, b) => { const i = Math.max(0, Math.min(P.t.length - 2, Math.floor(b))); return mix(P.t[i], P.t[i + 1], b - i); };
 // 자리마다 쓰는 관의 묶음(모두인 대목이 또렷이 더 크게 들리도록 세 가닥 쪽을 낮췄어요): 오른손, 왼손, 발 / 혼자인 대목의 손(S), 모두인 대목의 손(O)과 발(F)
 const REG = { r: [['o8', .46], ['o4', .19]], l: [['o8', .33]], f: [['of', .39], ['o8', .22]], S: [['o8', .50], ['o4', .12]], O: [['of', .42], ['o8', .34], ['o4', .30]], F: [['of', .66], ['o8', .40]] };
 const LOUD = 1.38; // 녹음과 오르간의 평균 크기를 재어 맞춘 값
-const PIPES = ['o8', 'of', 'o4'], TAPES = ['crossing/va', 'crossing/vb'], PITCH = 8; // PITCH: 오르간을 녹음의 높이(라 442)에 맞추는 만큼. 1/100 반음
+const PIPES = ['o8', 'of', 'o4'], TAPES = ['crossing/vb'], PITCH = 8; // PITCH: 오르간을 녹음의 높이(라 442)에 맞추는 만큼. 1/100 반음
 export const low = (m) => { while (m > 62) m -= 12; return m; }; // 발건반은 가온 다 위의 레까지예요
 export class Band {
   constructor(S) { this.S = S; this.q = []; this.loop = null; this.seat = () => null; this.tape = false; this.buf = {}; this.vio = 1; this.run = false; this.use = false; this.wait = 0; }
-  // 소리가 켜진 뒤에 관의 소리와 두 녹음을 풀어 둬요. 못 받으면 조금 있다가 다시 해 봐요. 그동안에도 화면은 가요
+  // 소리가 켜진 뒤에 관의 소리와 녹음을 풀어 둬요. 못 받으면 조금 있다가 다시 해 봐요. 그동안에도 화면은 가요
   tend() { const { S } = this, t = performance.now(); if (!S.on || S.deaf || t < this.wait) return; const L = PIPES.filter((k) => !S.ready(k)), R = TAPES.filter((k) => !this.buf[k]); if (!L.length && !R.length) return; this.wait = t + 6000; for (const k of L) S.bank(k).catch(() => {}); for (const k of R) S.rec(k).then((b) => { this.buf[k] = b; }, () => {}); }
   // 다 쓴 녹음은 놓아줘요(풀어 놓은 소리는 한 자리에 7MB쯤이에요)
   free() { this.stop(); this.buf = {}; for (const k of TAPES) { delete this.S.recs[k]; if (this.S.pre) delete this.S.pre[k]; } }
-  can(tape, ks) { return this.S.on && !this.S.deaf && this.S.ready('o8') && (!tape || ks.every((k) => this.buf[PART[k].id])); }
+  can(tape, ks) { return this.S.on && !this.S.deaf && (tape ? ks.every((k) => this.buf[PART[k].id]) : this.S.ready('o8')); }
   now(ear) { return this.use ? (ear ? this.S.heard : this.S.now) : performance.now() / 1000; }
   // segs: [부분, 첫 박, 끝 박] 여럿. loop: 다 끝나면 되풀이할 자리
   play(segs, { loop = null, tape = false, onend = null, lead = .14 } = {}) { this.stop(); this.tend(); this.S.cents = PITCH; Object.assign(this, { loop, tape, onend, use: this.can(tape, segs.map((s) => s[0])) }); this.nodes(); let t = this.now() + lead; for (const s of segs) t = this.push(s, t); this.run = true; this.tm = setInterval(() => this.tick(), 40); this.tick(); }
