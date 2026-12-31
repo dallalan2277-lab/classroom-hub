@@ -16,9 +16,9 @@ export class Strings {
   // p 올라온 정도, line 실 한 가닥이 서 있는 줄, W 엔진의 직물(실 그리는 법을 같이 써요), C 눈
   draw(gl, W, C, w, h, p, line, col) {
     const { A, B, D, N, sc, b } = this, k = wide(N); let a = false; if (this.on <= 0 || p <= 0) { this.born = this.gone = false; return; }
-    if (!this.left) { if (!this.born) { sc.birth(A, B, N); this.born = a = true; } if (this.on < 1 || a || !this.full) for (let i = 0; i < N; i++) D[i * 4] = sc.turn(i, this.on); this.full = this.on >= 1; } else { if (!this.gone) { this.line(line, col); this.gone = a = true; } for (let i = 0; i < N; i++) { const u = cl(p * 1.9 - (cl(sc.lag(i)) * .8 + rnd(i, 9) * .2) * .9); D[i * 4] = u * u * (3 - 2 * u); } this.full = false; }
+    if (!this.left) { if (!this.born) { sc.birth(A, B, N); this.born = a = true; } if (this.on < 1) { sc.keep(A, B, N); a = true; } if (this.on < 1 || a || !this.full) for (let i = 0; i < N; i++) D[i * 4] = sc.turn(i, this.on); this.full = this.on >= 1; } else { if (!this.gone) { this.line(line, col); this.gone = a = true; } for (let i = 0; i < N; i++) { const u = cl(p * 1.9 - (cl(sc.lag(i)) * .8 + rnd(i, 9) * .2) * .9); D[i * 4] = u * u * (3 - 2 * u); } this.full = false; }
     if (a) up(gl, b[0], A); up(gl, b[1], B); up(gl, b[2], D);
-    gl.useProgram(W.P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, W.P, { VP: C.VP, RES: [w, h], PX: C.px, WD: [k, k], T0: .5, GV: [0, 0, 0], EY: C.eye, FADE: sm(0, .3, p), HAND: 0, DM: 0, TX: 0, PA: 0, PB: 0, MX: 0, PG: 1, PR: [0, 0, 1, 1], KW: [0, 0], KK: [0, 0], SW: [0, 0, 0, 0] });
+    gl.useProgram(W.P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, W.P, { VP: C.VP, RES: [w, h], PX: C.px, WD: [k, k], T0: .5, GV: [0, 0, 0], EY: C.eye, FADE: sm(0, .3, p) * sm(0, .12, this.on), HAND: 0, DM: 0, TX: 0, PA: 0, PB: 0, MX: 0, PG: 1, PR: [0, 0, 1, 1], KW: [0, 0], KK: [0, 0], SW: [0, 0, 0, 0] });
     W.bind(b[0], b[1], b[2]); W.ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, N); for (let i = 0; i < 8; i++) { W.ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
   }
 }

@@ -61,7 +61,7 @@ export function read(id, cast) {
     if (up) { ol.style.transform = ''; col.classList.remove('over'); return; } const over = li.offsetTop + li.offsetHeight - col.clientHeight; ol.style.transform = `translateY(${-Math.max(0, over)}px)`; col.classList.toggle('over', over > 0); col.style.setProperty('--fade', Math.max(0, col.clientHeight - li.offsetHeight) + 'px'); }
   function turn(c, n, first) {
     if (R.ph !== 'read' || n < 0 || n > END || (n === R.n && !first)) return; R.n = n; R.far = Math.max(R.far, n); R.turned = performance.now(); [...$('ol', el).children].forEach((li, i) => { li.className = i === n ? 'now' : i <= R.far ? 'read' : 'yet'; if (i === n) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
-    $('.next', el).textContent = n === END ? P.go || '다음 활동으로' : '다음'; const back = $('.back', el); if (!n && document.activeElement === back) $('.next', el).focus({ preventScroll: true }); back.hidden = !n; $('.pup', el).setAttribute('aria-label', '인형 건드리기. ' + P.paras[n].pic); if (!first) $('.vh', el).textContent = P.paras[n].t; fit(); who.say(n); R.busy = 2.5; c.poke(1);
+    $('.next', el).textContent = n === END ? P.go || '다음 활동으로' : '다음'; const back = $('.back', el); el.classList.toggle('own', !!P.paras[n].own); if (!n && document.activeElement === back) $('.next', el).focus({ preventScroll: true }); back.hidden = !n; $('.pup', el).setAttribute('aria-label', '인형 건드리기. ' + P.paras[n].pic); if (!first) $('.vh', el).textContent = P.paras[n].t; fit(); who.say(n); R.busy = 2.5; c.poke(1);
   }
   // 앞 문단에서 두 번 빠르게 누른 것이 다음 활동으로 넘기지 않게 조금 기다려요
   function next(c, on) { if (R.ph !== 'read') return; if (R.n < END) turn(c, R.n + 1); else if (on && performance.now() - R.turned > 450) close(c); }
@@ -84,7 +84,7 @@ export function read(id, cast) {
     if (R.ph !== 'gate') { if (!c.calm) c.poke(); R.go = R.force || c.calm || R.busy > 0 || man.p < 1 || R.acc > .029; if (!R.go) return; } const d = Math.min(.05, R.acc); R.acc = 0; R.T += d; man.tied = R.ph === 'gate'; man.want = man.tied ? RISE * cl(R.q) ** .75 : R.ph === 'read' ? 1 : 0; if (man.p > 0 || man.want > 0) man.step(d, c.calm ? 0 : R.T, c.calm); const ring = who.ring && who.ring(); if (ring) c.note(ring, .24, { dur: 2.4 }); if (R.ph === 'out' && man.p <= 0) leave(c);
   }
   function draw(c, W, Z) {
-    const { world, st, hand, w, h } = c; if (R.ph === 'gone' || !R.stage) { world.fade = st.fade; world.hand = 0; return world.draw(W, Z); } if (!R.go && !R.force && W === R.W && Z === R.Z) return; R.W = W; R.Z = Z; R.force = false;
+    const { world, st, hand, w, h } = c; if (R.ph === 'gone' || !R.stage) { world.fade = st.fade; world.hand = 0; return world.draw(W, Z); } if (R.on !== world) { plain(world.gl); set(c); } /* 이 장에 막 실의 수가 바뀌었어요 */ if (!R.go && !R.force && W === R.W && Z === R.Z) return; R.W = W; R.Z = Z; R.force = false;
     const gl = world.gl, { stage, man } = R, r = rest(c), p = man.p, e = ez(p), D = world.depth([0, 0, 0]), at = (q) => world.at(q[0] / w, q[1] / h, D), col = lit(c0), X = world.W; plain(gl); if (c.port()) stage.room(.05, Math.max(.155, (64 + 2.32 * cl(Math.min(w * .074, h * .04), 27, 56)) / h), .95, h <= 620 ? .525 : .575); // 작은 휴대폰에서도 제목(read.css의 h2) 아래에 서요
     else stage.room(.43, .09, .985, h <= 560 ? .87 : .95); const C = who.cam(c.port()); stage.look(C, W, Z);
     stage.clear(W, Z, [.010, .008, .007].map((v) => v * (1 - e)), world.spot([0, .05, 0]), C.bg.map((v) => v * e));

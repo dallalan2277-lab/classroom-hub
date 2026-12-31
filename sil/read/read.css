@@ -36,6 +36,7 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
 #read .tag.sm.on span { animation: r-tie 1.6s .7s ease-out both; } #read .tag.sm.on + .tag.sm.on span { animation-delay: 3s; } @keyframes r-tie { from { opacity: 0; transform: rotate(16deg); } 35% { opacity: 1; transform: rotate(-9deg); } 68% { transform: rotate(4deg); } to { opacity: 1; transform: none; } }
 /* 오려 쓴 옛 그림의 이름 */
 #read .from { position: absolute; right: max(20px, 2vw); bottom: max(16px, 2vh); font-size: calc(clamp(13px, 1.05vw, 19px) * var(--k, 1)); font-weight: 500; line-height: 1.6; color: #a89e8c; text-align: right; pointer-events: none; animation: r-in .9s 1.2s both; }
+#read.own .from { opacity: 0; visibility: hidden; transition: opacity .5s .4s, visibility 0s .9s; } /* 옛 악보가 없는 장면에는 옛 악보의 이름을 달지 않아요 */
 /* 긴 문단이 작은 화면을 넘칠 때(read.js의 fit) */
 #read.bare h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 /* 다 읽음: 글이 먼저 걷히고 인형이 내려가요 */

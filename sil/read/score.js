@@ -15,6 +15,8 @@ export default () => {
       else if (i < I.b) put((rnd(i, 21) - .5) * 5, SONG + LINES.song[Math.floor(rnd(i, 22) * 5)] * K, .12, .3, 1, 0, 0, IV);
       else if (i < I.e) { const back = i >= I.d, j = i - (back ? I.d : I.b), h = back ? I.h2 : I.h1, f = Math.min(1, Math.floor(j / h)), q = feet[(back ? 0 : 2) + f]; put(q[0] + (rnd(i, 23) - .5) * .18, q[1] + rnd(i, 24) * 1.9, .3, .3, 0, 1, 0, AM); }
       else A[o + 7] = 0; } };
+  // 화음과 마디줄은 걷는 동안 계속 자리를 옮겨요. 넘어가는 동안 떠나는 자리도 같이 옮겨 두어야, 앞 글로 돌아갈 때 옛 자리로 날아가지 않고 제자리에서 옅어져요
+  W.keep = (A, B, N) => { for (let i = I.e; i < N; i++) { const o = i * F; for (let k = 0; k < 7; k++) A[o + k] = B[o + k]; } };
   W.turn = (i, v) => { const go = (a, l, w) => ez(cl((v - a - l * rnd(i, 9)) / w)); return i < I.a ? go(.14, .26, .5) : i < I.b ? go(.36, .22, .42) : i < I.e ? go(.38, .16, .36) : i < I.f ? ez(sm(.5, .95, v)) : go(.5, .2, .3); };
   const air = new Strings(W), cam0 = (port) => ({ at: [0, .1, 0], size: port ? [10.2, 9.8] : [10.4, 10.8], a: -.16, e: .02, bg: [.010, .016, .018] });
   return {
@@ -24,7 +26,7 @@ export default () => {
     say(m, hold) { const was = n; n = m; R.mess.to(m ? 0 : hold ? 1 : [[0, 1], [1.5, 0]]); R.dim.to = m === 0 ? .30 : 1; R.up.to([0, .55, 1, 1][m]); /* 둘째 문단에서는 가운데를 비워 두고 바닥에서만 일어서요 */ W.say(m, was < 2 && m >= 2 && !hold ? TURN * .8 * (1 - v) : 0); if (hold) v = m >= 2 ? 1 : 0; },
     // 건드리면 가까운 종이가 팔랑이고 음표가 깡충 뛰어요
     poke(p) { if (n >= 2) return W.poke(p); hx = p[0]; hit.y += 9; if (n) R.up.s.forEach((s, i) => { s.y += 5 * Math.exp(-(((HX[i] - p[0]) / 1.6) ** 2)); }); },
-    step(dt, t, st) { still = st; T = st ? 2.4 : t; for (const k in R) { const r = R[k]; if (st) r.end ? r.end() : r.snap(r.to); else r.step(dt); } st ? hit.snap(0) : hit.step(dt); const to = n >= 2 ? 1 : 0; v = st ? to : to ? Math.min(1, v + dt / TURN) : Math.max(0, v - dt / 1.1); air.on = v; W.step(dt, t, st); if (v > 0) air.pose(dt); else feet = null; if (!feet) feet = W.feet(); },
+    step(dt, t, st) { still = st; T = st ? 2.4 : t; for (const k in R) { const r = R[k]; if (st) r.end ? r.end() : r.snap(r.to); else r.step(dt); } st ? hit.snap(0) : hit.step(dt); const to = n >= 2 ? 1 : 0; if (!v) feet = null; v = st ? to : to ? Math.min(1, v + dt / TURN) : Math.max(0, v - dt / 1.1); air.on = v; W.step(dt, t, st); if (v > 0) air.pose(dt); if (!feet) feet = W.feet(); }, // feet: 넘어가기 시작하는 장에 새로 그린 발
     pose() {
       const e = ez(sm(.22, .80, v)), on = 1 - sm(tall ? .25 : .34, tall ? .6 : .72, v), ribbon = (s, b, k, cx, cy, r, amp, sp, phase, z0) => { const c = Math.cos(r), d = Math.sin(r), hw = (b[2] - b[0]) / 2 * k, hh = (b[3] - b[1]) / 2 * k; s.shape((u, v, o) => { const x = (u * 2 - 1) * hw, y = (1 - v * 2) * hh, w = x * .95 - T * sp + phase, e = .35 + .65 * u, y1 = y + amp * Math.sin(w) * e + hit.v * .16 * Math.exp(-(((x - hx) / 1.3) ** 2)), z = z0 + amp * 1.5 * Math.cos(w + .7) * e + hit.v * .5 * Math.exp(-(((x - hx) / 1.3) ** 2)); o[0] = cx + x * c - y1 * d; o[1] = cy + x * d + y1 * c; o[2] = z; }); };
       for (const s of sheets) s.on = on; if (on <= .003) { for (const q of tops) q.b = 0; return; } // 종이가 다 물러나면 셈하지 않아요
