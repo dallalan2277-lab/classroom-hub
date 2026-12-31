@@ -86,10 +86,10 @@ textarea::placeholder { color: var(--ink); opacity: .78; }
 #hud .go.soft:hover { filter: none; } #hud .go.poke { animation: poke .5s var(--out); } @keyframes poke { 35% { transform: translateY(-7px) scale(1.05); } }
 #hud .go.soft:not(.say) { border-style: solid !important; } #hud .go.soft:not(.say)::before { content: '도움'; margin-right: .6em; padding-right: .6em; border-right: 1.5px solid; font-size: .82em; opacity: .85; }
 #hud .go:disabled, #hud .go.soft { background: none; color: var(--ink); border: 1.6px dashed var(--ink); font-weight: 700; font-size: calc(16px * var(--k)); }
-#strip { position: fixed; z-index: 6; left: 0; right: 0; bottom: var(--hud); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 18px; background: var(--ink); color: var(--wall); font-weight: 700; }
+#strip { position: fixed; z-index: 6; left: 0; right: 0; bottom: var(--hud); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 18px; background: var(--ink); color: var(--wall); font-weight: 700; }
 #strip:empty { display: none; }
-#strip p { flex: 1 1 20em; }
-#strip p.memo { flex: 1 1 100%; display: grid; gap: 4px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26em), 1fr)); max-height: 46vh; max-height: 46dvh; overflow: auto; font-weight: 600; font-size: calc(16px * var(--k)); line-height: 1.5; }
+#strip p { flex: 1 1 auto; margin: 0; } /* [S12] 짧은 말은 휴대폰에서도 단추와 한 줄에 */
+#strip p.memo { flex: 1 1 100%; margin: 1em 0; display: grid; gap: 4px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26em), 1fr)); max-height: 46vh; max-height: 46dvh; overflow: auto; font-weight: 600; font-size: calc(16px * var(--k)); line-height: 1.5; }
 #strip p.memo b { font-weight: 900; margin-right: .35em; }
 #strip button { min-height: 44px; padding: 0 8px; font-weight: 800; text-decoration: underline; text-underline-offset: .3em; }
 

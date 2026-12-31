@@ -6,9 +6,8 @@ import { before, modules } from './gate.js';
 import { CREDITS } from './credits.js';
 
 const ROOT = document.documentElement, C = window.Classroom, T = !!(C && C.teacher), GUARD = 320;
-const TITLE = ['아래에서 받치는 베이스', '조금 전의 나', '대답하는 목소리', '모두'];
 // 차례에 넣는 줄: 만든 자리만. 프롤로그의 여섯 장면은 한 줄로 묶어요
-const rows = () => { const L = [], pro = ORDER.filter((r) => /^프롤로그/.test(r.name) && r.file); if (pro.length) L.push({ ...pro[0], name: '프롤로그', pro: pro.map((r) => r.id) }); return L.concat(ORDER.filter((r) => r.file && !/^프롤로그/.test(r.name))); };
+const rows = () => { const L = [], pro = ORDER.filter((r) => /^프롤로그/.test(r.name) && r.file); if (pro.length) L.push({ ...pro[0], name: '프롤로그', pro: pro.map((r) => r.id) }); return L.concat(ORDER.filter((r) => r.file && !/^프롤로그/.test(r.name))); }; // [S12] 차시 이름은 제출 화면과 같은 것(submit.js의 LESSON)을 써요. '반대쪽 끝'의 답을 차례가 먼저 말하지 않게
 
 export function frame(E) {
   store.load(); const { S } = E, box = $('#index'), acts = ORDER.filter((r) => r.file && r.kind !== 'scene'); let mods = {};
@@ -16,7 +15,7 @@ export function frame(E) {
   // ---- 차례: 어두운 바탕에 실 한 가닥이 세로로 서고, 지나온 자리마다 그 곡의 색으로 물들어요
   const draw = () => {
     const me = here(), L = rows(); $('.il', box).innerHTML = LESSON.map((l, i) => {
-      const R = L.filter((r) => r.lesson === i + 1); if (!R.length) return ''; return `<section><h2><b>${i + 1}차시</b> ${TITLE[i]}</h2><ol>${R.map((r) => {
+      const R = L.filter((r) => r.lesson === i + 1); if (!R.length) return ''; return `<section><h2><b>${i + 1}차시</b> ${l.slice(4)}</h2><ol>${R.map((r) => {
         const on = r.id === me || (r.pro && r.pro.includes(me)), m = mods[r.id], ok = did(D(), r), col = r.color && r.kind === 'act' ? r.color : before(r) || '#ffedcc', seen = T ? 99 : D().seen[r.id] || 0; // 색은 끝까지 한 자리만 차올라요
         return `<li class="${on ? 'me ' : ''}${ok ? 'did' : ''}" style="--c:${col}"><button type="button" class="ib" data-go="${r.id}"${on ? ' aria-current="step"' : ''}><span>${esc(r.name)}</span>${ok ? `<i>${r.kind === 'send' ? '보냈어요' : '했어요'}</i>` : stale(D(), r) ? '<i>다시 보내 주세요</i>' : on ? '<i>지금 여기</i>' : ''}</button>${m && seen && m.steps.length > 1 ? `<div class="ik">${m.steps.map((s, k) => (k < seen ? `<button type="button" data-go="${r.id}" data-k="${k}">${esc(s.name)}${!T && mark({ D: D() }, r.id, k) ? '<i>했어요</i>' : ''}</button>` : '')).join('')}</div>` : ''}</li>`; }).join('')}</ol></section>`; }).join('');
     $$('[data-go]', box).forEach((b) => { b.onclick = () => { show(false, false); S.unlock(); E.open(b.dataset.go, b.dataset.k != null ? +b.dataset.k : null); }; });
@@ -44,9 +43,11 @@ export function frame(E) {
   const nx = $('#btNext'); nx.hidden = !T; let at = 0; nx.onclick = () => { if (!at) { at = performance.now(); nx.textContent = '한 번 더 누르면 이 기기의 기록을 지우고 처음으로 가요'; setTimeout(() => { at = 0; nx.textContent = '다음 반 준비하기'; }, 7000); return; } if (performance.now() - at < GUARD) return; at = 0; nx.textContent = '다음 반 준비하기'; wipe(); show(false, false); E.open(ORDER[0].id); };
   // ---- 학생. 공용 classroom.js가 학번 창, 자리 비움, 보내기를 맡아요
   const wipe = () => { store.wipe(); if (app()) app().D = store.d; };
-  document.addEventListener('classroom:away', () => E.away());
+  // [S12] 자리 비움 창이 닫히면 자판의 초점을 있던 자리로 돌려줘요. 창은 classroom.js의 것이라 여기서는 닫힌 것만 봐요
+  let left = null; document.addEventListener('classroom:away', () => { const a = document.activeElement; if (a && a !== document.body && !a.closest('.cr-veil')) left = a; E.away(); });
+  const home = () => { if (!left || $('.cr-veil')) return; const a = left; left = null; if (document.activeElement !== document.body) return; const b = [a, $('#read .next'), $('#lsay h2') && $('#lsay'), $('#hit')].find((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); if (b) b.focus({ preventScroll: true }); };
   document.addEventListener('classroom:switch', () => { wipe(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } });
-  const chip = () => { const k = $('body > .cr-chip'); if (k) $('#chip').append(k); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
+  const chip = () => { const k = $('body > .cr-chip'); if (k) $('#chip').append(k); home(); }; chip(); new MutationObserver(chip).observe(document.body, { childList: true });
   // 엔진이 걸음을 옮길 때마다: 어디까지 왔는지와 끝까지 본 장면을 적어요
   return { show, at(r) { hang(r); if (D().at[0] !== r.id) { D().at = [r.id, 0]; store.save(); } }, done(id) { if (!D().done[id]) { D().done[id] = 1; store.save(); } } };
 }

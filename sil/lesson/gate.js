@@ -67,12 +67,12 @@ function strands(c, dt, E, HA, tp) {
 }
 // 3D 장치가 아예 없는 기기: 미리 그려 둔 그림 속 하얀 실 위에 물든 실과 매듭을 한 번 겹쳐 그려요. 자리나 색이 바뀔 때만 다시 그려요
 let drawn = '';
-const hide = () => { if (drawn) { drawn = ''; up.flat(false); } };
-function still(c) {
-  const r = rest(c), k = [c.w, c.h, G.c0, G.cut ? G.cut.t : ''].join(); if (!G.c0) return hide(); const cv = up.flat(true); if (k === drawn) return; drawn = k;
+export const hide = () => { if (drawn) { drawn = ''; up.flat(false); } };
+export function still(c, c0 = G.c0, cut = G.cut) { // [S12] 배우는 글의 문(read.js)은 제 색과 매듭을 넘겨요
+  const r = rest(c), k = [c.w, c.h, c0, cut ? cut.t : ''].join(); if (!c0) return hide(); const cv = up.flat(true); if (k === drawn) return; drawn = k;
   const q = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'); cv.width = Math.round(c.w * q); cv.height = Math.round(c.h * q); cv.style.opacity = 1; g.setTransform(q, 0, 0, q, 0, 0); g.lineCap = 'round';
-  const lead = (n, a, b, w, col) => { g.strokeStyle = `rgb(${col.map((v) => Math.round(v * 255))})`; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }; lead(0, r.lo, r.hi, 3, lit(G.c0)); G.knot = null; if (!G.cut) return;
-  const dx = r.hi[0] - r.at[0], dy = r.hi[1] - r.at[1], m = Math.hypot(dx, dy); G.knot = [r.at[0] + dx / m * G.cut.d * c.h, r.at[1] + dy / m * G.cut.d * c.h]; wrap({ lead }, 0, (p) => p, G.knot, Math.max(7, c.h * .0105), [1, .86, .52], 1.6);
+  const lead = (n, a, b, w, col) => { g.strokeStyle = `rgb(${col.map((v) => Math.round(v * 255))})`; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }; lead(0, r.lo, r.hi, 3, lit(c0)); G.knot = null; if (!cut) return;
+  const dx = r.hi[0] - r.at[0], dy = r.hi[1] - r.at[1], m = Math.hypot(dx, dy); G.knot = [r.at[0] + dx / m * cut.d * c.h, r.at[1] + dy / m * cut.d * c.h]; wrap({ lead }, 0, (p) => p, G.knot, Math.max(7, c.h * .0105), [1, .86, .52], 1.6);
 }
 // 바탕: 어둠과 번지는 색. from 잡은 끝, dir 반대쪽으로 가는 방향, along 실을 따라 간 길이
 export function ground(c, from, dir, along) {
@@ -104,11 +104,12 @@ export const handed = (c) => { if (G.off) G.off(); G.keep = false; if (!c.step.a
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
 export const tellSaid = (c, id, at, t = said[id], ok = '') => { /* [S15] t 다음 자리가 배우는 글이면 그 자리의 글, ok 정말 보냈을 때 앞에 붙일 말 */ const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? t.replace(/<p class="s">.*$/, '') + `<p class="s">${w}</p>` : ok && A && r && did(A.D, r) ? t.replace('<p class="s">', `$&${ok}`) : t); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && c.st.mode === 'pull' && !c.st.held) tellSaid(c, id, at, t, ok); }); f.then(re, re); } };
+const TIP = '실을 잡고 옆으로 당겨 보세요';
 export function gate(row, words = {}) {
   const c0 = before(row), t = words[row.id] || {}; said[row.id] = t.after;
-  return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, met: t.met, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || '실을 잡고 옆으로 당겨 보세요', label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
+  return { shapes: { in: c0 ? dyed(c0) : thread }, need: (c) => { need(c, row).catch(() => {}); }, steps: [{ id: row.id, met: t.met, act: true, from: 'in', hand: tug, stay: true, tip: t.tip || TIP, label: '실 당기기', chord: t.chord || [50, 57, 62, 66, 69, 74, 78], now: t.now, then: t.then,
     enter(c, jump) {
-      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) tellSaid(c, G.from, row.id); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ G.how = '';
+      const on = !jump && G.keep; Object.assign(G, { ph: 'gate', t: 0, z: 0, zt: 0, tint: 0, old: false, vis: false, out: null, hold: null, at: null, c0, c1: row.color || null, top: null, wall: null, k: 0, main: on ? 0 : 1, hand: on ? 1 : 0 }); if (!on) { G.cut = null; for (const s of X) s.x = s.v = s.vib = 0; } G.keep = false; if (!jump && G.how === 'back') c.text(BACK); else if (on && said[G.from] && (!A || A.D.done[G.from])) tellSaid(c, G.from, row.id); /* 건너뛴 활동 뒤에는 '물들었어요'라고 하지 않아요 */ if (c.step.id === row.id) c.step.tip = on && G.from !== row.id /* 제출에서 '실로 돌아가기'로 온 제 문은 빼고 */ && (ORDER.find((r) => r.id === G.from) || {}).kind === 'send' ? '' : t.tip || TIP; /* [S12] 제출하고 나온 자리에서는 멈춰도 되니 당기라고 부추기지 않아요 */ G.how = '';
       if (A) { A.paint(G.dark, true); if (G.cut) { const m = A.mark('my', G.cut.t, { cls: 'my', at: () => { const k = G.knot, w = k ? Math.floor(c.w - k[0] - 14) : 0; if (w !== m.w) m.el.style.maxWidth = `${m.w = w}px`; return k && { px: k }; } }); /* 휴대폰에서는 화면 끝에 닿기 전에 줄을 바꿔요 */ } }
     },
     // 매 장: 당긴 만큼 곡의 색이 실에 물들고, 벽에 조금 스며요

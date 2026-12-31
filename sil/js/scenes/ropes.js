@@ -157,7 +157,7 @@ export default {
   steps: [
     { id: 'r-stage', from: 'first', to: 'palace', enter: into('palace', null, true), draw: paint, frame: each((c) => { now.dark = ez((c.st.p - .55) / .4); }), lag: (i, T) => .75 * cl((.6 - Z(T, i)) / 12) + .25 * rnd(i, 41), spread: 1.1, swirl: [0, 0, 0, .7], along: true,
       tip: '실을 오른쪽으로 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [41, 48, 53, 57, 60, 65, 69], done: () => works.play(false),
-      now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
+      now: '<p class="b">아래에서 받치는 것은<br>음악에만 있지 않았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
       then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">무대와 기계는 토렐리라는 사람이 맡았어요. 양옆에 그림판이 여덟 장씩 서 있으니, 한 장씩 밀어서 바꿔 볼까요?</p>' },
     { id: 'r-push', to: 'one', j: 1, hand: push, enter: into('palace', (c, jump) => { now.dark = 1; now.mark = 1; if (jump) works.play(false); }), draw: paint, frame: each(),
       tip: '옆에 선 그림판을 안으로 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.90, .42], port: [.86, .36], dir: [-1, 0], done: (c) => { c.step.then = told(c); }, then: CUT },
