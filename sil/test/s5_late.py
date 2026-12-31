@@ -55,7 +55,7 @@ def after(n):
         except AssertionError: bad.append(('답이 온 뒤', p.say()))
         if n == 4 and any(x in p.say() for x in SAYS): time.sleep(1.5); s = p.say(); any(x in s for x in SAYS) and bad.append(('답이 온 뒤', s))
         go(); p.do('이어서 하기'); want('보낸 뒤', end); p.eq(p.index()[f'send{n}'], '보냈어요', '보낸 뒤 차례'); p.tap('#index .x')
-        go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btDo'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
+        go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btSkip'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
         assert not bad, bad
     f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '멈춰도 되고 이어 가도 된다고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
     return f
@@ -98,7 +98,7 @@ def doors(p):
     bad = []
     def look(id, say, knot):
         p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
-        if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id in ('friend', 'tutti', 'unheard')))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
+        if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id in ('tutti', 'unheard')))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
     for id, (k, set, say, knot) in LAST.items(): p.act(f'{id}/{k}'); p.js(f'(()=>{{const A=sil.app;{set};A.next()}})()'); look(id, say, knot)
     p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')
     assert not bad, bad

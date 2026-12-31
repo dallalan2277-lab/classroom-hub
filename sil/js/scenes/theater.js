@@ -71,7 +71,7 @@ export default {
     { id: 'curtain', to: 'open', lag: (i, T) => tag(T, i) === 9 ? .45 + .4 * rnd(i) : cl(1 - Math.abs(x(T, i)) / 5.4) * .5, spread: .9,
       tip: '막을 걷어 보세요', rest: [.58, .60], port: [.50, .50], dir: [0, -1], len: .34,
       enter: () => { played = want = Math.min(played, 1); }, grab: (c) => fanfare(c, 2), done: (c) => fanfare(c, 3),
-      then: '<p class="b">막을 이루던 실이<br>악기의 줄이 됐어요.</p><p class="s">쳄발로는 줄을 뜯어서 소리를 내요. 무대 위의 줄을 건드려 보세요.</p><p class="w">나팔 소리는 몬테베르디의 오페라 〈오르페오〉의 첫머리예요. 1615년 악보에 ‘막을 올리기 전에 세 번 연주한다’고 적혀 있어요.</p>' },
+      then: '<p class="b">막을 이루던 실이<br>악기의 줄이 됐어요.</p><p class="s">하프시코드(쳄발로)는 줄을 뜯어서 소리를 내요. 무대 위의 줄을 건드려 보세요.</p><p class="w">나팔 소리는 몬테베르디의 오페라 〈오르페오〉의 첫머리예요. 1615년 악보에 ‘막을 올리기 전에 세 번 연주한다’고 적혀 있어요.</p>' },
     { id: 'show', auto: .6, stay: true, tip: '빈자리에 앉아 보세요', button: '자리에 앉기', press: sit,
       tipAt: (c) => { const [a, b] = seat(c, 1.5); return [a, b - 40]; }, goal: (c) => seat(c, .6) },
   ],

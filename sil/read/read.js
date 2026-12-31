@@ -3,7 +3,7 @@
 //   read(id, cast)  장면 파일(js/scenes/when.js 같은 것)이 부르는 것. id는 순서 파일의 id, cast는 인형을 만드는 함수
 // 그림 장치와 실은 엔진의 것을 같이 써요(한 화면에서 이어 그려요). 글은 여기서 만드는 #read에 있고, 읽는 동안 body에 reading이 붙어요.
 import { cl, ez, mix, sm } from '../js/gl.js'; import { thread, dyed } from '../js/shape.js';
-import { state as G, app, before, lit, onward, plain, rest, tellSaid, wrap } from '../lesson/gate.js';
+import { state as G, app, before, lit, onward, plain, rest, tellSaid, wrap, still as flat, hide } from '../lesson/gate.js';
 import { Stage } from './stage.js'; import { Paper, load } from './paper.js'; import { PLACES } from './text.js'; import { ORDER } from '../js/order.js';
 
 const $ = (s, r = document) => r.querySelector(s), body = document.body, HAIR = Array.from({ length: 10 }, (_, j) => (((j * .7548) % 1) - .5) * .7); // 한 가닥처럼 겹친 실 열 올이 벌어진 정도. 활동의 문(gate.js)과 같아요
@@ -68,7 +68,7 @@ export function read(id, cast) {
 
   // ---- 열고 닫기
   function open(c) {
-    ctx = c; style(); if (R.man && R.man.fail) { R.man.fail = false; R.on = null; } c.st.mode = 'wait'; R.ph = 'read'; R.n = R.far = 0; c.text(''); unmark(); R.cut = null; shut(); build(c); el.classList.add('in'); body.classList.add('reading'); turn(c, 0, true); $('h2', el).focus({ preventScroll: true }); P.chord.slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 })); c.poke(3);
+    ctx = c; style(); if (R.man && R.man.fail) { R.man.fail = false; R.on = null; } c.st.mode = 'wait'; R.ph = 'read'; R.n = R.far = 0; c.text(''); unmark(); hide(); R.cut = null; shut(); build(c); el.classList.add('in'); body.classList.add('reading'); turn(c, 0, true); $('h2', el).focus({ preventScroll: true }); P.chord.slice(1).forEach((n, k) => c.note(n, .5, { t: c.S.now + k * .045, dur: 2.6 })); c.poke(3);
   }
   function close(c) { R.ph = 'out'; el.classList.remove('in'); el.classList.add('out'); [...P.chord].reverse().forEach((n, j) => c.note(n, .32 - j * .02, { t: c.S.now + .1 + j * .16, dur: 2.4 })); R.busy = 3; c.poke(3); if (!c.world || !R.man || !R.man.ready || c.calm) leave(c); }
   function leave(c) { shut(); R.ph = 'gone'; free(); G.keep = R.keep && !!c.world; G.from = null; onward(); } // 뒤에 자리가 없으면 '지금까지 내 실'로 끝나요
@@ -78,7 +78,7 @@ export function read(id, cast) {
   // ---- 그림. 화면이 새로 만들어졌으면(가벼운 화면, 돌아온 그림 장치) 자세는 그대로 두고 다시 올려요
   function set(c) { const { world } = c; if (R.on === world) return; if (R.stage && !R.stage.gl.isContextLost()) R.stage.free(); R.on = world; R.stage = new Stage(world.gl); if (!R.man) { R.man = new Paper(who); who.say(R.n, R.ph === 'gate'); } R.man.take(R.stage, world.W, world.N < 1500, () => c.poke(1)); R.force = true; }
   function frame(c, dt) {
-    ctx = c; const { st, world } = c; R.main = Math.max(0, R.main - dt * 2.2); R.hand = Math.min(1, R.hand + dt * 3); if (R.hand < 1) c.poke(); if (el) still(c); if (!world) return; const A = app(); if (A && R.cut) A.pin();
+    ctx = c; const { st, world } = c; R.main = Math.max(0, R.main - dt * 2.2); R.hand = Math.min(1, R.hand + dt * 3); if (R.hand < 1) c.poke(); if (el) still(c); const A = app(); if (!world) { if (c.still && R.ph === 'gate') { flat(c, c0, R.cut); R.knot = G.knot; if (A && R.cut) { if (st.held) A.unmark(/my/); A.pin(); } } return; } /* [S12] 3D가 안 되는 기기의 문: 활동의 문처럼 물든 실과 매듭을 멈춘 그림 위에 */ if (A && R.cut) A.pin();
     if (R.ph === 'gate') { R.go = true; R.idle -= dt; if (!st.held && !c.calm && R.idle < 0) { R.idle = 3.4; R.vib = Math.max(R.vib, .012); c.poke(1); } } R.vib *= Math.exp(-dt * 2.1);
     if (R.ph === 'gone') return; plain(world.gl); set(c); const { man } = R; R.acc += dt; R.busy -= dt; // 가만히 숨 쉬는 동안은 1초에 30장이면 충분해요
     if (R.ph !== 'gate') { if (!c.calm) c.poke(); R.go = R.force || c.calm || R.busy > 0 || man.p < 1 || R.acc > .029; if (!R.go) return; } const d = Math.min(.05, R.acc); R.acc = 0; R.T += d; man.tied = R.ph === 'gate'; man.want = man.tied ? RISE * cl(R.q) ** .75 : R.ph === 'read' ? 1 : 0; if (man.p > 0 || man.want > 0) man.step(d, c.calm ? 0 : R.T, c.calm); const ring = who.ring && who.ring(); if (ring) c.note(ring, .24, { dur: 2.4 }); if (R.ph === 'out' && man.p <= 0) leave(c);
@@ -109,7 +109,7 @@ export function read(id, cast) {
       enter(c, jump) {
         ctx = c; style(); R.force = true; if (el && !bye && R.ph === 'read') { c.st.mode = 'wait'; c.text(''); return; } // 그림 장치가 끊겼다 돌아왔어요. 읽던 문단에서 이어요
         shut(); const A = app(), keep = !jump && G.keep; Object.assign(R, { ph: 'gate', q: 0, n: 0, far: 0, main: keep ? 0 : 1, hand: keep ? 1 : 0, vib: 0, at: null, keep, cut: keep ? G.cut : null, knot: null, acc: 0 }); if (R.man) { free(); R.man = null; who = cast(); } /* 다시 들어오면 새 인형으로. 마지막 문단의 모습이 먼저 올라오지 않게 */ who.say(0, true);
-        if (keep && P.after && (!A || A.D.done[G.from])) tellSaid(c, G.from, id, P.after); /* 제출 뒤라면 아직 안 보냈다는 말도 함께 */ G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
+        if (keep && P.after && (!A || A.D.done[G.from])) tellSaid(c, G.from, id, P.after, P.sent); /* 제출 뒤라면 아직 안 보냈다는 말도 함께 */ G.keep = false; G.cut = null; G.how = ''; if (A) { A.unmark(); A.paint(G.dark, true); if (R.cut) A.mark('my', R.cut.t, { cls: 'my', at: () => ({ px: R.knot || [-99, -99] }) }); }
       } }],
   };
   return scene;

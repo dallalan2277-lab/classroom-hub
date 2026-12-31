@@ -92,7 +92,7 @@ def edit(p):
     "보낸 뒤에 남은 문항을 더 풀면 차례에 '다시 보내 주세요'가 붙고, 다시 열면 제출부터, 다시 보내면 '보냈어요'"
     e = {k: EAR[k] for k in ('home', 'who1', 'who2')}; p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1, 'send1': 1}, 'ear': e}); p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until(END, 15); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤')
     p.again(); assert '세어 걸기' in p.say(), p.say(); p.seed({'ear': EAR, 'done': {'air': 1, 'dido': 1, 'ear1': 1}}); assert '1차시 제출' in p.say(), p.say(); p.eq(p.index()['send1'], '다시 보내 주세요', '고친 뒤 차례'); p.tap('#index .x')
-    p.act('send1/0'); p.tap('#btDo'); p.until(END, 15); assert '보낸 뒤에 고친' in p.say(), p.say(); p.act('send1/0'); p.tap('#btSkip'); p.do('이어서 하기'); p.until(END, 15); assert '이대로 멈춰도' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '다시 보낸 뒤')
+    p.act('send1/0'); p.tap('#btSkip'); p.until(END, 15); assert '보낸 뒤에 고친' in p.say(), p.say(); p.act('send1/0'); p.do('다시 보내기'); p.do('이어서 하기'); p.until(END, 15); assert '이대로 멈춰도' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '다시 보낸 뒤')
 def wait(p):
     "답이 늦어 보내는 중에 끝 화면으로 가면 '보내는 중'이라고 하고, 답이 오면 글이 바뀐다"
     p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1, 'ear1': 1}, 'seen': {'air': 3, 'send1': 1}, 'ear': EAR}); p.act('send1/0'); kept = []; p.g.route(HUB + '**', lambda r: kept.append(r)); p.do('선생님께 보내기'); p.js("sil.app.next()"); p.until(END, 15); assert '보내는 중' in p.say(), p.say()
