@@ -33,14 +33,15 @@ const EY = (id) => { const E = EYES[port() ? 'tall' : 'wide'][id]; return flat()
 function camTo(c, id, sec) { G.home = id; const E = EY(id); G.cam = calm || !eye.E ? null : { a: eye.E, b: E, t: 0, d: sec }; if (!G.cam) { if (calm && c && eye.E !== E) c.st.fade = 0; eye.E = E; } }
 const look = (w, h) => eye.look(w, h, calm || asPic());
 
-// ---- 이름표와 안내. 잡고 있는 동안에도 안내가 보여야 해서 엔진의 안내 글을 쓰지 않아요. [{ P 무대의 자리, t 글, x·y 비켜 놓는 만큼, a 진하기, on 고른 자리, w 작은 화면에서는 안내가 보이는 동안 비켜 줌 }]
+// ---- 이름표와 안내. 잡고 있는 동안에도 안내가 보여야 해서 엔진의 안내 글을 쓰지 않아요. [{ P 무대의 자리, t 글, x·y 비켜 놓는 만큼, a 진하기, on 고른 자리, w 작은 화면에서는 안내가 보이거나 글이 그 자리까지 올라온 동안 비켜 줌 }]
 let layer = null; const act = document.querySelector('#act'), hit = document.querySelector('#hit'), say = document.querySelector('#say');
 function tags(c) {
-  if (!layer) { if (!L.length && !G.tip) return; layer = document.createElement('div'); layer.id = 'al'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#al{position:fixed;inset:0;pointer-events:none}#al>*{position:absolute;left:0;top:0;margin:0;opacity:0;font-weight:800;white-space:nowrap;transition:opacity .25s;text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#al span{font-size:clamp(16px,1.25vw,23px)}#al p{font-size:clamp(17px,1.3vw,24px)}#al .on{color:var(--a)}@media(prefers-reduced-motion:reduce){#al>*{transition:none}}</style>' + '<span></span>'.repeat(6) + '<p></p>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.spans = [...layer.querySelectorAll('span')]; layer.tip = layer.querySelector('p'); }
-  const { w, h } = c, P = port(), hint = G.tip && (P ? h < 760 || G.tip.length > 16 : flat()), put = (el, o, t, x, y) => { if (el.o !== o) el.style.opacity = el.o = o; if (t && el.t !== t) { el.textContent = el.t = t; el.w = el.offsetWidth; el.h = el.offsetHeight; el.k = ''; } if (!t) return; const [X, Y] = [x(el), y(el)], k = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; if (el.k !== k) el.style.transform = el.k = k; };
+  if (!layer) { if (!L.length && !G.tip) return; layer = document.createElement('div'); layer.id = 'al'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#al{position:fixed;inset:0;pointer-events:none}#al>*{position:absolute;left:0;top:0;margin:0;opacity:0;font-weight:800;white-space:nowrap;transition:opacity .25s;text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#al span{font-size:clamp(16px,1.25vw,23px)}#al p{font-size:clamp(17px,1.3vw,24px)}#al .on{color:var(--a)}#al .cut{transition:none}@media(prefers-reduced-motion:reduce){#al>*{transition:none}}</style>' + '<span></span>'.repeat(6) + '<p></p>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.spans = [...layer.querySelectorAll('span')]; layer.tip = layer.querySelector('p'); }
+  const { w, h } = c, P = port(), now = performance.now(); if (G.tip && (P ? h < 760 || G.tip.length > 16 : flat())) layer.shy = now + 260; /* 안내가 다 흐려진 뒤에 이름이 돌아와요 */ const hint = now < layer.shy, put = (el, o, t, x, y) => { if (el.o !== o) el.style.opacity = el.o = o; if (t && el.t !== t) { el.textContent = el.t = t; el.w = el.offsetWidth; el.h = el.offsetHeight; el.k = ''; } if (!t) return; const [X, Y] = [x(el), y(el)], k = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; if (el.k !== k) el.style.transform = el.k = k; };
   if (layer.cw !== w) { layer.cw = w; for (const el of [...layer.spans, layer.tip]) el.t = ''; }
-  layer.spans.forEach((el, i) => { const l = L[i]; if (!l) return put(el, 0); if (el.on !== !!l.on) el.classList.toggle('on', el.on = !!l.on); const [X, Y] = px(l.P); put(el, +((l.a == null ? 1 : l.a) * (1 - G.one) * (l.w && hint ? 0 : 1)).toFixed(2), l.t, (e) => cl(X + (l.x || 0) - e.w / 2, 8, w - 8 - e.w), (e) => Math.max(flat() ? 48 : P ? 70 : 58, Y + (l.y || 0) - e.h / 2)); });
-  if (!G.tip) return put(layer.tip, 0); const [kx, ky] = knot(), on = held(c), side = G.home === 'town', low = !P && h <= 560; if (!layer.top || !(layer.n = (layer.n | 0) + 1 & 15)) layer.top = say.getBoundingClientRect().top;
+  if (!layer.top || !(layer.n = (layer.n | 0) + 1 & 3)) layer.top = say.getBoundingClientRect().top; // 글의 맨 위. 글이 바뀌면 자리도 바뀌어요
+  layer.spans.forEach((el, i) => { const l = L[i]; if (!l) return put(el, 0); const [X, Y] = px(l.P), cut = !!l.w && (hint || P && Y + (l.y || 0) + 14 > layer.top); if (el.cut !== cut) el.classList.toggle('cut', el.cut = cut); const a = cut ? 0 : +((l.a == null ? 1 : l.a) * (1 - G.one)).toFixed(2); if (!a) return put(el, 0); /* 사라지는 이름은 있던 자리에서 흐려져요 */ if (el.on !== !!l.on) el.classList.toggle('on', el.on = !!l.on); put(el, a, l.t, (e) => cl(X + (l.x || 0) - e.w / 2, 8, w - 8 - e.w), (e) => Math.max(flat() ? 48 : P ? 70 : 58, Y + (l.y || 0) - e.h / 2)); });
+  if (!G.tip) return put(layer.tip, 0); const [kx, ky] = knot(), on = held(c), side = G.home === 'town', low = !P && h <= 560;
   put(layer.tip, 1, G.tip, (e) => cl(low ? kx + 24 : kx - e.w / 2, 12, w - e.w - 12), () => cl(ky + (side ? 34 : low ? -40 : P || !on ? 40 : -68), 60, Math.min(h - 40, P ? layer.top - 30 : h)));
 }
 
@@ -88,7 +89,8 @@ let coin = null; function weft(c, g, x) {
   if (!x || !coin) coin = gold(1).flatMap(([A, B, b, w]) => [[A, B, b, w], [A, B, 0, w]]).map(([A, B, b, w]) => [[A, B].map((P) => { const s = eye.spot(P), C = eye.C; return [s[0], s[1], -((P[0] - C.eye[0]) * C.z[0] + (P[1] - C.eye[1]) * C.z[1] + (P[2] - C.eye[2]) * C.z[2])]; }), b, w]);
   const v = port() ? .29 : .33, to = [[1.04, v - .05], [-.04, v + .05]]; coin.forEach(([E, b, w], j) => { const o = (((j * .7548) % 1) - .5) * .7 * x, [P, Q] = E.map((s, i) => eye.at(mix(s[0], to[i][0], x), mix(s[1], to[i][1], x) + o / box.h, mix(s[2], 9, x))); hall.tie(P, Q, GILT, mix(b, .75, x) * g, mix(w, .0112, x), 0, mix(-.2, 0, x), true); });
 }
-const sitter = (up) => (up && port() && innerHeight < 700 ? { P: [-3.4, 2.42, .45], t: '연주자', a: .95 } : { P: [-3.5, -.26, .45], t: '하프시코드 연주자', a: .95 });
+// 연주자의 이름은 눈이 다 옮겨 간 뒤에 떠요. 옮겨 가는 동안에는 왼쪽 아래 제목 위를 지나가요
+const sitter = (up) => ({ ...(up && port() && innerHeight < 700 ? { P: [-3.4, 2.42, .45], t: '연주자' } : { P: [-3.5, -.26, .45], t: '하프시코드 연주자' }), a: G.cam ? 0 : .95 });
 
 // ---- 매 장
 const held = (c) => c.st.held && !u.brush && me !== 'a-first';
@@ -156,7 +158,7 @@ const FIRST = T2('손을 놓으면<br>누가 먼저 멈출까요?'), NEXT = T2('
 const GOLDEN = T2('금빛 실의 끝은<br>쾨텐의 영주가 잡고 있어요.', '바흐는 1717년부터 쾨텐 궁정에서 일하며 한 해에 그때 독일 돈 400탈러를 받았어요.', '연주: 어드벤트 체임버 오케스트라 <span style="white-space:nowrap">(CC BY-SA 2.0)</span><br>판화: 노이마르크의 책 1668년, 메리안 1650년, 바이겔 1720년쯤');
 
 const STEPS = [
-  { id: 'a-first', from: 'first', to: 'town', lag: () => .5, along: true, tip: '실을 당겨 보세요', label: '실 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [50, 57, 62, 66, 69, 74, 78],
+  { id: 'a-first', from: 'first', to: 'town', lag: () => .5, along: true, tip: '오른쪽으로 당겨 보세요', label: '오른쪽으로 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [50, 57, 62, 66, 69, 74, 78],
     now: T2('혼자 남은 반주자', '브란덴부르크 협주곡 5번 이야기예요. 바흐가 이 곡을 바치기 네 해 전으로 먼저 가요.'),
     enter: into(() => { document.body.classList.add('door'); G.home = 'town'; slack(1); G.one = 1; G.tieB = 0; }),
     // 당긴 만큼 성이 올라오고, 내 실의 저쪽 끝을 바흐가 잡아요
@@ -166,7 +168,7 @@ const STEPS = [
     ready: () => !!G.town.free, off(c) { if (!G.town.free || u.off) return; u.off = Math.max(clock(), G.town.free + (calm ? 1200 : 2600)); c.note(62, .4, { dur: 2.4 }); hide(c); },
     tick(c, dt) {
       const x = G.town, t = clock(), on = held(c); x.lean += ((on && !x.free ? 1 : 0) - x.lean) * (1 - Math.exp(-dt * 6)); if (x.lean > .01 || on || x.free) c.poke();
-      if (!x.free && on && since() > 250) { x.f += dt * 4.4; const d = Math.min(26, Math.floor(x.f)); if (d !== x.day) { x.day = d; c.note([50, 53, 57, 62, 65, 69][d % 6] + (d > 13 ? 12 : 0), .2 + d * .008, { dur: .5 }); } if (d >= 26) { x.free = t; shell.jolt.y += 1.4; c.text(T2('12월 2일, 스물여섯 날 만에<br>바흐는 풀려났어요.', '공작의 노여움을 사서 해임됐어요. 이제 실을 놓아 보세요.')); c.note(38, .6, { dur: 3 }); c.note(50, .45, { dur: 3 }); } }
+      if (!x.free && on && since() > 250) { x.f += dt * 4.4; const d = Math.min(26, Math.floor(x.f)); if (d !== x.day) { x.day = d; c.note([50, 53, 57, 62, 65, 69][d % 6] + (d > 13 ? 12 : 0), .2 + d * .008, { dur: .5 }); } if (d >= 26) { x.free = t; shell.jolt.y += 1.4; c.text(T2('12월 2일, 스물여섯 날 만에<br>바흐는 풀려났어요.', '공작의 노여움을 샀지만, 바라던 대로 그만두게 됐어요. 이제 실을 놓아 보세요.')); c.note(38, .6, { dur: 3 }); c.note(50, .45, { dur: 3 }); } }
       if (box.still) c.st.p = Math.min(1, x.f / 26); if (u.off && t > u.off) { c.next(); return; } town(dt);
       L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: day(x.day), on: 1 }, u.off ? null : { P: G.K || from(), t: '새 일자리 쪽', y: -46, w: port() && c.h < 600 }, shell.ok ? null : { P: [-11.5, 4.1, 0], t: '바이마르 성' }]; G.tip = u.off ? '' : x.free ? '이제 놓아 보세요' : on ? '' : x.day ? '다시 꾹 잡아 보세요' : '꾹 잡고 버텨 보세요'; label(c); } },
   // 걸음은 처음부터 끝까지 한결같아요. 하프시코드 앞에 닿으면 일곱 악기의 실로 흩어져요
@@ -174,16 +176,16 @@ const STEPS = [
     enter: into((c) => { camTo(c, 'wide', 5.4); want({ bach: 1, cem: .7 }); lid(.5); shell.want.castle = 1; shell.to.castle = .4; }, () => { G.home = 'town'; slack(1); newTown(26); }),
     tick(c, dt) {
       const s = c.st.mode === 'wait' ? 1 : c.st.auto, w = cl(s * 7.1 / 5.2), e = w < .12 ? w * w / .24 : w > .88 ? 1 - (1 - w) ** 2 / .24 : (w - .06) / .88; hall.bach = [mix(GATE[0], -4.3, e), calm ? 0 : .022 * Math.abs(Math.sin(e * 26)), mix(GATE[2], .2, e)]; if (w >= 1) { shell.want.castle = 0; all(.42); hall.split = cl((s * 7.1 - 5.2) / 1.85); if (hall.split >= 1) { want({ bach: 0 }); hall.dim.bach = 0; if (c.st.mode === 'auto' && !calm) { c.next(); return; } } }
-      town(dt); L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: '바흐', on: 1, a: 1 - sm(.7, 1, w) }]; } },
-  { id: 'a-all', to: 'all', hand: grip, label: '꾹 잡기', aria: '꾹 잡기', how: '스페이스를 누르고 있으면 함께 연주해요', sec: 2.4, now: T2('여섯 악기와 하프시코드가<br>실 한 매듭에 묶여 있어요.', '바흐가 1721년에 브란덴부르크의 귀족에게 바친 협주곡 여섯 곡 가운데 다섯 번째예요. 매듭을 꾹 잡으면 함께 연주해요.', '판화: 〈오르간 연주자〉, 1720년쯤 독일. 바흐를 그린 그림은 아니에요.'),
+      town(dt); L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: '바흐', on: 1, a: 1 - sm(.88, 1, w) }]; } },
+  { id: 'a-all', to: 'all', hand: grip, label: '꾹 잡기', aria: '꾹 잡기', how: '스페이스를 누르고 있으면 함께 연주해요', sec: 2.4, now: T2('여섯 악기와 하프시코드가<br>실 한 매듭에 묶여 있어요.', '네 해 뒤인 1721년에 바흐가 브란덴부르크의 귀족에게 바친 협주곡 여섯 곡 가운데 다섯 번째예요. 매듭을 꾹 잡으면 함께 연주해요.', '판화: 〈오르간 연주자〉, 1720년쯤 독일. 바흐를 그린 그림은 아니에요.'),
     enter: into((c, anew) => { slack(); want({ cem: .7, bach: 0 }); player(.8); lid(.5); shell.want.castle = 0; all(.42); if (anew) G.home = 'wide'; else if (G.home !== 'wide') camTo(c, 'wide', 3); }),
     ready: () => since() > 5000, got(c) { if (u.on) return; u.on = clock(); G.mus = true; play(at(139), at(143), [at(139), at(143)]); all(1); want({ cem: .8 }); c.text(T2('일곱 악기가 함께 연주해요.', '하프시코드는 벌써 빠른 음을 촘촘히 연주하고 있어요.')); },
-    off(c) { if (!u.on || u.off) return; u.off = Math.max(clock(), u.on + 1700); c.text(FIRST); hide(c); },
-    tick(c) { L = nameAll(); if (u.off) { c.poke(); if (clock() >= u.off) { leave(c, LOW); band.jump(143, 2, at(152), [HOLD], { loop: true }); c.next(); } return; } G.tip = !held(c) ? '꾹 잡고 있어 보세요' : since() > 5000 ? '이제 놓아 보세요' : ''; label(c); } },
+    off(c) { if (!u.on || u.off) return; u.off = Math.max(clock(), u.on + 1700); if (!u.ask) c.text(FIRST); hide(c); },
+    tick(c) { L = nameAll(); if (u.off) { c.poke(); if (clock() >= u.off) { leave(c, LOW); band.jump(143, 2, at(152), [HOLD], { loop: true }); c.next(); } return; } if (held(c) && since() > 5000 && !u.ask) { u.ask = true; c.text(FIRST); } G.tip = !held(c) ? '꾹 잡고 있어 보세요' : u.ask ? '이제 놓아 보세요' : ''; label(c); } }, // 놓기 전에 물어서, 놓는 일이 짐작을 확인하는 일이 돼요
   { id: 'a-stop1', to: 'low', auto: 60, now: FIRST, enter: into(() => { for (const k of LOW) G.slip[k] = 1; }, () => { seven(); play(at(141), at(152), HOLD); }), tick(c) { L = nameAll(); till(c, T143); if (band.pos >= T143) c.next(); } },
   { id: 'a-low', to: 'low', hand: grip, label: '꾹 잡기', aria: '다시 꾹 잡기', how: '스페이스를 눌렀다가 떼 보세요', sec: 1.4, now: T2('첼로와 비올로네가<br>먼저 멈췄어요.', '둘 다 낮은 소리를 내는 현악기예요. 남은 실을 다시 잡았다가 놓아 보세요.'),
-    enter: into(() => {}, () => { seven(); band.hold = at(147); play(at(147), at(152), HOLD); }), ready: () => since() > 1200, got() { all(1); },
-    off(c) { if (u.off) return; u.off = Math.max(clock(), u.t0 + 900); c.text(NEXT); hide(c); },
+    enter: into(() => {}, () => { seven(); band.hold = at(147); play(at(147), at(152), HOLD); }), ready: () => since() > 1200, got(c) { all(1); if (!u.off) c.text(NEXT); },
+    off(c) { if (u.off) return; u.off = Math.max(clock(), u.t0 + 900); hide(c); },
     tick(c) { L = LOW.map((k) => ({ P: hall.at(k, [0, 1.0, 0]), t: NAME[k], a: Math.max(0, 1 - hall.go[k] * 3) })); if (u.off) { c.poke(); if (clock() >= u.off) { leave(c, MID); band.jump(154, 2, at(160), [SOLO], { loop: true }); c.next(); } return; } G.tip = held(c) ? '놓아 보세요' : hall.go.vc > .9 ? '다시 꾹 잡아 보세요' : ''; label(c); } },
   { id: 'a-stop2', to: 'solo', auto: 60, now: NEXT, enter: into(() => { for (const k of SIX) G.slip[k] = 1; }, () => { seven(); band.hold = at(152); play(at(152), at(160), SOLO); }),
     tick(c, dt) {

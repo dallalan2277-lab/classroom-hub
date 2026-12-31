@@ -1,4 +1,4 @@
-"""[S9] '혼자 남은 반주자'만 여러 바퀴 돌며 기억이 쌓이는지 봐요(기준: 첫 바퀴 뒤로 늘어난 것 3MB 이하, 그래픽 장치에 만든 것은 그대로). 프롤로그까지 도는 walk.py --mode memory로는 이 장면만 가려 볼 수 없어서 따로 재요.
+"""[S9] '혼자 남은 반주자'만 여러 바퀴 돌며 기억이 쌓이는지 봐요(기준: 첫 바퀴 뒤로 늘어난 것 3MB 이하, 그래픽 장치에 만든 것은 그대로). 프롤로그까지 도는 walk.py --mode memory로는 이 장면만 가려 볼 수 없어서 따로 재요. 한가할 때 앞뒤 장면의 모양을 미리 지어 두는 일(main.js의 ahead)이 끝난 뒤부터 재요. 그 일이 첫 바퀴보다 길면 이 장면이 늘린 것처럼 보여요.
 
   SIL_BASE=http://localhost:8900 SIL_HUB=http://localhost:8901/ python sil/test/s9_mem.py      1분쯤
 """
@@ -10,7 +10,9 @@ from s9 import GRIP, STEPS
 sys.stdout.reconfigure(encoding='utf-8'); base, hub = os.environ.get('SIL_BASE', 'http://localhost:8781'), os.environ.get('SIL_HUB', 'http://localhost:8768/')
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--mute-audio']); g = b.new_page(viewport={'width': 1180, 'height': 820}); bad = []; g.on('pageerror', lambda e: bad.append(str(e)[:120])); g.add_init_script(LIVE)
-    g.goto(f'{base}/sil/?teacher&hub={hub}#a-first', wait_until='commit'); g.wait_for_function("window.sil&&sil.all&&sil.c.step.id==='a-first'", timeout=30000); g.mouse.click(400, 60); time.sleep(1); c = g.context.new_cdp_session(g); c.send('HeapProfiler.enable'); heap, gpu, seen = [], [], []
+    g.goto(f'{base}/sil/?teacher&hub={hub}#a-first', wait_until='commit'); g.wait_for_function("window.sil&&sil.all&&sil.c.step.id==='a-first'", timeout=30000); g.mouse.click(400, 60); n = lambda: g.evaluate('sil.c.world.f.filter(Boolean).length'); a = -1
+    while a != n() or a < 40: a = n(); time.sleep(3) # 미리 짓는 일이 3초 동안 멈춰 있을 때까지
+    c = g.context.new_cdp_session(g); c.send('HeapProfiler.enable'); heap, gpu, seen = [], [], []
     for lap in range(4):
         for h in STEPS:
             g.evaluate('h=>{location.hash=h}', h); time.sleep(.6); seen.append(g.evaluate('sil.c.step.row.id') == 'alone')

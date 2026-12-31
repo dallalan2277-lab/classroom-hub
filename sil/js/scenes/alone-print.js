@@ -55,7 +55,7 @@ export class Shell {
     if (this.p.man > 0) { const J = this.J = this.joints(); for (const s of this.S.man) { const m = J[s.k], c = (s.b[0] + s.b[2]) / 2, h = (s.b[2] - s.b[0]) / 2; s.shape((x, y, o) => { const q = (x - c) / h, p = put(m, x, y); o[0] = p[0]; o[1] = p[1]; o[2] = SEAT[2] + s.z + (s.k === 'bench' ? 0 : .16 * (1 - q * q)); }); } }
   }
   up(k) { const p = this.p[k]; return p * p * (3 - 2 * p); }
-  get drop() { return { castle: -6.5 * (1 - this.up('castle')), lid: 0, man: -4.2 * (1 - this.up('man')) }; }
+  get drop() { return { castle: -6.5 * (1 - this.up('castle')), lid: 0, man: -1.6 * (1 - this.up('man')) }; } // 연주자는 조금만 올라와요. 더 아래에서 올라오면 제목 글 뒤를 지나가요
   court(k, j) { const v = lidAt(.10 + ((k ? 1236 : 1158) - 1080) / 720 * CEM.len(0), (1122 - 1016 + j * 3) / 198, this.angle); v[2] += .03; return v; } // 뚜껑 그림 속 쾨텐 성의 두 탑
   hand() { const p = put(this.J ? this.J.fore : root, 352, 616); return [p[0], p[1], SEAT[2] + .5]; }
   // 종이를 매단 실의 두 끝: 매듭 자리와 화면 위쪽
@@ -70,7 +70,7 @@ export class Shell {
   draw(gl, C, which, fade, light) {
     if (!this.tx || gl !== this.gl || !which.some((k) => this.p[k] > 0)) return; const d = this.drop; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(this.P.p); off(gl);
     const LP = { castle: [-8.0, 2.6, 4.6], lid: [-1.6, 1.0, 1.7], man: [-.9, 2.3, 2.6] }, FO = { castle: [34, 13], lid: [7.5, 2.6], man: [15, 5] };
-    for (const g of which) { if (this.p[g] <= 0) continue; const base = { VP: C.VP, T: 0, LP: LP[g], FO: FO[g], G: this.lit[g], ON: fade, FD: g === 'lid' ? sm(0, .3, this.p.lid) : sm(.1, .85, this.p[g]) };
+    for (const g of which) { if (this.p[g] <= 0) continue; const FD = g === 'lid' ? sm(0, .3, this.p.lid) : sm(.1, .85, this.p[g]), base = { VP: C.VP, T: 0, LP: LP[g], FO: FO[g], G: this.lit[g], ON: g === 'castle' ? fade : fade * FD, FD }; // 뚜껑과 사람은 나타나고 사라질 때 비쳐 보여요. 안 그러면 검은 판이 실과 글 앞뒤에 남아요
       for (const s of this.S[g]) { if (s.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, s.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.v); s.dirty = false; } at(gl, 0, s.vb, 3, 24, 0); at(gl, 1, s.vb, 3, 24, 12); at(gl, 2, s.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); const go = (sh) => { set(gl, this.P, { ...base, SH: sh, RC: s.rc, OF: sh ? [-.09, d[g] - .11, -.05] : [0, d[g], 0] }); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0); }; if (!light && g !== 'lid') go(1); go(0); } } off(gl);
   }
 }

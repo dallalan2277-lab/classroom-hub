@@ -5,7 +5,7 @@ export const at = (b, k = 0) => { k = Math.max(0, k); while (k >= 4) { b++; k -=
 const FLAT = Object.keys(BAR).flatMap((b) => BAR[b].map((t, k) => [t, +b, k])).sort((a, b) => a[0] - b[0]);
 export const where = (t) => { let lo = 0, hi = FLAT.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (FLAT[m][0] <= t) lo = m; else hi = m - 1; } const [a, b, k] = FLAT[lo], n = FLAT[lo + 1]; return { b, k: k + Math.min(.999, Math.max(0, (t - a) / (n && n[0] - a < 3 ? n[0] - a : .6))) }; };
 // 멈추고 돌아오는 때(파일 안의 초). 잰 방법은 .project/stages/S9.md
-export const T143 = 10.62, T154 = 38.46, T219 = 67.66; const FADE = .035;
+export const T143 = 10.62, T154 = 38.46, T219 = 67.66; const FADE = .035, LONG = NOTE.map((N) => { let m = 0; for (let i = 2; i < N.length; i += 3) m = Math.max(m, N[i]); return m + .05; }); // 악기마다 가장 긴 음의 길이
 export class Band {
   constructor(S) { this.S = S; this.q = []; this.run = false; this.use = false; this.ix = NOTE.map(() => 0); this.hold = 0; this.buf = null; this.wait = 0; this.off = 0; }
   // 소리가 켜진 뒤에 녹음을 풀어 둬요. 못 받으면 조금 있다가 다시 해 봐요. 그동안에도 화면은 가요
@@ -47,7 +47,7 @@ export class Band {
   stop(f = .25) { clearInterval(this.tm); const h = this.pos; this.run = false; this.hold = h; for (const p of this.q) this.cut(p, this.now, f); this.q = []; }
   rest(h = 0) { this.stop(.2); this.hold = h; this.tune = null; }
   // 지금 울리는 음: f(악기 차례, 음높이, 시작한 지)
-  each(f) { const t = this.pos; if (!this.run) return; for (let q = 0; q < NOTE.length; q++) { const N = NOTE[q]; let i = this.ix[q]; if (i > 0 && N[i] > t - 3 || i >= N.length) i = 0; while (i < N.length && N[i] < t - 2.6) i += 3; this.ix[q] = i; for (; i < N.length && N[i] <= t; i += 3) if (N[i] + N[i + 2] > t) f(q, N[i + 1], t - N[i]); } }
-  // a와 b 사이에 시작한 하프시코드의 음
-  hits(a, b, f) { const N = NOTE[6]; for (let i = 0; i < N.length; i += 3) { if (N[i] > b) break; if (N[i] > a) f(N[i + 1]); } }
+  each(f) { const t = this.pos; if (!this.run) return; for (let q = 0; q < NOTE.length; q++) { const N = NOTE[q], b = t - LONG[q]; let i = Math.min(this.ix[q], N.length); while (i > 0 && N[i - 3] >= b) i -= 3; while (i < N.length && N[i] < b) i += 3; this.ix[q] = i; for (; i < N.length && N[i] <= t; i += 3) if (N[i] + N[i + 2] > t) f(q, N[i + 1], t - N[i]); } }
+  // a와 b 사이에 시작한 하프시코드의 음. each 바로 다음에 불러요
+  hits(a, b, f) { const N = NOTE[6]; for (let i = this.ix[6]; i < N.length; i += 3) { if (N[i] > b) break; if (N[i] > a) f(N[i + 1]); } }
 }

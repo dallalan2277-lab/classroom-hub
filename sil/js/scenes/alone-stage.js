@@ -15,7 +15,9 @@ export const SIX = ['fl', 'v1', 'v2', 'va', 'vc', 'vn'], NAME = { fl: '플루트
 const PLACE = {
   wide: { fl: P7([-4.7, 5.35, -2.2], [.1, .25, .16], 2.5), v1: P7([-4.5, 2.75, -2.6], [0, .30, .10], 1.32), v2: P7([-2.7, 3.45, -3.0], [0, .22, .05], 1.32), va: P7([-.75, 3.75, -3.2], [0, .08, -.02], 1.50), vc: P7([4.25, .75, -1.8], [0, -.30, -.10], 2.35), vn: P7([6.2, .55, -2.6], [0, -.38, -.13], 3.0) },
   tall: { fl: P7([-1.9, 8.55, -2.2], [.1, .2, .14], 2.7), v1: P7([-3.1, 5.35, -2.4], [0, .25, .12], 1.55), v2: P7([-1.45, 5.75, -2.8], [0, .12, .04], 1.55), va: P7([.35, 5.55, -2.8], [0, -.02, -.03], 1.75), vc: P7([2.05, 4.3, -2.4], [0, -.2, -.07], 2.3), vn: P7([3.7, 3.2, -3.0], [0, -.28, -.10], 3.0) } };
-const BIN = 72;
+const BIN = 72, ZN = 16, slot = (u) => Math.min(BIN - 1, u * BIN | 0);
+// 가만히 있는 실은 가운데와 반길이와 방향을 미리 셈해 둬요. 매 장 다시 셈하면 느린 기기가 힘들어해요
+const fix = (P, Q) => { const x = (Q[0] - P[0]) / 2, y = (Q[1] - P[1]) / 2, z = (Q[2] - P[2]) / 2, h = Math.sqrt(x * x + y * y + z * z) || 1e-4; return new Float32Array([P[0] + x, P[1] + y, P[2] + z, h, x / h, y / h, z / h]); };
 export class Hall {
   constructor() { this.amp = 1; this.q = 0; this.n = this.top = 0; this.free = []; this.t = 0; this.act = {}; this.bin = new Float32Array(BIN); this.src = {}; this.go = {}; this.way = {}; this.lift = {}; this.dim = {}; this.want = {}; this.tall = false; this.reset(); this.density(1); }
   // 실의 촘촘함. 1이면 보통 기기(2800가닥), 느린 기기에서는 .6(1700가닥)이나 .34(1000가닥). 모습과 몸짓은 그대로 이어져요
@@ -23,16 +25,17 @@ export class Hall {
     if (q === this.q) return; this.q = q; this.amp = q < 1 ? .7 : 1; const g = (id, f) => { const L = []; f(L); this.src[id] = L; };
     g('fl', (L) => flute(L, 'fl', q)); for (const [id, d, c] of [['v1', .56, GOLD], ['v2', .50, mixc(GOLD, AMB, .4)], ['va', .54, mixc(GOLD, AMB, .7)], ['vc', .68, mixc(AMB, EMBER, .25)], ['vn', .68, mixc(AMB, EMBER, .5)]]) g(id, (L) => { violin(L, id, d * q, c); strings(L, id); });
     g('flo', (L) => { const n = Math.round(54 * q); for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, r = rnd(i, 3); L.push({ P: [.4 + u * 4.2, 0, -1.2 - r], Q: [.4 + u * 12.5, 0, 6.5], b: .085 * (.5 + r) * Math.exp(-u * u * 1.6), c: mixc(AMB, EMBER, r), g: -2.2, w: .10 + .10 * r }); } }); // 바닥에 번지는 옅은 빛
-    g('cem', (L) => harpsichord(L, .80 * q)); g('man', (L) => person(L, 'man', q * .9)); this.stage(this.tall);
+    g('cem', (L) => harpsichord(L, .80 * q)); g('man', (L) => person(L, 'man', q * .9)); for (const o of [...this.src.flo, ...this.src.cem]) { o.at = fix(o.P, o.Q); if (o.u !== undefined) { o.n = slot(o.u); o.ci = mixc(o.c, IVORY, .5); } } this.stage(this.tall);
   }
   reset() { this.act = {}; this.way = {}; this.sailB = 1; this.glow = 0; this.opening = false; this.bin.fill(0); for (const id of SIX) { this.go[id] = 0; this.lift[id] = 0; this.dim[id] = this.want[id] = 0; } this.dim.cem = this.want.cem = 0; this.dim.man = this.want.man = 0; this.dim.bach = this.want.bach = 0; this.bach = [0, 0, 0]; this.split = 0; this.lidA = OPEN; this.paper = 0; this.open = 0; this.touch = null; }
   // 화면 모양에 맞춰 자리를 정하고, 실마다 제자리와 바닥과 하프시코드 위의 자리를 미리 셈해요
   stage(tall) {
-    this.tall = tall; if (!this.src.fl) return; const PL = this.place = PLACE[tall ? 'tall' : 'wide'], F = this.F = []; let k = 0, all = 0; for (const id of SIX) all += this.src[id].length;
-    this.M = {}; for (const id of SIX) { const M = this.M[id] = mat(PL[id]), L = this.src[id], low = id === 'vc' || id === 'vn', c0 = PL[id].p, s = PL[id].s;
+    this.tall = tall; if (!this.src.fl) return; const PL = this.place = PLACE[tall ? 'tall' : 'wide'], F = this.F = []; this.R = {};
+    this.M = {}; for (const id of SIX) { const M = this.M[id] = mat(PL[id]), L = this.src[id], a = F.length, low = id === 'vc' || id === 'vn', c0 = PL[id].p, s = PL[id].s;
       L.forEach((o, i) => { const r = rnd(i, 1 + SIX.indexOf(id)), r2 = rnd(i, 21 + SIX.indexOf(id)); // u: 하프시코드 줄 위의 자리. 낮은 두 악기의 실은 낮은 줄로 가요
         const u = low ? .015 + .40 * ((i + r) / L.length) : .30 + .69 * ((i + r) / L.length), [A, B, li] = this.sail(u, r2), x = c0[0] + (r - .5) * 1.6 * s * .5, z = 1.4 + 2.6 * r2 + c0[2] * .2, dir = Math.atan2(.2 - z, 1.2 - x), l = .5 + .7 * r2, fy = .03 + .05 * r;
-        const v = o.w > .03; F.push({ id, P: put3(M, o.P), Q: put3(M, o.Q), Fp: [x - Math.cos(dir) * l, fy, z - Math.sin(dir) * l], Fq: [x + Math.cos(dir) * l, fy, z + Math.sin(dir) * l], S: A, E: B, u, b: o.b, a: o.a, k: o.k, c: o.c, g: o.g, w: o.w * s, m: o.m * s, c1: mixc(mixc(EMBER, GOLD, cl(u * 1.8)), IVORY, .25 + .55 * u), b1: (v ? .05 : .055 + .40 * li), w1: v ? .16 : .013, d: .55 * r }); }); }
+        const v = o.w > .03, P = put3(M, o.P), Q = put3(M, o.Q); F.push({ id, P, Q, at: fix(P, Q), n: slot(u), Fp: [x - Math.cos(dir) * l, fy, z - Math.sin(dir) * l], Fq: [x + Math.cos(dir) * l, fy, z + Math.sin(dir) * l], S: A, E: B, u, b: o.b, a: o.a, k: o.k, c: o.c, g: o.g, w: o.w * s, m: o.m * s, c1: mixc(mixc(EMBER, GOLD, cl(u * 1.8)), IVORY, .25 + .55 * u), b1: (v ? .05 : .055 + .40 * li), w1: v ? .16 : .013, d: .55 * r }); }); this.R[id] = [a, F.length]; }
+    const Z = this.Z = new Float32Array(F.length * ZN); F.forEach((o, i) => Z.set([...o.S, ...o.E.map((v, k) => v - o.S[k]), Math.cos(o.u * 7), Math.sin(o.u * 7), o.b1, o.w1, ...o.c1, o.n, o.u], i * ZN)); // 돛이 된 실의 셈에 드는 것만 한 줄로
   }
   // 하프시코드의 줄이 자라난 큰 돛: 아래 끝은 줄 위에, 위 끝은 무대를 두르는 큰 호에 걸려요. 아래와 위가 엇갈려 비틀린 면이 돼요
   sail(u, r) {
@@ -62,19 +65,23 @@ export class Hall {
   // 실마다의 자리를 W(Loom)에 적어요. 손에 잡히는 실(free)의 몫은 언제나 남겨 둬요
   fill(W) {
     const { act, bin, amp } = this, cap = W.N - this.free.length; let i = 0; const C = this.src.cem, cd = this.dim.cem, gl0 = this.glow || 0;
-    if (cd > .004) for (const o of this.src.flo) W.put(i++, ...o.P, ...o.Q, o.b * cd * (1 + 1.6 * gl0), ...o.c, o.g, 0, o.w);
-    if (cd > .004) for (const o of C) { if (i >= cap) break; if (o.u !== undefined) { const e = bin[Math.min(BIN - 1, o.u * BIN | 0)]; W.put(i++, ...o.P, ...o.Q, (o.b * (.55 + .45 * gl0) + 2.6 * e) * cd, ...mixc(o.c, IVORY, .5), 0, .022 * e * amp, o.w * (1 + e)); continue; } if (o.leaf && this.paper) continue; const A = o.k ? act[o.k] || 0 : 0, br = (o.b + o.a * A) * cd, mv = o.lid && this.lidA !== OPEN; if (br > .006) W.put(i++, ...(mv ? lidAt(...o.lid[0], this.lidA) : o.P), ...(mv ? lidAt(...o.lid[1], this.lidA) : o.Q), br, ...o.c, o.g, 0, o.w); }
+    if (cd > .004) for (const o of this.src.flo) W.set(i++, o.at, 0, o.b * cd * (1 + 1.6 * gl0), o.c, o.g, 0, o.w);
+    if (cd > .004) for (const o of C) { if (i >= cap) break; if (o.u !== undefined) { const e = bin[o.n]; W.set(i++, o.at, 0, (o.b * (.55 + .45 * gl0) + 2.6 * e) * cd, o.ci, 0, .022 * e * amp, o.w * (1 + e)); continue; } if (o.leaf && this.paper) continue; const br = (o.b + o.a * (o.k ? act[o.k] || 0 : 0)) * cd; if (br > .006) W.set(i++, o.lid && this.lidA !== OPEN ? fix(lidAt(...o.lid[0], this.lidA), lidAt(...o.lid[1], this.lidA)) : o.at, 0, br, o.c, o.g, 0, o.w); }
     i = this.body(W, i, this.dim.bach, this.bach, this.split); if (!this.paper) i = this.body(W, i, this.dim.man, [-4.05, 0, -.05], 0); // 판화를 못 쓰면 연주자도 실로 서요
     this.mv = { fl: 0, v1: 0, v2: 0, va: 0, vc: 0, vn: 0 }; const tc = this.touch, X = [0, 0, 0], Y = [0, 0, 0], sw = this.t;
-    for (const o of this.F) {
-      if (i >= cap) break; const go = this.go[o.id], di = this.dim[o.id], A = act[o.k] || 0, ly = this.lift[o.id];
-      if (go <= 0) { const br = (o.b * di + o.a * A * di) * 1; if (br > .006) W.put(i++, o.P[0], o.P[1] + ly, o.P[2], o.Q[0], o.Q[1] + ly, o.Q[2], br, o.c[0], o.c[1], o.c[2], o.g, o.m * A * amp, o.w); continue; }
-      const op = mix(.36, 1, this.open); const t = cl(go * 1.43 - o.d * .78), e1 = cl(t / .46), a = e1 * e1 * (3 - 2 * e1), e2 = ez((t - .34) / .66), wv = Math.sin(sw * .5 + o.u * 7) * .10 * e2;
+    const op = mix(.36, 1, this.open), sail = this.sailB * mix(.62, 1, this.open), Z = this.Z, s0 = Math.sin(sw * .5), c0 = Math.cos(sw * .5);
+    for (const id of SIX) { const go = this.go[id], di = this.dim[id], ly = this.lift[id], [from, to] = this.R[id]; for (let j = from; j < to && i < cap; j++) {
+      if (go >= 1) { // 돛이 다 됐어요. 셈은 맨 아래와 같고, 다 옮겨 간 뒤에 남는 것만 적었어요
+        this.mv[id]++; const z = j * ZN, e = bin[Z[z + 13]], w = Z[z + 9], veil = w > .1; let h = 0; if (tc) { const d = (Z[z + 14] - tc.u) * 15; if (d * d < 12) h = tc.v * Math.exp(-d * d); }
+        const br = Z[z + 8] * sail + e * (veil ? .10 : 1.25) + h * (veil ? .16 : 2.0); if (br < .004) continue; const wv = (s0 * Z[z + 6] + c0 * Z[z + 7]) * .10, k = Math.min(.7, h), x = Z[z], y = Z[z + 1], q = Z[z + 2], r = Z[z + 10], g = Z[z + 11], b = Z[z + 12];
+        W.put(i++, x, y, q, x + Z[z + 3] * op, y + Z[z + 4] * op + wv, q + Z[z + 5] * op + wv * 3, br, r + (IVORY[0] - r) * k, g + (IVORY[1] - g) * k, b + (IVORY[2] - b) * k, -.35, (e * .05 + h * .09) * amp, w); continue;
+      }
+      const o = this.F[j]; if (go <= 0) { const br = (o.b + o.a * (act[o.k] || 0)) * di; if (br > .006) W.set(i++, o.at, ly, br, o.c, o.g, o.m * (act[o.k] || 0) * amp, o.w); continue; } // 제자리에 서 있어요
+      const t = cl(go * 1.43 - o.d * .78), e1 = cl(t / .46), a = e1 * e1 * (3 - 2 * e1), e2 = ez((t - .34) / .66), wv = Math.sin(sw * .5 + o.u * 7) * .10 * e2, e = bin[o.n] * e2, veil = o.w1 > .1; let h = 0; if (tc && e2 > .5) { const d = (o.u - tc.u) * 15; h = tc.v * Math.exp(-d * d); }
       for (let k = 0; k < 3; k++) { X[k] = mix(mix(o.P[k] + (k === 1 ? ly : 0), o.Fp[k], a), o.S[k], e2); Y[k] = mix(mix(o.Q[k] + (k === 1 ? ly : 0), o.Fq[k], a), mix(o.S[k], o.E[k], op), e2); } Y[2] += wv * 3; Y[1] += wv;
-      const e = bin[Math.min(BIN - 1, o.u * BIN | 0)] * e2; let h = 0; if (tc && e2 > .5) { const d = (o.u - tc.u) * 15; h = tc.v * Math.exp(-d * d); }
-      if (a > .03) this.mv[o.id]++; const br = mix(mix(o.b * di, .42, a), o.b1 * this.sailB * mix(.62, 1, this.open), e2) + e * (o.w1 > .1 ? .10 : 1.25) + h * (o.w1 > .1 ? .16 : 2.0); if (br < .004) continue;
+      if (a > .03) this.mv[id]++; const br = mix(mix(o.b * di, .42, a), o.b1 * sail, e2) + e * (veil ? .10 : 1.25) + h * (veil ? .16 : 2.0); if (br < .004) continue;
       const cc = mixc(mixc(o.c, o.c1, e2), IVORY, Math.min(.7, h)); W.put(i++, ...X, ...Y, br, cc[0], cc[1], cc[2], mix(o.g, -.35, Math.min(1, a + e2)), (e * .05 + h * .09) * amp, mix(o.w, o.w1, e2));
-    }
+    } }
     for (const front of [false, true]) { if (front) this.top = i; for (const o of this.free) { if (o.front !== front) continue; W.put(i++, ...o.P, ...o.Q, o.b, ...o.c, o.g || 0, o.m || 0, o.w || .016); } }
     W.n = i; return i;
   }
@@ -115,6 +122,8 @@ class Loom {
   free() { const { gl } = this; for (const b of [this.cb, this.ob, this.db]) gl.deleteBuffer(b); gl.deleteProgram(this.P.p); }
   // 실 i를 P에서 Q로 놓아요
   put(i, px, py, pz, qx, qy, qz, b, r, g, bl, gather, amp, w) { const { O, D } = this, o = i * F, x = (qx - px) / 2, y = (qy - py) / 2, z = (qz - pz) / 2, h = Math.sqrt(x * x + y * y + z * z) || 1e-4; O[o] = px + x; O[o + 1] = py + y; O[o + 2] = pz + z; O[o + 3] = h; O[o + 4] = x / h; O[o + 5] = y / h; O[o + 6] = z / h; O[o + 7] = b; O[o + 8] = r; O[o + 9] = g; O[o + 10] = bl; O[o + 11] = gather; D[i * 2] = amp; D[i * 2 + 1] = w; }
+  // 미리 셈해 둔 실(fix)을 y만큼 올려 놓아요
+  set(i, m, y, b, c, gather, amp, w) { const { O, D } = this, o = i * F; O[o] = m[0]; O[o + 1] = m[1] + y; O[o + 2] = m[2]; O[o + 3] = m[3]; O[o + 4] = m[4]; O[o + 5] = m[5]; O[o + 6] = m[6]; O[o + 7] = b; O[o + 8] = c[0]; O[o + 9] = c[1]; O[o + 10] = c[2]; O[o + 11] = gather; D[i * 2] = amp; D[i * 2 + 1] = w; }
   // from번째 실부터 to번째 앞까지 그려요. 종이 앞에 올 실은 나중에 따로 그리려고 나눴어요
   draw(u, from = 0, to = this.n) {
     if (to <= from) return; const { gl, ia } = this; gl.useProgram(this.P.p); if (!from) for (const [b, d] of [[this.ob, this.O], [this.db, this.D]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); }
