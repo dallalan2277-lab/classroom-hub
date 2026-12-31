@@ -105,6 +105,26 @@ def joins(p):
         p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.2); p.shot(f'j-{to}'); assert p.js(CLEAN) and p.js("!sil.lesson.end&&!sil.lesson.ears&&!sil.lesson.face"), '작곡가의 흔적'; c = p.js(INK); assert min(c) > 180, ('장면의 글이 어두움', to, c); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 15, f'{to} 다음 걸음')
     for first, id in (('x-thread', 'four'), ('a-gold', 'send4')): story(p, first, id); p.shot(f'j-{id}-gate'); assert p.js(CLEAN); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id); drag(p); p.until("sil.lesson.ph==='act'", 14)
     assert not p.errs, p.errs
+def tug(p):
+    "나올 때와 문제 사이에서 작곡가가 말하는 동안 실을 조금 끌었다 놓아도 멈추지 않고 단추로 이어진다. 크게 당기면 단추 없이 넘어간다(1차시는 s14.py)"
+    def pull(n):
+        q = p.js("[sil.hand.x,sil.hand.y]"); p.finger('down', *q)
+        for i in range(1, n + 1): p.finger('move', q[0] + 22 * i, q[1] - 6 * i); time.sleep(.02)
+        time.sleep(.3); p.finger('up'); time.sleep(.5)
+    for id in ('canon', 'fugue', 'tutti'):
+        for n in ((2, 15) if id == 'canon' else (2,)):
+            p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.until(ONE, 12); time.sleep(.7); pull(n)
+            if n == 2: assert p.js(ONE), f'{id}: 조금 끌었는데 글이 넘어감'; p.tap('#tell button')
+            p.until(f"sil.c.step.id!=='{id}'", 9, f'{id}: {"조금 끌었다 놓고 단추" if n == 2 else "크게 당기기"} 뒤의 다음 자리'); assert p.js(CLEAN), '흔적'
+    p.act('unheard/0'); ask(p, 1); answer(p, ANS[0][1]); p.do('누구의 곡인지 보기'); p.until(TWO, 12); time.sleep(.7); pull(2); assert p.js(TWO), '두 문장이 넘어감'; p.tap('#tell button'); p.until(LAST, 9, '한 문장'); time.sleep(.7); pull(15); ask(p, 2); assert p.js(CLEAN), '흔적'
+def late(p):
+    "초상을 못 받거나 늦게 받아도 앞에 만난 작곡가의 얼굴이 새 작곡가의 글 옆에 나오지 않는다. 늦게 오면 그때 모인다"
+    held = []; p.act('tutti/0'); p.js("sil.app.D.done.tutti=1;sil.app.up.finish('done')"); p.until(ONE, 12); time.sleep(1); a = lit(p); assert a > 28, a; p.shot('비발디'); p.tap('#tell button'); p.until("sil.c.step.id!=='tutti'", 14)
+    p.g.route('**/p/bach.webp*', lambda r: r.abort()); p.js("sil.open('unheard',0)"); ask(p, 1); answer(p, ANS[0][1]); p.do('누구의 곡인지 보기'); p.until(TWO, 12); time.sleep(1.4); b = lit(p); p.shot('못 받음'); p.tap('#tell button'); p.until(LAST, 9); time.sleep(.6); p.tap('#tell button'); ask(p, 2)
+    p.g.unroute('**/p/bach.webp*'); p.g.route('**/p/bach.webp*', lambda r: held.append(r)); answer(p, ANS[1][1]); p.do('누구의 곡인지 보기'); p.until(TWO, 12); time.sleep(1.4); c = lit(p); p.shot('늦음'); assert held, '초상을 부탁하지 않음'; held[0].continue_(); time.sleep(2.6); d = lit(p); p.shot('늦게 옴'); print(f'   밝기: 비발디 {a:.0f}, 못 받음 {b:.0f}, 늦음 {c:.0f}, 온 뒤 {d:.0f}'); assert b < 22 and c < 22 and d > 28, (a, b, c, d)
+    p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in e] # 일부러 막은 초상
+def lateflat(p): "같은 것을 3D 없이"; late(p)
+def latelite(p): "같은 것을 가벼운 화면에서"; late(p)
 def nogl(p): "3D 없이 다섯 곡을 만나고 처음 듣는 곡 셋을 끝까지"; doors(p); bye(p); five(p)
 def webgl1(p): "WebGL2가 없는 기기에서"; doors(p); bye(p); five(p)
 def touch(p): "손가락으로"; doors(p); five(p)
@@ -117,8 +137,8 @@ def memo(p):
     p.act('dido/0'); s = p.js(SEEN); assert '미친 척' not in s and '이탈리아' not in s, s
 
 NO2 = "{const H=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t==='webgl2'?null:H.call(this,t,...a)}}"
-KIDS = {'wrong', 'skip', 'resume'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm'}; INIT = {'webgl1': NO2}
-ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, whole, joins, nogl, webgl1, touch, key, calm, memo]
+KIDS = {'wrong', 'skip', 'resume'}; MODE = {'nogl': 'nogl', 'touch': 'touch', 'key': 'key', 'calm': 'calm', 'tug': 'touch', 'lateflat': 'nogl'}; INIT = {'webgl1': NO2, 'latelite': "try{sessionStorage.setItem('sil_lite','1')}catch(e){}"}
+ALL = [secret, score, doors, bye, wrong, skip, over, away, home, resume, whole, joins, tug, late, lateflat, latelite, nogl, webgl1, touch, key, calm, memo]
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); s14.KIDS, s14.MODE, s14.INIT = KIDS, MODE, INIT; a = sys.argv[1:]; j = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 1; pick = [f for f in ALL if f.__name__ in a] or ALL
     with ThreadPoolExecutor(j) as ex: r = list(ex.map(s14.run, pick))
