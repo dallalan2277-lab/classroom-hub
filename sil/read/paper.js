@@ -1,5 +1,5 @@
 // 판화 꼭두각시: 옛 판화에서 윤곽대로 오린 종이가 빛나는 실에 매달려요. 종이는 그물로 휘고, 촛불을 받아요.
-import { cl, mix, program, set, buf, at, off, sm } from '../js/gl.js'; import { rnd } from '../js/shape.js';
+import { cl, mix, program, set, buf, at, off, sm } from '../js/gl.js'; import { rnd } from '../js/shape.js'; import { F } from '../js/weave.js';
 const cache = {}, got = {}; // got 다 받은 그림
 export const load = (src) => cache[src] || (cache[src] = new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(got[src] = im)); im.onerror = () => { delete cache[src]; no(new Error(src)); }; im.src = src; }));
 // 종이 한 장: 그림 묶음(1024×1024 같은 2의 거듭제곱)에서 uv 네모 [왼, 위, 오른, 아래](픽셀)를 nx×ny 칸 그물로
@@ -18,12 +18,12 @@ export class Paper {
   constructor(who) { this.who = who; this.p = this.want = 0; this.shake = 0; this.ready = this.fail = false; this.s = null; }
   // 무대에 올려요. W 엔진의 직물(실을 그리는 데 같이 써요), light 가장 가벼운 화면이면 그림자를 빼요
   take(stage, W, light, wake = () => {}) { // wake 그림이 오거나 못 왔을 때 화면을 다시 그리게 해요(움직임 줄이기에서는 저절로 다시 그리지 않아요)
-    this.drop(); const gl = this.gl = stage.gl, { who } = this; this.s = stage; this.W = W; this.light = light; this.P = program(gl, VS, FS, ['p', 'n', 'u']); if (this.ready) for (const s of who.sheets) s.wake(gl);
+    this.drop(); const gl = this.gl = stage.gl, { who } = this; this.s = stage; this.W = W; this.light = light; this.P = program(gl, VS, FS, ['p', 'n', 'u']); if (this.ready) for (const s of who.sheets) s.wake(gl); if (who.yarn) this.y = [who.yarn.B, who.yarn.D].map((v) => buf(gl, v, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW));
     const put = (im) => { if (this.s !== stage) return; this.paint(im); if (!this.ready) who.build((r, nx, ny) => new Sheet(gl, r, im.width, im.height, nx, ny)); this.ready = true; wake(); }; if (got[who.src]) put(got[who.src]); else load(who.src).then(put, () => { this.fail = true; if (this.s === stage) wake(); });
   }
   paint(im) { const { gl } = this, t = this.tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   // 무대에서 내려요
-  drop() { if (!this.s) return; const { gl } = this; if (!gl.isContextLost()) { gl.deleteProgram(this.P.p); if (this.tx) gl.deleteTexture(this.tx); if (this.ready) for (const s of this.who.sheets) s.free(); } this.s = this.tx = null; }
+  drop() { if (!this.s) return; const { gl } = this; if (!gl.isContextLost()) { gl.deleteProgram(this.P.p); if (this.tx) gl.deleteTexture(this.tx); if (this.ready) for (const s of this.who.sheets) s.free(); if (this.y) for (const b of this.y) gl.deleteBuffer(b); } this.s = this.tx = this.y = null; }
   step(dt, t, still) { if (!this.ready) return; if (still || this.tied) this.p = this.want; else this.p = this.want > this.p ? Math.min(this.want, this.p + dt * .7) : Math.max(this.want, this.p - dt * .85); this.who.step(dt, t, still); this.who.pose(t, still); }
   // 매달린 실과 종이. on(y)는 실 한 가닥이 서 있던 줄 위의 x, col은 그 실의 색이에요. 실은 모두 그 한 가닥에서 갈라져 나와 저마다의 매듭으로 가고, 종이는 아래에서 실에 끌려 올라오며 빛을 받아요
   draw(on, col) {
@@ -32,8 +32,15 @@ export class Paper {
     const lead = () => { W.draw({ VP: C.VP, RES: [s.w, s.h], PX: C.px, WD: [.0112, .0112], T0: .5, GV: [0, 0, 0], EY: C.eye, FADE: 0, HAND: 1, DM: 0, TX: 0, PA: 0, PB: 0, MX: 0, PG: 1, PR: [0, 0, 1, 1], KW: [0, 0], KK: [0, 0] }); W.ln = 0; }; lead();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(this.P.p); off(gl);
     const base = { VP: C.VP, T: 0, EY: C.eye, FD: sm(.10, .85, p), LP: who.lamp, G: who.gain ? who.gain() : 1, L2: who.lights ? who.lights() : [0, 0, 1, 0], OF: [0, -(1 - e) * drop, 0] };
-    const put = (q, sh) => { if (q.on <= .003) return; if (q.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); q.dirty = false; } at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib); const d = q.depth == null ? .16 : q.depth; set(gl, this.P, { ...base, SH: sh, RC: q.rc, ON: q.on, LT: q.lit, WM: q.warm, FB: q.dusk || [2, 3], TN: q.tint || [1, 1, 1], OF: sh ? [base.OF[0] + d * .8, base.OF[1] - d, base.OF[2] - .05] : base.OF }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); };
-    for (const q of who.sheets) { if (q.shade !== false && !this.light) put(q, 1); put(q, 0); } off(gl); if (who.string) { for (const q of who.string()) if (W.ln < 110) W.lead(W.ln++, [q.p[0], q.p[1] - (1 - e) * drop, q.p[2]], [q.q[0], q.q[1] - (1 - e) * drop, q.q[2]], q.b, col, 0, 0); if (W.ln) lead(); }
+    const put = (q, sh) => { if (q.on <= .003) return; if (q.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); q.dirty = false; } at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib); const d = q.depth == null ? .16 : q.depth; set(gl, this.P, { ...base, SH: sh, RC: q.rc, ON: q.on, LT: q.lit, WM: q.warm, FB: q.dusk || [2, 3], TN: q.tint || [1, 1, 1], L2: q.lamps || base.L2, OF: sh ? [base.OF[0] + d * .8, base.OF[1] - d, base.OF[2] - .05] : base.OF }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); };
+    for (const q of who.sheets) { if (q.shade !== false && !this.light) put(q, 1); put(q, 0); } off(gl); if (who.weave) this.yarn(who, C, sm(.10, .85, p), (e - 1) * drop); if (who.string) { for (const q of who.string()) if (W.ln < 110) W.lead(W.ln++, [q.p[0], q.p[1] - (1 - e) * drop, q.p[2]], [q.q[0], q.q[1] - (1 - e) * drop, q.q[2]], q.b, col, 0, 0); if (W.ln) lead(); }
+  }
+  // 실로 지은 것(yarn.js). 엔진의 실 그리는 법을 같이 써요. 느린 기기에서는 실의 수를 줄이고 그만큼 굵게 해요
+  yarn(who, C, on, dy) {
+    const { gl, W, s, y: [b, d] } = this, Y = who.yarn; who.weave(W.N >= 2800 ? 1 : W.N >= 1700 ? .72 : .5, this.shake * .5); if (!Y.i || on <= .003) return; const VP = Array.from(C.VP); for (let k = 0; k < 4; k++) VP[12 + k] += VP[4 + k] * dy;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Y.B.subarray(0, Y.i * F)); gl.bindBuffer(gl.ARRAY_BUFFER, d); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Y.D.subarray(0, Y.i * 4));
+    gl.useProgram(W.P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); set(gl, W.P, { VP, RES: [s.w, s.h], PX: C.px, WD: [.0112, .0112], T0: .5, GV: [0, 0, 0], EY: C.eye, FADE: on, DM: 0, TX: 0, PA: 0, PB: 0, MX: 0, PG: 1, PR: [0, 0, 1, 1], KW: [0, 0], KK: [0, 0], SW: [0, 0, 0, 0] });
+    W.bind(b, b, d); W.ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, Y.i); for (let i = 0; i < 8; i++) { W.ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
   }
 }
 const VS = `precision highp float; attribute vec3 p,n; attribute vec2 u; uniform mat4 VP; uniform vec3 OF; varying vec2 vu; varying vec3 vn,vp; void main(){ vu=u; vn=n; vp=p+OF; gl_Position=VP*vec4(vp,1.); }`;
