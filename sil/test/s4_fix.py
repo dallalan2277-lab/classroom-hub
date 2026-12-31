@@ -52,7 +52,7 @@ def keys(p):
             p.eq(p.js('document.activeElement.innerText'), label, '초점'); time.sleep(.4); p.g.keyboard.press(how); p.until('sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>1', 20, '연주'); p.g.keyboard.press(' '); time.sleep(.8); p.g.keyboard.press(' '); time.sleep(.3)
             p.eq(p.js('[sil.app.scene.ties.length,!!sil.app.seq.run]'), [2, True], f'{label} {how!r}')
 def door(p, id, k, set):
-    p.act(f'{id}/{k}'); p.js(f"(()=>{{const A=sil.app;{set};const k=A.cur.knot;if(k&&'{id}'==='fill')A.cur.knot=()=>({{...(k(A)||{{d:.26}}),t:'화음 13개를 채웠어요'}});A.next()}})()"); p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.3)
+    p.act(f'{id}/{k}'); p.js(f"(()=>{{const A=sil.app;{set};const k=A.cur.knot;if(k&&'{id}'==='fill')A.cur.knot=()=>({{...(k(A)||{{d:.26}}),t:'화음 13개를 채웠어요'}});A.next()}})()"); p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.3)
     return p.js("(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;return {say:document.querySelector('#say').innerText,t:e&&e.innerText.replace(/\\s+/g,' '),box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:e&&e.style.visibility!=='hidden',ink:n,still:!!sil.c.still,w:innerWidth}})()")
 def knot(p):
     "휴대폰 크기의 문에서 매듭 글이 화면 밖으로 잘리지 않는다"

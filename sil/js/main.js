@@ -48,7 +48,7 @@ async function add(rows) {
 // 걸음마다 물릴 두 모양 a → b. from이 있으면 거기서, 없으면 앞 걸음이 끝난 모양에서 시작해요. to가 있으면 지금 모양에서 to로 가고, 없으면 그 자리에 머물러요. 손짓 없이 머무는 걸음(auto)은 앞 걸음이 도착한 그대로 두어 실이 흔들리지 않아요
 function link() {
   let cur = 0; U.forEach((o, i) => {
-    if (o.from != null) cur = o.from; if (o.to != null) { o.a = cur; o.b = cur = o.to; o.via = o; o.full = false; return; } const p = U[i - 1], n = U.slice(i + 1).find((x) => x.to != null);
+    if (o.from != null) cur = o.from; if (o.to != null) { o.a = cur; o.b = cur = o.to; o.via = o; o.full = false; return; } const p = U[i - 1], n = o.act ? null : U.slice(i + 1).find((x) => x.to != null); /* [S14] 활동의 문은 제 실 한 가닥뿐이에요. 뒤 장면의 모양을 미리 잡으면 당길 때 눈이 그 장면 쪽으로 물러나 실이 짧아져요 */
     if (o.full = !!(p && p.to === cur && o.auto && !o.hand.always)) { o.a = p.a; o.b = p.b; o.via = p; } else { o.a = cur; o.b = n ? n.to : cur; o.via = n || {}; }
   });
 }

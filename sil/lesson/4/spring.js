@@ -5,6 +5,7 @@ import { SPRING } from '../data/score.js';
 import { hold, load, quiet, play, events, cl } from '../act.js';
 import { ez } from '../ui.js';
 import { PAL } from '../pal.js';
+import { composer, memos } from '../talk.js';
 
 const pal = PAL.spring, C = pal.col, V = SPRING.v;
 // 봄 1악장의 얼개: [시작 박, 이름, 조, 얼마나 모두인가]
@@ -23,8 +24,9 @@ const TB = ['tu1', 'tu2', 'tu3', 'low'];
 let CALLS = null; export const calls = () => CALLS;
 const keep = (H, n) => { CALLS = { u: H.slice(), n }; };
 
-export default { name: '모두를 부르는 손', work: '비발디 봄', pal, knot: () => (CALLS && CALLS.n ? { d: .2, t: `모두를 ${CALLS.n}번${innerWidth < 600 ? '<br>' : ' '}불렀어요` } : null), steps: [
-  { name: '혼자와 모두', memo: ['4분, 태블릿에서 각자', '되짚기 1분: 지난 시간, 푸가에서는 반대쪽 끝을 누가 이어받았죠? 오늘은: 어디에서 모두를 불렀나요? 왜 거기였나요?' /* [S5] 이제 차시의 첫 활동이라 되짚는 말을 더했어요. 임시예요. 고를 안은 .project/stages/S5.md에 있어요 */, '정답은 없어요. “멜로디가 다시 나올 때 불렀어요”라고 하면 비발디와 같은 생각이에요.', '한 학생이 칠판에서 손짓하고 나머지는 “모두”에 주먹을 쥐어요.', '이 화면의 소리는 오르간과 하프시코드예요. 바흐도 비발디의 협주곡을 건반으로 옮겨 연주했어요. 비발디는 첫 멜로디를 크게 한 번, 메아리처럼 여리게 한 번 연주하라고 적었어요. 지난 시간에 빠진 학생도 바로 할 수 있어요. 위의 ‘차례’에서 4차시 ‘혼자와 모두’를 고르게 하세요.' /* [S5] */], run(A, S) {
+const { pull, meet } = composer('spring'); // [S14] 같은 곡을 두 활동에서 이어 해요. 들어갈 때의 두 문장은 여기, 나올 때의 한 문장은 tutti.js
+export default { name: '모두를 부르는 손', work: '비발디 봄', pal, pull, meet, knot: () => (CALLS && CALLS.n ? { d: .2, t: `모두를 ${CALLS.n}번${innerWidth < 600 ? '<br>' : ' '}불렀어요` } : null), steps: [
+  { name: '혼자와 모두', memo: ['4분, 태블릿에서 각자', '되짚기 1분: 지난 시간, 푸가에서는 반대쪽 끝을 누가 이어받았죠? 오늘은: 어디에서 모두를 불렀나요? 왜 거기였나요?' /* [S5] 이제 차시의 첫 활동이라 되짚는 말을 더했어요. 임시예요. 고를 안은 .project/stages/S5.md에 있어요 */, '정답은 없어요. “멜로디가 다시 나올 때 불렀어요”라고 하면 비발디와 같은 생각이에요.', '한 학생이 칠판에서 손짓하고 나머지는 “모두”에 주먹을 쥐어요.', '이 화면의 소리는 오르간과 하프시코드예요. 바흐도 비발디의 협주곡을 건반으로 옮겨 연주했어요. 비발디는 첫 멜로디를 크게 한 번, 메아리처럼 여리게 한 번 연주하라고 적었어요. 지난 시간에 빠진 학생도 바로 할 수 있어요. 위의 ‘차례’에서 4차시 ‘혼자와 모두’를 고르게 하세요.' /* [S5] */, ...memos('spring')], run(A, S) {
     const H = [], W = A.scene = new Rope({ col: C, sx: .36, back: 24, y0: 78, path: path(), u: (b) => H[Math.max(0, Math.floor(b * 8))] || 0 }); let on = 0, u = 0, n = 0, grow = false; W.t = 24; A.wide(W, { h: 4.3, y: -.35, right: 1.1, yaw: .12, pitch: .06 }); A.pre('o8', 'o4', 'hf'); CALLS = null; /* [S5] */
     A.say(`<h2>누르면 모두가, <br>놓으면 혼자 연주해요.</h2><p>비발디의 사계 가운데 봄이에요. 손을 눌러 <b>모두를 부르고</b>, 떼어서 <b>한 사람만</b> 남겨 보세요. 어디에서 모두를 부르면 멋질까요?</p>`);
     const set = (x) => { on = x; if (S.on) TB.forEach((k) => S.bus(k).set(x ? 1 : 0, .02)); }, run = () => A.seq && A.seq.run, go = () => quiet(load(A, 'o8', 'o4', 'hf').then(() => { if (run()) return; H.length = 0; set(on); play(A, { bpm: 100, end: 52, events: events(PARTS), onend: () => fin() }).start(0, .4); }));

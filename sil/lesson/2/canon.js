@@ -9,6 +9,7 @@ import { PAL } from '../pal.js';
 import { perform } from '../perform.js';
 import { term } from '../words.js';
 import { Cam } from '../loom.js';
+import { composer, memos } from '../talk.js';
 
 const pal = PAL.canon, C = pal.col, GR = CANON.ground, ML = CANON.line, WS = [2, 4, 6, 8, 10];
 export const bassNotes = (turns) => Array.from({ length: turns * 8 }, (_, i) => [i, 1, GR[i % 8]]);
@@ -43,10 +44,10 @@ class Hand extends Stack {
   }
 }
 
-export default { name: '조금 전의 나', work: '파헬벨 카논', pal,
+export default { name: '조금 전의 나', work: '파헬벨 카논', pal, ...composer('canon'), // [S14]
   // [S4] 다 하고 나오면 내 실에 매듭이 하나 생겨요: 진짜 연주를 들으며 묶은 매듭의 수
   knot: (A) => (A.tied ? { d: .2, t: `매듭 ${A.tied}개를 묶었어요` } : null), steps: [
-  { name: '고리 폭 찾기', memo: ['6분, 태블릿에서 각자, 점수 있음', '베이스는 몇 박 만에 처음으로 돌아왔나요?' /* [S4] 되짚기는 2차시의 첫 활동으로 갔어요 */, '답은 여덟 박이에요. 베이스 없이 고르면 의견이 갈리는데 그게 맞아요. 열 박을 고르면 “거의 맞았어요, 베이스만 다시 세어 볼까요?” 하고 말해 주세요.', '칠판에서 4박과 8박만 베이스와 함께 견주어요.', '실 끝의 고리를 옆으로 당겨도 되고 아래 단추를 눌러도 돼요. 돌림노래를 떠올리게 하면 쉬워요. 파헬벨처럼 같은 높이로 따라가는 카논이 흔하지만, 다른 높이로 따라가는 카논도 있어요.'], run(A, S) {
+  { name: '고리 폭 찾기', memo: ['6분, 태블릿에서 각자, 점수 있음', '베이스는 몇 박 만에 처음으로 돌아왔나요?' /* [S4] 되짚기는 2차시의 첫 활동으로 갔어요 */, '답은 여덟 박이에요. 베이스 없이 고르면 의견이 갈리는데 그게 맞아요. 열 박을 고르면 “거의 맞았어요, 베이스만 다시 세어 볼까요?” 하고 말해 주세요.', '칠판에서 4박과 8박만 베이스와 함께 견주어요.', '실 끝의 고리를 옆으로 당겨도 되고 아래 단추를 눌러도 돼요. 돌림노래를 떠올리게 하면 쉬워요. 파헬벨처럼 같은 높이로 따라가는 카논이 흔하지만, 다른 높이로 따라가는 카논도 있어요.', ...memos('canon')], run(A, S) {
     const f = line(ML, .22), g = line(bassNotes(8), .12), W = A.scene = new Hand({ col: C, mel: (b) => f(b), show: 0, showTo: 0, w: 8, wTo: 8, keep: 2, link: 0, bassNow: true }), tried = new Set(), sure = new Set(); let low = false, w = 0, fixed = false, turn = 0; W.upto = 8; W.hoop = 'end'; W.breath = !A.still; A.view({ ...VIEW, at: [.2, .25, -.6], w: 10.7 }); /* [S4] 열 박까지 펴도 고리가 화면 안에 있게 */ A.pre('o8', 'hf'); A.tied = 0;
     A.say(`<h2>조금 전의 내가 <br>다시 들어온다면?</h2><p>한 사람이 멜로디를 시작해요. 똑같은 멜로디를 다른 사람이 <b>몇 박 뒤에</b> 다시 시작해요. 돌림노래처럼요.</p><p>몇 박 뒤에 들어와야 두 멜로디가 어울릴까요? <b>실 끝의 고리를 옆으로 당겨</b> 접어 보세요. 적어도 두 가지를 들어 보세요.</p>`); /* [S4] 당기기 */
     const P = A.play(`<div class="row" role="group" aria-label="몇 박 뒤에 들어올까요?">${WS.map((x) => `<button type="button" class="opt snd" data-w="${x}">${x}박 뒤</button>`).join('')}</div>`), B = $$('.opt', P);

@@ -36,8 +36,11 @@
 | `read/img/table.webp`의 악보와 음표 | 푹스(Johann Joseph Fux) 《파르나소스로 가는 계단》(Gradus ad Parnassum), 빈, 1725년. 47쪽(음 하나에 하나)의 두 줄과 온음표, 57쪽(둘)과 66쪽(넷)의 음표 | [인터넷 아카이브의 스캔](https://archive.org/details/gradusadparnassu00fuxj_0). 음표를 하나씩 오리고, 떼어 낸 자리의 오선을 메움 | 1725년 책. 스캔한 곳에는 권리 표기가 없고, 같은 판을 가진 [취리히 공과대학 도서관](https://doi.org/10.3931/e-rara-38690)은 퍼블릭 도메인 마크로 자유롭게 받게 함(2026-12-31 확인) |
 | `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 인형들을 이 폴더의 코드로 그린 화면 | 위와 같음 |
 | `read/f/read.woff2`, `read/f/title.woff2` | 원티드 산스와 모이라이 원에서 배우는 글의 글자만 | 아래 두 글꼴과 같음 | OFL 1.1 |
-| `lesson/p/bach.webp` | 엘리아스 고틀로프 하우스만, 〈요한 제바스티안 바흐〉, 1748년. 〈에어〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg). 줄이고 가장자리를 어둠에 녹임 | 퍼블릭 도메인 |
+| `lesson/p/bach.webp` | 엘리아스 고틀로프 하우스만, 〈요한 제바스티안 바흐〉, 1748년. 〈에어〉, 〈푸가 사단조〉, 〈파사칼리아〉, 《푸가의 기법》의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg). 줄이고 가장자리를 어둠에 녹임 | 퍼블릭 도메인 |
 | `lesson/p/purcell.webp` | 존 클로스터만 또는 그 공방, 〈헨리 퍼셀〉, 1695년쯤 또는 그 뒤. 〈디도의 탄식〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Henry_Purcell_Closterman.jpg). 줄이고 가장자리를 어둠에 녹임. 그린 해와 화가는 위키미디어의 표기이고 영국 국립 초상화 미술관 쪽은 열리지 않아 보지 못함 | 퍼블릭 도메인 |
+| `lesson/p/vivaldi.webp` | 프랑수아 모렐롱 라 카브, 〈안토니오 비발디〉(동판화), 1725년. 〈봄〉과 《조화의 영감》의 작곡가 초상 | 암스테르담 국립미술관 RP-P-2016-1496-1. [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Portret_van_de_Italiaanse_componist_Antonio_Vivaldi_Effigies_Antonii_Vivaldi_(titel_op_object),_RP-P-2016-1496-1.jpg)에서 받음. 테두리의 글을 잘라 내고, 줄이고 가장자리를 어둠에 녹임 | CC0 |
+| `lesson/p/pachelbel.webp` | 〈카논과 지그〉 필사본 첫 쪽의 윗부분, 1838~1842년쯤 다른 사람이 베낌. 확인된 초상이 없어 악보로 대신함. 〈카논〉에서 나올 때 나옴 | 베를린 국립도서관 Mus.ms. 16481/8. [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Pachelbel%27s_Canon_-_Mus.MS_16481-8_Page_1.jpg)에서 받음 | Public Domain Mark 1.0 |
+| `lesson/p/pachelbel-name.webp` | 위 악보의 맨 윗줄에서 파헬벨의 이름만 자른 것. 〈카논〉에 들어갈 때 나옴 | 위와 같음 | Public Domain Mark 1.0 |
 | `lesson/f/say.woff2` | 원티드 산스에서 작곡가의 글에만 나오는 글자 | 아래 글꼴과 같음 | OFL 1.1 |
 | `fonts/moirai.woff2` | 모이라이 원 | [JAMO-TYPEFACE/Moirai](https://github.com/JAMO-TYPEFACE/Moirai) | OFL 1.1 (`fonts/OFL.txt`) |
 | `fonts/wanted.woff2` | 원티드 산스 | [wanteddev/wanted-sans](https://github.com/wanteddev/wanted-sans) | OFL 1.1 (`fonts/OFL.txt`) |
@@ -213,7 +216,7 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
 
-### 작곡가와 장르의 글의 근거 (`lesson/people.js`, 1차시의 두 곡)
+### 작곡가와 장르의 글의 근거 (`lesson/people.js`, 네 차시)
 
 A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 안의 항목이다. 웹 주소는 2026-12-31에 읽었다. 곡마다의 자세한 근거는 `people.js`의 `evidence`에 있다.
 
@@ -227,5 +230,13 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 오페라는 이야기를 노래로 이어 가고, 사건이 멈추고 한 사람의 마음에 머무는 노래가 있음 | A `genre:opera`, `genre:aria`; `.project/facts/venice-opera.md` 13, 28 | 화면에는 베네치아라는 말을 넣지 않는다 |
 | (수업 메모) 카발리의 〈라 디도네〉에서는 디도가 살아 이아르바와 결혼함 | `.project/facts/venice-opera.md` 32 | 다른 작곡가의 다른 오페라라고 먼저 말한다. 학생 화면에는 없다 |
 | (수업 메모) 베네치아의 오페라 이야기 넷 | `.project/facts/venice-opera.md` 05, 13, 26, 28 | 퍼셀의 영국 오페라와 따로 말한다 |
+| 〈카논〉을 언제 누구를 위해 썼는지는 기록이 없음. 파헬벨이 세상을 떠나고 130년쯤 뒤에 다른 사람이 베껴 쓴 악보에 이름이 적혀 있음 | A `work:B-W03`, `claim-pachelbel-canon-date`; [RISM 455034292](https://rism.online/sources/455034292)(1838~1842년쯤의 필사본) | 바흐 형의 결혼 잔치 이야기는 추측이라 화면에 쓰지 않고 수업 메모에서 그렇다고 말한다 |
+| (수업 메모) 손글씨는 'di Joh. Pachelbel.'이고 T처럼 보이는 글자는 P | [RISM 455034292](https://rism.online/sources/455034292)가 옮겨 적은 제목 'Canon a 3 Violinis con Basso e. di Joh. Pachelbel.' | 학생 화면에는 없다 |
+| 〈푸가 사단조〉는 1703~1707년 사이에 썼을 것으로 봄. 그 무렵 바흐는 아른슈타트의 교회에서 오르간을 연주함. 누구를 위해 썼는지는 기록이 없음 | A `work:B-W09`, `event:T27`; [네덜란드 바흐 협회 BWV 578](https://www.bachvereniging.nl/en/bwv/bwv-578) | 해는 어림이라 '썼을 것으로 보는'이라고 쓴다 |
+| 〈봄〉은 1725년 암스테르담에서 악보로 나왔고 모르친 백작에게 바침. 백작이 《사계》를 오래전부터 좋아했다고 적혀 있음 | A `work:B-W05`, `event:T39`; [베렌라이터 머리말](https://www.barenreiter.co.uk/prefaces/9790006506255_Innenansicht.pdf) | **1725년은 악보가 나온 해이지 쓴 해가 아니다.** 바치는 글의 원문은 직접 읽지 못했고 머리말과 해설로 확인했다 |
+| 〈파사칼리아〉는 바흐의 젊은 시절 오르간 곡이고 형 요한 크리스토프가 베껴 둔 악보가 남아 있음. 정확한 해와 누구를 위해 썼는지는 기록이 없음 | A `work:bwv582`; [네덜란드 바흐 협회 BWV 582](https://www.bachvereniging.nl/en/bwv/bwv-582) | 쓴 해는 자료마다 1700~1713년 사이에서 다르다 |
+| 《푸가의 기법》은 바흐가 1740년 무렵부터 쓰고 고쳤고, 세상을 떠난 이듬해인 1751년에 악보로 나옴. 첫 곡에는 악기를 정한 말이 없음 | [네덜란드 바흐 협회 BWV 1080](https://www.bachvereniging.nl/en/bwv/bwv-1080); [베렌라이터 머리말](https://www.barenreiter.co.uk/prefaces/9790006503674_Innenansicht.pdf) | 쓰기 시작한 때는 자료마다 다르다. 바흐 협회는 첫 밑그림을 1736년쯤으로 보고, [위키백과](https://en.wikipedia.org/wiki/The_Art_of_Fugue)는 1740년 무렵이나 그보다 앞으로 본다. 그래서 화면에는 '무렵'이라고 쓰고 수업 메모에서 갈린다고 말한다. 건반 두 대로 치라고 적힌 푸가가 따로 있어 '이 첫 곡에는'이라고 좁힌다. A에는 이 곡의 항목이 없다 |
+| 《조화의 영감》은 비발디가 1711년 암스테르담에서 냈고 토스카나 대공의 맏아들 페르디난도 데 메디치에게 바침. 들은 곡은 그 가운데 여섯 번째 | A `event:T29`; [IMSLP](https://imslp.org/wiki/L%27estro_armonico,_Op.3_%28Vivaldi,_Antonio%29) | 1711년은 악보가 나온 해다. A에는 이 곡만의 항목이 없다 |
+| (수업 메모) 《미친 척하는 여인》에서 낮은 반주가 네 음을 따라 내려가는 움직임이 두 번 들림 | `.project/facts/venice-opera.md` 31 | 곡 내내 되풀이된다거나 이런 탄식의 첫 곡이라고 쓰지 않는다. 학생 화면에는 없다 |
 
 작곡가가 실을 쥐거나 놓는 것은 **비유**이고, 실제로 그런 그림이나 기록은 없다.

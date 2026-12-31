@@ -97,7 +97,7 @@ def doors(p):
     "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 배우는 글, '모두'(tutti) 다음은 '건너간 악보', '처음 듣는 곡'(unheard) 다음은 '혼자 남은 반주자'라서 문이 아니라 그 장면의 첫 글이 나온다"
     bad = []
     def look(id, say, knot):
-        p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
+        p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
         if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id in ('friend', 'tutti', 'unheard')))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
     for id, (k, set, say, knot) in LAST.items(): p.act(f'{id}/{k}'); p.js(f'(()=>{{const A=sil.app;{set};A.next()}})()'); look(id, say, knot)
     p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')
@@ -113,8 +113,8 @@ def read(p):
     def look(what): q = p.js(CLEAR); min(v for k, v in q.items() if k != 'step') < 4.5 and bad.append((what, q))
     for id, to in (('seam', 'd-floor'), ('friend', 'w-first'), ('tutti', 'x-first'), ('unheard', 'a-first')):
         p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); mid = READ.get(id)
-        if mid: p.until(f"sil.c.step.id==='{mid}'&&sil.st.mode==='pull'", 20, mid); time.sleep(1.4); p.shot(mid); look(f'{id} 다음의 배우는 글'); p.reading(mid)
-        p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
+        if mid: p.on(f"sil.c.step.id==='{mid}'&&sil.st.mode==='pull'", 20, mid); time.sleep(1.4); p.shot(mid); look(f'{id} 다음의 배우는 글'); p.reading(mid)
+        p.on(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
     p.act('friend/0'); p.js("sil.open('w-mute')"); p.until("sil.c.step.id==='w-mute'&&sil.st.mode==='pull'", 20); time.sleep(.6); look('활동 도중에 차례로')
     assert not bad, bad
 

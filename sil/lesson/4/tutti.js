@@ -6,9 +6,11 @@ import { term } from '../words.js';
 import { PAL } from '../pal.js';
 import { perform } from '../perform.js';
 import { MAP, END, US, PARTS, path } from './spring.js';
+import { composer } from '../talk.js';
 
 const pal = PAL.spring, C = pal.col;
-export default { name: '비발디가 부른 모두', work: '비발디 봄', pal, steps: [
+const { part } = composer('spring'); // [S14] 들어갈 때의 두 문장은 앞 활동(spring.js)에서 이미 만났어요
+export default { name: '비발디가 부른 모두', work: '비발디 봄', pal, part, steps: [
   { name: '귀로 가려듣기', memo: ['4분, 태블릿에서 각자, 점수 있음', '몇 사람만 남았을 때 무엇이 함께 사라졌나요?', '베이스예요. 새들이 노래하는 동안에는 바이올린 세 대만 남아요. 새가 울기 바로 앞은 여린 메아리인데, 작지만 모두 함께 연주해요.', '새 소리가 시작되는 곳까지만 듣고 그림을 봐요.', '여기서는 색도 모양도 보여 주지 않아요. 다 같이 할 때는 “모두”에 주먹을 쥐고 “몇 사람”에 펴게 해 보세요. 바뀌는 순간 앞뒤 두 박쯤은 채점하지 않아요.'], run(A) {
     const from = 28, end = 122, X = [51.5, 108], truth = (b) => (b < 51.5 || b >= 108 ? 1 : 0), MK = []; let on = 0, done = false, lk = null, eye = null; /* [S5] */ const hum = () => { A.scene = new Hum(A, C, { y: -.2 }); A.view({ w: 8, h: 4.4 }); }; hum();
     A.say(`<h2>비발디는 언제 <br>모두를 불렀을까요?</h2><p>이번에는 비발디가 정한 대로 들어요. <b>모두 함께</b> 연주하는 동안 누르고 있고, <b>몇 사람만</b> 연주하면 손을 떼세요.</p><p>소리가 작아져도 모두일 수 있어요. 크기 말고 소리의 <b>두께</b>를 들으세요. 한 번 끝까지 들은 결과가 점수로 남아요.</p>`);

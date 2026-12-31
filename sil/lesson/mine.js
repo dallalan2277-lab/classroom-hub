@@ -13,7 +13,7 @@ const first = ORDER.map((r) => r.first).lastIndexOf(ALL) + 1, act = ORDER.find((
 // 아니면 이 차시에서 들어가 보고 마치지 못한 활동 → 이 자리와 그 뒤 → 다음 차시 순서로, 아직 안 한 첫 자리예요.
 // 이 차시를 이미 보냈으면 다음 차시로 넘어가고(보낸 뒤에 고쳤으면 제출부터), 다음 차시가 없을 때만 남겨 둔 것으로 돌아가요. 남은 것이 없으면 end
 export function saved() {
-  const D = store.d, [id, k] = D.at, n = row(id); if (n < first) return null; const here = ORDER[n], L = here.lesson, sent = !!D.sent[L]; if (!did(D, here) && D.seen[id]) return { id, k };
+  const D = store.d, [id, k] = D.at, n = row(id); if (n < first) return null; const here = ORDER[n], L = here.lesson, sent = !!D.sent[L]; if ((!did(D, here) || (D.found.meet || [])[0] === id /* [S14] 마지막 곡의 작곡가가 말하는 동안 닫았어요(listen.js) */) && D.seen[id]) return { id, k };
   const b = ORDER.slice(0, n).reverse().find((r) => r.file); if (b && b.kind === 'send' && real() && D.seen[b.id] && !did(D, b)) return { id: b.id, k: 0 }; // [S4] 보내지 않고(또는 보낸 뒤 고치고) 다음 차시의 첫 문까지만 갔으면 제출부터
   const out = ORDER.findIndex((r) => r.lesson === L && r.kind === 'send'), rank = (r, i) => (r.lesson !== L ? (i > n ? 2 : 9) : sent ? (r.kind === 'send' ? 0 : i === n && i > out ? 1 /* 제출 뒤에 있는 글을 읽던 중 */ : i < n && r.kind === 'scene' ? 9 : 3) : i >= n ? 1 : r.kind === 'scene' ? 9 : D.seen[r.id] ? 0 : 3);
   const left = ORDER.map((r, i) => ({ r, i, o: i < first || !r.file || did(D, r) ? 9 : rank(r, i) })).filter((x) => x.o < 9).sort((a, b) => a.o - b.o || a.i - b.i)[0]; if (left) return { id: left.r.id, k: 0 };
