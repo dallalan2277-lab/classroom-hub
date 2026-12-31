@@ -32,6 +32,8 @@ async function wake() { try { await S.unlock(); if (S.on && !S.ready('hf')) awai
 // ---- 차례대로 받기. 실 한 가닥에서 시작하는 자리마다 새 묶음이에요. 앞의 두 묶음만 받으면 시작하고 나머지는 뒤에서 받아요
 const parts = []; const ACTS = !/[?&]acts=0/.test(location.search); // ?acts=0: 활동과 제출을 빼고 시대 장면만(시험용)
 for (const r of ORDER.filter((r) => r.file && (ACTS || r.kind === 'scene'))) if (!parts.length || r.first !== ALL) parts.push([r]); else parts[parts.length - 1].push(r);
+// 주소로 뒤의 장면을 바로 열 때는 남은 파일을 한꺼번에 받기 시작해요. 이어 붙이는 차례는 아래의 load 그대로예요
+if (location.hash.length > 1) for (const r of parts.flat()) import(r.kind === 'scene' ? `./scenes/${r.file}.js` : `../lesson/${r.lesson}/gates.js`).catch(() => {});
 let part = 0, left = parts.length, line = Promise.resolve(); // left 아직 차례에 이어 붙이지 않은 묶음의 수(받는 중인 것도)
 // 앞의 것을 다 받은 뒤에 다음 것을 받아요. 늦게 온 장면이 차례를 바꾸지 않게
 const load = () => (line = line.then(take, take));
