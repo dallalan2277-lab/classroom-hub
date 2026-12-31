@@ -32,22 +32,24 @@ export class Hand {
 // 우리 반 카논: 번호 하나가 한 목소리. 여덟 박씩 늦게 들어오고, 들어온 목소리는 4분음표, 8분음표, 16분음표로 잘게 불러요. 모둠이 넷보다 많으면 둘씩 함께 들어와서 더 길어지지 않아요
 const BPM = 92, SP = 60 / BPM;
 export class Canon {
-  constructor(S) { this.S = S; this.run = false; this.off = {}; this.deep = true; }
+  constructor(S) { this.S = S; this.run = this.over = false; this.off = {}; this.deep = true; } // over: 끊기지 않고 끝까지 울렸는지
   start(G) {
     this.stop(); const { S } = this, two = this.two = G.length > 4 ? 2 : 1, ent = Math.ceil(G.length / two), last = (ent - 1 + (ent > 3 ? 2 : 3)) * 8; this.G = G; this.end = last + 1.5; const E = this.E = [];
     for (let b = 0; b < last; b++) E.push({ b, d: 1, m: GROUND[b % 8], low: 1 }); E.push({ b: last, d: 1.5, m: 38, low: 1 });
     G.forEach((D, g) => { const e = Math.floor(g / two) * 8; for (let k = 0; e + k * 8 < last; k++) for (const [b, d, m] of lap(D, k % 3, e + k * 8)) E.push({ b, d, m, g }); E.push({ b: last, d: 1.5, m: CELL[0][[8, 5, 3][g % 3]], g }); });
-    E.sort((a, b) => a.b - b.b); this.i = 0; this.clk = !S.on; this.at = this.now + .15; this.run = true; this.off = {}; this.deep = true; // clk: 소리 장치가 꺼져 있으면 시계로만 흘러요
+    E.sort((a, b) => a.b - b.b); this.i = 0; this.raw = 0; this.over = false; this.kind = this.sort(); this.clk = !S.on; this.at = this.now + .15; this.run = true; this.off = {}; this.deep = true; // clk: 소리 장치가 꺼져 있으면 시계로만 흘러요
   }
   get now() { return this.clk ? performance.now() / 1000 : this.S.now; }
   get beat() { return (this.now - this.at - (this.clk ? 0 : Math.max(0, this.S.now - this.S.heard))) / SP; }
+  sort() { return this.S.deaf ? 2 : this.S.on ? 1 : 0; }
   step() {
     if (!this.run) return; const { S } = this;
+    if (this.kind !== this.sort()) { this.kind = this.sort(); this.clk = !S.on; this.at = this.now - this.raw * SP; } this.raw = (this.now - this.at) / SP; // 울리는 도중에 소리를 켜거나 끄면 시계가 바뀌어요. 부르던 박에서 이어 가요
     while (this.i < this.E.length && this.at + this.E[this.i].b * SP < this.now + .3) {
-      const e = this.E[this.i++], t = this.at + e.b * SP, say = (id, v, k, bus) => S.ready(id) && S.play(id, e.m, { t, v, dur: e.d * SP * k, bus }); if (this.clk || !S.on) continue;
+      const e = this.E[this.i++], t = this.at + e.b * SP, say = (id, v, k, bus) => S.ready(id) && S.play(id, e.m, { t, v, dur: e.d * SP * k, bus }); if (this.clk || !S.on || t < this.now - .1) continue; // 화면이 멈춘 동안 지나간 음은 몰아서 울리지 않아요
       if (e.low) { if (this.deep) { say('hf', .6, 1.5, 'low'); say('o8', .34, .95, 'wv8'); } } else if (!this.off[e.g]) say(e.g % 2 ? 'hf' : 'o8', (e.g % 2 ? .5 : .34) / Math.sqrt(Math.max(1, this.G.length / 3)), .92, 'wvg' + e.g % 4);
     }
-    if (this.beat > this.end) this.run = false;
+    if (this.beat > this.end) { this.run = false; this.over = true; }
   }
   // 모둠 g가 지금 부르고 있는 자리(0~8). 아직이거나 쉬면 -1
   pos(g) { if (!this.run) return -1; const b = this.beat, e = Math.floor(g / this.two) * 8; return b < e || b > this.end - 1.5 || this.off[g] ? -1 : (b - e) % 8; }

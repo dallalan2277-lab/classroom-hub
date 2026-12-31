@@ -2,7 +2,7 @@
 
   python sil/test/serve.py 8940, python test/mock_hub.py 8941     (먼저 켜 두기)
   SIL_BASE=http://localhost:8940 SIL_HUB=http://localhost:8941/ python sil/test/s11.py          모두
-  ... python sil/test/s11.py cast,cases                                                        고른 것만
+  ... python sil/test/s11.py cast,cases0                                                       고른 것만(크롬은 한 번에 하나. 여럿이면 뒤에 수를 적어요)
 """
 import io, json, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -133,7 +133,7 @@ def eight(p):
     "여덟 벌까지 들어가고 아홉째는 들어가지 않는다. 모두 다른 무늬이고, 둘씩 짝지어 여덟 모둠이 함께 울리다 저절로 끝난다"
     have(p, record()); at(p, 'v-enter', 1.4)
     for n in range(1, 9): p.tap('#act' if n == 1 else '#vpad .e:nth-child(2)'); wait(p, f'q.bands.length==={n}&&q.bands[{n - 1}].D.length===8', 5); time.sleep(.45)
-    p.g.keyboard.press('3'); p.tap('#vpad .e:nth-child(2)'); time.sleep(.5); q = peek(p); assert len(q['bands']) == 8 and all(len(b['D']) == 8 for b in q['bands']), q['bands']; assert mod(p, "new Set([0,1,2,3,4,5,6,7].map(k=>m.F.map.slice(k*24*144,(k+1)*24*144).join(''))).size") == 8; t = time.time(); p.tap('#act'); to(p, 'v-ring', 4); time.sleep(17); pos = mod(p, '[0,1,2,3,4,5,6,7].map(g=>m.inside().C.pos(g))'); assert all(x >= 0 for x in pos), pos; to(p, 'v-heard', 30); print(f'     여덟 모둠의 카논 {time.time() - t:.0f}초'); time.sleep(.6); assert sub(p) == '다시 듣기'
+    p.g.keyboard.press('3'); p.tap('#vpad .e:nth-child(2)'); time.sleep(.5); q = peek(p); assert len(q['bands']) == 8 and all(len(b['D']) == 8 for b in q['bands']), q['bands']; assert mod(p, "new Set([0,1,2,3,4,5,6,7].map(k=>m.F.map.slice(k*24*144,(k+1)*24*144).join(''))).size") == 8; t = time.time(); p.tap('#act'); to(p, 'v-ring', 4); assert '두 모둠씩' in text(p), text(p); time.sleep(16.5); pos = mod(p, '[0,1,2,3,4,5,6,7].map(g=>m.inside().C.pos(g))'); assert all(x >= 0 for x in pos), pos; to(p, 'v-heard', 30); print(f'     여덟 모둠의 카논 {time.time() - t:.0f}초'); time.sleep(.6); assert sub(p) == '다시 듣기'
 def keep(p):
     "칠판에 넣은 번호는 앞뒤로 오가도 남고, 기기에는 저장하지 않는다. 내 천으로 돌아갔다 와도 그대로다"
     have(p, record()); at(p, 'v-class', 1.3); keys = p.js("JSON.stringify(localStorage)"); p.tap('#act'); to(p, 'v-enter'); time.sleep(1.5); fill(p, NUM); p.tap('#vpad .e:nth-child(2)'); time.sleep(1.8); p.tap('#act'); to(p, 'v-ring'); time.sleep(1); p.tap('#back'); time.sleep(1.1); assert now(p) == 'v-enter' and len(peek(p)['bands']) == 2, (now(p), peek(p)['bands']); p.tap('#back'); time.sleep(1.1); q = peek(p); assert now(p) == 'v-class' and len(q['bands']) == 5 and q['bands'][0]['D'] == ''.join(map(str, NUM)), (now(p), q['bands']); p.tap('#act'); to(p, 'v-enter'); time.sleep(.8); assert len(peek(p)['bands']) == 2; assert p.js("JSON.stringify(localStorage)") == keys
@@ -224,9 +224,43 @@ def eaten(p):
             for gap in (.05, .2): p.js('void(__e.length=0)'); swipe(p, w * .5, h * .5, w * .5 + dx, h * .5 + dy); time.sleep(gap); p.finger('down', x, y); time.sleep(.05); p.finger('up'); time.sleep(.25); 'snd' in p.js('__e.join()') or bad.append(f'{id} {dx},{dy} {gap}')
     assert not bad, f'삼킴 {bad}'
 
+def lull(p): p.until("(()=>{const w=sil.c.T;return new Promise(r=>setTimeout(()=>r(sil.c.T===w),700))})()", 40, '그리기가 쉬기') # 손대지 않으면 그리기가 쉬어요
+def peep(p): p.tap('#btIndex'); time.sleep(.6); p.tap('#index .x'); time.sleep(.7)
+def doze(p):
+    "가만히 두어 그리기가 쉰 뒤에 '차례'를 열었다 닫아도 번호판, 둘째 단추, 이름, 숫자 글쇠, 안내 글의 바탕이 돌아온다"
+    have(p, record()); at(p, 'v-weave1'); lull(p); peep(p); assert p.js("document.body.classList.contains('vt')") and tip(p), tip(p)
+    at(p, 'v-cloth'); lull(p); peep(p); assert sub(p) == '한 줄씩 듣기', sub(p)
+    at(p, 'v-enter', 1.4); fill(p, NUM); lull(p); peep(p); assert not p.js("document.querySelector('#vpad').hidden") and p.js("[...document.querySelectorAll('#vl span')].some(e=>+e.style.opacity>0)"); p.g.keyboard.press('3'); time.sleep(.3); assert [b['D'] for b in peek(p)['bands']] == [''.join(map(str, NUM)), '3'], peek(p)['bands']
+def fresh(p):
+    "첫 걸음에서 바로 칠판으로 가도 천의 윗줄이 보이고, '다음 반 준비하기'를 누르면 앞 반의 번호가 남지 않는다"
+    have(p, record()); at(p, 'v-first'); p.tap('#vsub'); to(p, 'v-enter', 5, 'wait'); time.sleep(1); q = peek(p); assert q['mine'] == 1 and q['eng'] == 0, (q['mine'], q['eng']); fill(p, NUM); time.sleep(.4)
+    p.tap('#btIndex'); time.sleep(.5); p.tap('#btNext'); time.sleep(1.2); p.tap('#btNext'); time.sleep(1.5); assert row(p) != 'weaving', row(p); p.js("sil.open('weaving')"); to(p, 'v-first', 20, 'pull'); time.sleep(.6); p.tap('#vsub'); to(p, 'v-enter', 5, 'wait'); time.sleep(.6); assert peek(p)['bands'] == [], peek(p)['bands']
+def demo(p):
+    "칠판을 건너뛰었다가 되돌아오면 보기 번호라고 말하고, 나가면 보기 번호가 남지 않는다"
+    have(p, record()); at(p, 'v-class', 1.2); p.tap('#vsub'); to(p, 'v-last', 5); time.sleep(.6); p.tap('#back'); to(p, 'v-heard', 5); t = text(p); assert '보기 번호로 지은' in t and '서로 듣지' not in t and sub(p) == '번호 넣기', (t, sub(p)); p.tap('#act'); to(p, 'v-last', 5); time.sleep(.9); q = peek(p); assert len(q['bands']) == 5 and q['bands'][0]['D'] == ''.join(map(str, NUM)), q['bands']
+    p.tap('#back'); to(p, 'v-heard', 5); time.sleep(.6); p.tap('#vsub'); to(p, 'v-enter', 5); time.sleep(.8); assert peek(p)['bands'] == [], peek(p)['bands']; at(p, 'v-class', 1.2); p.tap('#vsub'); to(p, 'v-last', 5); time.sleep(.6); on(p); assert '베이스에 걸면' in text(p), text(p)
+def pause(p):
+    "카논이 울리는 중에 '차례'를 열면 멈추고, 닫아도 다음으로 넘어가지 않고 다시 들을 수 있다. 숫자 글쇠로 모둠을 쉬게 한다"
+    have(p, record()); at(p, 'v-enter', 1.4)
+    for n in (1, 2, 3): p.tap('#vpad .e:nth-child(2)'); wait(p, f'q.bands.length==={n}&&q.bands[{n - 1}].D.length===8', 5); time.sleep(.3)
+    p.tap('#act'); to(p, 'v-ring', 4); assert '모둠마다' in text(p), text(p); time.sleep(2.5); p.g.keyboard.press('2'); time.sleep(.2); assert mod(p, '[0,1,2].map(g=>!!m.inside().C.off[g])') == [False, True, False]; x, y = spot(p, .5, .2); p.finger('down', x, y); time.sleep(.8); p.finger('up'); time.sleep(.2); assert mod(p, '!!m.inside().C.off[0]'), '오래 누르면 안 쉼'
+    peep(p); time.sleep(1); assert now(p) == 'v-ring' and sub(p) == '다시 듣기' and not mod(p, 'm.inside().C.run'), (now(p), sub(p)); p.tap('#vsub'); time.sleep(1.2); assert now(p) == 'v-ring' and mod(p, 'm.inside().C.run') and sub(p) == '베이스 빼기', (now(p), sub(p))
+def slip(p):
+    "실을 끝까지 끈 채 손짓이 끊겨도(다른 창, 전화) 실이 건너가고, 중간에서 끊기면 그 자리에서 이어 할 수 있다"
+    have(p, record()); at(p, 'v-weave1'); drag(p, .5, False); p.js("dispatchEvent(new Event('blur'))"); p.finger('up'); time.sleep(1.2); s = peek(p)['bands'][0]['s']; assert .3 < s < .7 and tip(p) and now(p) == 'v-weave1', s
+    at(p, 'v-weave1'); drag(p, 1, False); p.js("dispatchEvent(new Event('blur'))"); p.finger('up'); to(p, 'v-weave2', 9)
+def named(p):
+    "화면 읽기 프로그램에게 걸음의 이름과 고른 소리, 다 넣은 모둠의 번호를 알린다. 내 단추 위에서 화살표를 눌러도 다른 일이 일어나지 않는다"
+    have(p, record()); hit = "document.querySelector('#hit').getAttribute('aria-label')"; live = "document.querySelector('#live').textContent"
+    for id, w in (('v-enter', '우리 반 천'), ('v-heard', '우리 반 천'), ('v-class', '내 천')): at(p, id); assert p.js(hit).startswith(w + '. '), (id, p.js(hit))
+    at(p, 'v-cloth', 1.2); p.g.keyboard.press('ArrowRight'); time.sleep(.3); assert '에어' in p.js(live) or '〈' in p.js(live), p.js(live); at(p, 'v-enter', 1.4); fill(p, NUM); time.sleep(.3); assert p.js(live) == '1모둠 ' + ' '.join(map(str, NUM)), p.js(live)
+    p.js("document.querySelector('#vpad .e').focus()")
+    for k in ('ArrowRight', 'ArrowDown'): p.g.keyboard.press(k); time.sleep(.4)
+    assert now(p) == 'v-enter' and len(peek(p)['bands']) == 1, (now(p), peek(p)['bands'])
+
 NOGL = "{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:f.call(this,t,...a)}}"
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'cast': (cast, TOUCH), 'cast390': (cast, S(390)), 'wrong': (wrong, TOUCH), 'taps0': (taps, TOUCH), 'taps1': (taps, S(390)), 'less': (less, TOUCH), 'less390': (less, S(390)), 'short0': (short, TOUCH), 'short1': (short, S(390)), 'short2': (short, TOUCH), 'twice': (twice, TOUCH), 'rest': (rest, TOUCH), **{f'cases{k}': (cases, TOUCH) for k in range(4)}, 'cloth': (cloth, TOUCH), 'cloth390': (cloth, S(390)), 'rub': (rub, TOUCH), 'nums': (nums, TOUCH), 'board': (board, {'size': SIZES[1920]}), 'board390': (board, S(390)), 'eight': (eight, {'size': SIZES[1366]}), 'keep': (keep, TOUCH), **{f'jump{k}': (jump, TOUCH) for k in range(5)}, 'back': (back, TOUCH), 'quiet': (quiet, TOUCH), 'blink': (blink, {**TOUCH, 'init': WAKE}), 'turn': (turn, TOUCH), 'told': (told, {**KID, **S(390)}), 'pupil': (pupil, {**KID, 'mode': 'touch'}), 'gone': (gone, TOUCH), 'lighter': (lighter, TOUCH), 'lack': (lack, TOUCH), 'tabs': (tabs, {}), 'flat': (flat, {**TOUCH, 'init': NOGL}), 'flat390': (flat, {**S(390), 'init': NOGL}), 'eaten': (eaten, {**TOUCH, 'init': LOG})}
+ALL = {'cast': (cast, TOUCH), 'cast390': (cast, S(390)), 'wrong': (wrong, TOUCH), 'taps0': (taps, TOUCH), 'taps1': (taps, S(390)), 'less': (less, TOUCH), 'less390': (less, S(390)), 'short0': (short, TOUCH), 'short1': (short, S(390)), 'short2': (short, TOUCH), 'twice': (twice, TOUCH), 'rest': (rest, TOUCH), **{f'cases{k}': (cases, TOUCH) for k in range(4)}, 'cloth': (cloth, TOUCH), 'cloth390': (cloth, S(390)), 'rub': (rub, TOUCH), 'nums': (nums, TOUCH), 'board': (board, {'size': SIZES[1920]}), 'board390': (board, S(390)), 'eight': (eight, {'size': SIZES[1366]}), 'keep': (keep, TOUCH), **{f'jump{k}': (jump, TOUCH) for k in range(5)}, 'back': (back, TOUCH), 'quiet': (quiet, TOUCH), 'blink': (blink, {**TOUCH, 'init': WAKE}), 'turn': (turn, TOUCH), 'told': (told, {**KID, **S(390)}), 'pupil': (pupil, {**KID, 'mode': 'touch'}), 'gone': (gone, TOUCH), 'lighter': (lighter, TOUCH), 'lack': (lack, TOUCH), 'tabs': (tabs, {}), 'flat': (flat, {**TOUCH, 'init': NOGL}), 'flat390': (flat, {**S(390), 'init': NOGL}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'doze': (doze, TOUCH), 'fresh': (fresh, TOUCH), 'demo': (demo, TOUCH), 'pause': (pause, TOUCH), 'slip': (slip, TOUCH), 'named': (named, {})}
 def where(e): return ' '.join(f'{f.lineno}째 줄' for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith('s11.py'))
 def run(k):
     f, o = ALL[k]
@@ -236,7 +270,7 @@ def run(k):
         except Exception as e: return f'실패 {k}: {f.__doc__}\n     {where(e)} {str(e)[:600]} {p.errs[:2]}'
         finally: p.close()
 if __name__ == '__main__':
-    sys.stdout.reconfigure(encoding='utf-8'); want = sys.argv[1].split(',') if len(sys.argv) > 1 else list(ALL); bad = 0; t = time.time()
-    with ThreadPoolExecutor(4) as pool:
+    sys.stdout.reconfigure(encoding='utf-8'); want = sys.argv[1].split(',') if len(sys.argv) > 1 else list(ALL); jobs = int(sys.argv[2]) if len(sys.argv) > 2 else 1; bad = 0; t = time.time()
+    with ThreadPoolExecutor(jobs) as pool:
         for r in pool.map(run, want): print(r, flush=True); bad += not r.startswith('통과')
     print(f'{time.time() - t:.0f}초'); sys.exit(1 if bad else 0)

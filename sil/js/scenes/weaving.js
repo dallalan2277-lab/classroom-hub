@@ -15,7 +15,7 @@ const T2 = (b, s = '', w = '') => `<p class="b">${b}</p>` + (s && `<p class="s">
 // ---- 무대에서 일어나는 일. G는 장면 내내, u는 걸음마다 새로
 const F = new Fabric(), eye = new Eye(); let M = null, C = null, stage = null, flat = null, u = {}, me = '', cc = null, time = 0;
 // on 이 장면이 화면에 있는지, pr 매달린 판화 { k, a 밝기, from 들어온 쪽, u 들어온 정도, tie 이끄는 단 }, rows 칠판에 넣은 번호, board 칠판의 천을 보는 중인지, eng 엔진의 실이 보이는 정도, mine 내 실이 보이는 정도, all 남은 실을 한 번에 건넜는지
-const G = { on: false, pr: null, rows: [], board: false, eng: 0, mine: 1, all: false, ties: [], prints: [], knots: [], labels: [], digits: false, LP: [0, 2, 5], tw: 0, lull: false, tall: false, fit: 1, in: null };
+const G = { on: false, pr: null, rows: [], board: false, eng: 0, mine: 1, all: false, ties: [], prints: [], knots: [], labels: [], digits: false, rec: null, demo: false, LP: [0, 2, 5], tw: 0, lull: false, tall: false, fit: 1, in: null };
 const port = () => cc.w / cc.h < .95, low = () => !port() && cc.h < 520, px = (P) => { const s = eye.spot(P); return [s[0] * cc.w, s[1] * cc.h]; };
 const EY = () => { const s = F.S, B = G.board, y = (s.y0 - .5 + s.y2) / 2 + .1, o = { e: .02, at: [0, y, 0] }; return port() ? { ...o, ht: 9.6, wd: B ? 8.4 : 7.6, sh: [0, B ? .40 : .34] } : low() ? { ...o, ht: 7.9, wd: 11.5, sh: [.30, 0] } : { ...o, ht: 8.1, wd: 12.2, sh: [.27, .02] }; };
 function lens(c) { cc = c; if (G.tall !== port() || !F.C) { G.tall = port(); F.S = shapeOf(G.tall); F.mid = G.tall ? .64 : .5; F.frame(); } eye.E = EY(); eye.look(c.w, c.h); if (G.fit < 1 && (port() || low())) { const E = eye.E, k = 1 - G.fit, [x, y] = [eye.spot([F.S.hw, 0, 0])[0], eye.spot([0, F.S.y2, 0])[1]]; eye.E = { ...E, ht: E.ht / G.fit, wd: E.wd / G.fit, sh: [port() ? 0 : E.sh[0] + 2 * (x - .5 - E.sh[0] / 2) * k, E.sh[1] + 2 * (.5 - E.sh[1] / 2 - y) * k] }; eye.look(c.w, c.h); } }
@@ -44,7 +44,7 @@ const CSS = `#vl{position:fixed;inset:0;pointer-events:none}#vl>*{position:absol
 @media(max-aspect-ratio:95/100) and (max-height:700px){#say .less{display:none}}@media(max-height:519px){#vsub{min-height:48px;font-size:17px}#vpad{margin-top:.3em}#vpad .d{min-height:54px;font-size:26px}#say .n{font-size:24px}#vl b:nth-of-type(1){height:60px}#vl b:nth-of-type(2){height:100px}}@media(max-height:519px) and (max-width:700px){#vsub{font-size:16px;padding:0 .55em}}@media(prefers-reduced-motion:reduce){#vl>*{transition:none}}`;
 function build() {
   if (layer) return; layer = document.createElement('div'); layer.id = 'vl'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = `<style>${CSS}</style><b></b><b></b>${'<i></i>'.repeat(8)}${'<span></span>'.repeat(9)}`; document.body.insertBefore(layer, $('#top')); layer.dim = [...layer.querySelectorAll('b')]; layer.num = [...layer.querySelectorAll('i')]; layer.tag = [...layer.querySelectorAll('span')];
-  const own = (el) => { el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); }); el.addEventListener('click', wake, true); }; // 엔진은 스페이스와 Enter를 손짓으로 받아요. 내 단추 위에서는 단추가 눌리게 해요
+  const own = (el) => { el.addEventListener('keydown', (e) => { if ([' ', 'Enter', 'ArrowDown', 'ArrowRight'].includes(e.key)) e.stopPropagation(); }); el.addEventListener('click', wake, true); }; // 엔진은 스페이스와 Enter, 두 화살표를 손짓으로 받아요. 내 단추 위에서는 단추가 눌리게 해요
   sub = document.createElement('button'); sub.type = 'button'; sub.id = 'vsub'; sub.hidden = true; nav.insertBefore(sub, nav.firstChild); sub.addEventListener('click', () => { if (clock() - u.at > 400 && u.sub) u.sub(cc); }); own(sub);
   pad = document.createElement('div'); pad.id = 'vpad'; pad.hidden = true; pad.innerHTML = '<div><button type="button" class="d">3</button><button type="button" class="d">5</button><button type="button" class="d">8</button></div><div><button type="button" class="e">지우기</button><button type="button" class="e">보기 번호 넣기</button></div>'; say.after(pad); own(pad); [...pad.querySelectorAll('button')].forEach((b, i) => b.addEventListener('click', () => (i < 3 ? key(+b.textContent) : i < 4 ? erase() : example())));
 }
@@ -62,14 +62,15 @@ function below(c, w, x, y) {
 
 // ---- 글
 const missing = (k) => (F.M.weft[k] ? '' : ` ${WEFT[k].les}차시에 만나는 실이라 아직 물들지 않았어요.`), era = (k) => { const e = WEFT[k].say; return T2(e[0], e[1] + missing(k), e[2]); };
-const ALL5 = T2('다섯 실이<br>모두 지나갔어요.', '표를 산 관객, 왕, 교회와 도시, 악보를 산 사람들, 쾨텐의 영주예요. 음악이 울릴 자리에는 언제나 그 반대쪽 끝을 잡은 사람이 있었어요.'), NUMSAY = '모둠이 부르는 번호 여덟 개를 차례로 눌러 주세요. 세 모둠만 넣어도 함께 울려요.';
+const ALL5 = T2('다섯 실이<br>모두 지나갔어요.', '표를 산 관객, 왕, 교회와 도시, 악보를 산 사람들, 쾨텐의 영주예요. 우리가 만난 자리마다 이렇게 반대쪽 끝을 잡은 사람이 있었어요.', WEFT[4].say[2]), NUMSAY = '모둠이 부르는 번호를 차례로 눌러 주세요. 세 모둠만 넣어도 함께 울려요.';
 // 4차시를 아직 못 보냈으면 처음과 끝에서 알려 줘요(제출 다음에 바로 이 장면이 오니, 알려 줄 곳이 여기뿐이에요). 보내는 중이면 답이 온 뒤에 고쳐 말해요
 const SEND = ORDER.find((r) => r.kind === 'send' && r.lesson === 4);
 function tell(c, html) { const w = unsent(store.d, SEND), f = w && flying(4), id = me; c.text(w ? html.replace('class="s"', 'class="s less"') + `<p class="s">${w}</p>` : html); if (f) { const re = () => setTimeout(() => { if (me === id && c.step.id === id && !c.st.held) tell(c, html); }); f.then(re, re); } }
 const warpName = (z) => WARP[z].name + (z === 3 && !F.M.own ? ' (파헬벨의 번호)' : ''), eight = () => `<p class="n">${F.M.digits.join('')}</p>`;
 
 // ---- 걸음에 들어설 때. 이전 장면으로 돌아왔거나 바로 왔으면 그 걸음까지 온 것처럼 천을 차려요
-const into = (f, pre) => (c, jump) => { const anew = jump || !G.on; build(); if (!M) { M = new Hand(c.S); C = new Canon(c.S); } C.stop(); me = c.step.id; u = { at: clock() }; G.on = true; G.labels = []; G.digits = false; pad.hidden = true; document.body.classList.toggle('vt', !['v-first', 'v-again', 'v-end'].includes(me)); second(''); F.hl.fill(0); lens(c); if (anew) { G.pr = null; G.board = false; G.eng = 0; G.mine = 1; G.tw = 0; F.reset(material(store.d)); F.hue = rgb(DYE); pre(c); F.Bf = F.B; lens(c); F.frame(); } f(c, anew); };
+const back = () => document.body.classList.toggle('vt', !['v-first', 'v-again', 'v-end'].includes(me)); // 천 위에 뜨는 안내 글의 어두운 바탕
+const into = (f, pre) => (c, jump) => { const anew = jump || !G.on; build(); if (!M) { M = new Hand(c.S); C = new Canon(c.S); } C.stop(); me = c.step.id; u = { at: clock() }; G.on = true; G.labels = []; G.digits = false; pad.hidden = true; back(); second(''); F.hl.fill(0); lens(c); if (G.rec !== store.d) { G.rec = store.d; G.rows = []; G.demo = false; } /* '다음 반 준비하기'를 눌러 기록이 새것이면 칠판의 번호도 비워요 */ if (G.demo && me !== 'v-ring' && me !== 'v-heard') { G.demo = false; G.rows = []; u.drop = G.board; G.board = false; } if (anew) { G.pr = null; G.board = false; G.eng = 0; G.mine = 1; G.tw = 0; F.reset(material(store.d)); F.hue = rgb(DYE); pre(c); F.Bf = F.B; lens(c); F.frame(); } f(c, anew); const s = c.step; if (s.aria) $('#hit').setAttribute('aria-label', `${s.aria}. ${s.how}`); };
 // n단까지 짠 베틀
 const loom = (n, tight = 0) => { Object.assign(F.o, { un: 1, dip: 1, amb: tight ? 1 : .5 + .08 * n, tight }); for (let k = 0; k < n; k++) { F.whole(F.add(F.M.digits, k % 2 ? -1 : 1, F.M.weft[k], true)); F.shedT = -F.shedT; } F.o.shed = F.shedT; if (n && !tight) G.pr = { k: n - 1, a: 1, from: n % 2 ? -1 : 1, u: 1 }; };
 const mine = () => { G.board = false; F.reset(material(store.d)); loom(5, 1); };
@@ -100,18 +101,19 @@ const cast = {
     b.to = Math.max(b.to, Math.min(1.02, s - u.s0 + (s > .97 ? .1 : 0))); b.hv = cl(a[1] - (b.k + .5) / F.Bf, -.10, .10);
   },
   press(c, dt) { const b = u.b; if (!b) return; if (c.grab.key === 'full') { b.to = 1.02; c.up(); } else b.to = Math.min(1.02, Math.max(b.to, b.s) + dt * .6); },
-  up(c, cut) { const b = u.b; if (!b) return ''; b.hv = 0; const tap = !c.grab.key && clock() - u.d < 320 && u.m < 14; if (!cut && (tap || b.to > .9)) { b.to = 1.02; return ''; } if (!cut && c.grab.key === 'hold') return 'on'; b.to = b.s; return ''; },
+  up(c, cut) { const b = u.b; if (!b) return ''; b.hv = 0; const tap = !c.grab.key && clock() - u.d < 320 && u.m < 14; if (b.to > 1 || (!cut && (tap || b.to > .9))) { b.to = 1.02; return ''; } /* 끝까지 끌었으면 손짓이 끊겨도 건너가요 */ if (!cut && c.grab.key === 'hold') return 'on'; b.to = b.s; return ''; },
   run(c) { const b = u.b; if (b) { c.st.p = b.s; c.st.tp = b.to; } }, tipAt: (c, w) => (u.b && u.b.to > 1 ? [-999, 60] : below(c, w, ...px(head()))), path: () => ({ dx: (px(F.pt(1.06, .5))[0] - px(F.pt(-.03, .5))[0]) * (u.b ? u.b.dir : 1), dy: 0 }),
 };
 // ---- 손 셋: 다 짠 천 쓸기. 날실을 가로지르면 배운 곡이, 씨실을 가로지르면 시대 장면의 소리가 나요
 // 화면의 점이 천의 어디인지. 조금씩 고쳐 가며 찾아요
 function onCloth(X, Y) { let s = .5, v = .5; for (let n = 0; n < 7; n++) { const p = px(F.pt(s, v)), a = px(F.pt(s + .01, v)), b = px(F.pt(s, v + .01)), ax = (a[0] - p[0]) * 100, ay = (a[1] - p[1]) * 100, bx = (b[0] - p[0]) * 100, by = (b[1] - p[1]) * 100, D = ax * by - ay * bx || 1, ex = X - p[0], ey = Y - p[1]; s = cl(s + (ex * by - ey * bx) / D, -2, 3); v = cl(v + (ax * ey - ay * ex) / D, -2, 3); } return [s, v]; }
 const pair = (a) => { const n = F.near(...a); return n && [Math.floor(n[0] / GW), Math.floor(n[1] / GR)]; }, crossed = (a, b) => { const L = []; for (let i = a; i !== b;) { i += Math.sign(b - a); L.push(i); } return L.slice(-9); };
+const read1 = (t) => { $('#live').textContent = t; }; // 화면 읽기 프로그램에게
 const tried = () => { u.last = 1; cc.step.tip = ''; cc.poke(3); };
 // 물들지 않은 실도 문지르면 옅게 물들어요
 function pluckW(i, k = 0) { const z = i >> 3; F.vib.fill(1, i * GW, i * GW + GW); M.warp(z, i & 7, F.M.digits, k * .055); let t = warpName(z); if (F.dyeT[z] < .5) { u.rub = u.rub || {}; u.rub[i] = 1; const n = Object.keys(u.rub).filter((a) => a >> 3 === z).length; t += n > 5 ? ', 옅게 물들었어요' : ', 아직 물들지 않은 실'; if (n > 5) F.dyeT[z] = .55; } else if (F.dyeT[z] < .9) t += ', 옅게 물든 실'; G.labels = [{ P: () => F.pt((z * 8 + 4) / 48, 1.02), y: -34, t, on: 1 }]; tried(); }
 function pluckF(j, k = 0) { const z = j >> 3; F.vib.fill(1, NW + j * GR, NW + j * GR + GR); M.weft(z, j & 7, k * .055); G.labels = [{ P: () => F.pt(.5, (z * 8 + 4) / 40), t: WEFT[z].who, on: 1 }]; tried(); }
-const phrase = (weft, z) => { u.ph = { weft, z, n: 0, t: 0 }; u.n = weft ? 6 + z : z; cc.poke(4); }, line = () => { const n = ((u.n == null ? -1 : u.n) + 1) % 11; phrase(n > 5, n > 5 ? n - 6 : n); };
+const phrase = (weft, z) => { u.ph = { weft, z, n: 0, t: 0 }; u.n = weft ? 6 + z : z; read1(weft ? WEFT[z].who : warpName(z)); cc.poke(4); }, line = () => { const n = ((u.n == null ? -1 : u.n) + 1) % 11; phrase(n > 5, n > 5 ? n - 6 : n); };
 const wipe = {
   ...haul, always: true, home: (c) => { lens(c); return px(F.pt(.5, .55)); }, tipAt: (c, w) => below(c, w, ...px(F.pt(.5, .55))), run() {}, press(c) { if (c.grab.key === 'full') c.up(); },
   down(c, x, y) { u.d = clock(); u.m = 0; u.l = [x, y]; u.c = c.grab.key ? null : pair(onCloth(x, y)); },
@@ -120,10 +122,11 @@ const wipe = {
 };
 // ---- 손 넷: 칠판. 함께 울리는 동안 단을 누르면 그 모둠이 쉬거나 다시 불러요
 const idle = { ...haul, always: false, home: (c) => [c.w / 2, c.h / 2], down() {}, move() {}, press() {}, up: () => '', run() {}, path: () => null };
-const mute = { ...idle, always: true, down(c, x, y) { u.c = c.grab.key ? null : pair(onCloth(x, y)); u.d = clock(); }, press(c) { if (c.grab.key === 'full') c.up(); }, up(c, cut) { if (cut) return ''; if (c.grab.key) bass(); else if (u.c && clock() - u.d < 420) { const k = u.c[1] >> 3; if (F.band.length > 1 && k < F.band.length) C.off[k] = !C.off[k]; } return ''; } };
-const bass = () => { C.deep = !C.deep; second(C.deep ? '베이스 빼기' : '베이스 넣기', bass); }, EX = [PACH, [8, 3, 8, 3, 8, 3, 8, 5], [3, 5, 8, 5, 8, 3, 5, 8], [5, 8, 5, 3, 5, 8, 3, 5], [8, 5, 3, 5, 8, 5, 3, 8], [3, 8, 5, 8, 3, 5, 8, 3], [5, 3, 8, 5, 3, 8, 5, 5], [8, 8, 5, 5, 3, 3, 5, 8]];
+const mute = { ...idle, always: true, down(c, x, y) { u.c = c.grab.key ? null : pair(onCloth(x, y)); }, move(c, dx, dy) { if (Math.hypot(dx, dy) > 30) u.c = null; }, press(c) { if (c.grab.key === 'full') c.up(); }, up(c, cut) { if (cut) return ''; if (c.grab.key) bass(); else if (u.c) quietly(u.c[1] >> 3); return ''; } };
+const quietly = (k) => { if (C.run && F.band.length > 1 && k < F.band.length) C.off[k] = !C.off[k]; };
+const bass = () => { if (!C.run) return later(0, () => goTo(cc, 'v-ring')); C.deep = !C.deep; second(C.deep ? '베이스 빼기' : '베이스 넣기', bass); }, EX = [PACH, [8, 3, 8, 3, 8, 3, 8, 5], [3, 5, 8, 5, 8, 3, 5, 8], [5, 8, 5, 3, 5, 8, 3, 5], [8, 5, 3, 5, 8, 5, 3, 8], [3, 8, 5, 8, 3, 5, 8, 3], [5, 3, 8, 5, 3, 8, 5, 5], [8, 8, 5, 5, 3, 3, 5, 8]];
 const keep = () => { G.rows = F.band.map((b) => b.D.slice()); cc.poke(3); };
-function key(d) { if (me !== 'v-enter') return; let b = cur(); if (!b) { if (F.band.length >= 8) return; b = F.add([], 1, true); F.B = Math.max(3, F.band.length); } b.D.push(d); set(b); const c = b.D.length - 1; F.vib.fill(.8, c * PC, c * PC + PC); M.beat(c, 1, b.D); keep(); }
+function key(d) { if (me !== 'v-enter') return; let b = cur(); if (!b) { if (F.band.length >= 8) return; b = F.add([], 1, true); F.B = Math.max(3, F.band.length); } b.D.push(d); set(b); const c = b.D.length - 1; F.vib.fill(.8, c * PC, c * PC + PC); M.beat(c, 1, b.D); if (c === 7) read1(`${b.k + 1}모둠 ${b.D.join(' ')}`); keep(); }
 function erase() { if (me !== 'v-enter' || !F.band.length) return; u.ex = null; const b = F.band[F.band.length - 1]; b.D.pop(); set(b); if (!b.D.length) { F.drop(b.k); F.B = Math.max(3, F.band.length); } keep(); }
 function example() { const b = cur(); if (u.ex || (!b && F.band.length >= 8)) return; u.ex = { D: EX[(b ? b.k : F.band.length) % 8], i: b ? b.D.length : 0, t: 0 }; cc.poke(3); }
 // 모둠의 이름은 천의 왼쪽 바깥에. 글이나 번호판과 닿을 만큼 좁으면 천 위에 올려요
@@ -132,6 +135,7 @@ const bands = () => { const at = cc.w + 'x' + cc.h; if (!G.in || G.in.at !== at)
 addEventListener('keydown', (e) => {
   if (!G.on || !cc || cc.step.draw !== paint || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index'))) return; const k = e.key, took = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (me === 'v-enter' && ('358'.includes(k) && k.length === 1 || k === 'Backspace')) { took(); wake(); if (!e.repeat) (k === 'Backspace' ? erase() : key(+k)); return; }
+  if (me === 'v-ring' && k.length === 1 && k >= '1' && k <= '8') { took(); if (!e.repeat) quietly(+k - 1); return; }
   if (cc.step.hand !== wipe || !k.startsWith('Arrow')) return; took(); if (e.repeat) return; wake(); if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = k === 'ArrowRight' ? 1 : -1; u.kz = u.kz == null ? (d > 0 ? 0 : 5) : (u.kz + d + 6) % 6; phrase(false, u.kz); } else { const d = k === 'ArrowUp' ? 1 : -1; u.kf = u.kf == null ? (d > 0 ? 0 : 4) : (u.kf + d + 5) % 5; phrase(true, u.kf); }
 }, true);
 
@@ -154,16 +158,16 @@ const pass = (k) => ({
 const all = (c) => { if (u.all) return; u.all = G.all = true; rest(c); u.b = null; c.text(T2('남은 실이<br>함께 지나가요.')); for (let k = F.band.length; k < 5; k++) F.add(F.M.digits, dirOf(k), F.M.weft[k], true); F.band.forEach((b, i) => { if (b.s < 1) { b.to = 1.02; b.vmax = .42 - .03 * i; } }); c.poke(6); };
 
 // ---- 걸음
-// 번호를 넣지 않고 바로 왔으면 보기 번호 세 벌로
-const some = () => { G.rows = G.rows.filter((D) => D.length === 8); if (!G.rows.length) G.rows = EX.slice(0, 3).map((D) => D.slice()); };
+// 번호를 넣지 않고 바로 왔으면 보기 번호 세 벌로. 모둠의 번호가 아니라고 말하고(G.demo), 이 두 걸음을 떠나면 비워요
+const some = () => { G.rows = G.rows.filter((D) => D.length === 8); if (!G.rows.length) { G.rows = EX.slice(0, 3).map((D) => D.slice()); G.demo = true; } };
 const BOARD = [
-  { id: 'v-enter', to: 'mute', hand: idle, label: '보기 번호 넣기', how: '3, 5, 8을 누르면 번호가 들어가요', now: T2('번호 하나가<br>천의 한 단이 돼요.', NUMSAY), press(c) { wake(); if (whole().length && !cur()) c.next(); else example(); },
-    enter: read((c, anew) => { if (!anew) { if (!G.board) { c.st.fade = 0; ours(); F.o.un = calm ? 1 : .05; } F.Bf = F.B = Math.max(3, F.band.length); } G.pr = null; pad.hidden = false; }, ours),
+  { id: 'v-enter', to: 'mute', hand: idle, label: '보기 번호 넣기', aria: '우리 반 천', how: '3, 5, 8을 누르면 번호가 들어가요', now: T2('번호 여덟 개가<br>천의 한 단이 돼요.', NUMSAY), press(c) { wake(); if (whole().length && !cur()) c.next(); else example(); },
+    enter: read((c, anew) => { G.eng = 0; G.mine = 1; if (!anew) { if (!G.board) { c.st.fade = 0; ours(); F.o.un = calm ? 1 : .05; } F.Bf = F.B = Math.max(3, F.band.length); } G.pr = null; pad.hidden = false; }, ours),
     tick(c, dt) { ease('un', 1.01, 1.6, dt); F.o.un = Math.min(1, F.o.un); ease('amb', .6, 1, dt); ease('tight', 0, 3, dt); if (u.ex) { c.poke(1); u.ex.t += dt; if (u.ex.t > .13) { u.ex.t = 0; key(u.ex.D[u.ex.i++]); if (u.ex.i >= 8 || !cur()) u.ex = null; } } G.labels = bands(); c.label(whole().length && !cur() && !u.ex ? '함께 울리기' : '보기 번호 넣기'); } },
-  { id: 'v-ring', to: 'mute', hand: mute, label: '멈추고 이어서', how: '스페이스를 누르면 베이스를 빼거나 넣어요', now: '',
-    enter: read((c) => { G.board = true; const n = F.band.length; F.B = Math.max(n, 2); C.start(F.band.map((b) => b.D)); c.text(T2(n > 1 ? '모둠마다 여덟 박씩<br>늦게 들어와요.' : '한 모둠의 멜로디가<br>베이스 위에 울려요.', (n > 1 ? '단을 누르면 그 모둠이 쉬거나 다시 불러요. ' : '') + '베이스를 빼면 무엇이 사라지는지 들어 보세요.')); second('베이스 빼기', bass); }, () => { some(); ours(); }),
-    tick(c, dt) { ease('tight', 1, 2, dt); ease('amb', 1, .8, dt); C.step(); G.labels = bands(); for (let k = 0; k < 8; k++) { const p = k < F.band.length ? C.pos(k) : -1; F.hl[k * 4] = p; F.hl[k * 4 + 1] += ((p >= 0 ? 1 : 0) - F.hl[k * 4 + 1]) * (1 - Math.exp(-dt * 6)); F.hl[k * 4 + 2] = F.hl[k * 4 + 1] * .16; } c.poke(.5); if (!C.run) c.next(); } },
-  { id: 'v-heard', to: 'mute', hand: idle, label: '이어서', now: '', enter: read((c) => { G.board = true; const n = F.band.length; F.B = Math.max(n, 2); c.text(T2(n > 1 ? '서로 듣지 않고 지었는데<br>하나의 음악이 됐어요.' : '번호 여덟 개가<br>멜로디가 됐어요.', n > 1 ? '모두가 같은 베이스를 함께 잡고 있었기 때문이에요.' : '다른 모둠의 번호를 더 넣으면 카논이 돼요.')); second(n < 8 ? '번호 더 넣기' : '다시 듣기', () => goTo(c, n < 8 ? 'v-enter' : 'v-ring')); }, () => { some(); ours(); F.o.tight = 1; }), tick(c, dt) { ease('tight', 1, 2, dt); G.labels = bands(); } },
+  { id: 'v-ring', to: 'mute', hand: mute, label: '멈추고 이어서', aria: '우리 반 천', how: '스페이스를 누르면 베이스를 빼거나 넣고, 숫자를 누르면 그 모둠이 쉬거나 다시 불러요', now: '',
+    enter: read((c) => { G.board = true; const n = F.band.length; F.B = Math.max(n, 2); C.start(F.band.map((b) => b.D)); c.text(T2(C.two > 1 ? '두 모둠씩 여덟 박씩<br>늦게 들어와요.' : n > 1 ? '모둠마다 여덟 박씩<br>늦게 들어와요.' : '한 모둠의 멜로디가<br>베이스 위에 울려요.', (G.demo ? '보기 번호 세 벌이에요. ' : n > 1 ? '단을 누르면 그 모둠이 쉬거나 다시 불러요. ' : '') + '베이스를 빼면 무엇이 사라지는지 들어 보세요.')); second('베이스 빼기', bass); }, () => { some(); ours(); }),
+    tick(c, dt) { ease('tight', 1, 2, dt); ease('amb', 1, .8, dt); C.step(); G.labels = bands(); for (let k = 0; k < 8; k++) { const p = k < F.band.length ? C.pos(k) : -1; F.hl[k * 4] = p; F.hl[k * 4 + 1] += ((p >= 0 ? 1 : 0) - F.hl[k * 4 + 1]) * (1 - Math.exp(-dt * 6)); F.hl[k * 4 + 2] = F.hl[k * 4 + 1] * .16; } if (C.run) c.poke(.5); else if (C.over) c.next(); else if (!u.cut) { u.cut = 1; c.poke(2); second('다시 듣기', () => goTo(c, 'v-ring')); } } }, // 끝까지 울렸으면 다음으로. '차례'를 열거나 자리를 비워 끊겼으면 여기서 기다려요
+  { id: 'v-heard', to: 'mute', hand: idle, label: '이어서', aria: '우리 반 천', how: '스페이스를 누르면 다음으로 가요', now: '', enter: read((c) => { G.board = true; const n = F.band.length; F.B = Math.max(n, 2); c.text(G.demo ? T2('서로 다른 번호 세 벌이<br>하나의 음악이 됐어요.', '보기 번호로 지은 천이에요. 모둠의 번호를 넣으면 우리 반 천이 돼요.') : T2(n > 1 ? '서로 듣지 않고 지었는데<br>하나의 음악이 됐어요.' : '번호 여덟 개가<br>멜로디가 됐어요.', n > 1 ? '모두가 같은 베이스를 함께 잡고 있었기 때문이에요.' : '다른 모둠의 번호를 더 넣으면 카논이 돼요.')); second(G.demo ? '번호 넣기' : n < 8 ? '번호 더 넣기' : '다시 듣기', () => goTo(c, n < 8 ? 'v-enter' : 'v-ring')); }, () => { some(); ours(); F.o.tight = 1; }), tick(c, dt) { ease('tight', 1, 2, dt); G.labels = bands(); } },
 ];
 const end1 = () => { if (TEACH && G.rows.some((D) => D.length === 8)) { ours(); F.o.tight = F.o.amb = 1; F.B = Math.max(2, F.band.length); } else mine(); }, gone = () => { end1(); Object.assign(F.o, { end: 1, back: 1, amb: .3 }); G.eng = 1; G.mine = 0; };
 const STEPS = [
@@ -177,23 +181,23 @@ const STEPS = [
     tick(c, dt) { if (!u.done) F.o.tight = c.st.p * .45; else { ease('tight', 1, 3, dt); if (F.o.tight > .985) { F.o.tight = 1; c.next(); } } if (G.pr) G.pr.a = Math.min(G.pr.a, 1 - F.o.tight * 1.6); } },
   { id: 'v-cloth', to: 'mute', hand: wipe, tip: '쓸어 보세요', label: '이어서', how: '스페이스를 누르면 한 줄씩 들려요. 왼쪽과 오른쪽 화살표는 곡, 위와 아래 화살표는 시대의 소리예요', now: '',
     enter: read((c) => { G.pr = null; c.step.tip = '쓸어 보세요'; c.text(T2('내 천이<br>완성됐어요.', '천을 옆으로 쓸면 배운 곡이, 위아래로 쓸면 시대의 소리가 울려요.' + (F.dyeT.some((v) => v < .5) ? ' 물들지 않은 실도 문지르면 옅게 물들어요.' : ''), (F.M.own ? '금빛 점은 내 번호예요. ' : '금빛 점은 파헬벨의 번호예요. ') + '3은 점 셋, 5는 다섯, 8은 여덟이에요.')); G.digits = true; second('한 줄씩 듣기', line); }, mine), tick(c, dt) { ease('amb', 1, .8, dt); } },
-  { id: 'v-class', to: 'mute', hand: wipe, label: TEACH ? '칠판 화면으로' : '이어서', how: '스페이스를 누르면 내 천이 한 줄씩 들려요', now: '',
-    enter: read((c, anew) => { if (!anew && G.board) mine(); c.text(T2('이제 우리 반의 천을<br>함께 짜요.', '모둠마다 번호 하나를 골라 선생님께 불러 주세요. 칠판에서 번호 하나가 천의 한 단이 돼요.') + `<div class="my"><p class="s">${F.M.own ? '내 번호' : '파헬벨의 번호'}</p>${eight()}</div>`); G.digits = true; if (TEACH) second('칠판 없이 이어서', () => goTo(c, 'v-last')); }, mine), tick(c, dt) { ease('amb', 1, .8, dt); } },
+  { id: 'v-class', to: 'mute', hand: wipe, label: TEACH ? '칠판 화면으로' : '이어서', aria: '내 천', how: '스페이스를 누르면 내 천이 한 줄씩 들려요', now: '',
+    enter: read((c, anew) => { if (!anew && G.board) mine(); c.text(T2('이제 우리 반의 천을<br>함께 짜요.', '모둠에서 한 사람의 번호 여덟 개를 골라 선생님께 불러 주세요. 그 여덟 개가 칠판에서 천의 한 단이 돼요.') + `<div class="my"><p class="s">${F.M.own ? '내 번호' : '파헬벨의 번호'}</p>${eight()}</div>`); G.digits = true; if (TEACH) second('칠판 없이 이어서', () => goTo(c, 'v-last')); }, mine), tick(c, dt) { ease('amb', 1, .8, dt); } },
   ...(TEACH ? BOARD : []),
   // 모든 날실이 걸려 있던 맨 윗줄. 다시 한 가닥이 되면 엔진의 실에게 자리를 넘겨요
   { id: 'v-last', to: 'last', hand: haul, cord: true, tip: '아래로 당기세요', label: '윗줄 당기기', at: () => (F.P ? F.P[4] : F.pt(.5, 1.05)), now: T2('천의 맨 윗줄을<br>당겨 보세요.', '세로 실이 모두 걸려 있는 한 가닥이에요.'),
-    enter: into(() => { F.tiltT = [0, 0]; G.pr = null; G.eng = 0; G.mine = 1; }, end1), did(c) { G.tw = 1; c.text(''); F.vib.fill(.9); M.chord([48, 55, 60, 64, 67, 72, 76], .6, .05); },
+    enter: into((c) => { if (u.drop) { c.st.fade = 0; mine(); } F.tiltT = [0, 0]; G.pr = null; G.eng = 0; G.mine = 1; }, end1), did(c) { G.tw = 1; c.text(''); F.vib.fill(.9); M.chord([48, 55, 60, 64, 67, 72, 76], .6, .05); },
     tick(c, dt) { if (!u.done) return; ease('end', 1.02, 1.5, dt); ease('back', 1.02, 1.1, dt); ease('amb', .3, 1, dt); c.st.p = cl(F.o.end); if (F.o.end > .995) { F.o.end = 1; const w = c.world; let d = w ? 0 : 1; if (w) for (let i = 0; i < w.N; i += 280) d += w.W.D[i * 4] / Math.ceil(w.N / 280); u.d1 = d; if (d > .97 || (u.late = (u.late || 0) + dt) > 1.5) G.eng = Math.min(1, G.eng + dt * 5); if (G.eng === 1) G.mine = Math.max(0, G.mine - dt * 6); } if (G.mine === 0) { F.o.back = 1; c.next(); } } },
   // 맨 처음 장면과 같은 실, 같은 손짓
   { id: 'v-again', hand: pluck, tip: '실을 잡아당겼다 놓아 보세요', label: '실 당기기', chord: [48, 55, 60, 64, 67, 72, 76], now: T2('맨 처음에 당긴<br>그 실이에요.', '네 시간의 실이 모두 이 한 가닥에 걸려 있었어요. 한 번 더 당겨 보세요.'), enter: into(() => {}, gone), tick() {} },
   { id: 'v-end', hand: pluck, label: '차례 보기', chord: [48, 55, 60, 64, 67, 72, 76], how: '스페이스를 누르고 있으면 실이 당겨져요', now: '', press: () => $('#btIndex').click(), plucked(c, g) { c.strike(.3 + Math.min(.35, g * 2), .05); },
-    enter: read((c) => { tell(c, T2('반대쪽 끝은<br>우리 반이<br>잡고 있어요.', G.board ? '모둠마다 다른 번호가 같은 실에 걸려 한 음악이 됐어요.' : '서로 다른 번호가 같은 실에 걸려 한 음악이 됐어요.')); if (!store.d.done.weaving) { store.d.done.weaving = 1; store.save(); } }, gone), tick(c, dt) { ease('amb', .55, .8, dt); } },
+    enter: read((c) => { tell(c, T2('반대쪽 끝은<br>우리 반이<br>잡고 있어요.', G.board && F.band.length > 1 ? '모둠마다 다른 번호가 같은 베이스에 걸려 한 음악이 됐어요.' : '서로 다른 번호도 같은 베이스에 걸면 한 음악이 돼요.')); if (!store.d.done.weaving) { store.d.done.weaving = 1; store.save(); } }, gone), tick(c, dt) { ease('amb', .55, .8, dt); } },
 ];
 
 // ---- 매 장
 const breath = () => (calm ? .5 : .5 + .5 * Math.sin(time * 3.2));
 function each(c, dt) {
-  const { st } = c, q = c.q; time += dt; if (!layer || me !== c.step.id) return; if (!G.on) { G.on = true; if (u.sub) { sub.hidden = false; document.body.classList.add('vs'); } pad.hidden = me !== 'v-enter'; } // 자리를 비웠다 돌아온 때
+  const { st } = c, q = c.q; time += dt; if (!layer || me !== c.step.id) return; if (!G.on) { G.on = true; back(); if (u.sub) { sub.hidden = false; document.body.classList.add('vs'); } pad.hidden = me !== 'v-enter'; } // 자리를 비웠다 돌아온 때
   room(c, dt); lens(c); voice(c); F.frame(); if (u.w != null && (u.w -= dt) <= 0) { u.w = null; u.then(); } else if (u.w != null) c.poke();
   const p = u.ph; if (p) { c.poke(); p.t += dt; while (p.n < 8 && p.t >= p.n * .23) { p.weft ? pluckF(p.z * 8 + p.n) : pluckW(p.z * 8 + p.n); p.n++; } if (p.n > 7) u.ph = null; }
   const id = me; c.step.tick(c, dt); if (me !== id) c.step.tick(c, 0); const o = c.step, held = st.held && o.hand !== pluck;
@@ -230,7 +234,7 @@ export default {
   shapes: { first: line0, mute: dark, last: dyed(RAW) },
   steps: STEPS.map((o) => ({ dir: [0, 0], ...o, frame: each, draw: paint })),
   need: (c) => { load(); c.S.warm('o8', 'hf'); },
-  hush: () => { G.on = false; if (C) C.stop(); u.ph = u.ex = null; if (layer) { for (const el of [...layer.dim, ...layer.num, ...layer.tag]) el.style.opacity = el.o = 0; sub.hidden = pad.hidden = true; document.body.classList.remove('vs', 'vt'); } if (flat) { flat.free(); flat = null; } clear(); },
+  hush: () => { G.on = false; if (C) C.stop(); u.ph = u.ex = null; if (layer) { for (const el of [...layer.dim, ...layer.num, ...layer.tag]) el.style.opacity = el.o = 0; sub.hidden = pad.hidden = true; document.body.classList.remove('vs', 'vt'); } if (flat) { flat.free(); flat = null; } clear(); if (cc) cc.poke(1); }, // 그리기가 쉬고 있었으면 깨워요. 숨긴 번호판과 단추는 다음 장에서 돌아와요
 };
 // 시험이 들여다보는 자리(test/s11*.py)
 export const peek = () => ({ id: me, un: F.o.un, tight: F.o.tight, end: F.o.end, eng: G.eng, mine: G.mine, bands: F.band.map((b) => ({ D: b.D.join(''), s: b.s, gold: !!b.gold })), warp: F.M.warp, weft: F.M.weft, digits: F.M.digits.join(''), own: F.M.own, pr: G.pr && { k: G.pr.k, a: G.pr.a }, labels: G.labels.map((l) => l.t), run: !!(C && C.run), art: !!art.im, flat: !!flat, done: !!u.done, busy: F.busy });
