@@ -27,6 +27,8 @@ class Pupil2(Pupil):
                     try: self.g.wait_for_function(f"sil.c.step.id!=='{w}'", timeout=9000)
                     except Exception: pass
                 time.sleep(.2)
+            if self.js("sil.c.step.id==='canon'&&sil.lesson.ph!=='gate'"): # 바쁜 PC에서는 앞 장면을 넘기려던 당기기가 막 나온 이 문을 당겨요. 이미 들어갔으니 문을 다시 기다리지 않아요
+                self.until("sil.lesson.ph==='act'", 20, 'canon 들어가기'); time.sleep(.8); return
         super().enter(id)
     # 크기만 재는 시험(s4_size.py)에서는 노래의 시계를 b박으로 옮겨서 기다리지 않아요
     def skip(self, b):
