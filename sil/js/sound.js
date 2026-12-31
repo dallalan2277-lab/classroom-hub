@@ -1,7 +1,7 @@
 // 소리 엔진: 진짜 하프시코드·오르간을 음 하나씩 녹음한 소리 은행을 치고, 진짜 연주 녹음을 같은 시계로 틀어요.
 const V = 2; // 소리 파일을 바꾸면 숫자를 올려요(예전에 받아 둔 소리와 섞이지 않게)
 // 프롤로그의 소리는 여기(a/*.mp3)에, 활동의 소리는 baroque/a의 것을 그대로 받아 써요. 두 번 넣지 않아요
-const OWN = { hf: 1, corte: 1 }, file = (id, ext) => (OWN[id] ? `a/${id}.${ext || 'mp3'}` : `../baroque/a/${id}.${ext || 'm4a'}?v=${V}`);
+const OWN = { hf: 1, corte: 1, 'alone/bb5': 1 }, file = (id, ext) => (OWN[id] ? `a/${id}.${ext || 'mp3'}` : `../baroque/a/${id}.${ext || 'm4a'}?v=${V}`);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // 성부마다 앉는 자리(왼쪽 -1 ~ 오른쪽 1): 귀로 가려듣기 쉽게
