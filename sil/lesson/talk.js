@@ -10,7 +10,7 @@ import { state as G, app, lit, plain, rest } from './gate.js'; import { Meet, cl
 
 const IVORY = [1, .93, .80], $ = (s) => document.querySelector(s), body = document.body, ims = {}, known = new Set(); // known 이 학생이 이미 만난 곡(창이 열려 있는 동안만. 선생님 화면은 다음 반이 볼 수 있어서 늘 처음처럼)
 document.addEventListener('classroom:switch', () => known.clear());
-const T = { on: false, k: 0, M: null, world: null, up: null }; let el, tale, face, cord, bt;
+const T = { on: false, k: 0, M: null, world: null, up: null, heavy: 0 }; let el, tale, face, cord, bt;
 function dom() {
   if (el) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./talk.css', import.meta.url).href; l.onload = () => { T.css = 1; document.fonts.load('800 20px Say').catch(() => {}); }; document.head.append(l);
   el = document.createElement('section'); el.id = 'tell'; el.setAttribute('aria-label', '작곡가'); el.innerHTML = '<div class="face" role="img"><img alt="" hidden></div><i class="cord"></i><div class="tale"></div><button type="button" hidden></button>'; [face, cord, tale, bt] = el.children; body.append(el);
@@ -48,7 +48,7 @@ function tools(c) {
   if (T.M && T.im && T.up !== T.im) { T.M.picture(T.im); T.up = T.im; } return T.M;
 }
 function step(c, dt) {
-  lay(c); T.t += dt; const g = T.ready || T.t > 1.5 ? T.to : Math.min(T.to, .2);
+  lay(c); T.t += dt; if (T.p > 0 && T.p < 1 && T.heavy < 5) T.heavy = c.gap > 45 ? T.heavy + 1 : 0; /* [S12] 모이는 동안 다섯 장이 잇따라 느리면 그 뒤로는 반 크기로 그려요(meet.js의 fan). 멈추면 제 크기예요 */ const g = T.ready || T.t > 1.5 ? T.to : Math.min(T.to, .2);
   if (c.calm) { T.p = g; T.v = 0; } else { for (let k = 0; k < 2; k++) { T.v += ((g - T.p) * 38.4 - T.v * 10.85) * dt / 2; T.p = cl(T.p + T.v * dt / 2); } if (g === 1 && T.p > .992) T.p = 1; }
   if (T.away) T.q = c.calm ? 1 : Math.min(1, T.q + dt * 1.25);
   if (T.turn === 1 && (c.calm || T.t - T.at > .4)) { T.turn = 2; tale.replaceChildren(); tale.className = 'tale'; T.label = T.last; } // 처음 듣는 곡: 두 문장이 걷히고 한 문장
@@ -67,7 +67,7 @@ function still({ hand: H, step }) {
 function paint(c) {
   const { hand: H, world } = c, { M } = T, k = [H.x, H.y], out = 1 - ez(T.q), side = T.side === 'out'; if (!world || !T.on || !T.L) return; const A = app(), slow = c.calm || (A && A.lite);
   if (G.ears && (!T.away || T.then)) world.knot = [H.x / c.w, H.y / c.h, (T.drag ? 46 : 40 + (slow ? 0 : 5 * Math.sin(c.T * 2))) * c.q, T.drag ? .9 : .75]; if (!M || T.p <= .001 || out <= .003) return;
-  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800; M.begin(cv.width, cv.height, cv.width / c.w); if (T.im && T.up === T.im) M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side || T.turn) hints(c, k, side ? tint : lit(G.c0)); M.flush(); plain(M.gl);
+  const cv = M.gl.canvas, tint = side ? lit(c.step.row.color) : IVORY; M.lite = !!(A && A.lite) || world.N < 2800 || T.heavy > 4; M.begin(cv.width, cv.height, cv.width / c.w); if (T.im && T.up === T.im) M.fan({ knot: k, hand: T.L.hand, pic: T.L.pic, p: T.p * (1 - .9 * ez(T.q)), a: cl(T.p * 5) * out, tint, dye: side ? .5 : 0 }); if (side || T.turn) hints(c, k, side ? tint : lit(G.c0)); M.flush(); plain(M.gl);
 }
 // 나올 때 실이 들을 것을 보여 줘요: 빛이 작곡가의 손에서 내 손으로 걸어와요. 첫 바퀴만 소리가 나요
 function hints(c, k, tint) {

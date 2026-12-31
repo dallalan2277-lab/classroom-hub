@@ -33,6 +33,9 @@ export const al = (c, a) => [c[0], c[1], c[2], a];
 // bare: 그래도 느린 기기에서 그림자를 아주 끄기
 export const FX = { lite: false, bare: false };
 
+// 그림 장치 이름. 아주 느린 기기를 미리 알아봐요
+export const chip = (gl) => { try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { return ''; } };
+
 export class Batch {
   constructor(max, seg = 1, cap = 0) { this.max = max; this.seg = seg; this.cap = cap; this.f = new Float32Array(max * 20); this.n = 0; this.dirty = true; }
   clear() { this.n = 0; this.dirty = true; return this; }
@@ -53,8 +56,7 @@ export class Loom {
   // [S3] 그림 장치와 캔버스는 엔진(js/main.js)의 것을 받아 써요. gl이 WebGL2이면 그 장치로, 없으면 평면 그림으로 그려요
   use(cv, gl) { if (this.cv === cv && this.gl === gl && this.P) return this; this.cv = cv; this.gl = gl || null; this.VA = new Map(); this.P = null; if (gl) this.init(); else { this.g2 = cv.getContext('2d'); this.P = 1; } return this; }
   get lite() { return FX.lite; }
-  // 그림 장치 이름으로 아주 느린 기기를 미리 알아봐요
-  get chip() { const gl = this.gl; if (!gl) return ''; try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { return ''; } }
+  get chip() { return this.gl ? chip(this.gl) : ''; }
   init() {
     const gl = this.gl, sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; };
     const P = this.P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(P)); this.u = {}; for (const n of ['VP', 'R', 'T', 'PX', 'CAP', 'eye', 'bg', 'fog', 'sheen', 'SH', 'LD', 'SC', 'TW', 'QD', 'FA']) this.u[n] = gl.getUniformLocation(P, n);

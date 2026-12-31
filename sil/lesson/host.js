@@ -1,6 +1,6 @@
 // 활동이 기대는 자리(App). baroque/src/main.js의 것을 옮겨 와(커밋 4c05e02) 엔진(js/main.js)의 캔버스와 소리와 시계를 받아 쓰게 했어요.
 // 활동 파일(lesson/<차시>/<file>.js)은 { name, work, pal, hi, then, steps: [{ name, memo, keys, run(A, S) }] }를 내보내요. 여는 일과 닫는 일은 gate.js가 해요.
-import { Loom, Cam, FX, hex } from './loom.js';
+import { Loom, Cam, FX, hex, chip } from './loom.js';
 import { $, $$, esc, store, still, cl } from './ui.js';
 import { NOTE, bare } from './submit.js';
 
@@ -19,13 +19,15 @@ export class App {
     FX.lite = S.lite = this.weak(); this.L.q = FX.lite ? 1.25 : 2; this.bind();
   }
   // 엔진의 캔버스와 그림 장치를 받아요. two면 활동만 따로 얹은 평면 캔버스에 그려요(WebGL2가 없는 기기)
-  take(cv, gl) { const L = this.L; if (L.cv === cv && L.gl === (gl || null) && L.P) return; L.use(cv, gl); if (gl && !FX.lite && this.lp == null && SLOW.test(L.chip)) { FX.lite = this.S.lite = true; L.q = 1.25; } }
+  take(cv, gl) { const L = this.L; if (L.cv === cv && L.gl === (gl || null) && L.P) return; L.use(cv, gl); this.know(gl); }
+  // [S12] 이름만 보아도 느린 그림 장치면 가벼운 화면으로. 첫 활동의 문에서 초상이 모이기 전에도 불러요(gate.js의 ready)
+  know(gl) { if (gl && !FX.lite && this.lp == null && SLOW.test(chip(gl))) { FX.lite = this.S.lite = true; this.L.q = 1.25; } }
   // 조각을 바꾸면 앞 조각이 쓰던 그림 기억을 돌려줘요
   get scene() { return this._sc || null; }
   set scene(x) { const o = this._sc; if (o && o !== x) for (const b of [...this.L.VA.keys()]) this.L.free(b); this._sc = x; }
   // 가벼운 화면으로 열지: 주소의 ?lite(끄려면 ?lite=0) → 이 기기에서 고른 것 → 기기의 기억 용량과 셈 장치 수 → 그림 장치 이름 → 그려 보고 느리면(gauge)
   weak() { this.lp = Q.has('lite') ? Q.get('lite') !== '0' : null; try { const v = localStorage.getItem('sil_lite'); if (this.lp == null && v) this.lp = v === '1'; if (this.lp == null && sessionStorage.getItem('sil_lite')) return true; } catch (e) { /* */ } if (this.lp != null) return this.lp; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4; }
-  setLite(on, mine) { FX.lite = this.S.lite = on; FX.bare = false; this.L.q = on ? 1.25 : 2; this.gz = false; this.gb = null; this.gt = this.gn = this.gs = 0; this.stir(); try { if (mine) { this.lp = on; localStorage.setItem('sil_lite', on ? '1' : '0'); } else sessionStorage.setItem('sil_lite', '1'); } catch (e) { /* */ } }
+  setLite(on, mine) { FX.lite = this.S.lite = on; FX.bare = false; this.L.q = on ? 1.25 : 2; this.gz = false; this.gb = null; this.gs = 0; this.fresh(); this.stir(); try { if (mine) { this.lp = on; localStorage.setItem('sil_lite', on ? '1' : '0'); } else sessionStorage.setItem('sil_lite', '1'); } catch (e) { /* */ } }
   get lite() { return FX.lite; }
   // 무언가 움직이기 시작하면 잠깐은 매끄럽게 그려요. 만지지도 소리가 나지도 않을 때는 덜 그려서 기기가 뜨거워지지 않게 해요
   stir(ms = 1800) { this.hot = Math.max(this.hot, performance.now() + ms); }
@@ -74,7 +76,7 @@ export class App {
   on(t, e, f, o) { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); }
   leave() { this.gen++; this.eyed = false; if (this.shut === 'step') this.shut = false; this.oncut = null; this.onsize = null; this.keyUp = null; this.fit = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.pass = this.calm = false; this.passFn = null; this.clear = false; this.vw = null; this.wd = null; this.unmark(); this.skip(); this.strip(); this.play(); this.where(''); document.body.classList.remove('held'); }
   // 활동 하나를 열어요. row: 순서 파일의 줄, mod: 활동 파일
-  open(row, mod, k) { this.row = row; this.cur = mod; this.ch = row.id; this.pal2 = mod.pal; this.scene = null; this.S.trim(); this.gt = this.gn = this.gs = 0; this.warm = false; this.seen0 = false; this.wall = hex(mod.pal.wall); this.live = true; this.go(row.id, k); this.seen0 = false; this.relay(); }
+  open(row, mod, k) { this.row = row; this.cur = mod; this.ch = row.id; this.pal2 = mod.pal; this.scene = null; this.S.trim(); this.fresh(); this.gs = this.warm = 0; this.seen0 = false; this.wall = hex(mod.pal.wall); this.live = true; this.go(row.id, k); this.seen0 = false; this.relay(); }
   close() { this.leave(); this.live = false; this.main(''); this.btn('#btPrev', ''); this.scene = null; this.heard = ''; this.nth = 0; /* [S14] 답을 고른 곡과, 작곡가를 만난 뒤 이어 할 문제(listen.js) */ $('#btMemo').hidden = true; }
   go(ch, k = 0) {
     if (ch !== this.ch) { this.up.open(ch, k); return; } this.leave(); $('#hit').setAttribute('aria-label', '실로 만든 조각'); this.stir(4000); const X = this.cur, s = X.steps[this.st = k = cl(k, 0, X.steps.length - 1)]; this.paint(X.pal); this.main(''); this.btn('#btPrev', k ? '이전' : '실로 돌아가기'); this['#btPrev'] = performance.now();
@@ -95,12 +97,18 @@ export class App {
   inside(m, x) { if (!/tip/.test(m.el.className)) return x; const W = innerWidth; if (m.wh !== m.html + W) { m.wh = m.html + W; m.hw = m.el.offsetWidth / 2; } return Math.max(m.hw + 16, Math.min(W - m.hw - 16, x)); }
   // 바뀐 것만 고쳐 써요. 글자 크기가 조금씩 숨쉬는 동안에는 글자를 다시 그리지 않고 늘이기만 해요
   pin() { for (const m of this.marks.values()) { if (!m.at) continue; const w = m.at(), p = w && (w.px ? { x: w.px[0], y: w.px[1], w: 1 } : this.L.spot(w[0], w[1], w[2])), s = m.el.style; if (!p) { if (m.on !== 0) { s.visibility = 'hidden'; m.on = 0; } continue; } if (m.on !== 1) { s.visibility = ''; m.on = 1; } if (w.length > 3) { const o = w[3].toFixed(2); if (o !== m.op) s.opacity = m.op = o; } let k = ''; if (m.fs) { const z = m.fs * this.L.st.px / this.L.st.d / p.w; m.zn = Math.abs(z - m.z) < .02 ? m.zn + 1 : 0; m.z = z; if (!m.z0 || Math.abs(z / m.z0 - 1) > .1 || (m.zn > 5 && Math.abs(z - m.z0) > .05)) { m.z0 = z; s.fontSize = `${z.toFixed(1)}px`; } if (Math.abs(z / m.z0 - 1) > .004) k = ` scale(${(z / m.z0).toFixed(3)})`; } const t = `translate3d(${this.inside(m, p.x + m.dx).toFixed(1)}px,${(p.y + m.dy).toFixed(1)}px,0) translate(${w.px ? '0' : '-50%'},-50%)${k}`; if (t !== m.tf) s.transform = m.tf = t; } }
-  // 느린 기기: 실제로 그린 속도를 보고, 두 번 잇따라 느리면 가벼운 화면으로, 그래도 느리면 선명도 → 그림자 → 선명도 차례로 하나씩 덜어요.
-  // 낮춰도 빨라지지 않으면(전지 아끼기로 1초 30장에 묶인 기기 등) 되돌리고 그만 재요
-  gauge(dt) {
-    this.gt += dt; this.gn++; if (this.gt < 1.4 || this.gz) return; const f = this.gn / this.gt; this.gt = this.gn = 0; if (!this.scene || !this.warm) { this.warm = !!this.scene; return; }
-    if (f > 40) { this.gs = 0; return; } if (++this.gs < 2 && f > 22) return; this.gs = 0;
-    if (!FX.lite) { if (this.lp !== false) { this.gb = f; this.setLite(true); this.gb = f; } else if (this.L.q > 1.25) this.L.q = 1.25; else this.gz = true; } else if (this.L.q > .8) { if (this.gb == null) this.gb = f; if (this.L.q > 1.1) this.L.q = 1; else if (!FX.bare) FX.bare = true; else this.L.q = .75; } else { if (f < this.gb * 1.12) { this.L.q = 1.25; FX.bare = false; } this.gz = true; }
+  // 느린 기기: 쉬지 않고 이어 그린 장 사이의 시간(가운데 값)을 보고, 두 번 잇따라 느리면 가벼운 화면으로, 그래도 느리면 선명도 → 그림자 → 선명도 차례로 하나씩 덜어요.
+  // [S12] 1초 20장이 안 되면(far) 반 초만 보고 선명도와 그림자를 함께 덜어요. 시간은 화면의 시계(beat)로 재요. 셈에 쓰는 dt는 50ms에서 끊겨서, 그것으로 재면 1초 17장도 20장으로 보여 덜고도 나아지지 않았다며 되돌렸어요
+  // 낮춰도 빨라지지 않으면(전지 아끼기로 1초 30장에 묶인 기기 등) 되돌려요. 그 뒤로는 아주 느릴 때만 다시 덜어요
+  beat(n) { this.bn = n; this.bk = (this.bk || 0) + 1; }
+  fresh() { this.gw = []; this.gt = 0; this.gl = 500; }
+  gauge() {
+    const n = this.bn, g = n - this.bl, on = this.bk - this.bd === 1; this.bl = n; this.bd = this.bk; if (!on || !this.scene || g > 1000) return this.fresh(); /* 쉬엄쉬엄 그리는 동안은 재지 않아요 */ if (this.warm < 500) { this.warm += g; return; }
+    this.gw.push(g); this.gt += g; if (this.gt < this.gl || this.gw.length < 6) return; const m = this.gw.sort((a, b) => a - b)[this.gw.length >> 1], far = m > 50; if (!far && this.gl < 1400) { this.gl = 1400; return; } this.fresh();
+    if (m < 25) { this.gs = 0; return; } if ((++this.gs < 2 && !(FX.lite && m > 45)) || (this.gz && !far)) return; this.gs = 0; this.warm = 250; const L = this.L, d = Math.min(L.q, window.devicePixelRatio || 1);
+    if (!FX.lite) { if (this.lp !== false) { this.setLite(true); this.gb = m; if (far) L.q = 1; } else if (d > 1.25) L.q = 1.25; else this.gz = true; }
+    else if (d > 1 || !FX.bare || L.q > .8) { if (this.gb == null) this.gb = m; if (d > 1 && !far) L.q = 1; else if (!FX.bare) { L.q = Math.min(L.q, 1); FX.bare = true; } else L.q = .75; }
+    else { if (m > this.gb / 1.12 && m < 46) { L.q = 1.25; FX.bare = false; } this.gz = true; }
   }
   relay() { if (!this.live) return; const s = document.body.style; if (this.lift) { this.lift = $('#strip').offsetHeight; s.setProperty('--strip', `${this.lift}px`); } this.hh = $('#hud').offsetHeight; this.el.classList.toggle('more', this.el.scrollHeight > this.el.clientHeight + 3); s.setProperty('--hud', `${this.hh}px`); s.setProperty('--top', `${$('#top').offsetHeight}px`); s.setProperty('--play', `${this.pl.childElementCount ? this.pl.offsetHeight : 0}px`); this.screen(); if (this.sq0 && this.port && !$('#vid').hidden) { const q = this.free(); if (q.b - q.t < 70) { const n = this.sqt + 5000 - performance.now(); if (n <= 0) return this.fold(); this.later(n + 50, () => this.relay()); } } /* 세운 휴대폰에서 영상까지 열려 그림 자리가 없으면 띠가 비켜요. 까닭을 읽을 수 있게 5초는 보여 줘요 */ const F = this.short && !/open|form/.test(this.el.className) ? this.free().l : 0; document.body.classList.toggle('fold', F > 0); s.setProperty('--fold', `${Math.max(0, F - 4)}px`); if (this.wd) { this.wide(this.wd[0], this.wd[1]); this.fit && this.fit(); } else if (this.vw) this.view(this.vw); this.onsize && this.onsize(); }
   // ---- 소리가 안 날 때: 알리고, 켜 보거나 소리 없이 이어 갈 길을 줘요

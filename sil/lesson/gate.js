@@ -34,7 +34,7 @@ const slot = (k, c, dt) => { const f = G.mod && G.mod[k]; return !f || f(c, dt, 
 
 // ---- 활동 받기: 앞 장면에서 미리 받아 둬요
 const get = (row) => mods[row.id] || (mods[row.id] = import(`./${row.lesson}/${row.file}.js`).catch(() => import(`./${row.lesson}/${row.file}.js?2`)).then((m) => m.default, (e) => { delete mods[row.id]; throw e; }));
-const ready = (c) => host || (host = import('./host.js').then((m) => { A = new m.App(c.S, { open: (id, k) => up.open(id, k), finish: (how) => leave(c, how) }); G.dark = m.DARK; A.paint(m.DARK, true); return A; }, (e) => { host = null; throw e; }));
+const ready = (c) => host || (host = import('./host.js').then((m) => { A = new m.App(c.S, { open: (id, k) => up.open(id, k), finish: (how) => leave(c, how) }); G.dark = m.DARK; A.paint(m.DARK, true); const gl = up.gl(); A.know(gl && gl.two ? gl : null); return A; }, (e) => { host = null; throw e; }));
 export const need = async (c, row) => { const [, m] = await Promise.all([ready(c), get(row)]); return m; };
 export const modules = (rows) => Promise.all(rows.map((r) => get(r).then((m) => [r.id, m], () => [r.id, null]))).then(Object.fromEntries);
 
@@ -76,8 +76,8 @@ export function still(c, c0 = G.c0, cut = G.cut) { // [S12] 배우는 글의 문
 }
 // 바탕: 어둠과 번지는 색. from 잡은 끝, dir 반대쪽으로 가는 방향, along 실을 따라 간 길이
 export function ground(c, from, dir, along) {
-  const gl = up.gl(), { world, calm, h } = c; if (!gl || !world) return; if (!dye || dyeOn !== world) { dye = new Dye(gl); dyeOn = world; } const cv = up.cv(), q = cv.width / c.w;
-  dye.draw(cv.width, cv.height, { e: from, d: dir, R: calm ? 0 : REACH * h * Math.pow(cl(G.z), 1.6), S: along, w: G.wall || NIGHT, q, o: world.spot([0, .05, 0]), flat: calm ? G.z : 0 });
+  const gl = up.gl(), { world, calm, h } = c; if (!gl || !world) return; if (!dye || dyeOn !== world) { if (dye) dye.free(); dye = new Dye(gl); dyeOn = world; } const cv = up.cv(), q = cv.width / c.w;
+  dye.draw(cv.width, cv.height, { e: from, d: dir, R: calm ? 0 : REACH * h * Math.pow(cl(G.z), 1.6), S: along, w: G.wall || NIGHT, q, o: world.spot([0, .05, 0]), flat: calm ? G.z : 0, keep: (A && A.lite) || world.N < 2800 });
 }
 export const plain = (gl = up.gl()) => { if (gl && gl.bindVertexArray) gl.bindVertexArray(null); };
 
@@ -129,7 +129,7 @@ export async function enter(c, fast) {
 export function seat() { if (!A) return; const gl = up.gl(), two = !(gl && gl.two); G.two = two; drawn = ''; const cv = two ? up.flat(true) : up.cv(); if (!two) up.flat(false); A.take(cv, two ? null : gl); }
 export const direct = (c, k = 0) => { G.k = k; return enter(c, true); };
 export const cut = () => { if (A) A.cut(); };
-export const idle = (now) => (A && G.ph === 'act' ? A.gap(now) : G.rest || 0);
+export const idle = (now) => { if (!A || G.ph !== 'act') return G.rest || 0; A.beat(now); return A.gap(now); };
 export const input = { down: (e) => { if (G.ears) G.ears.down(e); else if (G.ph === 'enter') G.finger = e; else if (G.ph === 'act') { A.quiet(); A.ev('down', e); } }, move: (e, on, free) => { if (G.ears) { if (on) G.ears.move(e); } else if (G.ph === 'enter') { if (on) G.finger = e; } else if (G.ph === 'act' && (on || free)) A.ev(on ? 'move' : 'hover', e); }, up: (e, x) => { G.finger = null; if (G.ears) G.ears.up(x); if (A && G.ph === 'act') A.ev(x && A.ptr && A.ptr.cancel ? 'cancel' : 'up', e); }, key: (e) => (G.ears ? G.ears.key(e) : A && G.ph === 'act' && A.key(e)), keyUp: (k, t) => A && A.keyUp && A.keyUp(k, t) };
 
 // 하던 것을 그만두고 다른 자리로 갈 때
@@ -158,7 +158,7 @@ export function frame(c, dt) {
   // 활동의 조각
   let fade = 1; if (ph === 'enter' && G.vis) { G.hv += dt; const u = ez(cl((G.hv - .1) / .6)); if (weave) { sc.wT = lerp(THIN, G.wT, u); sc.key = ''; if (G.hv > .3 && sc.loop === 'hi') sc.lrTo = .36; } if (!weave || sc.loop !== 'hi') fade = ez(cl(G.hv / .6)); if (G.fast ? G.hv > .05 : G.hv > .75 && (G.z >= .72 || calm)) { if (weave) sc.wT = G.wT; begin(); } }
   if (ph === 'leave') { const u = ez(cl(G.t / .95)), v = ez(cl((G.t - .7) / .55)); if (weave && !sc.veil) { sc.fold = u; sc.key = ''; if (sc.webA != null) { sc.webA *= 1 - u * .2; sc.web0 = Math.max(.001, sc.web0 * (1 - u * .2)); } } fade = 1 - v; if (E && G.out == null && G.t > (calm ? .1 : .7)) { G.out = 0; G.hold = E; G.tint = 1; for (const s of X) { s.x = 1; s.v = 0; s.vib = 0; } } if (calm && G.t > .15) fade = 0; }
-  if (G.mod && (G.vis || ph === 'leave') && A.scene) { if (G.two) L.cv.style.opacity = ph === 'act' ? 1 : (fade * cl(G.z * 1.6)).toFixed(3); A.draw(dt, { keep: !G.two && dark, bg: G.z >= 1 || G.two ? A.wall : NIGHT.map((x, i) => (i < 3 ? lerp(x, G.wall[i], cl(G.z)) : 1)), fade: G.two ? 1 : fade, run: ph === 'act' }); if (ph === 'act') { A.pin(); if (A.gap(performance.now())) A.gt = A.gn = 0; else A.gauge(dt); } }
+  if (G.mod && (G.vis || ph === 'leave') && A.scene) { if (G.two) L.cv.style.opacity = ph === 'act' ? 1 : (fade * cl(G.z * 1.6)).toFixed(3); A.draw(dt, { keep: !G.two && dark, bg: G.z >= 1 || G.two ? A.wall : NIGHT.map((x, i) => (i < 3 ? lerp(x, G.wall[i], cl(G.z)) : 1)), fade: G.two ? 1 : fade, run: ph === 'act' }); if (ph === 'act') { A.pin(); A.gauge(); } }
   if (ph === 'leave' && G.out != null) { G.out += dt; if (G.out > .6 && A.scene) { A.scene = null; if (!calm) for (const s of X) s.vib = .02; } }
   if (G.face) G.face(c);
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
