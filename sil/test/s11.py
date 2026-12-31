@@ -15,7 +15,7 @@ IDS = [['air'], ['dido', 'fill', 'seam'], ['canon', 'marks'], ['mine', 'friend']
 def record(skip=(), digits=NUM): return {'done': {k: 1 for l, k in ERA if l not in skip}, 'seen': {k: 1 for k, l in LES.items() if l not in skip}, 'digits': digits}
 def mod(p, s): return p.js(f"import('/sil/js/scenes/weaving.js').then(m=>{s})")
 def peek(p): return mod(p, 'm.peek()')
-def have(p, rec): p.open(''); p.js(f"localStorage.setItem('sil-v1',{json.dumps(json.dumps(rec))})")
+def have(p, rec): p.open(''); p.js(f"sessionStorage.removeItem('sil-board');localStorage.setItem('sil-v1',{json.dumps(json.dumps(rec))})")
 def at(p, id, wait=.9): p.g.goto('about:blank'); p.open(id); p.until(f"sil.all&&sil.c.step.id==='{id}'&&sil.st.mode!=='auto'", 25); time.sleep(wait)
 def now(p): return p.js('sil.c.step.id')
 def row(p): return p.js('sil.c.step.row.id')
@@ -122,7 +122,7 @@ def fill(p, D):
     for d in D: p.tap(f'#vpad .d:nth-child({(3, 5, 8).index(d) + 1})'); time.sleep(.06)
 def board(p):
     "칠판: 큰 단추로 넣고 지우고, 세 벌만 넣어도 천이 다 차고 함께 울린다. 단을 누르면 그 모둠이 쉬고, 베이스를 빼면 낮은 소리가 사라진다"
-    have(p, {}); at(p, 'v-first'); p.tap('#vsub'); to(p, 'v-enter', 5, 'wait'); time.sleep(1.6); fill(p, [3, 5, 8, 5, 3, 8, 5, 3]); time.sleep(.4); q = peek(p); assert [b['D'] for b in q['bands']] == ['35853853'] and act(p) == '함께 울리기', (q['bands'], act(p)); p.g.keyboard.press('8'); p.g.keyboard.press('3'); time.sleep(.3); assert peek(p)['bands'][1]['D'] == '83' and act(p) == '보기 번호 넣기', (peek(p)['bands'], act(p))
+    have(p, {}); at(p, 'v-first'); p.tap('#vsub'); to(p, 'v-enter', 5, 'wait'); time.sleep(1.6); fill(p, [3, 5, 8, 5, 3, 8, 5, 3]); time.sleep(.4); q = peek(p); assert [b['D'] for b in q['bands']] == ['35853853'] and act(p) == '함께 울리기', (q['bands'], act(p)); p.g.keyboard.press('8'); p.g.keyboard.press('3'); time.sleep(.3); assert peek(p)['bands'][1]['D'] == '83' and act(p) == '', (peek(p)['bands'], act(p)) # 덜 찬 단이 있으면 큰 단추는 쉬어요
     for _ in range(2): p.tap('#vpad .e:nth-child(1)'); time.sleep(.15)
     assert len(peek(p)['bands']) == 1, peek(p)['bands']
     for n in (2, 3): p.tap('#vpad .e:nth-child(2)'); time.sleep(1.8); assert len(peek(p)['bands']) == n
@@ -136,7 +136,7 @@ def eight(p):
     p.g.keyboard.press('3'); p.tap('#vpad .e:nth-child(2)'); time.sleep(.5); q = peek(p); assert len(q['bands']) == 8 and all(len(b['D']) == 8 for b in q['bands']), q['bands']; assert mod(p, "new Set([0,1,2,3,4,5,6,7].map(k=>m.F.map.slice(k*24*144,(k+1)*24*144).join(''))).size") == 8; t = time.time(); p.tap('#act'); to(p, 'v-ring', 4); assert '두 벌씩' in text(p), text(p); time.sleep(16.5); pos = mod(p, '[0,1,2,3,4,5,6,7].map(g=>m.inside().C.pos(g))'); assert all(x >= 0 for x in pos), pos; to(p, 'v-heard', 30); print(f'     여덟 모둠의 카논 {time.time() - t:.0f}초'); time.sleep(.6); assert sub(p) == '번호 넣기' and '보기 번호로 지은' in text(p), sub(p); p.tap('#vsub'); to(p, 'v-enter', 4); time.sleep(.6); assert peek(p)['bands'] == [], peek(p)['bands'] # 보기 번호뿐이면 비우고 모둠의 번호를 받아요
 def keep(p):
     "칠판에 넣은 번호는 앞뒤로 오가도 남고, 기기에는 저장하지 않는다. 내 천으로 돌아갔다 와도 그대로다"
-    have(p, record()); at(p, 'v-class', 1.3); keys = p.js("JSON.stringify(localStorage)"); p.tap('#act'); to(p, 'v-enter'); time.sleep(1.5); fill(p, NUM); p.tap('#vpad .e:nth-child(2)'); time.sleep(1.8); p.tap('#act'); to(p, 'v-ring'); time.sleep(1); p.tap('#back'); time.sleep(1.1); assert now(p) == 'v-enter' and len(peek(p)['bands']) == 2, (now(p), peek(p)['bands']); p.tap('#back'); time.sleep(1.1); q = peek(p); assert now(p) == 'v-class' and len(q['bands']) == 5 and q['bands'][0]['D'] == ''.join(map(str, NUM)), (now(p), q['bands']); p.tap('#act'); to(p, 'v-enter'); time.sleep(.8); assert len(peek(p)['bands']) == 2; assert p.js("JSON.stringify(localStorage)") == keys
+    have(p, record()); at(p, 'v-class', 1.3); keys = p.js("JSON.stringify(localStorage)"); p.tap('#act'); to(p, 'v-enter'); time.sleep(1.5); fill(p, NUM); p.tap('#vpad .e:nth-child(2)'); time.sleep(2.4); p.tap('#act'); to(p, 'v-ring'); time.sleep(1); p.tap('#back'); time.sleep(1.1); assert now(p) == 'v-enter' and len(peek(p)['bands']) == 2, (now(p), peek(p)['bands']); p.tap('#back'); time.sleep(1.1); q = peek(p); assert now(p) == 'v-class' and len(q['bands']) == 5 and q['bands'][0]['D'] == ''.join(map(str, NUM)), (now(p), q['bands']); p.tap('#act'); to(p, 'v-enter'); time.sleep(.8); assert len(peek(p)['bands']) == 2; assert p.js("JSON.stringify(localStorage)") == keys
 def jump(p):
     "걸음마다 주소로 바로 열어도 그 걸음의 무대가 서고 거기서 끝까지 갈 수 있다"
     bad = []; have(p, record())
@@ -153,7 +153,7 @@ def back(p):
     want = {'v-tight': 5, 'v-cloth': 5, 'v-class': 5, **{f'v-weave{k + 1}': k + 1 for k in range(5)}}; assert not p.errs and all(n in (want[i], want[i] - 1) for i, n, u in L if i in want), (p.errs, L); drag(p); to(p, 'v-weave1', 9, 'pull'); time.sleep(.4); drag(p); to(p, 'v-weave2', 9)
 def quiet(p):
     "소리가 나는 중에 다른 자리로 가거나 자리를 비우면 멎는다"
-    have(p, record()); at(p, 'v-enter', 1.4); p.tap('#act'); time.sleep(1.8); p.tap('#act'); to(p, 'v-ring'); time.sleep(4); a = level(p, 20); p.js("sil.open('air')"); time.sleep(1.6); b = level(p); vis = p.js("[...document.querySelectorAll('#vl span,#vl i')].filter(e=>+e.style.opacity>0).length+(document.querySelector('#vsub').hidden?0:1)+(document.querySelector('#vpad').hidden?0:1)"); assert a > .002 and b < a * .2 and vis == 0 and not mod(p, 'm.inside().C.run'), (a, b, vis)
+    have(p, record()); at(p, 'v-enter', 1.4); p.tap('#act'); time.sleep(2.4); p.tap('#act'); to(p, 'v-ring'); time.sleep(4); a = level(p, 20); p.js("sil.open('air')"); time.sleep(1.6); b = level(p); vis = p.js("[...document.querySelectorAll('#vl span,#vl i')].filter(e=>+e.style.opacity>0).length+(document.querySelector('#vsub').hidden?0:1)+(document.querySelector('#vpad').hidden?0:1)"); assert a > .002 and b < a * .2 and vis == 0 and not mod(p, 'm.inside().C.run'), (a, b, vis)
     at(p, 'v-cloth', 1.2); p.tap('#vsub'); time.sleep(.9); d = level(p, 20); p.js("window.dispatchEvent(new CustomEvent('classroom:away'));document.dispatchEvent(new CustomEvent('classroom:away'))"); time.sleep(1.4); c = level(p); assert c < d * .1 and now(p) == 'v-cloth', (c, d); assert mod(p, 'm.G.on') and sub(p) == '한 줄씩 듣기', '돌아와서 단추가 없음'; p.tap('#act'); to(p, 'v-class', 4)
 def blink(p):
     "무대가 보이는 중에 그림 장치가 끊겼다 돌아와도 그 걸음에서 이어진다"
@@ -244,13 +244,13 @@ def demo(p):
 def pause(p):
     "카논이 울리는 중에 '차례'를 열면 멈추고, 닫아도 다음으로 넘어가지 않고 다시 들을 수 있다. 숫자 글쇠로 모둠을 쉬게 한다"
     have(p, record()); at(p, 'v-enter', 1.4)
-    for n in (1, 2, 3): p.tap('#vpad .e:nth-child(2)'); wait(p, f'q.bands.length==={n}&&q.bands[{n - 1}].D.length===8', 5); time.sleep(.3)
+    for n in (1, 2, 3): p.tap('#vpad .e:nth-child(2)'); wait(p, f'q.bands.length==={n}&&q.bands[{n - 1}].D.length===8', 5); time.sleep(.8)
     p.tap('#act'); to(p, 'v-ring', 4); assert '한 벌씩' in text(p), text(p); time.sleep(2.5); p.g.keyboard.press('2'); time.sleep(.2); assert mod(p, '[0,1,2].map(g=>!!m.inside().C.off[g])') == [False, True, False]; x, y = spot(p, .5, .2); p.finger('down', x, y); time.sleep(.8); p.finger('up'); time.sleep(.2); assert mod(p, '!!m.inside().C.off[0]'), '오래 누르면 안 쉼'
     peep(p); time.sleep(1); assert now(p) == 'v-ring' and sub(p) == '다시 듣기' and not mod(p, 'm.inside().C.run') and '멈췄어요' in text(p) and act(p) == '이어서', (now(p), sub(p), text(p), act(p)); p.tap('#vsub'); time.sleep(1.2); assert now(p) == 'v-ring' and mod(p, 'm.inside().C.run') and sub(p) == '베이스 빼기' and act(p) == '멈추고 이어서' and '멈췄어요' not in text(p), (now(p), sub(p), act(p))
 def groups(p):
     "모둠이 부른 번호 세 벌이면 모둠의 음악이라고 말한다. 끝에서 되돌아와도 보던 천 그대로이고, 칠판을 건너뛰었으면 내 천이 남는다"
     have(p, record()); at(p, 'v-enter', 1.4)
-    for d in (NUM, [3, 5, 8, 5, 3, 8, 5, 3], [5, 5, 3, 8, 3, 5, 8, 8]): fill(p, d); time.sleep(.3)
+    for d in (NUM, [3, 5, 8, 5, 3, 8, 5, 3], [5, 5, 3, 8, 3, 5, 8, 8]): fill(p, d); time.sleep(.8)
     p.tap('#act'); to(p, 'v-ring', 4); t = text(p); assert '모둠마다 여덟 박씩' in t and peek(p)['labels'] == ['1모둠', '2모둠', '3모둠'], (t, peek(p)['labels']); time.sleep(1); p.tap('#act'); to(p, 'v-heard', 4); assert '서로 듣지 않고' in text(p), text(p); on(p); assert '모둠마다 다른 번호가' in text(p), text(p)
     for id in ('v-again', 'v-last'): p.tap('#back'); to(p, id, 5); time.sleep(.6); assert len(peek(p)['bands']) == 3, (id, peek(p)['bands'])
     p.js("sil.open('weaving')"); to(p, 'v-first', 9, 'pull'); time.sleep(.5); p.tap('#vsub'); to(p, 'v-enter', 5, 'wait'); time.sleep(.8); p.g.keyboard.press('8'); time.sleep(.2); assert len(peek(p)['bands']) == 4; p.tap('#back'); to(p, 'v-class', 5); time.sleep(.8); p.tap('#vsub'); to(p, 'v-last', 5); time.sleep(.6); drag(p); to(p, 'v-again', 9, 'pull'); time.sleep(.6); p.tap('#back'); to(p, 'v-last', 5); time.sleep(.6); q = peek(p); assert [b['D'] for b in q['bands']] == [''.join(map(str, NUM))] * 5, q['bands']
@@ -261,8 +261,71 @@ def mix(p):
     for _ in range(7): p.tap('#vpad .e:nth-child(1)'); time.sleep(.05)
     time.sleep(.2); assert B() == [('3', '1모둠')], B(); p.tap('#vpad .e:nth-child(1)'); time.sleep(.2); assert B() == [], B()
     p.tap('#act'); wait(p, 'q.bands.length===1&&q.bands[0].D.length>=2'); p.g.keyboard.press('8'); time.sleep(.5); assert B() == [('35353533', '보기 1'), ('8', '1모둠')], B()
-    fill(p, NUM[1:]); fill(p, NUM[::-1]); time.sleep(.3); assert B() == [('35353533', '보기 1'), (''.join(map(str, NUM)), '1모둠'), (''.join(map(str, NUM[::-1])), '2모둠')] and act(p) == '함께 울리기', (B(), act(p))
+    fill(p, NUM[1:]); fill(p, NUM[::-1]); time.sleep(.8); assert B() == [('35353533', '보기 1'), (''.join(map(str, NUM)), '1모둠'), (''.join(map(str, NUM[::-1])), '2모둠')] and act(p) == '함께 울리기', (B(), act(p))
     p.tap('#act'); to(p, 'v-ring', 4); time.sleep(.6); p.g.keyboard.press('1'); time.sleep(.2); assert mod(p, '[0,1,2].map(g=>!!m.inside().C.off[g])') == [False, True, False] and '그 모둠이' in p.js("document.querySelector('#hit').getAttribute('aria-label')"); time.sleep(.6); p.tap('#act'); to(p, 'v-heard', 4); assert sub(p) == '번호 더 넣기', sub(p)
+LED = "[...document.querySelectorAll('#vled .r')].filter(r=>!r.hidden).map(r=>r.innerText.replace(/\\s+/g,''))"
+def led(p): time.sleep(.25); return p.js(LED)
+def cell(k, c): return f'#vled .r[data-k="{k}"] .c[data-c="{c}"]'
+def rows(p): return [b['D'] for b in peek(p)['bands']]
+def ledger(p):
+    "칠판: 넣은 번호가 숫자로 보이고, 1모둠의 번호 하나를 고쳐도 2모둠과 3모둠은 그대로다. 장부에서도 천에서도 고치고, 그만두거나 한 모둠을 처음부터 다시 넣을 수 있다"
+    A, B, C = [8, 3, 5, 5, 3, 8, 3, 5], [3, 5, 8, 5, 3, 8, 5, 3], [5, 5, 3, 8, 3, 5, 8, 8]; J = lambda *L: [''.join(map(str, x)) for x in L]; have(p, record()); at(p, 'v-enter', 1.4); assert led(p) == ['1모둠'] and '1모둠부터 차례로' in text(p) and act(p) == '보기 번호 넣기', (led(p), text(p))
+    for d in (A, B, C): fill(p, d)
+    n, (a, b, c) = [f'{k}모둠' for k in (1, 2, 3, 4)], J(A, B, C); assert led(p) == [n[0] + a, n[1] + b, n[2] + c, n[3]] and act(p) == '함께 울리기', led(p); assert '누르고 고치세요' in peek(p)['note'], peek(p)['note']
+    p.tap(cell(0, 2)); time.sleep(.2); q = peek(p); assert q['sel'] == [0, 2, False] and '1모둠의 셋째 번호' in q['note'], q; p.tap('#vpad .d:nth-child(3)'); a = '83853835'; assert led(p)[:3] == [n[0] + a, n[1] + b, n[2] + c] and rows(p) == [a, b, c] and peek(p)['sel'] is None, (led(p), rows(p)) # 누름 두 번
+    x, y = spot(p, 5.5 / 8, 1.5 / mod(p, 'm.F.Bf')); p.finger('down', x, y); time.sleep(.05); p.finger('up'); time.sleep(.3); assert peek(p)['sel'] == [1, 5, False], peek(p)['sel']; p.tap('#vpad .d:nth-child(1)'); b = b[:5] + '3' + b[6:]; time.sleep(.2); assert rows(p) == [a, b, c], rows(p) # 천의 칸을 눌러서
+    p.tap(cell(2, 0)); time.sleep(.2); assert p.js("[...document.querySelectorAll('#vpad .e')].map(e=>e.textContent).join()") == '그대로 두기,3모둠 처음부터'; p.tap('#vpad .e:nth-child(1)'); time.sleep(.2); assert rows(p) == [a, b, c] and peek(p)['sel'] is None
+    p.tap(cell(1, 3)); time.sleep(.1); p.tap('#vpad .e:nth-child(2)'); time.sleep(.2); assert peek(p)['sel'] == [1, 0, True]; fill(p, C[:3]); time.sleep(.2); assert rows(p) == [a, c[:3] + b[3:], c], rows(p); fill(p, C[3:]); time.sleep(.2); assert rows(p) == [a, c, c] and peek(p)['sel'] is None and peek(p)['labels'] == n[:3], rows(p)
+    p.tap('#vled .r[data-k="0"] .g'); time.sleep(.2); assert peek(p)['sel'] == [0, 0, True]; fill(p, [3]); time.sleep(.2); assert '둘째 번호를 이어서' in peek(p)['note']; p.tap('#vpad .e:nth-child(1)'); time.sleep(.2); assert peek(p)['sel'] == [0, 0, True]; p.tap('#vpad .e:nth-child(1)'); time.sleep(.2); assert rows(p) == ['3' + a[1:], c, c] and peek(p)['sel'] is None; time.sleep(.6) # 이름을 눌러서, 가다가 그만두기
+    fill(p, [8, 5]); time.sleep(.2); assert rows(p)[3] == '85' and act(p) == '' and led(p)[3] == n[3] + '85', rows(p); p.tap(cell(0, 0)); time.sleep(.1); fill(p, [8]); time.sleep(.2); assert rows(p) == [a, c, c, '85'], rows(p); fill(p, [3]); time.sleep(.2); assert rows(p)[3] == '853', rows(p) # 넣던 자리로 돌아가요
+    for _ in range(3): p.tap('#vpad .e:nth-child(1)'); time.sleep(.08)
+    fill(p, A); p.tap('#act'); time.sleep(.3); assert now(p) == 'v-enter', '여덟째 번호 바로 뒤에 시작됨'; time.sleep(.5); p.tap('#act'); to(p, 'v-ring', 4)
+def undo(p):
+    "칠판: 한 모둠을 다시 넣다가 그 가운데 하나를 고쳐도 넣던 자리로 돌아간다. '그대로 두기'를 두 번 눌러도, 고친 바로 뒤에 '지우기'를 눌러도 다른 모둠의 번호가 지워지지 않는다. 누른 단추 위에 남은 스페이스가 그 단추를 또 누르지 않는다. 보기 단을 모둠의 번호로 바꿔도 다른 모둠의 이름은 그대로다"
+    A, B, C = [8, 3, 5, 5, 3, 8, 3, 5], [3, 5, 8, 5, 3, 8, 5, 3], [5, 5, 3, 8, 3, 5, 8, 8]; a, b, c = [''.join(map(str, x)) for x in (A, B, C)]; e1, K = '#vpad .e:nth-child(1)', p.g.keyboard; have(p, record()); at(p, 'v-enter', 1.4)
+    for d in (A, B, C): fill(p, d)
+    p.tap('#vled .r[data-k="0"] .g'); fill(p, [3, 5, 3]); p.tap(cell(0, 2)); time.sleep(.15); assert peek(p)['sel'] == [0, 2, False]; fill(p, [8]); time.sleep(.15); assert peek(p)['sel'] == [0, 3, True], peek(p)['sel']; K.press('ArrowLeft'); time.sleep(.1); K.press('Escape'); time.sleep(.1); assert peek(p)['sel'] == [0, 3, True], peek(p)['sel']; fill(p, B[3:]); time.sleep(.2); assert rows(p) == [b, b, c] and peek(p)['sel'] is None, rows(p)
+    p.tap(e1); time.sleep(.15); assert peek(p)['sel'] == [0, 7, False] and rows(p) == [b, b, c]; p.tap(e1); p.tap(e1); time.sleep(.2); assert rows(p) == [b, b, c] and peek(p)['sel'] is None, rows(p) # 고친 바로 뒤의 지우기, 두 번 누르기
+    p.tap('#vled .r[data-k="0"] .g'); fill(p, B[:3]); p.tap(cell(0, 0)); time.sleep(.1); p.tap(e1); p.tap(e1); time.sleep(.15); assert peek(p)['sel'] == [0, 3, True], peek(p)['sel']; p.tap(cell(0, 0)); fill(p, [5]); p.tap(e1); time.sleep(.15); assert peek(p)['sel'] == [0, 0, False], peek(p)['sel']; fill(p, B[:1]); time.sleep(.1); assert peek(p)['sel'] == [0, 3, True]; fill(p, B[3:]); time.sleep(.2); assert rows(p) == [b, b, c], rows(p) # 다시 넣는 중에도 같아요
+    p.tap(cell(1, 2)); p.tap(cell(1, 2)); time.sleep(.15); assert peek(p)['sel'] == [1, 2, False]; time.sleep(.6); p.tap(cell(1, 2)); time.sleep(.15); assert peek(p)['sel'] is None; time.sleep(.6) # 두 번 눌러 골라도 골라져 있고, 한참 뒤에 다시 누르면 풀려요
+    p.tap(cell(0, 1)); fill(p, [8]); p.tap(e1); time.sleep(.15); assert peek(p)['sel'] == [0, 1, False] and rows(p)[2] == c; fill(p, [5]); time.sleep(.7); assert rows(p) == [b, b, c]
+    p.tap(cell(0, 2)); time.sleep(.1); K.press('8'); time.sleep(.7); K.press('Space'); to(p, 'v-ring', 4); time.sleep(.6); p.tap('#back'); to(p, 'v-enter', 5); time.sleep(.9); p.tap('#vled .r[data-k="1"] .g'); time.sleep(.1)
+    for d in b: K.press(d); time.sleep(.03)
+    K.press('Space'); time.sleep(1.5); assert rows(p) == [b, b, c] and now(p) == 'v-enter', (rows(p), now(p))
+    fill(p, [3, 5]); p.tap(cell(0, 0)); time.sleep(.1)
+    for _ in range(9): K.down('Backspace'); time.sleep(.03)
+    K.up('Backspace'); time.sleep(.2); assert rows(p) == [b, b, c, '35'], rows(p)
+    have(p, record()); at(p, 'v-enter', 1.4); p.tap('#act'); time.sleep(1.8); fill(p, A); fill(p, B); time.sleep(.2); assert peek(p)['labels'] == ['보기 1', '1모둠', '2모둠'], peek(p)['labels']; p.tap('#vled .r[data-k="0"] .g'); fill(p, C); time.sleep(.2); assert peek(p)['labels'] == ['3모둠', '1모둠', '2모둠'] and led(p)[3] == '4모둠', (peek(p)['labels'], led(p)); at(p, 'v-enter', 1.2); assert peek(p)['labels'] == ['3모둠', '1모둠', '2모둠'], peek(p)['labels']; p.tap('#act'); to(p, 'v-ring', 4); time.sleep(.6); K.press('1'); time.sleep(.2); assert mod(p, '[0,1,2].map(g=>!!m.inside().C.off[g])') == [False, True, False]
+    have(p, record()); at(p, 'v-enter', 1.4); p.tap('#act'); time.sleep(2.2); p.tap('#act'); to(p, 'v-ring', 4); time.sleep(1.1); p.tap('#act'); to(p, 'v-heard', 4); time.sleep(.6); p.tap('#vsub'); to(p, 'v-enter', 4); time.sleep(.5); assert rows(p) == [] and p.js("sessionStorage.getItem('sil-board')") is None
+def typed(p):
+    "키보드만으로: 화살표로 고칠 번호를 고르고, 3·5·8이 아닌 글쇠는 알려 주고, 덜 찬 동안 스페이스는 시작하지 않는다. 지우는 글쇠를 누르고 있어도 앞 모둠은 지워지지 않는다"
+    have(p, record()); at(p, 'v-enter', 1.4); K = p.g.keyboard; live = "document.querySelector('#live').textContent"
+    for d in '8355383535853853': K.press(d); time.sleep(.03)
+    K.press('8'); time.sleep(.2); K.press('Space'); time.sleep(.2); assert now(p) == 'v-enter' and rows(p) == ['83553835', '35853853', '8'] and '일곱 개 더' in peek(p)['note'], (rows(p), peek(p)['note']); K.press('4'); time.sleep(.2); assert '3, 5, 8만' in peek(p)['note'] and '3, 5, 8만' in p.js(live) and rows(p)[2] == '8', peek(p)['note']
+    K.press('ArrowLeft'); time.sleep(.15); assert peek(p)['sel'] == [2, 0, False], peek(p)['sel']; K.press('ArrowLeft'); K.press('ArrowLeft'); time.sleep(.15); assert peek(p)['sel'] == [1, 6, False] and p.js(live).startswith('2모둠의 일곱째 번호 5'), (peek(p)['sel'], p.js(live)); K.press('ArrowUp'); time.sleep(.15); assert peek(p)['sel'] == [0, 6, False]; K.press('8'); time.sleep(.2); assert rows(p) == ['83553885', '35853853', '8'] and peek(p)['sel'] is None, rows(p)
+    K.press('ArrowUp'); time.sleep(.1); K.press('Escape'); time.sleep(.1); assert peek(p)['sel'] is None and now(p) == 'v-enter'; K.press('5'); K.press('3')
+    for _ in range(12): K.down('Backspace'); time.sleep(.03)
+    K.up('Backspace'); time.sleep(.2); assert rows(p) == ['83553885', '35853853'], rows(p)
+def stay(p):
+    "칠판의 번호는 새로 고쳐도 이 탭에 남고 기기에는 남지 않는다. '다음 반 준비하기'나 학생 바꾸기는 이 장면을 열지 않고 눌러도 함께 지운다"
+    nx = lambda: (p.tap('#btIndex'), time.sleep(.5), [(p.js("document.querySelector('#btNext').scrollIntoView({block:'center'})"), time.sleep(.6), p.tap('#btNext'), time.sleep(.6)) for _ in range(2)], time.sleep(1)); kept = "sessionStorage.getItem('sil-board')"; local = "Object.keys(localStorage).sort().join()"
+    have(p, record()); at(p, 'v-enter', 1.4); was = p.js(local); fill(p, NUM); fill(p, [3, 5]); time.sleep(.3); D = rows(p); at(p, 'v-enter', 1.2); assert rows(p) == D == [''.join(map(str, NUM)), '35'] and '아까 넣은 번호' in peek(p)['note'] and p.js(local) == was, (rows(p), peek(p)['note'], p.js(local)); fill(p, [8]); time.sleep(.2); assert rows(p)[1] == '358' and '아까' not in peek(p)['note']
+    p.tap('#vpad .e:nth-child(2)'); time.sleep(1.6); at(p, 'v-enter', 1.2); assert peek(p)['labels'] == ['1모둠', '보기 1'], peek(p)['labels']; nx(); assert p.js(kept) is None; at(p, 'v-enter', 1.2); assert rows(p) == [], rows(p)
+    fill(p, NUM); time.sleep(.2); p.g.goto('about:blank'); p.open('air'); p.until('sil.all', 25); time.sleep(1); assert p.js(kept); nx(); assert p.js(kept) is None; at(p, 'v-enter', 1.2); assert rows(p) == [], rows(p)
+    fill(p, NUM); time.sleep(.2); p.js("document.dispatchEvent(new CustomEvent('classroom:switch'))"); time.sleep(.3); assert p.js(kept) is None; p.js(f"sessionStorage.setItem('sil-board','[{{\"D\":[3,4],\"X\":[]}},7]')"); at(p, 'v-enter', 1.2); assert rows(p) == [] and not p.errs, rows(p) # 망가진 기록은 버려요
+def names(p):
+    "칠판의 모둠 이름이 어느 화면에서도 첫 번호를 덮지 않고 장부와도 겹치지 않는다(다섯 크기, 네 단과 여덟 단)"
+    bad = []; edge = "(()=>{const L=[...document.querySelectorAll('#vl span')].filter(e=>e.textContent&&+e.style.opacity>0).map(e=>{const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return [e.textContent,q.left,q.right,(q.top+q.bottom)/2]});const l=document.querySelector('#vled').getBoundingClientRect();return [L,l.right,l.top]})()"
+    for w, h in ((1920, 1080), (1366, 768), (1180, 820), (1024, 768), (820, 1180)):
+        p.g.set_viewport_size({'width': w, 'height': h}); have(p, record()); at(p, 'v-enter', 1.2); done = 0
+        for n in (4, 8):
+            for _ in range(n - done): fill(p, NUM)
+            done = n; time.sleep(1.2); L, r, t = p.js(edge); len(L) == n or bad.append((w, h, n, '이름 수', len(L)))
+            for name, a, b, y in L: x = min(spot(p, 0, v / 40)[0] for v in range(41)); (a >= 0 and b <= x + 2 and (h > w or a >= r)) or bad.append((w, h, n, name, round(a), round(b), round(x), round(r)))
+    assert not bad, bad
+def order(p):
+    "내 천의 다섯 단이 어느 쪽으로 건넨 단이든 왼쪽부터 내 번호와 같은 차례의 무늬다(앞뒤가 다른 번호 83553835)"
+    have(p, record(digits=[8, 3, 5, 5, 3, 8, 3, 5])); at(p, 'v-cloth', 1.2); q = mod(p, "(()=>{const W=144,H=24,row=k=>[...m.F.map.slice(k*H*W,(k+1)*H*W)],R=[0,1,2,3,4].map(row),dots=r=>[0,1,2,3,4,5,6,7].map(c=>{let n=0;for(let y=0;y<H;y++)for(let x=c*18;x<c*18+18;x++)n+=r[y*W+x]?0:1;return n/12});return [R.map(r=>r.join('')===R[0].join('')),R.map(dots)]})()"); assert all(q[0]), q; assert all(d == [8, 3, 5, 5, 3, 8, 3, 5] for d in q[1]), q[1]
 def slip(p):
     "실을 끝까지 끈 채 손짓이 끊겨도(다른 창, 전화) 실이 건너가고, 중간에서 끊기면 그 자리에서 이어 할 수 있다"
     have(p, record()); at(p, 'v-weave1'); drag(p, .5, False); p.js("dispatchEvent(new Event('blur'))"); p.finger('up'); time.sleep(1.2); s = peek(p)['bands'][0]['s']; assert .3 < s < .7 and act(p) == '실 건네기' and now(p) == 'v-weave1', (s, act(p)); time.sleep(.5); p.tap('#act'); to(p, 'v-weave2', 9)
@@ -282,7 +345,7 @@ def ink(p):
 
 NOGL = "{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:f.call(this,t,...a)}}"
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}
-ALL = {'cast': (cast, TOUCH), 'cast390': (cast, S(390)), 'wrong': (wrong, TOUCH), 'taps0': (taps, TOUCH), 'taps1': (taps, S(390)), 'less': (less, TOUCH), 'less390': (less, S(390)), 'short0': (short, TOUCH), 'short1': (short, S(390)), 'short2': (short, TOUCH), 'twice': (twice, TOUCH), 'rest': (rest, TOUCH), **{f'cases{k}': (cases, TOUCH) for k in range(4)}, 'cloth': (cloth, TOUCH), 'cloth390': (cloth, S(390)), 'rub': (rub, TOUCH), 'nums': (nums, TOUCH), 'board': (board, {'size': SIZES[1920]}), 'board390': (board, S(390)), 'eight': (eight, {'size': SIZES[1366]}), 'keep': (keep, TOUCH), **{f'jump{k}': (jump, TOUCH) for k in range(5)}, 'back': (back, TOUCH), 'quiet': (quiet, TOUCH), 'blink': (blink, {**TOUCH, 'init': WAKE}), 'turn': (turn, TOUCH), 'told': (told, {**KID, **S(390)}), 'pupil': (pupil, {**KID, 'mode': 'touch'}), 'gone': (gone, TOUCH), 'lighter': (lighter, TOUCH), 'lack': (lack, TOUCH), 'tabs': (tabs, {}), 'flat': (flat, {**TOUCH, 'init': NOGL}), 'flat390': (flat, {**S(390), 'init': NOGL}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'doze': (doze, TOUCH), 'fresh': (fresh, TOUCH), 'demo': (demo, TOUCH), 'pause': (pause, TOUCH), 'groups': (groups, TOUCH), 'mix': (mix, TOUCH), 'slip': (slip, TOUCH), 'named': (named, {}), 'ink': (ink, {})}
+ALL = {'cast': (cast, TOUCH), 'cast390': (cast, S(390)), 'wrong': (wrong, TOUCH), 'taps0': (taps, TOUCH), 'taps1': (taps, S(390)), 'less': (less, TOUCH), 'less390': (less, S(390)), 'short0': (short, TOUCH), 'short1': (short, S(390)), 'short2': (short, TOUCH), 'twice': (twice, TOUCH), 'rest': (rest, TOUCH), **{f'cases{k}': (cases, TOUCH) for k in range(4)}, 'cloth': (cloth, TOUCH), 'cloth390': (cloth, S(390)), 'rub': (rub, TOUCH), 'nums': (nums, TOUCH), 'board': (board, {'size': SIZES[1920]}), 'board390': (board, S(390)), 'eight': (eight, {'size': SIZES[1366]}), 'ledger': (ledger, {'size': SIZES[1366]}), 'typed': (typed, {'size': SIZES[1920]}), 'undo': (undo, {'size': SIZES[1366]}), 'stay': (stay, {'size': SIZES[1366]}), 'names': (names, {'size': SIZES[1920]}), 'order': (order, TOUCH), 'keep': (keep, TOUCH), **{f'jump{k}': (jump, TOUCH) for k in range(5)}, 'back': (back, TOUCH), 'quiet': (quiet, TOUCH), 'blink': (blink, {**TOUCH, 'init': WAKE}), 'turn': (turn, TOUCH), 'told': (told, {**KID, **S(390)}), 'pupil': (pupil, {**KID, 'mode': 'touch'}), 'gone': (gone, TOUCH), 'lighter': (lighter, TOUCH), 'lack': (lack, TOUCH), 'tabs': (tabs, {}), 'flat': (flat, {**TOUCH, 'init': NOGL}), 'flat390': (flat, {**S(390), 'init': NOGL}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'doze': (doze, TOUCH), 'fresh': (fresh, TOUCH), 'demo': (demo, TOUCH), 'pause': (pause, TOUCH), 'groups': (groups, TOUCH), 'mix': (mix, TOUCH), 'slip': (slip, TOUCH), 'named': (named, {}), 'ink': (ink, {})}
 def where(e): return ' '.join(f'{f.lineno}째 줄' for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith('s11.py'))
 def run(k):
     f, o = ALL[k]

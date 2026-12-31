@@ -31,7 +31,8 @@ export class Fabric {
   add(D, dir = 1, gold = true, free = false) { const b = { D, dir, gold, free, s: 0, to: 0, set: 0, r: new Float32Array(RB), hv: 0, c: 0, k: this.band.length }; this.band.push(b); return b; }
   // 이미 다 짠 단으로
   whole(b) { b.s = b.set = b.to = 1; b.r.fill(1); b.c = 8; b.end = true; this.cells(b); return b; }
-  cells(b) { const { map } = this, up = b.s * NW + .001; for (let r = 0; r < RB; r++) for (let i = 0; i < NW; i++) { const n = b.dir > 0 ? i : NW - 1 - i, d = b.D[Math.floor(n / PC)]; map[(b.k * RB + r) * NW + i] = n < up && d ? CELLS[d][r * PC + i % PC] : 255; } this.ver++; }
+  // 무늬는 어느 쪽으로 건넨 단이든 왼쪽부터 놓아요. 위에 적힌 번호와 같은 차례로 읽히게요
+  cells(b) { const { map } = this, up = b.s * NW + .001; for (let r = 0; r < RB; r++) for (let i = 0; i < NW; i++) { const n = b.dir > 0 ? i : NW - 1 - i, d = b.D[Math.floor(i / PC)]; map[(b.k * RB + r) * NW + i] = n < up && d ? CELLS[d][r * PC + i % PC] : 255; } this.ver++; }
   drop(k) { this.map.fill(255, k * RB * NW, (k + 1) * RB * NW); this.band.length = k; this.ver++; }
   get rows() { return Math.max(1, this.Bf * RB); }
   get fell() { let n = 0; for (const b of this.band) n += ez(b.set); return Math.min(1, n * RB / this.rows); } // 여기까지 짜였어요(0~1)
