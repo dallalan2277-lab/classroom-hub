@@ -120,13 +120,13 @@ export function composer(piece) {
       // 작곡가는 물러났고 실은 늘어졌어요. 이제 문의 글이 떠서 기다려요. 글이 없거나 이미 만난 곡이면 바로 이어 가요
       if (T.then === null) { const [t, label] = T.again ? [] : [].concat(c.step.met || []); T.then = !!t; if (t) { tale.replaceChildren(); tale.className = 'tale then'; tale.insertAdjacentHTML('beforeend', t); app().tell(tale.innerText); T.label = label || `${T.P.title}${ro(T.P.title)} 들어가기`; T.at = T.t; } }
       if (T.then && T.label && T.beat > .6) { ask(T.label); T.label = ''; }
-      if (T.then ? !T.done : T.beat < .5) return false; known.add(piece); off(); return true;
+      if (T.then ? !T.done : T.beat < .5) return false; known.add(piece); off(); const o = PEOPLE[PIECES[piece].who].out; if (o) setTimeout(() => load(o.src).catch(() => {}), 6000); /* 나올 때의 악보는 활동하는 동안 받아만 둬요. 활동의 소리를 먼저 받게 조금 뒤에 */ return true;
     },
     part: (c, dt) => !app().D.done[c.step.row.id] || bye(c, dt, piece, 'out'),
   };
 }
 // 이름을 모르고 들은 곡: 방금 답을 고른 곡(App.heard, listen.js가 적어요)의 작곡가. between은 문제와 문제 사이, part는 마지막 문제 뒤
-const heard = (c, dt) => { const A = app(); if (!A.heard) return true; if (!bye(c, dt, A.heard, 'after')) return false; A.heard = ''; return true; };
+const heard = (c, dt) => { const A = app(); if (!A.heard) return true; if (!bye(c, dt, A.heard, 'after')) return false; A.heard = ''; if (A.D.found.meet) { delete A.D.found.meet; A.store.save(); } /* 다 만났어요(listen.js) */ return true; };
 export const unnamed = { between: heard, part: heard };
 // 답을 고른 뒤에야 그 곡의 초상을 받아 둬요(먼저 받으면 답의 실마리가 돼요)
 export const ready = (piece) => { load(PEOPLE[PIECES[piece].who].src).catch(() => {}); };
