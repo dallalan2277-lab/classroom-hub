@@ -1,6 +1,6 @@
 // 무대를 바꾸는 줄: 그림판을 한 장씩 밀어 보고, 무대 밑의 굴대에 줄을 모두 걸고, 돌을 매단 긴 줄을 신호에 맞춰 놓으면 궁전이 한꺼번에 항구가 돼요. 끝에는 무대 앞의 객석이 보여요.
 // 사실의 근거는 .project/stages/S6.md에 있어요. 무대와 객석의 모양은 ropes-stage.js, 판화 그림판은 ropes-paper.js, 소리는 ropes-sound.js
-import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { at, program, set, up } from '../gl.js'; import { pull } from '../hands.js';
+import { F, cl, dyed, ez, mix, rnd, x as X, y as Y, z as Z } from '../shape.js'; import { at, buf, program, set, up } from '../gl.js'; import { pull } from '../hands.js';
 import { GAP, ROPE, slot, stageOf, state } from './ropes-stage.js'; import { Flats } from './ropes-paper.js'; import { Works } from './ropes-sound.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -21,18 +21,26 @@ const live = (k, E) => ({ ...E, live: true, still: `a/ropes/${k}.jpg`, make: (N)
 
 // ---- 그리기. 무대가 물린 쪽의 자리는 매 장 다시 적어 올려요. 무대끼리는 모습이 하나라 한쪽만 올리고(ONLY), 실 한 가닥과 오갈 때는 엔진의 용수철이 둘 사이를 옮겨 줘요
 const mem = { world: null, P: null, E: null, flip: null, a: -1, b: -1 };
-function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); } mem.E = new Float32Array(world.N * 2); mem.flip = new Uint8Array(world.N); mem.a = -1; }
+function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const [A, B, D] = [F, F, 4].map((n) => new Float32Array(12 * n)), [a, b, d] = [A, B, D].map((q) => buf(gl, q, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW)); mem.cord = { A, B, D, a, b, d }; } mem.E = new Float32Array(world.N * 2); mem.flip = new Uint8Array(world.N); mem.a = -1; }
 function paint(c, w, h) {
   const { world } = c, { W, N, list } = world, { gl, D } = W; loom(world); if (!now) now = state(still('palace')); const { E, flip, P } = mem, a = !!list[world.a].live, b = !!list[world.b].live, to = a ? W.A : W.B, by = a ? W.B : W.A; stageOf(N).weave(now, to, E);
   // 실의 앞뒤를 옮겨 갈 모양에 맞춰요. 안 맞으면 가는 동안 실이 뒤집혀요
   if (mem.a !== world.a || mem.b !== world.b) { mem.a = world.a; mem.b = world.b; for (let i = 0; i < N; i++) { const o = i * F; flip[i] = a !== b && to[o + 4] * by[o + 4] + to[o + 5] * by[o + 5] + to[o + 6] * by[o + 6] < 0 ? 1 : 0; } }
   for (let i = 0; i < N; i++) { const o = i * F, e = i * 4, v = E[i * 2], t = E[i * 2 + 1]; if (flip[i]) { to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } if (D[e + 1] < v) D[e + 1] = v; D[e + 2] = a ? t : 0; D[e + 3] = b ? t : 0; }
-  if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to); gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P, leaf = now.paper > 0 && now.sink < 1 && flats.take(gl); W.P = P; if (leaf) W.draw = (o) => layers(world, o); try { world.draw(w, h); } finally { W.P = was; if (leaf) delete W.draw; }
+  if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to); gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P, leaf = now.paper > 0 && now.sink < 1 && flats.take(gl, world); W.P = P; if (leaf) W.draw = (o) => layers(world, o); try { world.draw(w, h); } finally { W.P = was; if (leaf) delete W.draw; }
 }
 // 종이 그림판이 있을 때: 그 뒤의 실, 종이, 그 앞의 실(긴 줄, 기계, 기둥과 막) 차례로 나눠 그려요. 손에 잡힌 실은 엔진이 맨 끝에 그려요
+// 긴 줄은 종이 뒤의 실 사이에 GAP마다 섞여 있어서, 따로 모아(cord) 종이 앞에 그리고 처음 그릴 때는 숨겨요(D.z = -1)
 function layers({ W, C, N }, o) {
-  const { gl, ia } = W, k = stageOf(N).split(now), cords = now.house > .003, lay = (a, b) => { if (b <= a) return; at(gl, 1, W.db, 4, 16, a * 16); for (let i = 0; i < 3; i++) { at(gl, 2 + i, W.ab, 4, F * 4, a * F * 4 + i * 16); at(gl, 5 + i, W.bb, 4, F * 4, a * F * 4 + i * 16); } ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, b - a); };
-  const start = () => { gl.useProgram(W.P.p); set(gl, W.P, { SW: W.swirl, ...o }); W.bind(W.ab, W.bb, W.db); }; if (o.FADE > .003) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); up(gl, W.db, W.D); start(); if (cords) for (let a = 0; a < k; a += GAP) lay(a + 1, Math.min(k, a + GAP)); else lay(0, k); for (let i = 0; i < 8; i++) ia.vertexAttribDivisorANGLE(i, 0); flats.draw(now, C.VP, o.FADE, !gl.rough); start(); if (cords) for (let a = 0; a < k; a += GAP) lay(a, a + 1); lay(k, N); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); } }
+  if (o.FADE > .003) {
+    const { gl, ia, D } = W, k = stageOf(N).split(now), n = now.house > .003 ? Math.ceil(k / GAP) : 0, { cord } = mem, go = (n) => ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, n);
+    for (let i = 0; i < n; i++) { const e = i * GAP, f = e * F; cord.A.set(W.A.subarray(f, f + F), i * F); cord.B.set(W.B.subarray(f, f + F), i * F); cord.D.set(D.subarray(e * 4, e * 4 + 4), i * 4); D[e * 4 + 2] = -1; }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); up(gl, W.db, D); for (let i = 0; i < n; i++) D[i * GAP * 4 + 2] = cord.D[i * 4 + 2];
+    gl.useProgram(W.P.p); set(gl, W.P, { SW: W.swirl, ...o }); W.bind(W.ab, W.bb, W.db); go(k); for (let i = 0; i < 8; i++) ia.vertexAttribDivisorANGLE(i, 0);
+    flats.draw(now, C.VP, o.FADE, !gl.rough); gl.useProgram(W.P.p);
+    if (n) { up(gl, cord.a, cord.A); up(gl, cord.b, cord.B); up(gl, cord.d, cord.D); W.bind(cord.a, cord.b, cord.d); go(n); } else W.bind(W.ab, W.bb, W.db);
+    at(gl, 1, W.db, 4, 16, k * 16); for (let i = 0; i < 3; i++) { at(gl, 2 + i, W.ab, 4, F * 4, k * F * 4 + i * 16); at(gl, 5 + i, W.bb, 4, F * 4, k * F * 4 + i * 16); } go(N - k); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
+  }
   if (W.ln) Object.getPrototypeOf(W).draw.call(W, { ...o, FADE: 0 });
 }
 
@@ -175,7 +183,7 @@ export default {
 
 // weave.js의 그리기에서 진주와 그림을 빼고 둘을 더했어요: 밝기가 음수면 뒤를 가리는 어둠(그림판 뒤, 객석의 바닥), ONLY면 두 모양을 섞지 않고 첫째 것만
 const VS = `precision highp float; attribute vec2 c; attribute vec4 D,A0,A1,A2,B0,B1,B2; uniform mat4 VP; uniform vec2 RES; uniform float PX,T0,ONLY; uniform vec2 WD; uniform vec3 GV; uniform vec4 SW; varying vec4 vc,vs; varying float vf,vd; varying vec3 vx; uniform float DM;
-void main(){ float x=D.x*(1.-ONLY), xc=clamp(x,0.,1.), li=mix(A1.w,B1.w,xc); if(abs(li)<1e-4){ gl_Position=vec4(2.,2.,2.,1.); return; }
+void main(){ float x=D.x*(1.-ONLY), xc=clamp(x,0.,1.), li=mix(A1.w,B1.w,xc); if(abs(li)<1e-4||D.z<-.5){ gl_Position=vec4(2.,2.,2.,1.); return; }
   vec3 m=mix(A0.xyz,B0.xyz,x), d=normalize(mix(A1.xyz,B1.xyz,x)+vec3(1e-6)); float h=max(0.,mix(A0.w,B0.w,x));
   if(SW.w!=0.){ float r=SW.w*sin(3.14159*xc),co=cos(r),si=sin(r); m.xz-=SW.xz; m.xz=vec2(m.x*co+m.z*si,-m.x*si+m.z*co)+SW.xz; d.xz=vec2(d.x*co+d.z*si,-d.x*si+d.z*co); }
   float t=c.x<.5?c.x*2.*T0:T0+(c.x-.5)*2.*(1.-T0); vec3 P=m+d*h*(2.*t-1.), dw=d*2.*h; float g=(1.-xc)*(1.-ONLY); float tri=t<T0?t/T0:(1.-t)/(1.-T0); P+=GV*tri*g; dw+=GV*g*(c.x<.5?1./T0:c.x>.5?-1./(1.-T0):0.);

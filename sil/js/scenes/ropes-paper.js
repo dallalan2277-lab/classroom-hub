@@ -6,21 +6,23 @@ export class Flats {
   constructor() { this.im = null; this.gl = null; this.sheets = null; }
   // 미리 받아 두기. 못 받으면 실로 짠 배가 그대로 서 있어요
   need(then) { load(SRC).then((im) => { this.im = im; if (then) then(); }, () => {}); }
-  // 그림 장치에 올려요. 장치가 바뀌었거나 끊겼다 돌아왔으면 다시 올려요
-  take(gl) {
-    if (!this.im) return false; if (this.gl === gl && gl.isProgram(this.P.p)) return true; const { im } = this; this.gl = gl; this.P = program(gl, VS, FS, ['p', 'n', 'u']);
+  // 그림 장치에 올려요. 화면이 새로 만들어졌으면(가벼운 화면, 끊겼다 돌아온 장치) 다시 올려요. 매 장 부르니 isProgram처럼 장치의 대답을 기다리는 것은 쓰지 않아요
+  take(gl, world) {
+    if (!this.im) return false; if (this.gl && this.world === world) return true; this.drop(); const { im } = this; this.gl = gl; this.world = world; this.P = program(gl, VS, FS, ['p', 'n', 'u']);
     if (this.sheets) this.sheets.forEach((q) => q.wake(gl)); else this.sheets = [[CUT.l, 22], [CUT.r, 20]].map(([r, nx]) => new Sheet(gl, r, im.width, im.height, nx, 14));
     const t = this.tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return true;
   }
   // 장면을 떠나면 그림 장치에서 내려요. 받은 그림은 두었다가 돌아오면 다시 올려요
-  drop() { const { gl } = this; if (!gl) return; if (!gl.isContextLost() && gl.isProgram(this.P.p)) { gl.deleteProgram(this.P.p); gl.deleteTexture(this.tx); this.sheets.forEach((q) => q.free()); } this.gl = this.tx = null; }
+  drop() { const { gl } = this; if (!gl) return; if (!gl.isContextLost() && gl.isProgram(this.P.p)) { gl.deleteProgram(this.P.p); gl.deleteTexture(this.tx); this.sheets.forEach((q) => q.free()); } this.gl = this.tx = this.world = null; }
   // s 무대의 모습, VP 눈, shade 그림자까지 그릴지
   draw(s, VP, fade, shade) {
     const { gl, P } = this, on = s.paper * (s.sink ? 1 : s.dark) * fade; if (on <= .003 || s.sink >= 1) return; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(P.p); off(gl);
     this.sheets.forEach((q, j) => {
-      const S = slot(j), wait = cl(1.25 * s.pp[j]), li = mix(j === s.mark ? mix(s.off, 1, s.mk) : s.off * (1 - .40 * s.house - .30 * s.hs), 1, wait * wait * (3 - 2 * wait)); if (li < .01) return; q.shape((a, t, o) => board(s, j, a, t, o));
-      gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib);
+      const S = slot(j), wait = cl(1.25 * s.pp[j]), li = mix(j === s.mark ? mix(s.off, 1, s.mk) : s.off * (1 - .40 * s.house - .30 * s.hs), 1, wait * wait * (3 - 2 * wait)); if (li < .01) return;
+      // 종이의 모양은 움직였을 때만 다시 셈해요. 바람에 천천히 흔들리는 것은 1초에 스물네 번이면 넉넉해요
+      const k = `${Math.round(s.pp[j] * 4e3)} ${Math.round(s.tp[j] * 4e3)} ${s.sink} ${j && !s.calm && s.ww > .002 ? Math.floor(s.t * 24) : 0}`; if (q.k !== k) { q.k = k; q.shape((a, t, o) => board(s, j, a, t, o)); gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); }
+      at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib);
       for (const sh of shade ? [1, 0] : [0]) { set(gl, P, { VP, T: 0, SH: sh, ON: on, LI: li, SD: S.s, RC: q.rc, MO: s.mm, OF: sh ? [S.s * .10, -.12, -.10] : [0, 0, 0] }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); }
     }); off(gl);
   }
