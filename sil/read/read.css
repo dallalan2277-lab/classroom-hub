@@ -51,6 +51,9 @@ body.reading :is(main, #nav, #tip, #still), body.reading::before { display: none
   #read .pic { left: 0; width: 100%; top: max(13vh, 124px); height: calc(53vh - max(13vh, 124px)); }
   #read .from { left: max(20px, 5vw); right: max(20px, 5vw); bottom: calc(var(--gb) + clamp(52px, 4.2vw, 76px) + 12px); text-align: left; }
 }
+/* [S12] 세운 휴대폰: 테두리만 있는 제목 글꼴이 작으면 읽기 어려워서 조금 키우고 테두리를 굵게. 크기는 read.js의 stage.room과 같아요 */
+@media (max-aspect-ratio: 95/100) and (max-width: 600px) { #read h2 { font-size: clamp(27px, min(9vw, 4.2vh), 40px); -webkit-text-stroke-width: .03em; } }
+@media (max-aspect-ratio: 95/100) and (max-width: 600px) and (min-height: 621px) { #read .pic { top: max(13vh, 144px); height: calc(53vh - max(13vh, 144px)); } }
 /* 작은 휴대폰: 글 다섯 줄과 그림 이름이 단추 위에 다 들어가게 */
 @media (max-aspect-ratio: 95/100) and (max-height: 620px) { #read { --rf: 16.5px; } #read .pup { inset: 0 0 47vh; } #read .page { top: 54vh; } #read .turn button { min-height: 46px; } #read .from { font-size: 12px; line-height: 1.35; bottom: calc(var(--gb) + 56px); } #read .pic { height: calc(51vh - max(13vh, 124px)); } }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { #read { --rf: 16.5px; } #read .page { padding-top: 52px; } #read h2 { font-size: 25px; margin-bottom: 8px; } #read h2 span { display: inline; } #read .turn { padding-top: 6px; } #read .turn button { min-height: 44px; } #read .from { max-width: 50vw; font-size: 12px; line-height: 1.35; bottom: 10px; text-wrap: balance; } #read .pic { height: 78vh; } }

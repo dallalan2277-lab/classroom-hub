@@ -29,7 +29,7 @@ export function mine(c, base, to, on) {
   // 훑는 길: 화면 높이로 정해요(글과 단추를 피해 아래에서 위로)
   const AT = (y) => { const q = rest(c); return cl((y * c.h - q.lo[1]) / (q.hi[1] - q.lo[1] || 1)); }, A0 = () => AT(c.port() ? .66 : .74), step = () => Math.min(.17, (AT(.15) - A0()) / n), end = () => A0() + step() * n, T = () => lerp(A0(), end(), cl(c.st.p));
   const next = r.name.replace(/ \(.*/, '');
-  const leave = () => { if (to.end) return; const A = app(); if (A) A.unmark(); if (isAct) { G.k = to.k || 0; enter(c); } else on.go(); };
+  const leave = () => { if (to.end) return; const A = app(); if (A) A.unmark(); if (isAct && store.d.seen[to.id]) { G.k = to.k || 0; enter(c); } else on.go(); /* [S12] 아직 들어가 보지 않은 활동이면 그 문부터. 새 차시를 여는 글을 보고 들어가요 */ };
   const ring = (i) => { if (i < 0 || i >= n || i === last) return; last = i; if (!c.calm) vib[i] = .06; on.chord(L[i].id).forEach((m, k) => c.note(m, .5, { t: c.S.now + k * .07, dur: 2.6 })); }; // 그 곡의 문에서 울리던 화음
   // ---- 나: 훑기
   const slide = {
