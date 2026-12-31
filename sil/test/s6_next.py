@@ -16,7 +16,7 @@ OLD = ''; GAPS = (.15, .3, .5, .7, .9)
 def text(p): return p.say().replace('\n', ' ').replace('\u2060', '')
 def step(p): return p.js('sil.c.step.id')
 def stage(p):
-    p.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 20, '실이 선 자리'); time.sleep(.8); s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '실 한 가닥이 남았어요' in s and '물든' not in s and n == 0, f'이 장면의 첫 글: {s} (매듭 이름표 {n}개)'
+    p.until("sil.c.step.id==='r-stage'&&sil.st.mode==='pull'", 20, '실이 선 자리'); time.sleep(.8); s, n = text(p), p.js("document.querySelectorAll('#marks .my').length"); assert '음악에만 있지 않았어요' in s and '물든' not in s and n == 0, f'이 장면의 첫 글: {s} (매듭 이름표 {n}개)'
 def through(p, sec=90):
     "무대를 바꾸는 줄을 끝까지 지나 디도의 문까지"
     t = time.time()

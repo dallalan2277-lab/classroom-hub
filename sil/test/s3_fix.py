@@ -81,7 +81,7 @@ def later(p):
     p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1, 'ear1': 1}, 'seen': {'air': 3, 'send1': 1}, 'ear': EAR}); assert '1차시 제출' in p.say(), p.say()
     p.act('send1/0'); p.tap('#btSkip'); p.until(END, 15, '끝 화면'); assert '아직 선생님께 보내지 않았어요' in p.say(), p.say(); L = p.index(); assert '보냈' not in L['send1'] and '했어요' not in L['send1'], L
     p.tap('#index .x'); p.g.goto('about:blank'); p.open(); time.sleep(.8); assert '1차시 제출' in p.say(), p.say()
-    p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until(END, 15, '끝 화면'); assert '다음 시간에' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤 차례')
+    p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until(END, 15, '끝 화면'); assert '이대로 멈춰도' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤 차례')
 def jump(p): p.js("sil.app.pass=true;sil.app.side()"); time.sleep(.4); p.tap('#btSkip'); p.tap('#strip button:has-text("넘어가기")'); time.sleep(.5)
 def skip(p):
     "'그냥 넘어가기'로 지나간 활동(채점하지 않는 에어도)은 차례에 '했어요'가 붙지 않고, 다시 열면 그 활동부터 이어진다. 다시 와서 마치면 '했어요'가 된다"
@@ -92,11 +92,11 @@ def edit(p):
     "보낸 뒤에 남은 문항을 더 풀면 차례에 '다시 보내 주세요'가 붙고, 다시 열면 제출부터, 다시 보내면 '보냈어요'"
     e = {k: EAR[k] for k in ('home', 'who1', 'who2')}; p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1}, 'seen': {'air': 3, 'dido': 1, 'ear1': 1, 'send1': 1}, 'ear': e}); p.act('send1/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until(END, 15); p.eq(p.index()['send1'], '보냈어요', '보낸 뒤')
     p.again(); assert '세어 걸기' in p.say(), p.say(); p.seed({'ear': EAR, 'done': {'air': 1, 'dido': 1, 'ear1': 1}}); assert '1차시 제출' in p.say(), p.say(); p.eq(p.index()['send1'], '다시 보내 주세요', '고친 뒤 차례'); p.tap('#index .x')
-    p.act('send1/0'); p.tap('#btDo'); p.until(END, 15); assert '보낸 뒤에 고친' in p.say(), p.say(); p.act('send1/0'); p.tap('#btSkip'); p.do('이어서 하기'); p.until(END, 15); assert '다음 시간에' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '다시 보낸 뒤')
+    p.act('send1/0'); p.tap('#btDo'); p.until(END, 15); assert '보낸 뒤에 고친' in p.say(), p.say(); p.act('send1/0'); p.tap('#btSkip'); p.do('이어서 하기'); p.until(END, 15); assert '이대로 멈춰도' in p.say(), p.say(); p.eq(p.index()['send1'], '보냈어요', '다시 보낸 뒤')
 def wait(p):
     "답이 늦어 보내는 중에 끝 화면으로 가면 '보내는 중'이라고 하고, 답이 오면 글이 바뀐다"
     p.enter({'at': ['send1', 0], 'done': {'air': 1, 'dido': 1, 'ear1': 1}, 'seen': {'air': 3, 'send1': 1}, 'ear': EAR}); p.act('send1/0'); kept = []; p.g.route(HUB + '**', lambda r: kept.append(r)); p.do('선생님께 보내기'); p.js("sil.app.next()"); p.until(END, 15); assert '보내는 중' in p.say(), p.say()
-    [r.continue_() for r in kept]; p.g.unroute(HUB + '**'); p.until("document.querySelector('#say').innerText.includes('다음 시간에')", 10, '글이 바뀜')
+    [r.continue_() for r in kept]; p.g.unroute(HUB + '**'); p.until("document.querySelector('#say').innerText.includes('이대로 멈춰도')", 10, '글이 바뀜')
 def pick(p):
     "활동을 받는 동안 차례에서 두 번 고르면 나중에 고른 곳으로 가고, 기다리는 글이 보인다"
     kept = []; p.g.route('**/sil/lesson/1/gates.js*', lambda r: kept.append(r)); p.open(); p.until('sil.st'); p.g.wait_for_timeout(500); p.js("void sil.open('air')"); p.g.wait_for_timeout(700); p.eq(p.say(), '활동을 받고 있어요.', '기다리는 글'); p.js("void sil.open('dido')"); p.g.wait_for_timeout(300); [r.continue_() for r in kept]; p.until("sil.c.step.id==='dido'", 10, '나중에 고른 곳'); time.sleep(1); p.eq(p.js('sil.c.step.id'), 'dido', '그대로')

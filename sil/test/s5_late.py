@@ -5,7 +5,7 @@
   python sil/test/s5_late.py after3 nogl1 apart    고른 것만
 
   after1~4  1~4차시 제출에서 다섯 가지로 나와 봐요: 나중에 보내기, 보내기가 실패한 뒤 나중에, 답이 늦은 채, 보낸 뒤, 보낸 뒤 고치고 그냥
-            1~3차시는 다음 차시의 문에, 4차시는 배우는 글의 문과 마지막 직조의 끝에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
+            1~3차시는 다음 차시의 문에, 4차시는 배우는 글의 문과 마지막 직조의 끝에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '이대로 멈춰도 돼요'라고 하지 않아요
   nogl1~4   3D 장치가 없는 기기에서 같은 것
   small3    휴대폰(390x844)에서 같은 것
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
@@ -43,7 +43,7 @@ class L(T, Pupil3):
 
 def after(n):
     def f(p):
-        p.full(n); bad = []; end = '우리 반이' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
+        p.full(n); bad = []; end = '우리 반이' if n == 4 else '이대로 멈춰도'; go = lambda: p.act(f'send{n}/0')
         def want(how, w):
             s = p.out(n).replace('\n', ' '); no = [x for x in (*SAYS, end) if x != w and x in s]
             if n < 4 and '여기까지예요' not in s or w not in s or n < 4 and no or n == 4 and any(x in s for x in SAYS if x != w): bad.append((how, s))
@@ -57,7 +57,7 @@ def after(n):
         go(); p.do('이어서 하기'); want('보낸 뒤', end); p.eq(p.index()[f'send{n}'], '보냈어요', '보낸 뒤 차례'); p.tap('#index .x')
         go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btDo'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
         assert not bad, bad
-    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
+    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '멈춰도 되고 이어 가도 된다고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
     return f
 
 def apart(p):
