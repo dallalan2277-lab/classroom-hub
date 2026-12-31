@@ -44,7 +44,7 @@ def skipped(p):
     p.do('다음') if p.js("sil.lesson.ph==='act'") else None; s = read(p, 'bass'); assert '물든' not in s, s; stage(p); through(p); gate(p)
 
 # 글을 읽고 누르는 걸음. show는 프롤로그의 마지막
-WAITS = ('show', 'r-seats', 'r-who')
+WAITS = ('show', 'r-seats', 'r-who', 'r-thread')
 def ready(p, id): p.g.goto('about:blank'); p.open(id); p.until(f"sil.all&&sil.c.step.id==='{id}'&&sil.st.mode==='wait'", 20, id); time.sleep(1.1)
 def twice(p):
     "'이어서'를 0.15~0.9초 사이로 두 번 톡 눌러도 앞으로 되돌아가지 않고, 새 글을 건너뛰지도 않는다"
@@ -53,7 +53,8 @@ def twice(p):
         for gap in GAPS:
             ready(p, id); i = p.js('sil.st.i'); b = p.g.locator('#act').bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; t = time.time()
             for k in range(2): p.finger('down', x, y); time.sleep(.04); p.finger('up'); time.sleep(max(0, t + gap - time.time())) if not k else None
-            time.sleep(.5); j = p.js('sil.st.i'); j == i + 1 or bad.append(f'{id} {gap}초 → {step(p)}({j - i:+d})')
+            time.sleep(.5 if id != 'r-thread' else 1.6); j = p.js('sil.st.i'); j == i + 1 + (id == 'r-thread') or bad.append(f'{id} {gap}초 → {step(p)}({j - i:+d})') # r-thread 뒤의 r-out은 0.7초 만에 저절로 지나가요
+            if id == 'r-thread': p.js("sil.st.mode==='pull'&&sil.lesson.ph==='gate'&&!sil.st.held") or bad.append(f'{id} {gap}초: 디도의 문까지 당김 {p.js("[sil.st.mode,sil.lesson.ph,sil.st.p]")}')
     assert not bad, bad
 def slow(p):
     "천천히(단추가 다시 보인 뒤에) 누르면 그때마다 넘어간다"
