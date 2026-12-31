@@ -84,16 +84,16 @@ def novid(p):
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
 M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
-LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', '친구 번호 5 3 3 5 8 3 5 8'), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
-        'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '처음 듣는 곡에서도', '')}
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '이 실의 반대쪽 끝에는', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+        'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '혼자 남은 반주자', '')}
 SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
 return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
 def doors(p):
-    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '모두'(tutti) 다음은 문이 아니라 '건너간 악보'라서 그 장면의 첫 글이 나온다"
+    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 '바람을 넣는 사람', '모두'(tutti) 다음은 '건너간 악보', '처음 듣는 곡'(unheard) 다음은 '혼자 남은 반주자'라서 문이 아니라 그 장면의 첫 글이 나온다"
     bad = []
     def look(id, say, knot):
         p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
-        if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id == 'tutti'))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
+        if say not in q['say'] or q['knot'] != knot or (p.mode == 'nogl' and not (q['still'] and (q['ink'] > 500 or id in ('friend', 'tutti', 'unheard')))) or (knot and not (q['show'] and b[0] > 0 and b[2] <= W - 6 and b[1] > 0 and b[3] < H and q['rows'][0] == q['rows'][1])): bad.append((id, q))
     for id, (k, set, say, knot) in LAST.items(): p.act(f'{id}/{k}'); p.js(f'(()=>{{const A=sil.app;{set};A.next()}})()'); look(id, say, knot)
     p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')
     assert not bad, bad

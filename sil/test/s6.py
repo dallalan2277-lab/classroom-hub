@@ -107,12 +107,16 @@ def pupil(p):
         if p.js('sil.st.mode') in ('pull', 'wait'): seen.append(now(p)); p.pull()
         time.sleep(.2)
     assert now(p) == 'dido', f'{now(p)} {seen}'; time.sleep(1); print('     디도의 문:', text(p), '| 지난 시간', round(time.time() - t0), '초'); a = p.rec(); assert {k: a.get(k) for k in ('ear', 'note', 'sent', 'digits')} == {k: (r or {}).get(k) for k in ('ear', 'note', 'sent', 'digits')} and a['done'] == {'ropes': 1}, (r, a); assert set(p.js("Object.keys(localStorage)")) - set(k) <= {'sil-v1'}, p.js("Object.keys(localStorage)")
+def last(p):
+    "마지막 글은 저절로 넘어가지 않는다. 금빛 실이 내 실 곁에 남아 기다리고, 단추를 누르면 실이 걷히고 디도의 문이 나온다"
+    at(p, 'r-thread', .5); time.sleep(12); assert now(p) == 'r-thread' and not p.js("document.querySelector('#act').hidden"), f'저절로 {now(p)}'; assert '금빛 실' in text(p); b = p.js('sil.world?sil.world.hand:1'); assert b > .99, f'금빛 실의 밝기 {b}'; p.shot('last')
+    p.tap('#act'); p.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'", 8, '디도의 문'); time.sleep(.6); p.shot('door')
 def lighter(p):
     "화면이 느려져 실을 줄여도(2800 → 1700 → 1000) 그 걸음 그대로 이어진다"
     for n in (0, 1, 2): p.url = p.url.split('&light')[0] + f'&light={n}'; at(p, 'r-rope'); assert p.js('sil.world.N') == (2800, 1700, 1000)[n]; drag(p, 1, up=False); time.sleep(.7); p.finger('up'); past(p, 'r-rope', 1); time.sleep(3); assert stage(p) and not p.errs, p.errs
 
 TOUCH = {'mode': 'touch'}; ALL = {'signal': (signal, TOUCH), 'signal390': (signal, {**TOUCH, 'size': SIZES[390]}), 'early': (early, TOUCH), 'low': (low, TOUCH), 'cut': (cut, TOUCH), 'push': (push, TOUCH), 'push390': (push, {**TOUCH, 'size': SIZES[390]}), 'sweep': (sweep, TOUCH), 'sweep390': (sweep, {**TOUCH, 'size': SIZES[390]}), **{f'fast{k}': (fast, {**TOUCH, 'size': v}) for k, v in SIZES.items()},
-       'short0': (short, TOUCH), 'short1': (short, TOUCH), 'tap': (tap, TOUCH), 'hold': (hold, TOUCH), 'hold820': (hold, {**TOUCH, 'size': SIZES[820]}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**TOUCH, 'size': SIZES[390], 'init': LOG}), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'blink': (blink, {'init': WAKE}), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH)}
+       'short0': (short, TOUCH), 'short1': (short, TOUCH), 'tap': (tap, TOUCH), 'hold': (hold, TOUCH), 'hold820': (hold, {**TOUCH, 'size': SIZES[820]}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'eaten390': (eaten, {**TOUCH, 'size': SIZES[390], 'init': LOG}), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'blink': (blink, {'init': WAKE}), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'last': (last, TOUCH), 'last390': (last, {**TOUCH, 'size': SIZES[390]}), 'lastnogl': (last, {'mode': 'nogl'}), 'lastcalm': (last, {'mode': 'calm'})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:

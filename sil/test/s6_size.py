@@ -19,7 +19,7 @@ def go(size):
         def rest(id): at(p, id, .9); r.measure(id, .5)
         def left(): at(p, 'r-hook'); drag(p, .2); r.measure('hook-left', .7)
         def held(): at(p, 'r-rope'); drag(p, 1, up=False); p.until(f"{say}('기다리세요')", 4); time.sleep(.45); r.found['wait'] = one(p, r, 'wait'); p.until(f"{say}('신호가 났어요')", 5); time.sleep(.5); r.found['now'] = one(p, r, 'now'); p.finger('up'); p.until("sil.c.step.id==='r-sail'"); time.sleep(1.6); r.found['sail'] = one(p, r, 'sail'); p.until("sil.c.step.id==='r-look'"); time.sleep(1.4); r.found['look'] = one(p, r, 'look')
-        for id in ('r-stage', 'r-push', 'r-push2', 'r-lift', 'r-hook', 'r-rope', 'r-seats', 'r-who'): r.step(id, lambda id=id: rest(id))
+        for id in ('r-stage', 'r-push', 'r-push2', 'r-lift', 'r-hook', 'r-rope', 'r-seats', 'r-who', 'r-thread'): r.step(id, lambda id=id: rest(id))
         r.step('left', left); r.step('held', held); errs = p.errs; p.close()
     return size, r, errs
 OLD = lambda x: x['who'] == '#back' and x['k'] == '약간작음' or 'cr-teacher' in x['who'] # 모든 장면이 함께 쓰는 것: '이전 장면' 단추의 높이 46px, 좁은 화면의 교사 모드 이름표

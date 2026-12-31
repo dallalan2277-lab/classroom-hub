@@ -19,27 +19,33 @@ const FRONT = eye({ eye: [0, 3.4, 13.9], at: [0, 3.2, -3], sh: [.17, 0], need: 1
 const SEA = eye({ eye: [.3, 3.1, 12.6], at: [0, 3.05, -3], sh: [.18, 0], need: 1.74, pn: 1.16, up: .24, bg: [.008, .015, .030] }), HALL = eye({ eye: [0, 5.4, 23.35], at: [0, 4.25, 0], sh: [.17, 0], need: 1.55, pn: 1.0, up: .22, bg: [.013, .006, .005] });
 const live = (k, E) => ({ ...E, live: true, still: `a/ropes/${k}.jpg`, make: (N) => { const o = new Float32Array(N * F); stageOf(N).weave(state(still(k)), o, new Float32Array(N * 2)); return o; } });
 
-// ---- 그리기. 무대가 물린 쪽의 자리는 매 장 다시 적어 올려요. 무대끼리는 모습이 하나라 한쪽만 올리고(ONLY), 실 한 가닥과 오갈 때는 엔진의 용수철이 둘 사이를 옮겨 줘요
-const mem = { world: null, P: null, E: null, flip: null, a: -1, b: -1 };
-function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const [A, B, D] = [F, F, 4].map((n) => new Float32Array(12 * n)), [a, b, d] = [A, B, D].map((q) => buf(gl, q, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW)); mem.cord = { A, B, D, a, b, d }; } mem.E = new Float32Array(world.N * 2); mem.flip = new Uint8Array(world.N); mem.a = -1; }
+// ---- 그리기. 무대가 물린 쪽의 자리는 달라졌을 때만 다시 적어 올려요. 무대끼리는 모습이 하나라 한쪽만 올리고(ONLY), 실 한 가닥과 오갈 때는 엔진의 용수철이 둘 사이를 옮겨 줘요
+const mem = { world: null, P: null, flip: null, a: -1, b: -1 };
+function loom(world) { const { gl } = world.W; if (mem.world === world) return; mem.world = world; if (!mem.P || mem.gl !== gl || !gl.isProgram(mem.P.p)) { mem.gl = gl; mem.P = program(gl, VS, FS, ['c', 'D', 'A0', 'A1', 'A2', 'B0', 'B1', 'B2']); const [A, B, D] = [F, F, 4].map((n) => new Float32Array(12 * n)), [a, b, d] = [A, B, D].map((q) => buf(gl, q, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW)); mem.cord = { A, B, D, a, b, d }; } mem.flip = new Uint8Array(world.N); mem.a = -1; }
 function paint(c, w, h) {
-  const { world } = c, { W, N, list } = world, { gl, D } = W; loom(world); if (!now) now = state(still('palace')); const { E, flip, P } = mem, a = !!list[world.a].live, b = !!list[world.b].live, to = a ? W.A : W.B, by = a ? W.B : W.A; stageOf(N).weave(now, to, E);
-  // 실의 앞뒤를 옮겨 갈 모양에 맞춰요. 안 맞으면 가는 동안 실이 뒤집혀요
-  if (mem.a !== world.a || mem.b !== world.b) { mem.a = world.a; mem.b = world.b; for (let i = 0; i < N; i++) { const o = i * F; flip[i] = a !== b && to[o + 4] * by[o + 4] + to[o + 5] * by[o + 5] + to[o + 6] * by[o + 6] < 0 ? 1 : 0; } }
-  for (let i = 0; i < N; i++) { const o = i * F, e = i * 4, v = E[i * 2], t = E[i * 2 + 1]; if (flip[i]) { to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } if (D[e + 1] < v) D[e + 1] = v; D[e + 2] = a ? t : 0; D[e + 3] = b ? t : 0; }
-  if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to); gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P, leaf = now.paper > 0 && now.sink < 1 && flats.take(gl, world); W.P = P; if (leaf) W.draw = (o) => layers(world, o); try { world.draw(w, h); } finally { W.P = was; if (leaf) delete W.draw; }
+  const { world } = c, { W, N, list } = world, { gl, D } = W; loom(world); if (!now) now = state(still('palace')); const { flip, P } = mem, S = stageOf(N), a = !!list[world.a].live, b = !!list[world.b].live, to = a ? W.A : W.B, by = a ? W.B : W.A, anew = mem.a !== world.a || mem.b !== world.b || !D[a ? 2 : 3];
+  if (S.flow(now) || anew) {
+    const { E } = S; to.set(S.O);
+    // 실의 앞뒤를 옮겨 갈 모양에 맞춰요. 안 맞으면 가는 동안 실이 뒤집혀요
+    if (anew) { mem.a = world.a; mem.b = world.b; for (let i = 0; i < N; i++) { const o = i * F; flip[i] = a !== b && to[o + 4] * by[o + 4] + to[o + 5] * by[o + 5] + to[o + 6] * by[o + 6] < 0 ? 1 : 0; } }
+    for (let i = 0; i < N; i++) { const o = i * F, e = i * 4, v = E[i * 2], t = E[i * 2 + 1]; if (flip[i]) { to[o + 4] = -to[o + 4]; to[o + 5] = -to[o + 5]; to[o + 6] = -to[o + 6]; const g = to[o + 11]; if (g < 0) to[o + 11] = g > -20 ? g - 20 : g + 20; } if (D[e + 1] < v) D[e + 1] = v; D[e + 2] = a ? t : 0; D[e + 3] = b ? t : 0; }
+    if (a && b) W.B.set(W.A); up(gl, a ? W.ab : W.bb, to);
+  }
+  gl.useProgram(P.p); gl.uniform1f(P.u.ONLY.l, a && b ? 1 : 0); const was = W.P, leaf = now.paper > 0 && now.sink < 1 && flats.take(gl, world); W.P = P; if (leaf) W.draw = (o) => layers(world, o); try { world.draw(w, h); } finally { W.P = was; if (leaf) delete W.draw; }
 }
 // 종이 그림판이 있을 때: 그 뒤의 실, 종이, 그 앞의 실(긴 줄, 기계, 기둥과 막) 차례로 나눠 그려요. 손에 잡힌 실은 엔진이 맨 끝에 그려요
+// aim 실을 k번째부터 물려요. 그림 장치에 거는 말을 줄이려고 한 묶음에 한 번만 해요
+function aim({ gl, ia, cb }, ab, bb, db, k = 0) { at(gl, 0, cb, 2); ia.vertexAttribDivisorANGLE(0, 0); at(gl, 1, db, 4, 16, k * 16); for (let i = 0; i < 3; i++) { at(gl, 2 + i, ab, 4, F * 4, k * F * 4 + i * 16); at(gl, 5 + i, bb, 4, F * 4, k * F * 4 + i * 16); } for (let i = 1; i < 8; i++) ia.vertexAttribDivisorANGLE(i, 1); }
 // 긴 줄은 종이 뒤의 실 사이에 GAP마다 섞여 있어서, 따로 모아(cord) 종이 앞에 그리고 처음 그릴 때는 숨겨요(D.z = -1)
 function layers({ W, C, N }, o) {
   if (o.FADE > .003) {
     const { gl, ia, D } = W, k = stageOf(N).split(now), n = now.house > .003 ? Math.ceil(k / GAP) : 0, { cord } = mem, go = (n) => ia.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 26, n);
     for (let i = 0; i < n; i++) { const e = i * GAP, f = e * F; cord.A.set(W.A.subarray(f, f + F), i * F); cord.B.set(W.B.subarray(f, f + F), i * F); cord.D.set(D.subarray(e * 4, e * 4 + 4), i * 4); D[e * 4 + 2] = -1; }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); up(gl, W.db, D); for (let i = 0; i < n; i++) D[i * GAP * 4 + 2] = cord.D[i * 4 + 2];
-    gl.useProgram(W.P.p); set(gl, W.P, { SW: W.swirl, ...o }); W.bind(W.ab, W.bb, W.db); go(k); for (let i = 0; i < 8; i++) ia.vertexAttribDivisorANGLE(i, 0);
+    gl.useProgram(W.P.p); set(gl, W.P, { SW: W.swirl, ...o }); aim(W, W.ab, W.bb, W.db); go(k); ia.vertexAttribDivisorANGLE(1, 0); ia.vertexAttribDivisorANGLE(2, 0);
     flats.draw(now, C.VP, o.FADE, !gl.rough); gl.useProgram(W.P.p);
-    if (n) { up(gl, cord.a, cord.A); up(gl, cord.b, cord.B); up(gl, cord.d, cord.D); W.bind(cord.a, cord.b, cord.d); go(n); } else W.bind(W.ab, W.bb, W.db);
-    at(gl, 1, W.db, 4, 16, k * 16); for (let i = 0; i < 3; i++) { at(gl, 2 + i, W.ab, 4, F * 4, k * F * 4 + i * 16); at(gl, 5 + i, W.bb, 4, F * 4, k * F * 4 + i * 16); } go(N - k); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
+    if (n) { up(gl, cord.a, cord.A); up(gl, cord.b, cord.B); up(gl, cord.d, cord.D); aim(W, cord.a, cord.b, cord.d); go(n); }
+    aim(W, W.ab, W.bb, W.db, k); go(N - k); for (let i = 0; i < 8; i++) { ia.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
   }
   if (W.ln) Object.getPrototypeOf(W).draw.call(W, { ...o, FADE: 0 });
 }
@@ -177,7 +183,8 @@ export default {
       frame: each((c, dt) => { const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); guest(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) c.note(72, .5, { dur: 2.4 }); }),
       now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 매달린 돌을 떨어뜨렸다고 적었어요.</p><p class="s">이제 런던의 무대로 가요. 거기서도 배가 떠나요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
     // 다시 실 한 가닥으로. 디도의 탄식을 받치는 베이스처럼 낮은 음이 한 칸씩 내려가요
-    { id: 'r-thread', to: 'last', auto: 5, stay: calm, button: '이어서', now: '<p class="b">표를 산 관객이 있어서<br>이런 극장이 열렸어요.</p><p class="s">그래서 금빛 실 한 가닥을 내 실에 엮어 두어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); if (!calm && now.sink < 1 && (now.sink = ez(p / .34)) >= 1) flats.drop(); guest(c, 1, ez((p - .10) / .42), calm ? 1 : 1 - ez((p - .92) / .08)); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
+    { id: 'r-thread', to: 'last', auto: 5, stay: true, button: '이어서', now: '<p class="b">표를 산 관객이 있어서<br>이런 극장이 열렸어요.</p><p class="s">그래서 금빛 실 한 가닥을 내 실에 엮어 두어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); if (!calm && now.sink < 1 && (now.sink = ez(p / .34)) >= 1) flats.drop(); guest(c, 1, ez((p - .10) / .42), 1); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
+    { id: 'r-out', auto: .7, enter: into('hall', () => { now.dark = 0; now.sink = 1; }), draw: paint, frame: each((c) => { guest(c, 1, 1, 1 - ez(c.st.auto)); }) },
   ],
 };
 
