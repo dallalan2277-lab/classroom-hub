@@ -57,5 +57,5 @@ export const ORDER = [
   { id: 'alone', file: 'alone', lesson: 4, kind: 'scene', name: '혼자 남은 반주자', who: '모두 멈춘 뒤에도 남은 반주자', min: 4, first: ONE, last: ONE, weft: '궁정의 영주' },
   { id: 'send4', file: 'send', lesson: 4, kind: 'send', name: '4차시 제출', min: 4, first: ONE, last: ONE },
   { id: 'ending', file: 'ending', lesson: 4, kind: 'scene', name: '바로크는 언제 끝났을까요', min: 1, first: ONE, last: ONE },
-  { id: 'weaving', lesson: 4, kind: 'scene', name: '마지막 직조', who: '우리 반', min: 7, first: ONE, last: ONE },
+  { id: 'weaving', file: 'weaving', lesson: 4, kind: 'scene', name: '마지막 직조', who: '우리 반', min: 7, first: ONE, last: ONE, color: RAW },
 ];

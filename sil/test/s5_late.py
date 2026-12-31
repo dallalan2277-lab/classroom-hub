@@ -5,7 +5,7 @@
   python sil/test/s5_late.py after3 nogl1 apart    고른 것만
 
   after1~4  1~4차시 제출에서 다섯 가지로 나와 봐요: 나중에 보내기, 보내기가 실패한 뒤 나중에, 답이 늦은 채, 보낸 뒤, 보낸 뒤 고치고 그냥
-            1~3차시는 다음 차시의 문에, 4차시는 끝 화면에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
+            1~3차시는 다음 차시의 문에, 4차시는 배우는 글의 문과 마지막 직조의 끝에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
   nogl1~4   3D 장치가 없는 기기에서 같은 것
   small3    휴대폰(390x844)에서 같은 것
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
@@ -37,26 +37,27 @@ class L(T, Pupil3):
         "제출에서 나와 다음 자리에 선 뒤의 글"
         self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); s = self.say()
         if n < 4: return s
-        # 4차시는 배우는 글을 읽고 끝 화면까지. 글의 문과 끝 화면이 같은 말을 해야 해요
-        self.reading('ending'); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
+        # 4차시는 배우는 글을 읽고 '마지막 직조'의 끝까지([S11] 짜는 걸음은 s11.py가 보니 건너뛰어요). 글의 문과 맨 끝이 같은 말을 해야 해요
+        self.reading('ending'); self.until("sil.c.step.id==='v-first'", 12, '마지막 직조'); time.sleep(.6); self.js("sil.go(sil.U.findIndex(o=>o.id==='v-end'),true)"); time.sleep(1); e = self.say(); assert '우리 반이' in e, e; a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
     def sends(self): return self.js("(async()=>{const {store}=await import('/sil/lesson/ui.js'),{ORDER}=await import('/sil/js/order.js'),{did,stale}=await import('/sil/lesson/submit.js');return Object.fromEntries(ORDER.filter(r=>r.kind==='send').map(r=>[r.id,did(store.d,r)?'보냄':stale(store.d,r)?'고침':'']))})()")
 
 def after(n):
     def f(p):
-        p.full(n); bad = []; end = '차례에서 언제든' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
+        p.full(n); bad = []; end = '우리 반이' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
         def want(how, w):
             s = p.out(n).replace('\n', ' '); no = [x for x in (*SAYS, end) if x != w and x in s]
-            if '여기까지예요' not in s or w not in s or no: bad.append((how, s))
+            if n < 4 and '여기까지예요' not in s or w not in s or n < 4 and no or n == 4 and any(x in s for x in SAYS if x != w): bad.append((how, s))
         go(); p.tap('#btSkip'); want('나중에 보내기', NOT); i = p.index()[f'send{n}']; p.tap('#index .x')
         if '보냈' in i: bad.append(('차례', i))
         p.g.route(HUB + '**', lambda r: r.abort()); go(); p.do('선생님께 보내기'); p.until("document.querySelector('#btDo').innerText.includes('다시 보내기')", 45, '실패'); time.sleep(.6); p.tap('#btSkip'); want('실패한 뒤 나중에', NOT); p.g.unroute(HUB + '**')
         kept = []; go(); p.g.route(HUB + '**', lambda r: kept.append(r)); p.do('선생님께 보내기'); time.sleep(.4); p.js('sil.app.next()'); want('답이 늦음', BUSY); [r.continue_() for r in kept]; p.g.unroute(HUB + '**')
         try: p.until(f"document.querySelector('#say').innerText.replace(/\\s/g,' ').includes('{end}')", 12, '글이 바뀜')
         except AssertionError: bad.append(('답이 온 뒤', p.say()))
+        if n == 4 and any(x in p.say() for x in SAYS): time.sleep(1.5); s = p.say(); any(x in s for x in SAYS) and bad.append(('답이 온 뒤', s))
         go(); p.do('이어서 하기'); want('보낸 뒤', end); p.eq(p.index()[f'send{n}'], '보냈어요', '보낸 뒤 차례'); p.tap('#index .x')
         go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btDo'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
         assert not bad, bad
-    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'끝 화면이 다 했다고 하고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
+    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
     return f
 
 def apart(p):

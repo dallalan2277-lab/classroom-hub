@@ -14,7 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / 'test')]; from s3 import Pupil
 PLACES = {'when': 4, 'bass': 4, 'heart': 4, 'suite': 4, 'point': 3, 'ending': 2}  # 자리와 문단 수(sil/read/text.js와 같은 차례)
-NEXT = {'when': 'air', 'bass': 'r-stage', 'heart': 'ear1', 'suite': 'd-floor', 'point': 'w-first', 'ending': 'my'}
+NEXT = {'when': 'air', 'bass': 'r-stage', 'heart': 'ear1', 'suite': 'd-floor', 'point': 'w-first', 'ending': 'v-first'}
 class Reader(Pupil):
     def __init__(self, play, a, mode, size, **k):
         super().__init__(play, a.base, a.hub, mode, size, a.shots or None, **k)

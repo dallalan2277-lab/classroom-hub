@@ -136,6 +136,7 @@ def joins(p):
             while p.js("document.body.classList.contains('reading')&&sil.c.step.id==='point'"): p.tap('#read .next') if p.js("!!document.querySelector('#read.in .next')") else None; time.sleep(.8)
         p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.2); p.shot(f'j-{to}'); assert p.js(CLEAN) and p.js("!sil.lesson.end&&!sil.lesson.ears&&!sil.lesson.face"), '작곡가의 흔적'; c = p.js(INK); assert min(c) > 180, ('장면의 글이 어두움', to, c); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 15, f'{to} 다음 걸음')
     for first, id in (('x-thread', 'four'), ('a-gold', 'send4')): story(p, first, id); p.shot(f'j-{id}-gate'); assert p.js(CLEAN); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id); drag(p); p.until("sil.lesson.ph==='act'", 14)
+    p.tap('#btSkip'); p.reading('ending'); p.until("sil.c.step.id==='v-first'&&sil.st.mode==='pull'", 20, '마지막 직조'); time.sleep(1.2); p.shot('j-v-first'); assert p.js(CLEAN) and p.js("!sil.lesson.end&&!sil.lesson.ears&&!sil.lesson.face"), '작곡가의 흔적'; c = p.js(INK); assert min(c) > 180, ('장면의 글이 어두움', c); p.tap('#act'); p.until("sil.c.step.id==='v-weave1'", 15, '첫 실 다음 걸음') # [S11] 제출, 배우는 글, 마지막 직조
     assert not p.errs, p.errs
 def tug(p):
     "나올 때와 문제 사이에서 작곡가가 말하는 동안 실을 조금 끌었다 놓아도 멈추지 않고 단추로 이어진다. 크게 당기면 단추 없이 넘어간다(1차시는 s14.py)"

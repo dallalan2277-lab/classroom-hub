@@ -159,7 +159,7 @@ class Pupil3(Pupil):
             time.sleep(.25)
     def send4(self):
         if self.js("['unheard','alone'].includes(sil.c.step.row.id)"): self.lone()
-        self.give('send4', '맨 아래가 또 나와서요'); self.reading('ending'); self.until("sil.c.step.id==='my'", 9, '끝 화면'); time.sleep(1.2); self.shot('end')
+        self.give('send4', '맨 아래가 또 나와서요'); self.reading('ending'); self.until("sil.c.step.id==='v-first'", 9, '마지막 직조'); time.sleep(1.2); self.shot('end')
 
 # 지금 들리는 박
 SPY = "(()=>{let b=-1;Object.defineProperty(window,'__b',{value:()=>b,configurable:true});const t=()=>{const A=window.sil&&sil.app;b=A&&A.seq&&A.seq.run?A.seq.raw:-1;requestAnimationFrame(t)};t()})()"

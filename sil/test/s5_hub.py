@@ -446,7 +446,7 @@ def t_only4(play, o):
         check(a.get('제출 차시') == '4차시까지' and a.get('차시별 점수') == '1차시 0/4(안 함 4) · 2차시 0/2(안 함 2) · 3차시 0/4(안 함 4) · 4차시 4/4', "'제출 차시'와 '차시별 점수'", (a.get('제출 차시'), a.get('차시별 점수')))
         check(all(a.get(k) == '안 함' for k in ONE + TWO + THREE) and all('안 함' not in a.get(k, '안 함') for k in FOUR), '앞 차시 문항은 안 함, 4차시 문항은 답이 있음', {k: a.get(k) for k in ONE + TWO + THREE + FOUR})
         check(a.get('4차시 한 문장') == '가짜 넷째 문장' and a.get('내 번호 여덟 개') == '안 만듦', '한 문장이 가고, 짓지 않은 번호는 안 만듦', (a.get('4차시 한 문장'), a.get('내 번호 여덟 개'))); note('답: ' + json.dumps(a, ensure_ascii=False))
-        p.do('이어서 하기'); p.until("sil.lesson.ph!=='act'&&sil.st.mode!=='act'", 20, '제출에서 나오기'); time.sleep(1.2); s = p.js("document.body.innerText"); check('다음 시간' not in s and '차례에서 언제든' in s, '마지막 차시를 보낸 뒤 다음 시간 이야기를 하지 않음', s[:300])
+        p.do('이어서 하기'); p.until("sil.lesson.ph!=='act'&&sil.st.mode!=='act'", 20, '제출에서 나오기'); time.sleep(1.2); s = p.js("document.body.innerText"); at4 = p.js('sil.c.step.id'); check('다음 시간' not in s and at4 == 'ending', '마지막 차시를 보낸 뒤 배우는 글로 이어지고, 다음 시간 이야기를 하지 않음', (at4, s[:300]))
         d0 = snap(p)
         for how, again in (('새로 고친 뒤', lambda: (H.reload(p), time.sleep(1.2))), ('창을 닫고 다시 연 뒤', p.new_page)):
             again(); open_send(p, 'send4'); check(snap(p) == d0 and p.g.input_value('#note') == '가짜 넷째 문장' and '보냈어요' in state(p)['st'], f'[{how}] 점수, 글, 보냄 표시가 그대로', (snap(p), p.g.input_value('#note'), state(p)))
