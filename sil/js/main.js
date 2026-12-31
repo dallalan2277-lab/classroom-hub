@@ -100,13 +100,13 @@ function place() { const [x, y] = c.home(); hand.x = x; hand.y = y; hand.vx = ha
 function tie() { c.lead = []; if (!c.world || c.step.auto) return; c.world.look(cv.width, cv.height); c.H.tie(c); }
 
 // 다른 자리로 바로. k가 있으면 문을 지나지 않고 그 활동의 k번째 단계로
-let opens = 0; // 차례에서 자리를 고른 횟수. 다음 자리를 기다리는 사이 늘었으면 그 자리에 머물러요
+let opens = 0; // 차례에서 고른 자리로 정말 간 횟수. 다음 자리를 기다리는 사이 늘었으면 그 자리에 머물러요. 고르기만 하고 못 갔으면 늘지 않아서 다음 자리로 이어져요
 let asks = 0; // 가고 싶다고 한 차례. 받는 동안 다른 자리를 고르거나 실을 잡으면 먼저 것은 없던 일이 돼요
 async function open(id, k) {
-  opens++; const turn = ++asks; if (find(id) < 0 && ORDER.some((r) => r.id === id)) { // 아직 안 온 묶음이면 기다려요
+  const turn = ++asks; if (find(id) < 0 && ORDER.some((r) => r.id === id)) { // 아직 안 온 묶음이면 기다려요
     const tell = (t) => { if (st.mode === 'act') lesson.app().where(t); else text(`<p class="b">${t}</p>`); }; tell('활동을 받고 있어요.'); while (find(id) < 0 && left && turn === asks) await load(); if (turn !== asks) return; if (find(id) < 0) return tell('이 자리를 받지 못했어요. 인터넷을 확인하고 새로 고침해 주세요.');
   }
-  const i = find(id); if (i < 0) return; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k);
+  const i = find(id); if (i < 0) return; opens++; quiet(); lesson.stop(); size(); go(i, true); if (k != null && c.step.act) lesson.direct(c, k);
 }
 // 자리를 비웠을 때: 잡고 있던 것을 놓고 소리를 멈춰요
 function away() { up(true); S.hush(); quiet(); if (st.mode === 'act') lesson.cut(); }
