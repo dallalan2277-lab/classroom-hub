@@ -23,7 +23,7 @@ def check(name, ok, note=''):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     server, base = serve(ROOT)
-    order = re.sub(r"(?m)^  \{ id: '(?:when|bass|heart)'.*\n", '', (SIL / 'js/order.js').read_text('utf8')).replace("file: 'ropes', ", '')  # 엔진만 보는 시험이라 배우는 글과 '무대를 바꾸는 줄'은 빼요. 글은 read.py가, 그 장면은 s6.py가 봐요
+    order = re.sub(r"(?m)^  \{ id: '(?:when|bass|heart)'.*\n", '', (SIL / 'js/order.js').read_text('utf8')).replace("file: 'ropes', ", '').replace("file: 'wind-maker', ", '')  # 엔진만 보는 시험이라 배우는 글과 '무대를 바꾸는 줄'은 빼요. 글은 read.py가, 그 장면은 s6.py가 봐요
     with sync_playwright() as play:
         b = play.chromium.launch(channel='chrome', args=['--mute-audio'])
 

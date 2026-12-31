@@ -19,6 +19,15 @@ HAND = ('touch', 'mute', 'calm', 'gl1') # 실을 직접 만지는 학생
 
 class Pupil3(Pupil):
     fast = video = False
+    def enter(self, id):
+        "푸가의 문은 '바람을 넣는 사람'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
+        if id == 'fugue':
+            self.until("['w-first','fugue'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '바람을 넣는 사람이나 푸가의 문'); t = time.time()
+            while self.js('sil.c.step.id') != 'fugue' and time.time() - t < 150:
+                try: self.js('sil.st.mode') in ('pull', 'wait') and self.pull()
+                except KeyError: self.finger('up') # 잡으려는 사이에 저절로 다음 걸음으로 넘어간 것
+                time.sleep(.2)
+        super().enter(id)
     def skip(self, b): # 노래의 시계를 b박으로 옮겨서 기다리지 않아요
         if self.fast: self.until('sil.app.seq&&sil.app.seq.run', 15, '소리 시작'); self.js(f'(()=>{{const q=sil.app.seq;if(q.raw<{b}){{q.b0+={b}-q.raw;q.h=Math.max(q.h,{b})}}}})()')
     def beat(self, b, t=60): self.skip(b - .6); self.until(f'window.__b&&__b()>={b}', t, f'{b}박')

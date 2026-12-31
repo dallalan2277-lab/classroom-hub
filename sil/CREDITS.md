@@ -7,6 +7,11 @@
 | `a/calling.jpg` | 카라바조, 〈성 마태오의 소명〉, 1599~1600년 | [위키미디어 공용 도판](https://commons.wikimedia.org/wiki/File:The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg). 저장소의 `baroque-book/assets/calling.webp`를 1024×1024로 바꿈 | 퍼블릭 도메인(2026-12-28 도판 페이지에서 확인) |
 | `a/f0.jpg`~`a/f8.jpg` | 3D가 안 되는 기기에 보여 줄 멈춘 장면 | 이 폴더의 코드로 그린 화면. `f6.jpg`에는 위 카라바조 그림이 들어 있음 | 그림 부분은 퍼블릭 도메인 |
 | `a/ropes/*.jpg` | 3D가 안 되는 기기에 보여 줄 '무대를 바꾸는 줄'의 멈춘 장면 열 장 | 이 폴더의 코드로 그린 화면(`test/s6_still.py`). 옛 그림이나 사진은 들어 있지 않음 | 이 저장소 |
+| `a/wind/print.webp`의 오르간과 풀무 나무판 | 새 방식으로 꾸민 오르간의 그림(1724년 또는 그 뒤, 아우크스부르크). '바람을 넣는 사람'의 종이 인형. 조각으로 오리고, 가려진 왼쪽을 오른쪽으로 채우고, 종이색으로 바꿈 | 요한 야코프 쉬블러 도안, 요한 마티아스 슈타이들린 새김. [라익스뮈세윔 RP-P-2015-47](https://id.rijksmuseum.nl/200457476) | 퍼블릭 도메인, CC0 1.0(소장처 표기) |
+| `a/wind/print.webp`의 막대와 가로대 | 《음악 대전》 2권 그림 모음 26번 판 '풀무와 풀무꾼'(1620, 볼펜뷔텔)에서 가로대의 나뭇결만 펴서 씀 | 미하엘 프레토리우스의 책. 새긴 사람은 확인하지 못함. [스캔](https://archive.org/details/SyntagmaMusicumBd.21619/page/n296) | 퍼블릭 도메인(항목 표기) |
+| `a/wind/print.webp`의 풀무꾼 | **옛 판화가 아니다.** 이 장면을 위해 2026-12-31에 새로 그린 그림을 여섯 조각으로 나눔 | 이미지 생성 AI(Codex)가 그림. 그림체의 본보기로 위의 오르간 판화 일부를 보여 줌 | 이 저장소를 위해 만든 그림. 실제 인물이 아님 |
+| `a/wind/*.jpg` | 3D가 안 되는 기기에 보여 줄 '바람을 넣는 사람'의 멈춘 장면 열 장. 가로와 세로 두 벌 | 위 세 가지를 이 폴더의 코드로 그린 화면(`test/s10_still.py`) | 위와 같음 |
+| `js/scenes/wind-score.js` | 바흐 〈푸가 사단조〉(BWV 578)의 첫 주제 | `baroque/src/data/score.js`의 소프라노를 옮김. 뮤토피아 프로젝트, 패드라이크 패닝(Padraic Fanning) | CC BY-SA 4.0. 옮긴 이 파일도 같은 조건 |
 | `a/hf.mp3`, `a/hf.json` | 하프시코드 낱음 | [VCSL](https://github.com/sgossner/VCSL)(Versilian Studios). `baroque/`에서 쓰던 소리 묶음을 MP3로 바꿈 | CC0 1.0 |
 | `a/corte.mp3` | 〈오르페오〉 토카타 앞부분, 약 10초 | 몬테베르디, 1615년 베네치아판에서 세 성부를 골라 악기 소리로 만든 것. 저장소의 `baroque-book/assets/corte.mp3`에서 앞부분만 다시 압축함. 악기 소리는 [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | 악보 퍼블릭 도메인, 악기 소리 CC0 1.0 |
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
@@ -57,6 +62,21 @@
 
 - 무대의 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다.
 - 음악은 이 장면을 위해 고른 화음이고 옛 곡이 아니다. 하프시코드 소리는 위의 `a/hf.mp3`이고, 바퀴와 돌과 휘파람 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/ropes-sound.js`).
+
+## '바람을 넣는 사람'의 근거 (`js/scenes/wind-maker.js`)
+
+웹 주소는 2026-12-29~31에 읽었다. 더 자세한 것은 저장소의 `.project/facts/wind.md`에 있다.
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 사람이 막대를 밟아 풀무를 채웠고 풀무꾼이라고 불렀다 | [독일어 위키백과 Bälgetreter](https://de.wikipedia.org/wiki/B%C3%A4lgetreter), [katholisch.de](https://www.katholisch.de/kirche-in-deutschland/baelgetreter-gloeckner-und-hundepeitscher-vergessene-kirchenberufe) | 풀무꾼이 어린이였다고 쓰지 않는다. 그림이 젊어 보일 뿐 근거가 약하다 |
+| 손잡이를 당기면 오르간 뒤에서 작은 종이 울린다 | 위의 두 자료, 아들룽의 1768년 책, 브레슬라우 성 엘리자베트 교회 1657년 오르간의 목록 | 확인된 것은 당기는 손잡이다. 종까지 이어진 분홍 실은 이 수업의 비유다 |
+| 1705년 독일 베르벤의 교회가 풀무꾼에게 4탈러 3그로셴을 주었다 | 베르벤 연대기의 [교회 금고 장](https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/) | 나중 사람이 장부를 보고 쓴 연대기다. 장부는 보지 못했다. 바흐가 있던 교회의 이야기가 아니다 |
+| 도시가 품삯을 준 곳도 있다 | [우징겐 1633년](https://usingen.evangelisch-hochtaunus.de/ueber-uns/historisches/s63mdl5760/orgel-report-neu-ii.pdf), [아르네마위던 1648/49년 도시 장부](http://www.arnehistorie.com/onderzoek/stadsrekeningen/172-stadsrekeningen-arnemuiden-1641-1682.html) | |
+
+- 오르간의 겉모습은 실제로 지은 악기가 아니라 1724년쯤의 설계 그림이다. 풀무의 짜임은 책의 설명을 보고 새로 지었고, 오르간과 풀무꾼을 한자리에 둔 장면은 **상상이다.** 화면에서도 밝힌다.
+- 여섯 음 만에 바람이 다하는 것은 이 활동을 위해 줄인 것이다. 실제 풀무가 버티는 시간이 아니다.
+- 오르간 소리는 `baroque/a/`의 낱음(VCSL, CC0)이고, 종과 바람과 나무 소리는 녹음이 아니라 브라우저가 만든다(`js/scenes/wind-air.js`).
 
 ## 화면에 적은 사실과 근거
 
