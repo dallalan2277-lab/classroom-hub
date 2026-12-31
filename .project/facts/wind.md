@@ -12,7 +12,7 @@
 | 연주하는 사람은 소리를 고르는 장치 옆의 손잡이로 풀무 옆의 작은 종을 울려 그 사람을 불렀다 | 확실 | 위의 두 자료, 아들룽 1768년 책, 브레슬라우 성 엘리자베트 교회 1657년 오르간의 목록 |
 | 풀무를 맡은 사람 가운데 학교에 다니는 아이들도 있었다 | 하나 | 위의 백과(때와 곳이 적혀 있지 않다) |
 | 교회 장부에 맨 끝에 적히거나 아예 적히지 않았고, 품삯은 오르간 연주자의 10분의 1쯤이었다 | 요약만 | 볼프강 쿤츠, 〈보이지 않고 이름 없는. 풀무꾼의 법적 지위〉, 《Organ》 2024년 3호 12~19쪽. 원문은 회원만 열 수 있어 못 읽음 |
-| 교회가 품삯을 낸 곳이 있다. 1705년 독일 베르벤의 교회는 풀무꾼에게 4탈러 3그로셴을 주었다 | 하나 | 베르벤 연대기의 교회 금고 장 https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/ (원문을 두 번 읽음. 나중 사람이 장부를 보고 쓴 연대기이고 장부는 보지 못함) |
+| 교회가 품삯을 낸 곳이 있다. 1705년 독일 베르벤의 교회는 풀무꾼에게 4탈러 3그로셴을, 오르간 연주자에게 13탈러 12그로셴을 주었다 | 하나 | 베르벤 연대기의 교회 금고 장 https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/ (원문을 두 번 읽음. 나중 사람이 장부를 보고 쓴 연대기이고 장부는 보지 못함) |
 | 도시가 품삯을 낸 곳도 있다 | 확실 | 우징겐 1633년 https://usingen.evangelisch-hochtaunus.de/ueber-uns/historisches/s63mdl5760/orgel-report-neu-ii.pdf , 아르네마위던 1648/49년 도시 장부 http://www.arnehistorie.com/onderzoek/stadsrekeningen/172-stadsrekeningen-arnemuiden-1641-1682.html |
 | 바흐가 있던 교회에서는 누가 얼마를 냈나 | 미확인 | |
 | 푸가 사단조(BWV 578)를 처음 친 곳과 때 | 미확인 | |

@@ -31,7 +31,7 @@ function view(c, dt) { const k = `${port()}${low()}${box.still}`; if (G.look !==
 // ---- 이름표와 그늘. 맨 위와 오른쪽 아래의 작은 단추 뒤는 종이를 어둡게 해서 글자가 읽혀요. [{ P 무대의 자리, t 글, y 비켜 놓는 만큼, on 고른 자리 }]. 그림만 보이는 기기에서는 누를 자리의 빛도 여기에 얹어요
 let layer = null; const act = document.querySelector('#act'), hit = document.querySelector('#hit');
 function tags(c) {
-  const mark = box.still && dot; if (!layer) { if (G.sky > .99) return; layer = document.createElement('div'); layer.id = 'wl'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#wl{position:fixed;inset:0;pointer-events:none}#wl>*{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;transition:opacity .25s}#wl span{font-weight:800;font-size:clamp(16px,1.25vw,23px);text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#wl .on{color:var(--a)}#wl.turn~#tip::before{content:"";position:absolute;inset:-16px -30px;z-index:-1;background:radial-gradient(closest-side,rgba(6,5,5,.62),rgba(6,5,5,.45) 55%,transparent)}#wl b{opacity:1;transition:none;left:auto;right:0}#wl b:nth-of-type(1){left:0;height:96px;background:linear-gradient(180deg,rgba(6,5,5,.90),rgba(6,5,5,.74) 48%,transparent)}#wl b:nth-of-type(2){top:auto;bottom:0;width:min(46vw,620px);height:210px;background:radial-gradient(ellipse 100% 100% at 72% 100%,rgba(6,5,5,.90),rgba(6,5,5,.76) 46%,transparent 78%)}#wl i{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#ffe2dd 0 14%,rgba(255,189,184,.55) 18%,rgba(255,189,184,.16) 46%,transparent 70%)}@media(max-height:519px){#wl b:nth-of-type(1){height:66px}#wl b:nth-of-type(2){height:104px}}@media(prefers-reduced-motion:reduce){#wl>*{transition:none}}</style><b></b><b></b><i></i><span></span><span></span><span></span>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.all = [...layer.querySelectorAll('span')]; layer.dot = layer.querySelector('i'); layer.dim = [...layer.querySelectorAll('b')]; }
+  const mark = box.still && dot; if (!layer) { if (G.sky > .99) return; layer = document.createElement('div'); layer.id = 'wl'; layer.setAttribute('aria-hidden', 'true'); layer.innerHTML = '<style>#wl{position:fixed;inset:0;pointer-events:none}#wl>*{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;transition:opacity .25s}#wl span{font-weight:800;font-size:clamp(16px,1.25vw,23px);text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px #000,0 0 16px #000}#wl .on{color:var(--a)}#wl.turn~#tip::before{content:"";position:absolute;inset:-16px -30px;z-index:-1;background:radial-gradient(closest-side,rgba(6,5,5,.62),rgba(6,5,5,.45) 55%,transparent)}#wl b{opacity:1;transition:none;left:auto;right:0}#wl b:nth-of-type(1){left:0;height:96px;background:linear-gradient(180deg,rgba(6,5,5,.90),rgba(6,5,5,.74) 48%,transparent)}#wl b:nth-of-type(2){top:auto;bottom:0;width:min(46vw,620px);height:210px;background:radial-gradient(ellipse 100% 100% at 72% 100%,rgba(6,5,5,.90),rgba(6,5,5,.76) 46%,transparent 78%)}#wl i{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,#ffe2dd 0 14%,rgba(255,189,184,.55) 18%,rgba(255,189,184,.16) 46%,transparent 70%)}@media(max-height:519px){#wl b:nth-of-type(1){height:66px}#wl b:nth-of-type(2){height:104px}}@media(prefers-reduced-motion:reduce){#wl>*{transition:none}}</style><b></b><b></b><i></i><span></span><span></span><span></span><span></span>'; document.body.insertBefore(layer, document.querySelector('#top')); layer.all = [...layer.querySelectorAll('span')]; layer.dot = layer.querySelector('i'); layer.dim = [...layer.querySelectorAll('b')]; }
   const { w } = c, up = low() ? 48 : port() ? 70 : 58, put = (el, o, k) => { if (el.o !== o) el.style.opacity = el.o = o; if (k && el.k !== k) el.style.transform = el.k = k; }; if (layer.w !== w) { layer.w = w; for (const el of layer.all) el.t = ''; }
   const on = me === 'w-turn'; if (layer.turn !== on) layer.classList.toggle('turn', layer.turn = on); // 오르간 받침의 밝은 종이 위에 놓이는 안내 글 뒤만 살짝 어둡게
   for (const el of layer.dim) put(el, +(1 - G.sky).toFixed(2));
@@ -42,8 +42,12 @@ function tags(c) {
 // ---- 소리. 진짜 오르간을 음 하나씩 녹음한 소리는 바로크 활동의 것을 함께 써요
 function voice(c) {
   const { S } = c; if (!O) { O = new Organ(S); T = new Tune(O, NOTES, BPM); N = new Noises(S); } if (!S.ctx || S.deaf) return; O.bus();
-  for (const id of ['o8', 'o4']) if (!S.banks[id] && clock() > heard) { heard = clock() + 4000; S.bank(id).then(() => { heard = 0; c.poke(); }).catch(() => {}); return; }
+  for (const id of ['o8', 'o4']) if (!S.banks[id] && clock() > heard) { heard = clock() + 4000; S.bank(id).then(() => { heard = 0; if (id === 'o8') lost = 0; c.poke(); }).catch(() => { if (id === 'o8') lost++; c.poke(); setTimeout(() => c.poke(), 4100); }); return; }
 }
+// 오르간 소리가 아직 안 왔으면 알려 줘요. 소리가 왜 안 나는지가 이 장면의 이야기라서, 바람 때문이 아닐 때는 그렇다고 말해야 해요. 기다리지 않고 눌러도 이어지고, 다 받으면 저절로 원래 글로 돌아와요
+let lost = 0; const none = (S) => S.on && !S.muted && !S.ready('o8');
+const LATE = T2('오르간 소리를<br>받고 있어요.', '다 받으면 관에서 소리가 나요. 조금 기다렸다가 눌러 보세요.'), LOST = T2('오르간 소리를<br>받지 못했어요.', '인터넷을 확인해 주세요. 기다리지 않고 빛나는 관을 눌러 이어 가도 돼요.');
+function wait(c, dt) { const out = none(c.S); u.w = out ? (u.w || 0) + dt : 0; if (out && u.w < 1) c.poke(); const say = !out || u.w < .8 ? '' : lost ? LOST : LATE; if (say !== (u.say || '')) { u.say = say; c.text(say || c.step.now); } }
 function mum() { if (!T) return; T.stop(); O.hush(); N.rest(); key = null; song = -1; loft.breath = 0; }
 
 // ---- 바람과 멜로디를 무대에 옮겨요
@@ -74,7 +78,7 @@ function gold() {
   if (G.gg < .01) return; const e = ez(G.ge), P = print.chest || [0, 1.9, -8], a = eye.at(port() ? 1.04 : 1.03, .03, 9), v = port() ? .29 : .33;
   for (let j = 0; j < 10; j++) { const k = j % 5 - 2, o = (((j * .7548) % 1) - .5) * .7 / box.h, b = (j < 5 ? (k ? .7 : 1.5) : 0) * (1 - e) + .75 * e; if (b * G.gg * G.gb < .01) continue; loft.tie(mix3([a[0], a[1] + k * .10, a[2]], eye.at(1.04, v - .05 + o, 9), e), mix3([P[0] + k * .02, P[1] + k * .03, P[2]], eye.at(-.04, v + .05 + o, 9), e), GILT, b * G.gg * G.gb, mix(k ? .012 : .020, .0112 * loft.wide ** .5, e), 0, -.2 * (1 - e)); }
 }
-const names = () => [{ P: print.head || [0, 2.6, -8], t: '풀무꾼', y: -30, on: 1 }, { P: [-1.9, 6.3, -.2], t: '오르간의 뒷면' }, { P: [BX[0], .78, -4.6], t: '풀무', y: 34 }];
+const names = () => [{ P: print.head || [0, 2.6, -8], t: '풀무꾼', y: -30, on: 1 }, { P: [-1.9, 6.3, -.2], t: '오르간의 뒷면' }, { P: [BX[0], .78, -4.6], t: '풀무', y: 34 }, { P: [BELL[0], BELL[1] - .5, BELL[2]], t: '작은 종', y: 26 }];
 
 // ---- 매 장
 const up1 = (c) => W.auto[0] || W.auto[1] || W.press.some(Boolean) || me === 'w-first' || me === 'w-thread' || Math.abs(G.turnT - G.turn) > .002 || loft.ring > .003;
@@ -83,6 +87,7 @@ function each(c, dt) {
   const { st } = c, o0 = c.step; cc = c; time += dt;
   if (!G.away && idle() > (T && T.go ? 60 : 20) && st.mode !== 'auto') { G.away = true; mum(); } // 한참 손대지 않으면 소리도 풀무꾼도 쉬어요. 만지면 이어져요
   u.t = (u.t || 0) + dt; lens(c); voice(c); if (me !== 'w-thread' || st.p < .985) print.bind(c.world ? c.world.gl : null, c.world); loft.t = eye.t = calm ? 0 : time; loft.free.length = 0; L = []; dot = null;
+  if (key && key.mute && !key.off && c.S.on && c.S.ready('o8')) { O.close(key.n); key.n = O.open(SCALE[key.k]); key.mute = false; key.t = clock(); }
   if (me !== 'w-thread' && G.one !== G.to) { G.one = calm ? G.to : G.to ? Math.min(1, G.one + dt / .5) : Math.max(0, G.one - dt / .9); c.poke(); }
   G.turn += (G.turnT - G.turn) * (1 - Math.exp(-dt * (calm ? 30 : held(c) ? 9 : 2.4))); if (Math.abs(G.turnT - G.turn) > .002) c.poke(); view(c, dt); tugged(c, dt); blow(c, dt);
   o0.tick(c, dt); const o = c.step; if (o !== o0) { loft.free.length = 0; L = []; dot = null; if (!o.tick) return; o.tick(c, 0); }
@@ -106,8 +111,8 @@ function fresh() { mum(); loft.reset(); W.reset(); man.reset(); T.reset(); Objec
 // 옮겨 가던 것을 모두 끝난 자리로
 function snap(c) { G.turn = G.turnT; if (me !== 'w-thread') G.one = G.to; blow(c, 0); for (let i = 0; i < 70; i++) loft.step(.05, true); G.cam = null; G.ko = 1; view(c, 0); }
 const into = (f, pre) => (c, jump) => {
-  const was = me; me = c.step.id; u = {}; G.away = false; G.touch = clock(); lens(c); voice(c); O.g = null; const anew = jump || me === 'w-first' || !was; G.look = `${port()}${low()}${box.still}`; if (key) letGo();
-  if (anew) { fresh(); want(ORGAN); if (pre) pre(c); } f(c, anew); if (anew) snap(c); else view(c, 0); hit.setAttribute('aria-label', `${c.step.aria || c.step.tip || c.step.label}. ${c.step.how || '스페이스를 눌러도 돼요'}`);
+  const was = me, mid = jump && was === c.step.id ? G.i : 0; me = c.step.id; u = {}; G.away = false; G.touch = clock(); lens(c); voice(c); O.g = null; const anew = jump || me === 'w-first' || !was; G.look = `${port()}${low()}${box.still}`; if (key) letGo();
+  if (anew) { fresh(); want(ORGAN); if (pre) pre(c); } f(c, anew); if (mid && me === 'w-play') sung(Math.min(5, mid)); if (mid && me === 'w-rest') { sung(Math.min(HEAD - 1, mid)); u.i0 = Math.min(6, mid); } if (anew) snap(c); else view(c, 0); hit.setAttribute('aria-label', `${c.step.aria || c.step.tip || c.step.label}. ${c.step.how || '스페이스를 눌러도 돼요'}`);
 };
 const hide = (c) => { c.st.mode = 'hold'; document.body.classList.add('rest'); act.hidden = true; }; // 다음 걸음까지는 누를 것이 없어요. 단추는 자리만 지켜요
 const air = (a, b) => { W.v = [a, b]; W.p = sm(0, .11, a + b); }, sung = (n) => { G.i = n; for (let k = 0; k < NOTES.length; k++) loft.gone[k] = k < n; };
@@ -115,7 +120,7 @@ const air = (a, b) => { W.v = [a, b]; W.p = sm(0, .11, a + b); }, sung = (n) => 
 // ---- 손 하나: 관 누르기. 누르고 있는 동안 울리고, 미끄러지면 옆 관으로 옮겨 가요. 짧게 눌러도 귀에 들릴 만큼은 이어져요
 const LEAST = 240, TAP = 420, gap = () => Math.abs(px([.57, 3, .26])[0] - px([0, 3, .26])[0]), foot = (k) => [PIPES[k].x, PIPES[k].y + .52, PIPES[k].z + PIPES[k].r];
 function pipeUnder(x, y) { let b = -1, d = 1e9; for (let k = 0; k < 7; k++) { const e = Math.abs(px([PIPES[k].x, PIPES[k].y + 1, PIPES[k].z])[0] - x); if (e < d) { d = e; b = k; } } return d < Math.max(30, gap() * .62) && y > px([0, 5.6, 0])[1] - 20 && y < px([0, .75, .3])[1] + 26 ? b : -1; }
-function press(c, k) { if (k < 0 || (key && key.k === k && !key.off)) return; if (key) letGo(); key = { k, t: clock(), n: O.open(SCALE[k]), off: 0 }; if (c.step.hitKey) c.step.hitKey(c, k); c.poke(3); }
+function press(c, k) { if (k < 0 || (key && key.k === k && !key.off)) return; if (key) letGo(); key = { k, t: clock(), n: O.open(SCALE[k]), off: 0, mute: !(c.S.on && c.S.ready('o8')) }; if (c.step.hitKey) c.step.hitKey(c, k); c.poke(3); }
 function letGo() { if (!key) return; O.close(key.n); key = null; }
 const keys = {
   ...pull, home: (c) => { const k = c.step.goalKey ? c.step.goalKey() : -1; return px(foot(k < 0 ? 2 : k)); }, tie(c) { c.lead = []; }, far: () => false, knot() {}, run() {}, beat: () => 0, tipAt: (c) => { const [x, y] = keys.home(c); return [x, y + 34]; },
@@ -132,13 +137,15 @@ function tugged(c, dt) {
   if (G.tug) { const t = (clock() - G.tug) / 1000; G.kn = [0, -.6 * Math.sin(PI * cl(t / .7))]; c.poke(); if (t > .28 && !G.rung) { G.rung = 1; ringIt(c); } if (t > .7) { G.tug = G.rung = 0; G.kn = [0, 0]; } return; }
   if (!(held(c) && c.step.hand === tug)) { G.kn = G.kn.map((v) => v * Math.exp(-dt * 9)); if (Math.hypot(...G.kn) > .004) c.poke(); }
 }
+const blank = (c, k) => { const was = key; press(c, k); if (key && key !== was) N.thud(.5, 150); };
 const side = (c, w, x, y, d) => (port() ? [x, y + (c.h < 640 ? -44 : d)] : [x - 34 - w / 2, y - 14]); // 작은 휴대폰에서는 글에 닿지 않게 위에
 const tug = {
   ...pull, home: () => px([KNOB[0], KNOB[1] - .22, KNOB[2] + .25]), tie(c) { c.lead = []; }, far: () => false, knot() {}, run() {}, beat: () => 0, tipAt: (c, w) => side(c, w, ...tug.home(c), 30),
-  down(c) { u.r = false; u.d = clock(); u.m = 0; if (c.grab.key) { G.tug = clock(); G.rung = 0; } },
-  move(c, dx, dy) { const n = unit(), d = Math.hypot(dx, dy) / n, s = Math.min(1, .75 / Math.max(.01, d)); u.m = Math.max(u.m, Math.hypot(dx, dy)); G.tug = 0; G.kn = [dx / n * s, -dy / n * s]; if (d > .42 && !u.r) { u.r = true; ringIt(c); } },
+  // 관을 누르면 바람이 없어 소리 없이 흔들리기만 해요. 관을 눌러서 바람이 온 것처럼 보이면 안 되니까요. 톡 눌러 종을 울리는 것은 손잡이 둘레에서만
+  down(c, x, y) { const [a, b] = tug.home(), d = c.grab.key ? 0 : Math.hypot(x - a, y - b); u.r = false; u.d = clock(); u.m = 0; u.far = d > Math.max(56, unit()); u.pipe = u.far && pipeUnder(x, y) >= 0; if (u.pipe) blank(c, pipeUnder(x, y)); else if (c.grab.key) { G.tug = clock(); G.rung = 0; } },
+  move(c, dx, dy) { if (u.pipe) return blank(c, pipeUnder(c.grab.x + dx, c.grab.y + dy)); const n = unit(), d = Math.hypot(dx, dy) / n, s = Math.min(1, .75 / Math.max(.01, d)); u.m = Math.max(u.m, Math.hypot(dx, dy)); G.tug = 0; G.kn = [dx / n * s, -dy / n * s]; if (d > .42 && !u.r) { u.r = true; ringIt(c); } },
   press(c) { if (c.grab.key === 'full' && !G.tug) c.up(); },
-  up(c, cut) { if (!cut && !c.grab.key && !u.r && u.m < 14 && clock() - u.d < 300) { G.tug = clock(); G.rung = 0; } return ''; },
+  up(c, cut) { if (u.pipe) { u.pipe = false; return keys.up(c); } if (!cut && !c.grab.key && !u.far && !u.r && u.m < 14 && clock() - u.d < 300) { G.tug = clock(); G.rung = 0; } return ''; },
   path: () => ({ dx: 0, dy: unit() * .8 }),
 };
 // ---- 손 셋: 오르간 돌리기. 어느 쪽으로 당겨도 뒤가 보여요
@@ -153,42 +160,42 @@ const BASE = [0, 1.2, 1.08], spin = { // 잡는 곳: 오르간 받침의 한가�
 // 자리를 비우거나 한참 두어 멎은 소리는 돌아와서 무엇이든 만지면 이어져요
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { G.touch = clock(); if (G.away && cc && cc.step.draw === paint) cc.poke(); G.away = false; }, true);
 
-const WHO = T2('이 바람은<br>누가 보내 줄까요?', '손잡이를 당기면 오르간 뒤에서 작은 종이 울려요.', '오르간은 1724년쯤 독일에서 찍은 판화를 오렸어요.');
+const WHO = T2('이 바람은<br>누가 보내 줄까요?', '아까 울린 작은 종은 오르간 뒤에 있어요.', '오르간은 1724년쯤 독일에서 찍은 판화를 오렸어요.');
 // 다음에 누를 관. 멜로디의 첫머리 열한 음을 차례로 알려 줘요
 const nextKey = () => (G.i < HEAD && !G.drain ? SCALE.indexOf(NOTES[G.i].m) : -1);
 const play = (c, k) => { if (W.p < .3) { N.thud(.5, 150); return; } if (G.i < HEAD && !G.drain && SCALE[k] === NOTES[G.i].m) { loft.gone[G.i] = true; G.i++; if (c.step.got) c.step.got(c); } };
 const STEPS = [
   { id: 'w-first', from: 'first', to: 'mute', lag: () => .5, along: true, tip: '오른쪽으로 당겨 보세요', label: '오른쪽으로 당기기', rest: [.60, .60], port: [.52, .42], dir: [1, 0], len: .34, chord: [43, 50, 55, 58, 62, 67, 70],
-    now: T2('이 실의 반대쪽 끝에는<br>누가 있을까요?', '실을 오른쪽으로 당겨서 바흐의 오르간으로 가 봐요.'),
+    now: T2('이 실의 반대쪽 끝에는<br>누가 있을까요?', '실을 오른쪽으로 당겨서, 바흐가 살던 시대에 그려진 오르간 앞으로 가 봐요.'),
     enter: into(() => { document.body.classList.add('door'); G.to = G.sky = 1; G.tieB = 0; }),
     // 당긴 만큼 오르간이 드러나요. 내 실은 앞 장면의 실과 같은 자리에서 밝기만 넘겨받은 뒤에, 손잡이의 줄이 되러 가요(실이 두 가닥으로 보이지 않게)
     tick(c) { const { p } = c.st, w = c.world; G.sky = 1 - ez(p); loft.dim.org = loft.want.org = sm(.04, 1, p); let d = 0; if (w) for (let i = 0; i < w.N; i += 280) d += w.W.D[i * 4] / Math.ceil(w.N / 280); G.tieB = w ? cl(d) : 1; G.to = (w ? d : p) > .93 ? 0 : 1; if (w) w.W.ln *= G.one; } },
-  { id: 'w-mute', hand: keys, tip: '여기를 누르세요', label: '관 누르기', how: '스페이스를 누르면 관이 눌려요', now: T2('관을 하나 눌러 보세요.'),
+  { id: 'w-mute', hand: keys, tip: '여기를 누르세요', label: '관 누르기', how: '스페이스를 누르면 관이 눌려요', now: T2('관을 하나 눌러 보세요.', '진짜 오르간은 건반을 누르지만, 여기서는 관을 바로 눌러요.'),
     enter: into(() => { G.to = G.sky = 0; G.tieB = 1; want(ORGAN); }), goalKey: () => 2, aim: () => foot(2),
     hitKey(c) { N.thud(.5, 150); if (u.n) return; u.n = u.t || .001; c.text(T2('소리가 나지 않아요.', '오르간은 관에 바람이 들어와야 소리를 내요.')); }, offKey(c) { if (u.n) hide(c); },
     tick(c) { if (u.n) { c.poke(); if (u.t - u.n > 4.4 && !c.st.held) c.next(); } } },
-  { id: 'w-pull', to: 'wind', hand: tug, tip: '아래로 당기세요', label: '손잡이 당기기', how: '스페이스를 누르면 손잡이가 당겨져요', now: T2('손잡이를 당겨<br>작은 종을 울려 보세요.', '바람을 보내 달라고 부르는 종이에요.'), aim: hand,
+  { id: 'w-pull', to: 'wind', hand: tug, tip: '아래로 당기세요', label: '손잡이 당기기', how: '스페이스를 누르면 손잡이가 당겨져요', now: T2('손잡이를 당겨<br>작은 종을 울려 보세요.', '종소리는 바람을 보내 달라는 신호예요.'), aim: hand,
     enter: into(() => {}), rang(c) { if (u.n) return; u.n = u.t || .001; c.text(T2('오르간 뒤에서<br>누군가 바람을 보내 줘요.')); hide(c); },
     tick(c) { c.st.p = Math.max(c.st.p, W.p * .995); if (!u.n) return; c.poke(); const t = u.t - u.n; if (t > .9 && !u.a) { u.a = true; W.auto[0] = 1; } if (t > 3.8) c.next(); } },
   // 여섯째 음을 누르는 동안 바람이 다해요. 천천히 누르면 그보다 먼저 다하기도 해요
-  { id: 'w-play', to: 'spent', hand: keys, tip: '여기를 꾹 누르세요', label: '빛나는 관 누르기', how: '스페이스를 누르고 있으면 다음 음이 울려요', now: T2('빛나는 관을<br>차례로 눌러 보세요.', '누르고 있는 동안 소리가 이어져요. 바흐의 〈푸가 사단조〉가 시작되는 열한 음이에요.'),
+  { id: 'w-play', to: 'spent', hand: keys, tip: '여기를 꾹 누르세요', label: '빛나는 관 누르기', how: '스페이스를 누르고 있으면 다음 음이 울려요', now: T2('빛나는 관을<br>차례로 눌러 보세요.', '누르고 있는 동안 소리가 이어져요. 관 일곱 개로 바흐의 〈푸가 사단조〉가 시작되는 열한 음을 연주해요.'),
     enter: into(() => { G.i = 0; G.drain = false; }, () => air(1, 0)), goalKey: nextKey, aim: () => (nextKey() < 0 ? null : foot(nextKey())), hitKey: play,
     got() { if (G.i === 6) { air(.13, 0); G.drain = true; } },
-    tick(c) { c.st.p = G.drain ? .5 + .5 * (1 - W.p) : G.i / 12; if (u.t > .3 && W.p < .22) { G.drain = false; c.next(); } } },
-  { id: 'w-again', to: 'back', hand: tug, tip: '아래로 당기세요', label: '손잡이 당기기', how: '스페이스를 누르면 손잡이가 당겨져요', now: T2('바람이 다하자<br>소리도 끊겼어요.', '종을 다시 울려 바람을 불러 보세요.'), aim: hand,
+    tick(c, dt) { wait(c, dt); c.st.p = G.drain ? .5 + .5 * (1 - W.p) : G.i / 12; if (u.t > .3 && W.p < .22) { G.drain = false; c.next(); } } },
+  { id: 'w-again', to: 'back', hand: tug, tip: '아래로 당기세요', label: '손잡이 당기기', how: '스페이스를 누르면 손잡이가 당겨져요', now: T2('바람이 다하자<br>소리도 끊겼어요.', '모아 둔 바람을 다 썼어요. 종을 다시 울려 바람을 불러 보세요.'), aim: hand,
     enter: into(() => {}, () => { sung(6); }), rang(c) { if (u.n) return; u.n = u.t || .001; hide(c); },
     tick(c) { c.st.p = Math.max(c.st.p, u.n ? W.p * .995 : 0); if (!u.n) return; c.poke(); if (u.t - u.n > .8) man.begin(); if (W.p > .8) c.next(); } },
   { id: 'w-rest', to: 'half', hand: keys, tip: '여기를 꾹 누르세요', label: '빛나는 관 누르기', how: '스페이스를 누르고 있으면 다음 음이 울려요', now: T2('바람이 다시 와요.', '남은 음을 이어서 눌러 보세요.'),
     enter: into(() => { man.begin(); u.i0 = G.i; }, () => { sung(6); air(1, .5); }), goalKey: nextKey, aim: () => (nextKey() < 0 ? null : foot(nextKey())), hitKey: play,
     offKey(c) { if (G.i < HEAD || u.n) return; u.n = u.t || .001; c.text(T2('바흐의 푸가가 시작되는<br>열한 음을 연주했어요.')); hide(c); },
-    tick(c) { c.st.p = (G.i - u.i0) / (HEAD - u.i0) * .995; if (u.n) { c.poke(); if (u.t - u.n > 3.4) c.next(); } } },
+    tick(c, dt) { if (!u.n) wait(c, dt); c.st.p = (G.i - u.i0) / (HEAD - u.i0) * .995; if (u.n) { c.poke(); if (u.t - u.n > 3.4) c.next(); } } },
   { id: 'w-see', to: 'front', auto: 3, now: WHO, enter: into((c) => { camTo(c, 'front', 3); G.song = 0; man.begin(); }, () => { sung(HEAD); air(1, .5); }), tick(c, dt) { hum(dt); } },
   { id: 'w-turn', to: 'behind', hand: spin, tip: '옆으로 당겨 뒤를 보세요', label: '뒤쪽 보기', how: '스페이스를 누르고 있으면 오르간이 돌아가요', now: WHO, aim: () => (G.turnT < .1 || G.turn < .5 ? BASE : null),
     enter: into(() => { G.turnT = 0; man.begin(); if (!G.cam) G.home = 'turn'; }, () => { G.home = 'turn'; G.song = 1.7; sung(G.shot ? 99 : 0); air(1, .5); }),
     tick(c, dt) { hum(dt); if (!G.cam) G.home = 'turn'; const t = G.turn; want({ bel: sm(.12, .5, t), man: sm(.3, .65, t), bell: sm(.12, .5, t) }); c.st.p = t * .995; if (G.turnT >= .98 && t > .94) c.next(); } },
-  { id: 'w-end', to: 'end', auto: .6, stay: true, button: '이어서', now: T2('반대쪽 끝에는<br>바람을 넣는 사람이 있었어요.', '이런 사람을 풀무꾼이라고 해요. 막대를 밟아 커다란 바람 주머니인 풀무를 채우고 있어요.'),
+  { id: 'w-end', to: 'end', auto: .6, stay: true, button: '이어서', now: T2('반대쪽 끝에는<br>바람을 넣는 사람이 있었어요.', '이런 사람을 풀무꾼이라고 해요. 막대를 밟아 커다란 바람 주머니인 풀무를 채우고 있어요.<br>풀무꾼은 옛 판화처럼 보이게 AI로 새로 그렸어요.'),
     enter: into(() => { G.home = 'side'; G.turnT = 1; want(ALL); man.begin(); }, () => { G.song = 1.7; sung(99); air(1, .5); }), tick(c, dt) { hum(dt); L = names(); } },
-  { id: 'w-gold', to: 'gold', auto: 3.4, stay: true, button: '이어서', now: T2('금빛 실의 반대쪽 끝에는<br>품삯을 준 교회가 있어요.', '1705년 독일 베르벤의 교회는 풀무꾼에게 그때 돈으로 4탈러 3그로셴을 주었어요. 도시가 품삯을 준 곳도 있어요.', '풀무꾼은 옛 판화처럼 보이게 AI로 새로 그렸어요. 오르간 판화와 한자리에 둔 장면은 상상이에요.'),
+  { id: 'w-gold', to: 'gold', auto: 3.4, stay: true, button: '이어서', now: T2('새로 온 금빛 실의 끝에는<br>품삯을 준 교회가 있어요.', '1705년 독일 베르벤의 교회는 오르간 연주자에게 13탈러 12그로셴, 풀무꾼에게 4탈러 3그로셴을 주었어요. 도시가 품삯을 준 곳도 있어요.', '바흐가 일하던 교회의 기록은 아니에요. 새로 그린 풀무꾼과 오르간 판화를 한자리에 둔 장면은 상상이에요.'),
     enter: into((c) => { G.turnT = 1; want(ALL); man.begin(); camTo(c, 'near', 3.4); [55, 58, 62, 67, 70, 74].forEach((m, k) => c.note(m, .42 - k * .02, { t: c.S.now + .2 + k * .13, dur: 2.4 })); }, () => { G.song = 1.7; sung(99); air(1, .5); G.home = 'near'; }),
     tick(c, dt) { hum(dt); G.gg += (1 - G.gg) * (1 - Math.exp(-dt * (calm ? 30 : 2.2))); L = names().slice(0, 1); } },
   // 다시 실 한 가닥으로. 내 실은 그대로 남고, 품삯을 준 이들의 금빛 실이 그 실을 가로질러요

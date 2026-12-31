@@ -35,7 +35,7 @@ def play(p):
     "빛나는 관을 차례로 누르면 여섯째 음 뒤에 바람이 다해 소리가 끊기고, 종을 다시 울리면 남은 다섯 음을 마저 누를 수 있다"
     at(p, 'w-play'); L = tune(p)
     for n in range(6): tap(p, *pipe(p, L[n]), .4); time.sleep(.12); assert p.js(PEEK)['i'] == n + 1, (n, p.js(PEEK)['i']); n == 1 and (lambda lv: lv > .001 or (_ for _ in ()).throw(AssertionError(f'소리가 안 남 {lv}')))(loud(p))
-    past(p, 'w-play'); time.sleep(.8); assert now(p) == 'w-again' and '끊겼어요' in text(p); time.sleep(1.2); tap(p, *pipe(p, 3), .4); time.sleep(.5); assert loud(p) < .008, loud(p); p.shot('spent'); drag(p, 0, 90); past(p, 'w-again'); time.sleep(.5)
+    past(p, 'w-play'); time.sleep(.8); assert now(p) == 'w-again' and '끊겼어요' in text(p); time.sleep(1.2); p.finger('down', *pipe(p, 3)); time.sleep(1.7); lv = loud(p); p.finger('up'); assert lv < .008, lv; time.sleep(.3); p.shot('spent'); drag(p, 0, 90); past(p, 'w-again'); time.sleep(.5)
     for n in range(6, 11): tap(p, *pipe(p, L[n]), .4); time.sleep(.12)
     time.sleep(.4); assert '열한 음을 연주' in text(p), text(p); past(p, 'w-rest'); past(p, 'w-see'); assert now(p) == 'w-turn'
 def other(p):
@@ -50,9 +50,33 @@ def bell(p):
     for dx, dy, ok in ((0, 90, 1), (-80, 30, 1), (0, -90, 1), (0, 0, 1), (0, 16, 0)):
         at(p, 'w-pull', .6); (drag(p, dx, dy, .3) if ok == 0 or dx or dy else tap(p, *p.js('[sil.hand.x,sil.hand.y]'), .08)); time.sleep(1); assert (p.js('sil.st.mode') == 'hold') == bool(ok), (dx, dy, p.js('sil.st.mode'))
         if ok: past(p, 'w-pull')
+def elsewhere(p):
+    "종을 울릴 차례에 관이나 빈 곳을 톡 누르거나 관을 누른 채 미끄러뜨려도 종이 울리지 않고, 관은 소리 없이 흔들리기만 하고, 손잡이를 당기면 이어진다"
+    for id in ('w-pull', 'w-again'):
+        at(p, id, 1.6); w, h = p.size
+        for k in (0, 3, 6): tap(p, *pipe(p, k), .12); time.sleep(.5); assert p.js('sil.st.mode') == 'pull' and now(p) == id, (id, k, p.js('sil.st.mode'))
+        p.finger('down', *pipe(p, 2)); time.sleep(1.7); lv = loud(p); p.finger('up'); time.sleep(.4); assert lv < .008 and p.js('sil.st.mode') == 'pull', (id, lv) # 누르는 순간의 나무 소리가 가라앉은 뒤
+        a, b = pipe(p, 1), pipe(p, 5); p.finger('down', *a); [(p.finger('move', a[0] + (b[0] - a[0]) * i / 12, a[1]), time.sleep(.03)) for i in range(1, 13)]; assert p.js(PEEK)['live'] == 1; p.finger('up'); time.sleep(.6); assert p.js('sil.st.mode') == 'pull' and p.js(PEEK)['live'] == 0, (id, p.js(PEEK))
+        for x, y in ((w * .5, 84), (w * .12, h * .4)): tap(p, x, y, .1); time.sleep(.6); assert p.js('sil.st.mode') == 'pull', (id, x, y)
+        drag(p, 0, 90, .3); time.sleep(.3); assert p.js('sil.st.mode') == 'hold', id; past(p, id)
+def nosound(p):
+    "오르간 소리가 늦으면 받고 있다고, 못 받으면 못 받았다고 알려 주고, 그대로 이어 갈 수 있고, 다 받으면 원래 글로 돌아와 소리가 난다"
+    slow = [True]; p.g.route('**/baroque/a/o8.*', lambda r: r.abort() if slow[0] else r.continue_()); at(p, 'w-play'); L = tune(p); tap(p, *pipe(p, L[0]), .4); p.until("document.querySelector('#say').innerText.includes('받지 못했어요')", 8, '못 받았다는 말'); assert p.js(PEEK)['i'] == 1; tap(p, *pipe(p, L[1]), .4); time.sleep(.2); assert p.js(PEEK)['i'] == 2; p.shot('lost')
+    slow[0] = False; p.until("document.querySelector('#say').innerText.includes('빛나는 관을')&&!document.querySelector('#say').innerText.includes('받지')", 12, '원래 글'); x, y = pipe(p, L[2]); p.finger('down', x, y); time.sleep(.35); lv = loud(p); p.finger('up'); assert lv > .001, lv
+    p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in str(e)]
+def late(p):
+    "소리가 오는 중에 누르고 있던 음은 소리가 오면 그때부터 울리고, 1초 넘게 걸리면 받고 있다고 알려 준다"
+    p.g.add_init_script("{const f=window.fetch;window.fetch=async(u,o)=>{if(/baroque\\/a\\/o8/.test(u))while(!window.__go)await new Promise(r=>setTimeout(r,50));return f(u,o)}}"); at(p, 'w-play', .3); L = tune(p); p.finger('down', *pipe(p, L[0])); seen = ''; t = time.time()
+    while time.time() - t < 3.6 and '받고 있어요' not in seen: seen = text(p); time.sleep(.1)
+    assert '받고 있어요' in seen, seen; a = loud(p); p.js('window.__go=1'); t = time.time(); lv = 0
+    while time.time() - t < 2.4 and lv < a * 2 + .1 and now(p) == 'w-play': lv = loud(p); time.sleep(.05)
+    p.finger('up'); assert lv > a * 2 + .1, (a, lv, now(p)) # a: 바람 소리만 날 때
+def resume(p):
+    "그림 장치가 끊겼다 돌아와도 누르던 음에서 이어진다"
+    at(p, 'w-play'); L = tune(p); [(tap(p, *pipe(p, L[n]), .35), time.sleep(.12)) for n in range(3)]; assert p.js(PEEK)['i'] == 3; p.blink(); time.sleep(1.2); assert now(p) == 'w-play' and p.js(PEEK)['i'] == 3, p.js(PEEK); [(tap(p, *pipe(p, L[n]), .35), time.sleep(.12)) for n in range(3, 6)]; past(p, 'w-play'); assert now(p) == 'w-again'
 def spin(p):
     "오르간은 어느 쪽으로 당겨도 돌고, 조금만 돌리고 놓으면 앞모습으로 돌아오고, 절반쯤 돌리면 끝까지 돌아 풀무꾼이 나온다"
-    at(p, 'w-turn'); w = min(p.size[0] * .5, 520); drag(p, w * .2, 0); time.sleep(2); assert now(p) == 'w-turn' and p.js(PEEK)['turn'] < .05; drag(p, -w * .6 if p.js('sil.hand.x') > w * .6 else w * .4, 0); past(p, 'w-turn'); p.until("sil.st.mode==='wait'"); assert now(p) == 'w-end'; time.sleep(.6); q = p.js("[...document.querySelectorAll('#wl span')].filter(e=>+getComputedStyle(e).opacity>.9).map(e=>e.textContent)"); assert '풀무꾼' in q and len(q) == 3, q; p.shot('spin')
+    at(p, 'w-turn'); w = min(p.size[0] * .5, 520); drag(p, w * .2, 0); time.sleep(2); assert now(p) == 'w-turn' and p.js(PEEK)['turn'] < .05; drag(p, -w * .6 if p.js('sil.hand.x') > w * .6 else w * .4, 0); past(p, 'w-turn'); p.until("sil.st.mode==='wait'"); assert now(p) == 'w-end'; time.sleep(.6); q = p.js("[...document.querySelectorAll('#wl span')].filter(e=>+getComputedStyle(e).opacity>.9).map(e=>e.textContent)"); assert '풀무꾼' in q and '작은 종' in q and len(q) == 4 and 'AI로 새로 그렸어요' in text(p), (q, text(p)); p.shot('spin')
 def cut(p):
     "누르거나 당기다가 다른 창으로 가거나 기기가 손가락을 빼앗아 가도 소리가 남거나 굳지 않고 이어서 할 수 있다"
     for how in ('blur', 'cancel'):
@@ -134,7 +158,7 @@ def pupil(p):
     assert now(p) == 'fugue', f'{now(p)} {seen}'; time.sleep(1.2); p.shot('gate'); print('     푸가의 문:', text(p), '| 지난 시간', round(time.time() - t0), '초'); a = p.rec(); ks = ('ear', 'note', 'sent', 'digits'); assert {k: a.get(k) for k in ks} == {k: (r or {}).get(k) for k in ks} and 'wind-maker' in a['done'], (r, a); assert set(p.js("Object.keys(localStorage)")) - set(k) <= {'sil-v1'}, p.js("Object.keys(localStorage)")
 
 TOUCH = {'mode': 'touch'}; S390 = {**TOUCH, 'size': SIZES[390]}
-ALL = {'first': (first, TOUCH), 'first390': (first, S390), 'mute': (mute, TOUCH), 'play': (play, TOUCH), 'play390': (play, S390), 'play320': (play, {**TOUCH, 'size': (320, 568)}), 'other': (other, TOUCH), 'other390': (other, S390), 'long': (long, TOUCH), 'bell': (bell, TOUCH), 'bell390': (bell, S390), 'spin': (spin, TOUCH), 'spin390': (spin, S390), 'cut': (cut, TOUCH),
+ALL = {'first': (first, TOUCH), 'first390': (first, S390), 'mute': (mute, TOUCH), 'play': (play, TOUCH), 'play390': (play, S390), 'play320': (play, {**TOUCH, 'size': (320, 568)}), 'other': (other, TOUCH), 'other390': (other, S390), 'long': (long, TOUCH), 'bell': (bell, TOUCH), 'bell390': (bell, S390), 'elsewhere': (elsewhere, TOUCH), 'elsewhere390': (elsewhere, S390), 'elsewhere820': (elsewhere, {**TOUCH, 'size': (820, 1180)}), 'nosound': (nosound, TOUCH), 'late': (late, TOUCH), 'resume': (resume, {'init': WAKE}), 'spin': (spin, TOUCH), 'spin390': (spin, S390), 'cut': (cut, TOUCH),
        'short0': (short, TOUCH), 'short1': (short, TOUCH), 'short2': (short, TOUCH), 'twice': (twice, TOUCH), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'rest': (rest, TOUCH), 'blink': (blink, {'init': WAKE}), 'lighter': (lighter, TOUCH), 'noprint': (noprint, TOUCH), 'pupil': (pupil, {**KID, **TOUCH})}
 def run(k):
     f, o = ALL[k]; time.sleep(1.2 * (list(ALL).index(k) % 4))

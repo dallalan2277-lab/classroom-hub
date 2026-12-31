@@ -90,7 +90,7 @@
 |---|---|---|
 | 사람이 막대를 밟아 풀무를 채웠고 풀무꾼이라고 불렀다 | [독일어 위키백과 Bälgetreter](https://de.wikipedia.org/wiki/B%C3%A4lgetreter), [katholisch.de](https://www.katholisch.de/kirche-in-deutschland/baelgetreter-gloeckner-und-hundepeitscher-vergessene-kirchenberufe) | 풀무꾼이 어린이였다고 쓰지 않는다. 그림이 젊어 보일 뿐 근거가 약하다 |
 | 손잡이를 당기면 오르간 뒤에서 작은 종이 울린다 | 위의 두 자료, 아들룽의 1768년 책, 브레슬라우 성 엘리자베트 교회 1657년 오르간의 목록 | 확인된 것은 당기는 손잡이다. 종까지 이어진 분홍 실은 이 수업의 비유다 |
-| 1705년 독일 베르벤의 교회가 풀무꾼에게 4탈러 3그로셴을 주었다 | 베르벤 연대기의 [교회 금고 장](https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/) | 나중 사람이 장부를 보고 쓴 연대기다. 장부는 보지 못했다. 바흐가 있던 교회의 이야기가 아니다 |
+| 1705년 독일 베르벤의 교회가 오르간 연주자에게 13탈러 12그로셴, 풀무꾼에게 4탈러 3그로셴을 주었다 | 베르벤 연대기의 [교회 금고 장](https://ernst-wollesen.de/werke/chronik-der-altmaerkischen-stadt-werben-und-ihrer-ehemaligen-johannite-89/140-a-die-kirchenkasse/) | 나중 사람이 장부를 보고 쓴 연대기다. 장부는 보지 못했다. 바흐가 있던 교회의 이야기가 아니다 |
 | 도시가 품삯을 준 곳도 있다 | [우징겐 1633년](https://usingen.evangelisch-hochtaunus.de/ueber-uns/historisches/s63mdl5760/orgel-report-neu-ii.pdf), [아르네마위던 1648/49년 도시 장부](http://www.arnehistorie.com/onderzoek/stadsrekeningen/172-stadsrekeningen-arnemuiden-1641-1682.html) | |
 
 - 오르간의 겉모습은 실제로 지은 악기가 아니라 1724년쯤의 설계 그림이다. 풀무의 짜임은 책의 설명을 보고 새로 지었고, 오르간과 풀무꾼을 한자리에 둔 장면은 **상상이다.** 화면에서도 밝힌다.
