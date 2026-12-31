@@ -88,6 +88,22 @@ def gone(p):
 def turn(p):
     "두 문장이 떠 있을 때 화면을 돌리면 초상과 실이 따라온다"
     talk(p); p.g.set_viewport_size({'width': 820, 'height': 1180}); time.sleep(1.4); h = p.js("[sil.hand.x/innerWidth,sil.hand.y/innerHeight]"); assert abs(h[0] - .15) < .02 and .6 < h[1] < .8, h; into(p)
+def tug(p):
+    "나올 때 작곡가가 말하는 동안 실을 조금 끌었다 놓아도 멈추지 않고 단추로 이어진다. 크게 당기면 단추 없이 넘어간다"
+    for id, n in (('air', 2), ('dido', 2), ('dido', 15)):
+        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.until(ONE, 12); time.sleep(.7); q = p.js("[sil.hand.x,sil.hand.y]"); p.finger('down', *q)
+        for i in range(1, n + 1): p.finger('move', q[0] + 22 * i, q[1] - 6 * i); time.sleep(.02)
+        time.sleep(.3); p.finger('up'); time.sleep(.5)
+        if n == 2: assert p.js(ONE), f'{id}: 조금 끌었는데 글이 넘어감'; p.tap('#tell button')
+        p.until(f"sil.c.step.id!=='{id}'", 9, f"{id}: {'조금 끌었다 놓고 단추를 누른' if n == 2 else '크게 당긴'} 뒤의 다음 자리"); assert p.js(CLEAN), '흔적'
+def late(p):
+    "초상을 못 받거나 늦게 받아도 앞에 만난 작곡가의 얼굴이 새 작곡가의 글 옆에 나오지 않는다. 늦게 오면 그때 모인다"
+    held = []; p.act('air/0'); p.js("sil.app.D.done.air=1;sil.app.up.finish('done')"); p.until(ONE, 12); time.sleep(1.2); a = lit(p); p.shot('바흐'); p.tap('#tell button'); p.until("sil.c.step.id!=='air'", 14)
+    def dido(name): p.js("sil.open('dido')"); p.until("sil.c.step.id==='dido'&&sil.st.mode==='pull'"); time.sleep(.9); drag(p); p.until(TWO, 9); time.sleep(1.6); p.shot(name); return lit(p)
+    p.g.route('**/p/purcell.webp*', lambda r: r.abort()); b = dido('못 받음'); p.g.unroute('**/p/purcell.webp*'); p.g.route('**/p/purcell.webp*', lambda r: held.append(r)); c = dido('늦음'); assert held, '초상을 부탁하지 않음'; held[0].continue_(); time.sleep(2.6); d = lit(p); p.shot('늦게 옴')
+    print(f'   초상 자리의 밝기: 바흐 {a:.0f}, 못 받음 {b:.0f}, 늦음 {c:.0f}, 온 뒤 {d:.0f}'); assert a > 25 and b < 22 and c < 22 and d > 25, (a, b, c, d); into(p); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in e] # 일부러 막은 초상
+def lateflat(p): "같은 것을 3D 없이"; late(p)
+def latelite(p): "같은 것을 가벼운 화면에서"; late(p)
 def skipped(p):
     "학생이 활동을 건너뛰면 나올 때 문장이 없다"
     p.enter({'at': ['dido', 0], 'done': {'air': 1}, 'seen': {'air': 3}, 'skip': {}}); p.act('dido/0'); jump(p); p.until("sil.c.step.id==='heart'&&sil.st.mode==='pull'", 12); assert p.js(CLEAN), '흔적'
@@ -117,12 +133,13 @@ def leak(p):
     for i in range(6):
         p.js(f"sil.open('{'air' if i % 2 else 'dido'}')") if i else gate(p, 'dido'); p.until("sil.st.mode==='pull'&&sil.lesson.ph==='gate'"); time.sleep(.8); drag(p); p.until(TWO, 9); time.sleep(.3); L.append(p.js('({...__n})'))
     assert L[-1] == L[-3] and L[-2] == L[-4], L
-KIDS = {'skipped', 'leave', 'next_kid', 'resume'}; MODE = {'second': 'touch', 'nudge': 'touch', 'hold': 'key', 'calm': 'calm', 'flat': 'nogl'}; INIT = {'blink': WAKE, 'gone': WAKE, 'leak': COUNT}
-ALL = [loose, again, second, stay, mash, next_kid, flat, nudge, hold, noimg, slow, blink, gone, turn, skipped, back, leave, resume, memo, calm, leak]
+KIDS = {'skipped', 'leave', 'next_kid', 'resume'}; MODE = {'second': 'touch', 'nudge': 'touch', 'hold': 'key', 'calm': 'calm', 'flat': 'nogl', 'tug': 'touch', 'lateflat': 'nogl'}; INIT = {'latelite': "try{sessionStorage.setItem('sil_lite','1')}catch(e){}", 'blink': WAKE, 'gone': WAKE, 'leak': COUNT}
+ALL = [loose, again, second, tug, late, lateflat, latelite, stay, mash, next_kid, flat, nudge, hold, noimg, slow, blink, gone, turn, skipped, back, leave, resume, memo, calm, leak]
 def run(f):
     t = time.time()
     with sync_playwright() as play:
         p = T(play, MODE.get(f.__name__, 'mouse'), init=INIT.get(f.__name__), kid=KID if f.__name__ in KIDS else None)
+        p.shots = f'sil/test/out/s14/{f.__name__}' if f.__name__.startswith('late') else ''
         try: f(p); bad = [e for e in p.errs if not (f.__name__ == 'noimg' and '초상' in e)]; ok = not bad; print(('통과 ' if ok else '오류 ') + f.__name__, f'({time.time() - t:.0f}초)', f.__doc__, bad or '', flush=True); return ok
         except Exception as e: print('실패', f.__name__, f'({time.time() - t:.0f}초)', f.__doc__, '\n   ', str(e)[:600], p.errs, flush=True); return False
         finally: p.close()
