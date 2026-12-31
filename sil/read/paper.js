@@ -18,12 +18,12 @@ export class Paper {
   constructor(who) { this.who = who; this.p = this.want = 0; this.shake = 0; this.ready = this.fail = false; this.s = null; }
   // 무대에 올려요. W 엔진의 직물(실을 그리는 데 같이 써요), light 가장 가벼운 화면이면 그림자를 빼요
   take(stage, W, light, wake = () => {}) { // wake 그림이 오거나 못 왔을 때 화면을 다시 그리게 해요(움직임 줄이기에서는 저절로 다시 그리지 않아요)
-    this.drop(); const gl = this.gl = stage.gl, { who } = this; this.s = stage; this.W = W; this.light = light; this.P = program(gl, VS, FS, ['p', 'n', 'u']); if (this.ready) for (const s of who.sheets) s.wake(gl);
+    this.drop(); const gl = this.gl = stage.gl, { who } = this; this.s = stage; this.W = W; this.light = light; this.P = program(gl, VS, FS, ['p', 'n', 'u']); if (this.ready) for (const s of who.sheets) s.wake(gl); if (who.air) { who.air.size(W.N); who.air.take(gl); }
     const put = (im) => { if (this.s !== stage) return; this.paint(im); if (!this.ready) who.build((r, nx, ny) => new Sheet(gl, r, im.width, im.height, nx, ny)); this.ready = true; wake(); }; if (got[who.src]) put(got[who.src]); else load(who.src).then(put, () => { this.fail = true; if (this.s === stage) wake(); });
   }
   paint(im) { const { gl } = this, t = this.tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   // 무대에서 내려요
-  drop() { if (!this.s) return; const { gl } = this; if (!gl.isContextLost()) { gl.deleteProgram(this.P.p); if (this.tx) gl.deleteTexture(this.tx); if (this.ready) for (const s of this.who.sheets) s.free(); } this.s = this.tx = null; }
+  drop() { if (!this.s) return; const { gl } = this; if (!gl.isContextLost()) { gl.deleteProgram(this.P.p); if (this.tx) gl.deleteTexture(this.tx); if (this.ready) for (const s of this.who.sheets) s.free(); } if (this.who.air) this.who.air.drop(); this.s = this.tx = null; }
   step(dt, t, still) { if (!this.ready) return; if (still || this.tied) this.p = this.want; else this.p = this.want > this.p ? Math.min(this.want, this.p + dt * .7) : Math.max(this.want, this.p - dt * .85); this.who.step(dt, t, still); this.who.pose(t, still); }
   // 매달린 실과 종이. on(y)는 실 한 가닥이 서 있던 줄 위의 x, col은 그 실의 색이에요. 실은 모두 그 한 가닥에서 갈라져 나와 저마다의 매듭으로 가고, 종이는 아래에서 실에 끌려 올라오며 빛을 받아요
   draw(on, col) {
@@ -34,6 +34,8 @@ export class Paper {
     const base = { VP: C.VP, T: 0, EY: C.eye, FD: sm(.10, .85, p), LP: who.lamp, G: who.gain ? who.gain() : 1, L2: who.lights ? who.lights() : [0, 0, 1, 0], OF: [0, -(1 - e) * drop, 0] };
     const put = (q, sh) => { if (q.on <= .003) return; if (q.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, q.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.v); q.dirty = false; } at(gl, 0, q.b, 3, 24, 0); at(gl, 1, q.b, 3, 24, 12); at(gl, 2, q.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.ib); const d = q.depth == null ? .16 : q.depth; set(gl, this.P, { ...base, SH: sh, RC: q.rc, ON: q.on, LT: q.lit, WM: q.warm, FB: q.dusk || [2, 3], TN: q.tint || [1, 1, 1], OF: sh ? [base.OF[0] + d * .8, base.OF[1] - d, base.OF[2] - .05] : base.OF }); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0); };
     for (const q of who.sheets) { if (q.shade !== false && !this.light) put(q, 1); put(q, 0); } off(gl); if (who.string) { for (const q of who.string()) if (W.ln < 110) W.lead(W.ln++, [q.p[0], q.p[1] - (1 - e) * drop, q.p[2]], [q.q[0], q.q[1] - (1 - e) * drop, q.q[2]], q.b, col, 0, 0); if (W.ln) lead(); }
+    // 실로 지은 장면(strings.js)이 있는 인형: 종이 다음에 그려요. 다 읽고 내려갈 때는 다시 실 한 가닥으로 모여요
+    const { air } = who; if (air) { if (this.want >= 1) air.left = air.shut = false; else if (!air.shut) { air.shut = true; air.left = air.on >= 1; } air.draw(gl, W, C, s.w, s.h, p, on, col); }
   }
 }
 const VS = `precision highp float; attribute vec3 p,n; attribute vec2 u; uniform mat4 VP; uniform vec3 OF; varying vec2 vu; varying vec3 vn,vp; void main(){ vu=u; vn=n; vp=p+OF; gl_Position=VP*vec4(vp,1.); }`;
