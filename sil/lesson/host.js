@@ -13,7 +13,7 @@ const lum = (c) => c.slice(0, 3).map((v) => (v <= .03928 ? v / 12.92 : ((v + .05
 export const DARK = { wall: '#0b0a0a', ink: '#fbf2e0', soft: '#cfe6de', a: '#f6e2b8', on: '#2a1a0c' };
 
 export class App {
-  // up: 틀에서 받는 것 { S 소리, finish(how) 활동을 마침(done)이나 실로 돌아가기(back), open(id, k) 다른 자리로 }
+  // up: 틀에서 받는 것 { S 소리, finish(how) 활동을 마침(done)이나 실로 돌아가기(back)나 실에 잠깐 나갔다 오기(between), open(id, k) 다른 자리로 }
   constructor(S, up) {
     Object.assign(this, { S, up, D: store.d, T: TEACH, hot: 0, L: new Loom(null), cam: new Cam(), off: [], ch: '', st: 0, t: 0, wall: hex('#0b0a0a'), wallTo: hex('#0b0a0a'), store, marks: new Map(), el: $('#lsay'), pl: $('#play'), still, gen: 0, live: false });
     FX.lite = S.lite = this.weak(); this.L.q = FX.lite ? 1.25 : 2; this.bind();
@@ -57,7 +57,7 @@ export class App {
   tell(t) { if (!t) return; (this.sq = this.sq || []).push(String(t)); const l = $('#live'); l.textContent = ''; clearTimeout(this.tm); this.tm = setTimeout(() => { l.textContent = this.sq.splice(0).join(' '); }, 60); }
   where(t = '', live = true) { const w = $('#where'), l = live ? 'polite' : 'off'; if (w.getAttribute('aria-live') !== l) w.setAttribute('aria-live', l); if (this.wt !== t) { w.textContent = this.wt = t; if (this.port && $('#hud').offsetHeight !== this.hh) this.relay(); } }
   btn(q, label, on = true) { const b = $(q); if (b._l === label && b._n === on) return; b._l = label; b._n = on; const had = document.activeElement === b; if (b.textContent !== (label || '')) this[q] = performance.now(); b.hidden = !label; b.textContent = label || ''; b.disabled = !on; b.classList.toggle('soft', on === 'soft' || on === 'say'); b.classList.toggle('say', on === 'say'); if (had && (!label || !on)) this.el.focus({ preventScroll: true }); }
-  main(label, fn, on = true) { this.btn('#btDo', label, on); this.doFn = fn; const c = on && /^(다음|이어서 하기|선생님께|다시 보내기|처음으로|시작하기)/.test(label); if (c !== this.clear) { this.clear = c; this.side(); } }
+  main(label, fn, on = true) { this.btn('#btDo', label, on); this.doFn = fn; const c = on && /^(다음|누구의 곡|이어서 하기|선생님께|다시 보내기|처음으로|시작하기)/.test(label); if (c !== this.clear) { this.clear = c; this.side(); } }
   // 엉뚱한 데를 만졌을 때: 지금 누를 단추가 한 번 튀어요
   poke() { const b = $('#btDo'); if (b.hidden || b.disabled) return; b.classList.remove('poke'); void b.offsetWidth; b.classList.add('poke'); }
   skip(label, fn) { this.sk = label ? [label, fn] : null; this.side(); }
@@ -75,7 +75,7 @@ export class App {
   leave() { this.gen++; this.eyed = false; this.oncut = null; this.onsize = null; this.keyUp = null; this.fit = null; this.off.splice(0).forEach((f) => { try { f(); } catch (e) { console.warn(e); } }); this.tick = null; this.ptr = null; this.keyFn = null; this.S.hush(); this.S.stopTape(.2); this.seq && this.seq.stop(); this.seq = null; this.S.level1(); this.pass = this.calm = false; this.passFn = null; this.clear = false; this.vw = null; this.wd = null; this.unmark(); this.skip(); this.strip(); this.play(); this.where(''); document.body.classList.remove('held'); }
   // 활동 하나를 열어요. row: 순서 파일의 줄, mod: 활동 파일
   open(row, mod, k) { this.row = row; this.cur = mod; this.ch = row.id; this.pal2 = mod.pal; this.scene = null; this.S.trim(); this.gt = this.gn = this.gs = 0; this.warm = false; this.seen0 = false; this.wall = hex(mod.pal.wall); this.live = true; this.go(row.id, k); this.seen0 = false; this.relay(); }
-  close() { this.leave(); this.live = false; this.main(''); this.btn('#btPrev', ''); this.scene = null; $('#btMemo').hidden = true; }
+  close() { this.leave(); this.live = false; this.main(''); this.btn('#btPrev', ''); this.scene = null; this.heard = ''; this.nth = 0; /* [S14] 답을 고른 곡과, 작곡가를 만난 뒤 이어 할 문제(listen.js) */ $('#btMemo').hidden = true; }
   go(ch, k = 0) {
     if (ch !== this.ch) { this.up.open(ch, k); return; } this.leave(); $('#hit').setAttribute('aria-label', '실로 만든 조각'); this.stir(4000); const X = this.cur, s = X.steps[this.st = k = cl(k, 0, X.steps.length - 1)]; this.paint(X.pal); this.main(''); this.btn('#btPrev', k ? '이전' : '실로 돌아가기'); this['#btPrev'] = performance.now();
     this.D.at = [ch, k]; this.D.seen[ch] = Math.max(this.D.seen[ch] || 0, k + 1); store.save(); this.memo = s.memo; $('#btMemo').hidden = !(this.T && s.memo && s.memo.length); this.kh = s.keys || ''; this.tell(`${X.name}. ${this.kh}`); s.run(this, this.S); if (!document.body.classList.contains('wait')) this.el.focus({ preventScroll: true }); this.later(60000, () => { this.pass = true; this.side(); });
