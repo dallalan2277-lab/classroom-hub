@@ -69,12 +69,13 @@ class Pupil:
             if mode in ('pull', 'wait'): self.pull()
             time.sleep(.25)
         raise AssertionError('프롤로그가 끝나지 않음: ' + self.js("sil.c.step.id+' '+sil.st.mode"))
-    # [S15] 배우는 글: 문을 열고 네 문단을 읽고 나가요
+    # [S15] 배우는 글: 문을 열고 문단을 다 읽고 나가요
     def reading(self, id, quick=.5):
         self.until(f"sil.c.step.id==='{id}'&&sil.st.mode==='pull'", 25, f'{id}의 문'); time.sleep(.5); self.shot(f'{id}-gate'); self.pull(); self.until("document.body.classList.contains('reading')", 6, f'{id}의 글')
-        for n in range(4):
+        N = self.js("document.querySelectorAll('#read li').length")
+        for n in range(N):
             time.sleep(quick); now = self.js("[...document.querySelectorAll('#read li')].findIndex(l=>l.className==='now')"); assert now == n, (id, n, now); self.shot(f'{id}-{n + 1}')
-            if self.mode == 'key': self.g.keyboard.press('ArrowRight' if n < 3 else 'Enter')
+            if self.mode == 'key': self.g.keyboard.press('ArrowRight' if n < N - 1 else 'Enter')
             else: self.tap('#read .next')
         self.until(f"sil.c.step.id!=='{id}'", 9, f'{id} 다음'); assert not self.js("document.body.classList.contains('reading')||!!document.querySelector('#read')")
     # 활동 안에서 조각을 잡기와 놓기

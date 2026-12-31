@@ -272,12 +272,13 @@ class Walk:
         return False
 
     def read(self, id):
-        """배우는 글: 네 문단을 읽고 나가요"""
-        for n in range(4):
+        """배우는 글: 문단을 다 읽고 나가요"""
+        N = self.p.evaluate("document.querySelectorAll('#read li').length")
+        for n in range(N):
             self.tick(1500)
             self.snap(f'{id} 글{n + 1}', True)
             if self.mode == 'key':
-                self.p.keyboard.press('ArrowRight' if n < 3 else 'Enter')
+                self.p.keyboard.press('ArrowRight' if n < N - 1 else 'Enter')
             else:
                 self.p.click('#read .next')
             self.tick(300)

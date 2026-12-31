@@ -20,8 +20,8 @@ from s3_fix import HUB, KID, T
 from s5 import Pupil3, SPY
 
 EAR = [dict(home=5, who1=0, who2=1, who3=2), dict(seam=2, ring=8), dict(bell=1, why=1, ans=0, catch=4), dict(tutti=100, un1=0, un2=2, un3=3)]
-DONE = [['when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1'], ['fill', 'seam', 'canon'], ['marks', 'mine', 'friend', 'fugue'], ['spring', 'tutti', 'four', 'unheard']]
-NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'my'}  # 제출 다음에 서는 자리
+DONE = [['when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1'], ['fill', 'seam', 'suite', 'canon'], ['marks', 'mine', 'friend', 'point', 'fugue'], ['spring', 'tutti', 'four', 'unheard']]
+NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'ending'}  # 제출 다음에 서는 자리
 NOT, BUSY, OLD = '아직 선생님께 보내지 않았어요', '보내는 중', '보낸 뒤에 고친'
 SAYS = (NOT, BUSY, OLD)
 
@@ -34,7 +34,10 @@ class L(T, Pupil3):
         self.enter({'at': [f'send{n}', 0], 'ear': {k: {'a': a, 'ok': 1, 'n': 1} for e in EAR[:n] for k, a in e.items()}, 'done': {k: 1 for d in DONE[:n] for k in d}, 'seen': {**{k: 9 for d in DONE[:n] for k in d}, **{f'send{i}': 1 for i in range(1, n + 1)}}, 'digits': [3, 5, 8, 5, 3, 5, 3, 5] if n > 2 else None, 'sent': {}})
     def out(self, n):
         "제출에서 나와 다음 자리에 선 뒤의 글"
-        self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); return self.say()
+        self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); s = self.say()
+        if n < 4: return s
+        # 4차시는 배우는 글을 읽고 끝 화면까지. 글의 문과 끝 화면이 같은 말을 해야 해요
+        self.reading('ending', .15); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
     def sends(self): return self.js("(async()=>{const {store}=await import('/sil/lesson/ui.js'),{ORDER}=await import('/sil/js/order.js'),{did,stale}=await import('/sil/lesson/submit.js');return Object.fromEntries(ORDER.filter(r=>r.kind==='send').map(r=>[r.id,did(store.d,r)?'보냄':stale(store.d,r)?'고침':'']))})()")
 
 def after(n):
@@ -84,12 +87,12 @@ def novid(p):
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
 M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
-LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '이 실의 반대쪽 끝에는', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
         'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '처음 듣는 곡에서도', '')}
 SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
 return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
 def doors(p):
-    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 '바람을 넣는 사람', '모두'(tutti) 다음은 '건너간 악보'라서 문이 아니라 그 장면의 첫 글이 나온다"
+    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 배우는 글, '모두'(tutti) 다음은 '건너간 악보'라서 문이 아니라 그 장면의 첫 글이 나온다"
     bad = []
     def look(id, say, knot):
         p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
