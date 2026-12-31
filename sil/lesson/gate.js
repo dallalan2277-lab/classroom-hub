@@ -138,6 +138,7 @@ function leave(c, how) {
 }
 
 // ---- 들어가기, 활동, 나오기의 한 장
+// 나온 뒤 작곡가가 말하는 동안(ears)에는 실을 끌어 색이 조금 번져도(z) part를 매 장 불러요. 안 그러면 그 자리에서 멈춰요
 export function frame(c, dt) {
   const { world, calm, hand: H, w, h } = c, gl = up.gl(), ph = G.ph; G.t += dt; if (!A) return; if (gl && gl.isContextLost && gl.isContextLost() && !G.two) return; const L = A.L, sc = A.scene; if (L.cv && G.mod) { L.size(); A.step(dt); }
   if (world) { world.t += dt; world.look(up.cv().width, up.cv().height); world.knot = null; world.W.ln = 0; }
@@ -159,7 +160,7 @@ export function frame(c, dt) {
   if (G.face) G.face(c);
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
   if (G.wait && G.wait.m.meet(c, dt, G) !== false) { const { ok } = G.wait; G.wait = null; ok(); }
-  if (ph === 'leave' && !A.scene && G.z <= 0 && (G.ears || G.mv < .05 || G.t > 5) && (G.how !== 'done' || slot('part', c, dt))) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && !A.scene && (G.ears || (G.z <= 0 && (G.mv < .05 || G.t > 5))) && (G.how !== 'done' || slot('part', c, dt))) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 // 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요
