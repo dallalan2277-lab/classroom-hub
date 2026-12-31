@@ -219,5 +219,5 @@ export default {
   hush: (c) => { G.away = true; if (band) band.stop(.2); L = []; G.tip = ''; if (layer) tags(c); clear(); c.S.cents = 0; },
 };
 // 시험이 들여다보는 자리(test/s9*.py)
-export const peek = () => ({ id: me, pos: band ? band.pos : 0, heard: band ? band.heard : 0, use: !!(band && band.use), go: { ...hall.go }, mv: { ...hall.mv }, act: { ...hall.act }, slip: { ...G.slip }, ok: shell.ok, n: brush ? brush.W.n : 0, cap: brush ? brush.cap : 0, knot: knot(), tip: G.tip, bar: G.n, day: G.town ? G.town.day : 0, one: G.one, tieB: G.tieB });
+export const peek = () => ({ id: me, pos: band ? band.pos : 0, heard: band ? band.heard : 0, use: !!(band && band.use), go: { ...hall.go }, mv: { ...hall.mv }, act: { ...hall.act }, slip: { ...G.slip }, ok: shell.ok, n: brush ? hall.n : 0, cap: brush ? brush.cap : 0, knot: knot(), tip: G.tip, bar: G.n, day: G.town ? G.town.day : 0, one: G.one, tieB: G.tieB });
 export { G, hall, shell, eye };
