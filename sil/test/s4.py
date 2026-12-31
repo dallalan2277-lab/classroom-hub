@@ -18,9 +18,10 @@ TODO = ['fill', 'seam', 'canon', 'send2']
 class Pupil2(Pupil):
     fast = False
     def enter(self, id):
-        "캐논의 문은 '춤추는 길'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
+        "캐논의 문은 배우는 글과 '춤추는 길'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
         if id == 'canon':
-            self.until("['d-floor','canon'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '춤추는 길이나 캐논의 문'); t = time.time()
+            self.until("['suite','d-floor','canon'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '글이나 춤추는 길이나 캐논의 문'); t = time.time()
+            if self.js('sil.c.step.id') == 'suite': self.reading('suite')
             while self.js('sil.c.step.id') != 'canon' and time.time() - t < 120:
                 if self.js('sil.st.mode') in ('pull', 'wait'):
                     w = self.js('sil.c.step.id'); time.sleep(.45); self.pull()

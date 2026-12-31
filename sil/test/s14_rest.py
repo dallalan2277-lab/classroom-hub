@@ -102,6 +102,9 @@ def joins(p):
     for id, to, hand in (('friend', 'w-first', 0), ('tutti', 'x-first', 1), ('unheard', 'a-first', 0)):
         p.js(f"sil.open('{id}',0)"); p.until(f"sil.lesson.ph==='act'&&sil.c.step.id==='{id}'", 15); time.sleep(.7); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')")
         if hand: p.until(ONE, 12); time.sleep(.6); assert p.js("getComputedStyle(document.querySelector('#tip')).visibility") == 'hidden', '남은 안내 글'; p.shot(f'j-{id}-part'); p.tap('#tell button')
+        if id == 'friend': # 사이에 배우는 글(S15)이 있어요. 읽고 지나가요
+            p.until("sil.c.step.id==='point'&&sil.st.mode==='pull'", 20, 'point'); time.sleep(1.2); assert p.js(CLEAN) and min(p.js(INK)) > 180, p.js(INK); p.tap('#act'); p.until("document.body.classList.contains('reading')", 8, '배우는 글')
+            while p.js("document.body.classList.contains('reading')&&sil.c.step.id==='point'"): p.tap('#read .next') if p.js("!!document.querySelector('#read.in .next')") else None; time.sleep(.8)
         p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.2); p.shot(f'j-{to}'); assert p.js(CLEAN) and p.js("!sil.lesson.end&&!sil.lesson.ears&&!sil.lesson.face"), '작곡가의 흔적'; c = p.js(INK); assert min(c) > 180, ('장면의 글이 어두움', to, c); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 15, f'{to} 다음 걸음')
     for first, id in (('x-thread', 'four'), ('a-gold', 'send4')): story(p, first, id); p.shot(f'j-{id}-gate'); assert p.js(CLEAN); r = p.js("[sil.c.step.a,sil.c.step.b]"); p.eq(r[0], r[1], id); drag(p); p.until("sil.lesson.ph==='act'", 14)
     assert not p.errs, p.errs

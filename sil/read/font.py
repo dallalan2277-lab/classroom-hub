@@ -7,7 +7,9 @@ from fontTools.ttLib import TTFont
 sys.stdout.reconfigure(encoding='utf-8'); C = os.path.dirname(os.path.abspath(__file__)); SRC = os.environ.get('SIL_FONTS') or os.path.expanduser('~/Documents/BlenderAI/baroque/fonts')
 rd = lambda f: re.sub(r'(?m)^\s*//.*$', '', open(f'{C}/{f}', encoding='utf-8').read())
 text, base, bad = rd('text.js'), set(map(chr, range(32, 127))) | set('\u00a0·‘’“”…《》〈〉~'), 0
-seen = ''.join(re.findall(r" t: '([^']*)'|from: '([^']*)'", text)[i][k] for i in range(len(re.findall(r" t: '([^']*)'|from: '([^']*)'", text))) for k in (0, 1)) + '바로크 앞 글 다음 활동으로'
+seen = ''.join(re.findall(r" t: '([^']*)'|from: '([^']*)'", text)[i][k] for i in range(len(re.findall(r" t: '([^']*)'|from: '([^']*)'", text))) for k in (0, 1)) + '바로크 앞 글 다음 활동으로' + ''.join(re.findall(r" go: '([^']*)'", text))
+# 인형에 매단 이름표(통주저음, 알르망드 같은 말)도 이 글꼴이에요
+for f in ('church', 'score', 'singer', 'dancer', 'table', 'coda'): seen += ''.join(re.findall(r"'([^'\n]*[가-힣][^'\n]*)'", re.sub(r'//.*|/\*.*?\*/', '', rd(f + '.js'))))
 T = {'read': (set(seen) | base, 'wanted.ttf'), 'title': (set(''.join(re.findall(r'title: \[([^\]]*)\]', text))) - set("'") | set('?!., '), 'MoiraiOne-Regular.ttf')}
 for name, (t, src) in T.items():
     out = f'{C}/f/{name}.woff2'; os.makedirs(f'{C}/f', exist_ok=True)
