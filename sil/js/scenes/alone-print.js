@@ -66,12 +66,14 @@ export class Shell {
     if (this.p.man > .02) { const J = this.J || this.joints(); for (const [k, x, y, b, d] of [['head', 128, 390, .5, -.1], ['fore', 300, 590, .5, .25], ['body', 104, 512, .3, -.4], ['body', 30, 736, .26, -.7]]) { const p = put(J[k], x, y); add('man', [p[0], p[1], SEAT[2] + .4], b, d); } }
     return o;
   }
-  // which: 실보다 먼저 그릴 것(성, 뚜껑)과 나중에 그릴 것(사람)
+  // 이번 장에 보일 종이의 자리를 그리기 전에 한꺼번에 올려요. 그리다가 올리면 태블릿의 그림 장치가 하던 일을 끊었다 이어요
+  push(gl) { if (!this.tx || gl !== this.gl) return; for (const g in this.S) if (this.p[g] > 0) for (const s of this.S[g]) if (s.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, s.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.v); s.dirty = false; } }
+  // which: 실보다 먼저 그릴 것(성, 뚜껑)과 나중에 그릴 것(사람). push 다음에 불러요
   draw(gl, C, which, fade, light) {
-    if (!this.tx || gl !== this.gl || !which.some((k) => this.p[k] > 0)) return; const d = this.drop; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(this.P.p); off(gl);
+    if (!this.tx || gl !== this.gl || !which.some((k) => this.p[k] > 0)) return; const d = this.drop; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tx); gl.useProgram(this.P.p); off(gl); set(gl, this.P, { VP: C.VP, T: 0 }); // 같은 숫자는 되풀이해 넘기지 않아요
     const LP = { castle: [-8.0, 2.6, 4.6], lid: [-1.6, 1.0, 1.7], man: [-.9, 2.3, 2.6] }, FO = { castle: [34, 13], lid: [7.5, 2.6], man: [15, 5] };
-    for (const g of which) { if (this.p[g] <= 0) continue; const FD = g === 'lid' ? sm(0, .3, this.p.lid) : sm(.1, .85, this.p[g]), base = { VP: C.VP, T: 0, LP: LP[g], FO: FO[g], G: this.lit[g], ON: g === 'castle' ? fade : fade * FD, FD }; // 뚜껑과 사람은 나타나고 사라질 때 비쳐 보여요. 안 그러면 검은 판이 실과 글 앞뒤에 남아요
-      for (const s of this.S[g]) { if (s.dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, s.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.v); s.dirty = false; } at(gl, 0, s.vb, 3, 24, 0); at(gl, 1, s.vb, 3, 24, 12); at(gl, 2, s.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); const go = (sh) => { set(gl, this.P, { ...base, SH: sh, RC: s.rc, OF: sh ? [-.09, d[g] - .11, -.05] : [0, d[g], 0] }); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0); }; if (!light && g !== 'lid') go(1); go(0); } } off(gl);
+    for (const g of which) { if (this.p[g] <= 0) continue; const FD = g === 'lid' ? sm(0, .3, this.p.lid) : sm(.1, .85, this.p[g]); set(gl, this.P, { LP: LP[g], FO: FO[g], G: this.lit[g], ON: g === 'castle' ? fade : fade * FD, FD }); // 뚜껑과 사람은 나타나고 사라질 때 비쳐 보여요. 안 그러면 검은 판이 실과 글 앞뒤에 남아요
+      for (const s of this.S[g]) { at(gl, 0, s.vb, 3, 24, 0); at(gl, 1, s.vb, 3, 24, 12); at(gl, 2, s.ub, 2); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, s.ib); set(gl, this.P, { RC: s.rc }); const go = (sh) => { set(gl, this.P, { SH: sh, OF: sh ? [-.09, d[g] - .11, -.05] : [0, d[g], 0] }); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0); }; if (!light && g !== 'lid') go(1); go(0); } } off(gl);
   }
 }
 const VS = `precision highp float; attribute vec3 p,n; attribute vec2 u; uniform mat4 VP; uniform vec3 OF; varying vec2 vu; varying vec3 vn,vp; void main(){ vu=u; vn=n; vp=p; gl_Position=VP*vec4(p+OF,1.); }`;
