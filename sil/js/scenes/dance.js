@@ -3,7 +3,7 @@
 import { cl, dyed, ez, F, mix, x as PX, y as PY, z as PZ } from '../shape.js'; import { up } from '../gl.js'; import { pull } from '../hands.js'; import { Seq } from '../sound.js';
 import { BARS, LOOP, NOTES, notes } from './dance-path.js'; import { at, hand, HAND, stageOf, state, step, SUN, X, Z } from './dance-hall.js'; import { free, lines, load, ready, sheet } from './dance-page.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, SEC = 1.3; // SEC 한 마디의 길이(초). 빠르기는 이 장면에서 정했어요
-let now = null, u = {}, tune = null, last = [], carry = null; // now 지금의 춤, u 이 걸음에서만 쓰는 것, tune 저 혼자 흐르는 음악, last 마지막에 울리는 멜로디, carry 손을 떼지 않고 다음 걸음으로 넘어온 손가락
+let now = null, u = {}, tune = null, last = [], carry = null; // now 지금의 춤, u 이 걸음에서만 쓰는 것, tune 저 혼자 흐르는 음악, last 쌓이는 화음과 마지막에 울리는 멜로디(떠날 때 멎게), carry 손을 떼지 않고 다음 걸음으로 넘어온 손가락
 
 // ---- 모양마다의 처음 모습
 const TURN = [0, 3, 7, 11, BARS]; // 책의 길이 가장 넓어지는 마디. 여기서 당기는 쪽이 바뀌어요
@@ -43,7 +43,7 @@ function haul(c, dt) {
 const go = (T) => at(now, T), play = (c, a, z) => { for (const e of notes(a * 6, z * 6)) c.note(e.m, e.v, { dur: e.d * SEC / 6 }); }, hush = () => { if (tune) tune.stop(false); tune = null; };
 function clock(c, dt) { const { S } = c; if (S.on && !S.deaf && S.ready('hf')) { if (!tune || !tune.run) { tune = new Seq(S, { bpm: 360 / SEC, events: notes }); tune.start(now.T * 6, .06); } go(Math.max(now.T, tune.raw / 6)); } else go(now.T + dt / SEC); if (now.T < 42) c.poke(); } // 네 쌍이 모두 걷고 나면(40마디) 음악만 흘러요
 // 껍질이 한 단 솟을 때마다 지금 울리는 낮은 소리 위에 한 음씩 쌓아요
-const LOWS = NOTES.filter((e) => e.low && e.v > .4), pile = (c, k, v = .42, t = 0) => { const b = (now.T * 6) % LOOP; let m = 45; for (const e of LOWS) if (e.b <= b) m = e.m; if (m === 47) m = 43; m += [12, 19, 24, 31, 36][k]; c.note(m > 84 ? m - 12 : m, v, { dur: 1.6, ...(t ? { t: c.S.now + t } : {}) }); };
+const LOWS = NOTES.filter((e) => e.low && e.v > .4), pile = (c, k, v = .42, t = 0) => { const b = (now.T * 6) % LOOP; let m = 45; for (const e of LOWS) if (e.b <= b) m = e.m; if (m === 47) m = 43; m += [12, 19, 24, 31, 36][k]; last.push(c.note(m > 84 ? m - 12 : m, v, { dur: 1.6, ...(t ? { t: c.S.now + t } : {}) })); };
 
 // ---- 매 장, 걸음에 들어설 때
 const each = (f) => (c, dt) => { if (!now) return; if (f) f(c, dt); haul(c, dt); if (step(now, dt) > .002) c.poke(); };
@@ -112,10 +112,10 @@ export default {
     leg(0), leg(1), leg(2), leg(3),
     { id: 'd-rise', to: 'top', hand: rise, enter: into('t4', () => { hush(); load(); }), draw: paint, frame: each((c) => { now.dimT = mix(1, .4, cl(c.st.p)); }),
       tip: '위로 당겨 보세요', label: '위로 당기기', how: '스페이스를 누르고 있으면 올라가요', rest: [.56, .60], port: [.50, .46], dir: [0, -1], len: .42, chord: [45, 52, 57, 60, 64, 69, 72] },
-    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', () => { u.t = 0; now.pg = now.pgT = 0; now.dimT = .4; load(); }), draw: paint, frame: each((c, dt) => { clock(c, dt); u.t += dt; if (u.t > .9 && ready()) now.pgT = 1; if (now.pgT !== now.pg || !now.pgT) c.poke(); if (!u.on && now.pg > .9) { u.on = 1; pile(c, 0); pile(c, 2, .36, .09); } }),
+    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', () => { u.t = 0; now.pg = now.pgT = 0; now.dimT = .4; load(); }), draw: paint, frame: each((c, dt) => { clock(c, dt); u.t += dt; if (u.t > .9 && ready()) now.pgT = 1; if (now.pgT !== now.pg || (!now.pgT && u.t < 20)) c.poke(); if (!u.on && now.pg > .9) { u.on = 1; pile(c, 0); pile(c, 2, .36, .09); } }),
       now: '<p class="b">내가 걸은 길이<br>사슬 모양이 됐어요.</p><p class="s">이런 춤을 모은 책이 1706년에 나왔는데, 거기에도 이 길이 〈사슬〉이라는 이름으로 그려져 있어요. 맨 위의 춤곡이 지금 들리는 멜로디이고, 그 아래에는 여덟 마디마다 다음 쌍이 출발한다고 적혀 있어요.</p><p class="w">푀이예, 《콩트르당스 모음》 178쪽, 파리, 1706년</p>' },
     { id: 'd-shell', to: 'hall', hand: open, enter: into('top', (c, jump) => { u.k = 0; now.skT = now.wvT = 0; now.dimT = .4; now.pgT = 1; if (jump) now.pg = 1; load(); }), draw: paint,
-      frame: each((c, dt) => { clock(c, dt); now.skT = cl(c.st.p); now.pgT = 1 - cl(c.st.p * 1.5); now.dimT = mix(.4, 1, now.skT); if (now.sk < u.k / 5 - .25) u.k--; if (u.k < 5 && now.sk > .10 + u.k * .19) pile(c, u.k++); }),
+      frame: each((c, dt) => { clock(c, dt); c.step.tip = now.pg > .5 ? '종이 밖으로 당겨 보세요' : '밖으로 당겨 보세요'; now.skT = cl(c.st.p); now.pgT = 1 - cl(c.st.p * 1.5); now.dimT = mix(.4, 1, now.skT); if (now.sk < u.k / 5 - .25) u.k--; if (u.k < 5 && now.sk > .10 + u.k * .19) pile(c, u.k++); }),
       tip: '밖으로 당겨 보세요', label: '밖으로 당기기', how: '스페이스를 누르고 있으면 솟아요', rest: [.74, .50], port: [.62, .40], dir: [1, 0], len: .28,
       now: '<p class="b">춤추던 자리 둘레에<br>실이 남아 있어요.</p><p class="s">밖으로 당기면 무엇이 될까요?</p>' },
     { id: 'd-hall', auto: .8, stay: true, button: '이어서', enter: into('hall', (c) => { now.skT = now.wvT = now.dimT = 1; now.pgT = 0; now.sun = calm ? 0 : .6; [0, 1, 2, 4].forEach((k) => pile(c, k, .5, .05 + k * .07)); }), draw: paint, frame: each(clock),
