@@ -136,6 +136,8 @@ const haul = {
 // ---- 글
 const LONG = '<p class="b">그림판의 줄이 모두<br>굴대에 걸렸어요.</p><p class="s">이제 긴 줄을 당겨 보세요. 무거운 돌이 올라가요.</p>';
 const DONE = '<p class="b">손을 놓자<br>궁전이 항구가 됐어요.</p><p class="s">그림판 열여섯 장이 한꺼번에 미끄러졌고, 음악은 멈추지 않았어요.</p>', EARLY = '<p class="b">신호보다 먼저 놓았어요.</p><p class="s">그래도 그림판 열여섯 장이 한꺼번에 미끄러져, 궁전이 항구가 됐어요.</p>';
+// 첫 그림판을 민 뒤의 글. 판화를 못 받아 실로 짠 그림판이 서 있으면 판화 이야기를 하지 않아요
+const CUT = '<p class="b">그림판 한 장이 바뀌었어요.</p><p class="s">토렐리가 네 해 뒤 파리에서 꾸민 무대의 옛 판화예요.</p>', WOVEN = '<p class="b">그림판 한 장이 바뀌었어요.</p><p class="s">음악은 멈춰서 기다려요.</p>', told = (c) => (!c.world || flats.im ? CUT : WOVEN);
 const drop = (c) => { works.play(true); if (!fall) fall = { t: 0, hit: false, early: false }; if (c.world && !calm) stageOf(c.world.N).buzz(now, .10); };
 
 // ---- 표를 산 관객의 실(씨실). 객석의 한 칸에서 신호를 기다리던 자리까지 건너가고, 장면이 끝날 때는 내 실을 가로질러 남아요
@@ -158,9 +160,8 @@ export default {
       now: '<p class="b">실 한 가닥이<br>남았어요.</p><p class="s">이 실을 당겨 1641년 베네치아의 극장으로 가 볼까요?</p>',
       then: '<p class="b">무대에 궁전이 섰어요.</p><p class="s">무대와 기계는 토렐리라는 사람이 맡았어요. 양옆에 그림판이 여덟 장씩 서 있으니, 한 장씩 밀어서 바꿔 볼까요?</p>' },
     { id: 'r-push', to: 'one', j: 1, hand: push, enter: into('palace', (c, jump) => { now.dark = 1; now.mark = 1; if (jump) works.play(false); }), draw: paint, frame: each(),
-      tip: '옆에 선 그림판을 안으로 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.90, .42], port: [.86, .36], dir: [-1, 0],
-      then: '<p class="b">한 장이 바뀌었어요.</p><p class="s">토렐리의 1645년 파리 무대를 새긴 옛 판화예요.</p>' },
-    { id: 'r-push2', to: 'two', j: 0, hand: push, enter: into('one', () => { now.mark = 0; now.mk = 0; }), draw: paint, frame: each(),
+      tip: '옆에 선 그림판을 안으로 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.90, .42], port: [.86, .36], dir: [-1, 0], done: (c) => { c.step.then = told(c); }, then: CUT },
+    { id: 'r-push2', to: 'two', j: 0, hand: push, enter: into('one', (c) => { now.mark = 0; now.mk = 0; c.text(u.said = told(c)); }), draw: paint, frame: each((c) => { const t = told(c); if (t !== u.said && c.st.mode === 'pull') c.text(u.said = t); }), // 판화가 늦게 오면 글도 그때 바꿔요
       tip: '반대쪽도 밀어 보세요', label: '그림판 밀기', how: '스페이스를 누르고 있으면 밀려요', rest: [.30, .42], port: [.14, .36], dir: [1, 0],
       then: '<p class="b">두 장을 바꾸는 동안<br>음악이 멈춰 있었어요.</p><p class="s">그림판은 아직 열네 장이나 남았어요. 두 장은 제자리로 돌려놓고, 무대 밑을 들여다볼까요?</p>' },
     { id: 'r-lift', to: 'whole', hand: lift, enter: into('two', () => { now.mark = -1; works.roll(0); }), draw: paint,
@@ -181,9 +182,9 @@ export default {
       now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">그 무렵 베네치아의 극장에는 작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
     { id: 'r-who', to: 'guest', auto: 1.3, stay: true, button: '이어서', enter: into('hall'), draw: paint,
       frame: each((c, dt) => { const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); guest(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) c.note(72, .5, { dur: 2.4 }); }),
-      now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 매달린 돌을 떨어뜨렸다고 적었어요.</p><p class="s">이제 런던의 무대로 가요. 거기서도 배가 떠나요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
+      now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 매달린 돌을 떨어뜨렸다고 적었어요.</p>' },
     // 다시 실 한 가닥으로. 디도의 탄식을 받치는 베이스처럼 낮은 음이 한 칸씩 내려가요
-    { id: 'r-thread', to: 'last', auto: 5, stay: true, button: '이어서', now: '<p class="b">표를 산 관객이 있어서<br>이런 극장이 열렸어요.</p><p class="s">그래서 금빛 실 한 가닥을 내 실에 엮어 두어요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); if (!calm && now.sink < 1 && (now.sink = ez(p / .34)) >= 1) flats.drop(); guest(c, 1, ez((p - .10) / .42), 1); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
+    { id: 'r-thread', to: 'last', auto: 5, stay: true, button: '이어서', now: '<p class="b">표를 산 관객이 있어서<br>이런 극장이 열렸어요.</p><p class="s">그래서 금빛 실 한 가닥을 내 실에 엮어 두어요.</p><p class="s">이제 런던의 무대로 가요. 방금 본 항구처럼 거기에도 배가 나와요.</p>', enter: into('hall', (c) => { works.rest(); works.roll(0); last = [43, 42, 41, 40, 39, 38].map((m, k) => c.note(m, .62, { t: c.S.now + .5 + k * .8, dur: 1.4 })); }), draw: paint, frame: each((c) => { const { p } = c.st; now.dark = 1 - ez(p / .12); if (!calm && now.sink < 1 && (now.sink = ez(p / .34)) >= 1) flats.drop(); guest(c, 1, ez((p - .10) / .42), 1); }), lag: (i, T, A) => 1 - Math.hypot(X(A, i), Y(A, i) - 4, (Z(A, i) - 4) * .5) / 14, spread: 1.4 },
     { id: 'r-out', auto: .7, enter: into('hall', () => { now.dark = 0; now.sink = 1; }), draw: paint, frame: each((c) => { guest(c, 1, 1, 1 - ez(c.st.auto)); }) },
   ],
 };

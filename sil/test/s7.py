@@ -136,6 +136,7 @@ def lighter(p):
 def paper(p):
     "책의 쪽 왼쪽 여백이 있을 자리의 밝기(0~255)"
     x, y = p.js("(s=>[s[0]*innerWidth,s[1]*innerHeight])(sil.world.spot([-3.784,0,.176]))"); m = Image.open(io.BytesIO(p.g.screenshot(clip={'x': x - 8, 'y': y - 8, 'width': 16, 'height': 16}))).convert('L'); return sum(m.tobytes()) / 256
+SAY = "document.querySelector('#say').innerText"
 HELD = "Object.keys(sil.world.tx).some(k=>k.includes('dance/page'))"
 def page(p):
     "사슬 모양이 된 바닥에 책의 쪽이 올라오고, 밖으로 조금 당기고 놓으면 돌아오고, 끝까지 당기면 내려가고, 왕의 실에서는 그림 장치에서 지워지고, 되돌아오면 다시 올라온다"
@@ -144,12 +145,15 @@ def page(p):
     if now(p) == 'd-shell': c = paper(p); assert b < a * .6 and c > a * .9, (a, b, c); drag(p, 1)
     past(p, 'd-shell'); time.sleep(2.5); assert now(p) == 'd-hall'; p.tap('#act'); past(p, 'd-hall'); time.sleep(1); assert not p.js(HELD), '안 지움'
     p.tap('#back'); time.sleep(1.5); a = paper(p); assert now(p) == 'd-shell' and a > 45, (now(p), a)
+def latepage(p):
+    "책의 쪽이 늦게 오면(3초쯤) 먼저 쪽을 말하지 않다가, 쪽이 올라올 때 글도 바뀐다"
+    got = []; p.g.route('**/dance/page.webp', got.append); at(p, 'd-chain', .2); p.g.wait_for_timeout(2500); t = p.js(SAY); assert got and '1706년' in t and '맨 위' not in t, t; [r.continue_() for r in got]; p.until(SAY + ".includes('맨 위의 악보')", 9, '바뀐 글'); time.sleep(3); assert p.js(HELD) and paper(p) > 45, paper(p)
 def nopage(p):
-    "책의 쪽 그림을 못 받아도 쪽 없이 끝까지 간다"
-    p.g.route('**/dance/page.webp', lambda r: r.abort()); at(p, 'd-chain'); time.sleep(3.6); assert not p.js(HELD) and paper(p) < 40, paper(p); p.tap('#act'); time.sleep(1); drag(p, 1); past(p, 'd-shell'); time.sleep(2); p.tap('#act'); past(p, 'd-hall'); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in str(e)]
+    "책의 쪽 그림을 못 받아도 쪽 없이 끝까지 가고, 글도 쪽의 어디라고 하지 않는다"
+    p.g.route('**/dance/page.webp', lambda r: r.abort()); at(p, 'd-chain'); time.sleep(3.6); assert not p.js(HELD) and paper(p) < 40, paper(p); t = p.js(SAY); assert '여덟 마디마다' in t and '맨 위' not in t, t; p.tap('#act'); time.sleep(1); drag(p, 1); past(p, 'd-shell'); time.sleep(2); p.tap('#act'); past(p, 'd-hall'); p.errs[:] = [e for e in p.errs if 'ERR_FAILED' not in str(e)]
 
 TOUCH = {'mode': 'touch'}; ALL = {'turn': (turn, TOUCH), 'turn390': (turn, {**TOUCH, 'size': SIZES[390]}), 'turn820': (turn, {**TOUCH, 'size': SIZES[820]}), 'ahead': (ahead, TOUCH), 'half': (half, TOUCH), 'half390': (half, {**TOUCH, 'size': SIZES[390]}), 'wrong': (wrong, TOUCH), 'offbeat': (offbeat, TOUCH), 'cut': (cut, TOUCH), 'open': (open_, TOUCH), 'open390': (open_, {**TOUCH, 'size': SIZES[390]}), 'open820': (open_, {**TOUCH, 'size': SIZES[820]}),
-       'short0': (short, TOUCH), 'short1': (short, TOUCH), 'short2': (short, TOUCH), 'hold': (hold, TOUCH), 'tap': (tap, TOUCH), 'twice': (twice, TOUCH), 'twice390': (twice, {**TOUCH, 'size': SIZES[390]}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'rest': (rest, TOUCH), 'blink': (blink, {'init': WAKE}), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'page': (page, TOUCH), 'page390': (page, {**TOUCH, 'size': SIZES[390]}), 'nopage': (nopage, TOUCH)}
+       'short0': (short, TOUCH), 'short1': (short, TOUCH), 'short2': (short, TOUCH), 'hold': (hold, TOUCH), 'tap': (tap, TOUCH), 'twice': (twice, TOUCH), 'twice390': (twice, {**TOUCH, 'size': SIZES[390]}), 'eaten': (eaten, {**TOUCH, 'init': LOG}), 'back': (back, {}), 'quiet': (quiet, TOUCH), 'rest': (rest, TOUCH), 'blink': (blink, {'init': WAKE}), 'pupil': (pupil, {**KID, **TOUCH}), 'lighter': (lighter, TOUCH), 'page': (page, TOUCH), 'page390': (page, {**TOUCH, 'size': SIZES[390]}), 'nopage': (nopage, TOUCH), 'latepage': (latepage, TOUCH)}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:
