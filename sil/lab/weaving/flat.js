@@ -1,0 +1,18 @@
+// 3D(WebGL)가 없는 기기: 같은 실을 평면 캔버스에 그려요. 멈춘 그림으로는 저마다 다른 내 천을 보여 줄 수 없어서, 셈은 그대로 쓰고 그리는 법만 바꿨어요.
+import { Eye } from './scene.js'; import { NW, PC, RB, F as SZ } from './cloth.js'; import { Print } from './print.js'; import ERA from './era.js'; import { cl, mix } from './gl.js';
+const css = (c, k) => `rgb(${c.map((v) => Math.round(255 * cl(1 - Math.exp(-v * k * 1.5)))).join(',')})`;
+export class Flat extends Eye {
+  constructor(cv, base) { super(); this.g = cv.getContext('2d'); if (!this.g) throw 0; this.lite = 2; this.fade = 1; this.knots = []; this.prints = []; this.ties = []; this.LP = [0, 2, 5]; const im = new Image(); this.Z = { ok: 0 }; im.onload = () => { this.Z.ok = 1; this.Z.im = im; if (this.Z.ready) this.Z.ready(); }; im.src = base + 'img/era.webp'; }
+  set nf(v) { if (!v) this.ties = []; } get nf() { return this.ties.length; }
+  tie(P, Q, c, b, w) { this.ties.push([P, Q, c, b, w]); }
+  ln(P, Q, c, b, w, W, H) { const g = this.g, a = this.spot(P), d = this.spot(Q); if (b < .02) return; const z = this.C.px / Math.max(.5, Math.hypot(...P.map((v, i) => v - this.C.eye[i]))); g.strokeStyle = css(c, b); g.lineWidth = Math.max(1, w * z); g.beginPath(); g.moveTo(a[0] * W, a[1] * H); g.lineTo(d[0] * W, d[1] * H); g.stroke(); }
+  draw(W, H, q, F) {
+    const g = this.g, O = F.O; g.globalAlpha = 1; g.fillStyle = '#0b0a0a'; g.fillRect(0, 0, W, H); g.lineCap = 'butt'; const P = [0, 0, 0], Q = [0, 0, 0];
+    for (const p of this.prints) if (this.Z.ok && p.a > .02) { const f = Print.frame(p), r = ERA[p.id], a = this.spot(p.c.map((v, i) => v - f.X[i] + f.Y[i])), b = this.spot(p.c.map((v, i) => v + f.X[i] + f.Y[i])), c = this.spot(p.c.map((v, i) => v - f.X[i] - f.Y[i])); g.save(); g.globalAlpha = p.a * .8; g.setTransform((b[0] - a[0]) * W / r[2], (b[1] - a[1]) * H / r[2], (c[0] - a[0]) * W / r[3], (c[1] - a[1]) * H / r[3], a[0] * W, a[1] * H); g.drawImage(this.Z.im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); g.restore(); }
+    const rows = Math.round(F.rows), fl = F.fell; for (let n = 0; n < F.n; n++) { const o = n * SZ, b = O[o + 11]; if (b < .03) continue; for (let i = 0; i < 3; i++) { P[i] = O[o + i]; Q[i] = O[o + 4 + i]; } const c = [O[o + 8], O[o + 9], O[o + 10]], kind = Math.floor(O[o + 12] + .001), K = (O[o + 12] - kind) / .98, id = O[o + 13];
+      g.globalCompositeOperation = K < .5 ? 'lighter' : 'source-over'; if (!kind || K < .5) { this.ln(P, Q, c, b * mix(.55, .5, K), O[o + 14], W, H); continue; } // 날실은 한 줄로 긋고, 그 위로 지나가는 씨실만 도막도막 얹어요
+      const u0 = O[o + 3], u1 = O[o + 7], lo = Math.min(u0, u1), hi = Math.max(u0, u1), at = (u) => { const t = (u - u0) / (u1 - u0 || 1); return P.map((v, i) => mix(v, Q[i], t)); }; if (id >= rows || fl <= 0) continue; const r = Math.floor(id / RB); let k = 0; while (k < NW) { if (F.map[id * NW + k] > 127) { k++; continue; } let e = k + 1; while (e < NW && F.map[id * NW + e] < 128) e++; const a = Math.max(lo, k / NW), z = Math.min(hi, e / NW); if (z > a) this.ln(at(a), at(z), c, b * (.8 + F.hl[r * 4 + 1] * Math.max(0, 1 - Math.abs((k + .5) / PC - F.hl[r * 4] - .5)) * 1.5), O[o + 14] * 1.05, W, H); k = e; } }
+    g.globalCompositeOperation = 'source-over'; for (const t of this.ties) this.ln(...t, W, H);
+    for (const k of this.knots) { const x = k[0] * W, y = k[1] * H, r = k[2] * q, G = g.createRadialGradient(x, y, 0, x, y, r), c = (k[4] || [1, .86, .62]).map((v) => Math.round(v * 255)).join(','); G.addColorStop(0, `rgba(${c},${k[3]})`); G.addColorStop(.11, `rgba(${c},${k[3]})`); G.addColorStop(.14, `rgba(${c},${k[3] * .45})`); G.addColorStop(1, `rgba(${c},0)`); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  }
+}

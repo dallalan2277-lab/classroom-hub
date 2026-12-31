@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마지막 직조 손짓 시안</title>
+<meta name="description" content="중학교 음악 수업용 인터랙티브 다큐멘터리 '실'의 마지막 장면 '마지막 직조' 손짓 시안 두 가지. 네 차시 동안 물든 실로 내 천을 짜고, 우리 반의 번호를 모아 한 천과 카논을 만든다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="어둠 속에 걸린 여섯 빛깔의 날실과 금빛 씨실"></canvas>
+<div id="hit" tabindex="0" role="button" aria-label="실 당기기"></div>
+<header><div><button type="button" id="again" hidden>처음 화면</button></div><div><button type="button" id="snd" aria-pressed="false">소리 끄기</button></div></header>
+<main><h1 class="vh">마지막 직조, 손짓 시안</h1><div id="say" aria-live="polite"></div>
+<div id="pad" hidden><div class="ks"><button type="button" data-d="3">3</button><button type="button" data-d="5">5</button><button type="button" data-d="8">8</button></div><div class="ke"><button type="button" id="del">한 칸 지우기</button><button type="button" id="ex">보기 번호 넣기</button></div></div></main>
+<div id="menu" hidden>
+<p class="b">마지막 직조</p><p class="s">4차시를 보낸 뒤, 네 시간 동안 남은 실로 내 천을 짜요.</p>
+<fieldset><legend>어떤 학생으로 볼까요?</legend><div id="who"></div></fieldset>
+<div class="go"><button type="button" data-hand="a"><b>시안 가</b><span>실을 좌우로 건네기</span></button><button type="button" data-hand="b"><b>시안 나</b><span>둥글게 돌려 풀기</span></button></div>
+<button type="button" id="toboard">선생님 칠판 화면만 보기</button>
+</div>
+<div id="lb" aria-hidden="true"></div><div id="num" aria-hidden="true"></div>
+<p id="tip" aria-hidden="true"></p><p id="tl" class="vh" aria-live="polite"></p>
+<nav><button type="button" id="sub" hidden></button><button type="button" id="act" hidden></button></nav>
+<noscript><p class="no">이 장면은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
