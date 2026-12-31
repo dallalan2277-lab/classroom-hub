@@ -16,6 +16,7 @@ BOX = (1015, 400, 1075, 590)
 def lit(p):
     "탑 자리에서 밝은 점의 몫(0~1)"
     im = Image.open(io.BytesIO(p.g.screenshot())).convert('L').resize(p.size).crop(BOX); h = im.histogram(); return sum(h[48:]) / sum(h)
+SAY = "document.querySelector('#say').innerText"
 def paper(p, what, t=6):
     end = time.time() + t
     while (k := lit(p)) < .6 and time.time() < end: time.sleep(.3)
@@ -29,12 +30,12 @@ light1 = look('&light=1'); light1.__doc__ = '실이 1700가닥인 화면에서�
 light2 = look('&light=2'); light2.__doc__ = '가장 가벼운 화면(1000가닥, 그림자 없음)에서도 같다'
 calm = look(''); calm.__doc__ = '움직임 줄이기에서도 같다'
 def blocked(p):
-    "판화를 못 받으면 실로 짠 배가 서 있고, 장면을 끝까지 지나간다"
-    p.g.route('**/wings.webp', lambda r: r.abort()); at(p, 'r-push'); drag(p, 1); past(p, 'r-push'); p.until("sil.st.mode==='pull'"); time.sleep(.8); k = lit(p); assert k < .6, f'종이가 있음 {k:.2f}'; assert k > .05, f'아무것도 없음 {k:.2f}'
+    "판화를 못 받으면 실로 짠 배가 서 있고, 글도 판화라고 하지 않으며, 장면을 끝까지 지나간다"
+    p.g.route('**/wings.webp', lambda r: r.abort()); at(p, 'r-push'); drag(p, 1); past(p, 'r-push'); p.until("sil.st.mode==='pull'"); time.sleep(.8); k = lit(p); assert k < .6, f'종이가 있음 {k:.2f}'; assert k > .05, f'아무것도 없음 {k:.2f}'; t = p.js(SAY); assert '그림판 한 장이' in t and '판화' not in t, t
     drag(p, 1); past(p, 'r-push2'); print(f'     실로 짠 배: 밝은 점 {k:.2f}', flush=True); p.errs[:] = [e for e in p.errs if 'wings' not in e and 'ERR_FAILED' not in e]
 def late(p):
-    "판화가 늦게 와도(4초) 먼저 실로 서 있다가 종이로 바뀐다"
-    p.g.route('**/wings.webp', lambda r: (time.sleep(4), r.continue_())); at(p, 'r-push2', .2); paper(p, '늦게 온 판화', 12)
+    "판화가 늦게 와도(3초쯤) 먼저 실로 서 있다가 종이로 바뀌고, 글도 그때 판화 이야기로 바뀐다"
+    got = []; p.g.route('**/wings.webp', got.append); at(p, 'r-push2', .2); p.g.wait_for_timeout(2500); t = p.js(SAY); assert got and '그림판 한 장이' in t and '판화' not in t, t; k = lit(p); assert k < .6, f'벌써 종이가 있음 {k:.2f}'; [r.continue_() for r in got]; paper(p, '늦게 온 판화', 12); time.sleep(.6); t = p.js(SAY); assert '옛 판화' in t, t
 def blink(p):
     "그림 장치가 끊겼다 돌아와도 종이가 다시 선다"
     at(p, 'r-push2'); paper(p, '끊기기 전'); p.blink(); paper(p, '돌아온 뒤')
