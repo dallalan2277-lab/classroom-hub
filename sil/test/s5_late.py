@@ -5,7 +5,7 @@
   python sil/test/s5_late.py after3 nogl1 apart    고른 것만
 
   after1~4  1~4차시 제출에서 다섯 가지로 나와 봐요: 나중에 보내기, 보내기가 실패한 뒤 나중에, 답이 늦은 채, 보낸 뒤, 보낸 뒤 고치고 그냥
-            1~3차시는 다음 차시의 문에, 4차시는 끝 화면에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
+            1~3차시는 다음 차시의 문에, 4차시는 마지막 직조의 첫 화면에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
   nogl1~4   3D 장치가 없는 기기에서 같은 것
   small3    휴대폰(390x844)에서 같은 것
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
@@ -21,7 +21,7 @@ from s5 import Pupil3, SPY
 
 EAR = [dict(home=5, who1=0, who2=1, who3=2), dict(seam=2, ring=8), dict(bell=1, why=1, ans=0, catch=4), dict(tutti=100, un1=0, un2=2, un3=3)]
 DONE = [['when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1'], ['fill', 'seam', 'canon'], ['marks', 'mine', 'friend', 'fugue'], ['spring', 'tutti', 'four', 'unheard']]
-NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'my'}  # 제출 다음에 서는 자리
+NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'v-first'}  # 제출 다음에 서는 자리. [S11] 4차시 뒤에는 '마지막 직조'가 이어져서 끝 화면이 없어요
 NOT, BUSY, OLD = '아직 선생님께 보내지 않았어요', '보내는 중', '보낸 뒤에 고친'
 SAYS = (NOT, BUSY, OLD)
 
@@ -39,20 +39,21 @@ class L(T, Pupil3):
 
 def after(n):
     def f(p):
-        p.full(n); bad = []; end = '차례에서 언제든' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
+        p.full(n); bad = []; end = '물든 실이에요' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
         def want(how, w):
             s = p.out(n).replace('\n', ' '); no = [x for x in (*SAYS, end) if x != w and x in s]
-            if '여기까지예요' not in s or w not in s or no: bad.append((how, s))
+            if n < 4 and '여기까지예요' not in s or w not in s or n < 4 and no or n == 4 and any(x in s for x in SAYS if x != w): bad.append((how, s))
         go(); p.tap('#btSkip'); want('나중에 보내기', NOT); i = p.index()[f'send{n}']; p.tap('#index .x')
         if '보냈' in i: bad.append(('차례', i))
         p.g.route(HUB + '**', lambda r: r.abort()); go(); p.do('선생님께 보내기'); p.until("document.querySelector('#btDo').innerText.includes('다시 보내기')", 45, '실패'); time.sleep(.6); p.tap('#btSkip'); want('실패한 뒤 나중에', NOT); p.g.unroute(HUB + '**')
         kept = []; go(); p.g.route(HUB + '**', lambda r: kept.append(r)); p.do('선생님께 보내기'); time.sleep(.4); p.js('sil.app.next()'); want('답이 늦음', BUSY); [r.continue_() for r in kept]; p.g.unroute(HUB + '**')
         try: p.until(f"document.querySelector('#say').innerText.replace(/\\s/g,' ').includes('{end}')", 12, '글이 바뀜')
         except AssertionError: bad.append(('답이 온 뒤', p.say()))
+        if n == 4 and any(x in p.say() for x in SAYS): time.sleep(1.5); s = p.say(); any(x in s for x in SAYS) and bad.append(('답이 온 뒤', s))
         go(); p.do('이어서 하기'); want('보낸 뒤', end); p.eq(p.index()[f'send{n}'], '보냈어요', '보낸 뒤 차례'); p.tap('#index .x')
         go(); p.g.fill('#note', '보낸 뒤에 고친 가짜 문장'); time.sleep(.5); p.tap('#btDo'); want('보낸 뒤 고치고 그냥', OLD); p.eq(p.index()[f'send{n}'], '다시 보내 주세요', '고친 뒤 차례')
         assert not bad, bad
-    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'끝 화면이 다 했다고 하고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
+    f.__doc__ = f"{n}차시 제출에서 나오면, 정말 보냈을 때만 {'마지막 직조가 다른 말을 하지 않고' if n == 4 else '다음 시간에 이어 가자고 하고'}, 아니면 안 보냈다고(보내는 중이라고, 고쳤다고) 말한다"
     return f
 
 def apart(p):

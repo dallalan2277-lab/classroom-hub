@@ -23,8 +23,8 @@ def check(name, ok, note=''):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     server, base = serve(ROOT)
-    order = re.sub(r"(?m)^  \{ id: '(?:when|bass|heart)'.*\n", '', (SIL / 'js/order.js').read_text('utf8'))  # 엔진만 보는 시험이라 배우는 글과 장면 다섯('무대를 바꾸는 줄', '춤추는 길', '바람을 넣는 사람', '건너간 악보', '혼자 남은 반주자')은 빼요. 글은 read.py가, 다섯 장면은 s6.py, s7.py, s10.py, s8.py, s9.py가 봐요
-    for f in ('ropes', 'dance', 'wind-maker', 'crossing', 'alone'): order = order.replace(f"file: '{f}', ", '')
+    order = re.sub(r"(?m)^  \{ id: '(?:when|bass|heart)'.*\n", '', (SIL / 'js/order.js').read_text('utf8'))  # 엔진만 보는 시험이라 배우는 글과 장면 여섯('무대를 바꾸는 줄', '춤추는 길', '바람을 넣는 사람', '건너간 악보', '혼자 남은 반주자', '마지막 직조')은 빼요. 글은 read.py가, 여섯 장면은 s6.py, s7.py, s10.py, s8.py, s9.py, s11.py가 봐요
+    for f in ('ropes', 'dance', 'wind-maker', 'crossing', 'alone', 'weaving'): order = order.replace(f"file: '{f}', ", '')
     with sync_playwright() as play:
         b = play.chromium.launch(channel='chrome', args=['--mute-audio'])
 

@@ -16,7 +16,7 @@ from walk import SIL
 LINE = re.compile(r"(?m)^if \(location\.hash\.length > 1\) for \(const r of parts\.flat\(\)\).*\n")
 SIG = "JSON.stringify([sil.U.map(o=>o.id),sil.LIST.map(s=>s.name),sil.U.map(o=>o.part)])"
 ROWS = "import('/sil/js/order.js').then(m=>m.ORDER.filter(r=>r.file).map(r=>r.id))"
-FILES = ('lesson/1/gates.js', 'scenes/ropes.js', 'lesson/2/gates.js', 'scenes/dance.js', 'scenes/wind-maker.js', 'scenes/crossing.js', 'lesson/4/gates.js', 'scenes/alone.js')
+FILES = ('lesson/1/gates.js', 'scenes/ropes.js', 'lesson/2/gates.js', 'scenes/dance.js', 'scenes/wind-maker.js', 'scenes/crossing.js', 'lesson/4/gates.js', 'scenes/alone.js', 'scenes/weaving.js')
 
 def plain(p):
     "한꺼번에 받는 줄을 뺀 main.js로 바꿔요"
