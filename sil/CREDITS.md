@@ -30,7 +30,11 @@
 | `read/img/church.webp` | 산타 마리아 델라 파체 성당 앞면 판화. 도메니코 데 로시 인쇄소, 로마, 1700년쯤. 배우는 글의 성당 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Facciata_della_Chiesa_di_Santa_Maria_della_Pace_dei_canonici_regolari_lateranensi,_about_1700_-_Archivio_Accademia_delle_Scienze_Torino,_Millon_66_28_078.jpg)(토리노 과학 아카데미, Millon 66 28 078). 조각으로 오리고 색을 맞춤 | 퍼블릭 도메인(2026-12-30 도판 페이지에서 확인). 로마 국립 판화원은 같은 모습의 판을 1721년 또는 그 전으로 적는다 |
 | `read/img/score.webp` | 카치니 《새로운 음악》 13쪽. **1607년에 다시 인쇄한 판**(1602년 첫 판이 아님). 배우는 글의 악보 인형 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Le_nuove_musiche_di_Giulio_Caccini_detto_romano..._novamente_con_somma_diligenza_reviste,_corrette,_et_ristampate_-_btv1b10862673x_%2813_of_48%29.jpg)(프랑스 국립도서관 스캔). 조각으로 오리고, 베이스 줄의 숫자는 2차시에서 풀 것이라 잘라 냄 | 위키미디어 표기 퍼블릭 도메인. 소장처 갈리카의 조건에는 상업적으로 다시 쓰는 것에 제한이 있는 것으로 알고 있어, 소장처를 적어 둔다 |
 | `read/img/singer.webp` | 〈Female Actor in Ballet Costume〉. '장 베랭을 따라 그린 듯(After ?)', 연도 모름. **판화가 아니라 펜 소묘이고 발레 의상 그림이다.** 배우는 글의 가수 인형 | [메트로폴리탄 미술관 341303](https://www.metmuseum.org/art/collection/search/341303). 조각으로 오리고 색을 맞춤 | 미술관 표기 퍼블릭 도메인 |
-| `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 세 인형을 이 폴더의 코드로 그린 화면 | 위와 같음 |
+| `read/img/dancer.webp`의 사람 | 라모(Pierre Rameau) 《춤 선생》(Le Maître à danser), 파리, 1725년. 197쪽의 두 팔을 벌리고 선 사람에 29쪽 사람의 머리를 얹음. 이름 없는 사람이다. 2차시 배우는 글의 춤추는 사람 | [인터넷 아카이브의 스캔](https://archive.org/details/lematredanserq00rameuoft). 열 조각으로 오려 관절을 달아 움직임(`read/cut.py`). 받은 원본은 넣지 않음 | 1725년 책. 스캔한 곳에는 권리 표기가 없고, 같은 스캔을 올린 [IMSLP](https://imslp.org/wiki/Le_Ma%C3%AEtre_%C3%A0_danser_(Rameau,_Pierre))에 퍼블릭 도메인으로 표시됨(2026-12-31 확인). 위키미디어 공용에 올라온 같은 책의 다른 그림들도 퍼블릭 도메인 마크 |
+| `read/img/dancer.webp`의 악보 넷 | 상보니에르(Jacques Champion de Chambonnières) 《하프시코드 곡집》 1권, 파리, 1670년. 13쪽 알르망드, 15쪽 쿠랑트, 29쪽 사라방드, 33쪽 지그의 첫머리. **한 모음곡이 아니라 한 책에서 하나씩 고른 넷이다** | [인터넷 아카이브의 스캔](https://archive.org/details/imslp-pices-de-clavecin-book-1-chambonnires-jacques-champion-de)(프랑스 국립도서관 소장본) | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:IMSLP110972-PMLP43746-Chambonnieres_-_Les_Pieces_de_Clavecin_Livre_Premier.pdf) 퍼블릭 도메인 마크 1.0(2026-12-31 확인) |
+| `read/img/table.webp`의 사람들 | 아브라함 보스(Abraham Bosse) 〈청각〉, 1638년 무렵. 3차시 배우는 글의 탁자에 둘러앉은 사람들 | [메트로폴리탄 미술관 350797](https://www.metmuseum.org/art/collection/search/350797). 뒤의 방과 글을 빼고 조각으로 오림 | 미술관 표기 퍼블릭 도메인 |
+| `read/img/table.webp`의 악보와 음표 | 푹스(Johann Joseph Fux) 《파르나소스로 가는 계단》(Gradus ad Parnassum), 빈, 1725년. 47쪽(음 하나에 하나)의 두 줄과 온음표, 57쪽(둘)과 66쪽(넷)의 음표 | [인터넷 아카이브의 스캔](https://archive.org/details/gradusadparnassu00fuxj_0). 음표를 하나씩 오리고, 떼어 낸 자리의 오선을 메움 | 1725년 책. 스캔한 곳에는 권리 표기가 없고, 같은 판을 가진 [취리히 공과대학 도서관](https://doi.org/10.3931/e-rara-38690)은 퍼블릭 도메인 마크로 자유롭게 받게 함(2026-12-31 확인) |
+| `read/still/*.webp` | 3D가 안 되는 기기에 보여 줄 배우는 글의 멈춘 그림 | 위 인형들을 이 폴더의 코드로 그린 화면 | 위와 같음 |
 | `read/f/read.woff2`, `read/f/title.woff2` | 원티드 산스와 모이라이 원에서 배우는 글의 글자만 | 아래 두 글꼴과 같음 | OFL 1.1 |
 | `lesson/p/bach.webp` | 엘리아스 고틀로프 하우스만, 〈요한 제바스티안 바흐〉, 1748년. 〈에어〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.jpg). 줄이고 가장자리를 어둠에 녹임 | 퍼블릭 도메인 |
 | `lesson/p/purcell.webp` | 존 클로스터만 또는 그 공방, 〈헨리 퍼셀〉, 1695년쯤 또는 그 뒤. 〈디도의 탄식〉의 작곡가 초상 | [위키미디어 공용](https://commons.wikimedia.org/wiki/File:Henry_Purcell_Closterman.jpg). 줄이고 가장자리를 어둠에 녹임. 그린 해와 화가는 위키미디어의 표기이고 영국 국립 초상화 미술관 쪽은 열리지 않아 보지 못함 | 퍼블릭 도메인 |
@@ -164,7 +168,7 @@
 | 1637년 베네치아에서 표를 산 사람이 들어가는 오페라 극장이 열렸다 | `baroque-book/`과 같은 사실(산 카시아노 극장) | 화면의 극장은 어느 한 곳을 옮긴 것이 아니다 |
 | 1615년 악보에 '막을 올리기 전에 세 번 연주한다'고 적혀 있다 | 1615년 〈오르페오〉 인쇄본, `baroque-book/`의 해설 | |
 
-### 배우는 글의 근거 (`read/text.js`, 에어 앞·에어 뒤·디도 뒤)
+### 배우는 글의 근거 (`read/text.js`)
 
 A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 안의 항목이다. 웹 주소는 2026-12-30~31에 읽었다.
 
@@ -180,6 +184,32 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화음을 어떻게 들려줄지는 연주자가 그 자리에서 정함 | A `concept:figured`; 위키백과 [숫자 붙은 베이스](https://en.wikipedia.org/wiki/Figured_bass), [베이스를 화음으로 채우기](https://en.wikipedia.org/wiki/Realization_(figured_bass)); 오르간 전문지 [The Diapason](https://www.thediapason.com/content/creative-continuo-or) | **어떤 음이 드는지는 숫자가 알려 주는 일이 많았다.** 연주자가 정한 것은 놓는 자리, 리듬, 꾸밈, 펼치는 방법이고 그것도 규칙과 취향 안에서였다. '무엇을 채울지 정했다'고 쓰지 않는다. 숫자와 펼치는 방법은 2차시의 활동에서 풀 것이라 여기서 말하지 않는다 |
 | 마테존이 1739년에 낸 책의 슬픔과 기쁨 | 마테존 《완전한 악장》 제1부 3장 56절(기쁨, 넓은 음정)과 57절(슬픔, 좁은 음정)의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap1-03.html); A `ps:PS7`, `src:AFF` | '이런 뜻의 글'이지 그대로 따온 말이 아니다. 인쇄된 책의 쪽은 직접 보지 못했다. 인형은 마테존이 아니다 |
 | 모두가 따른 하나의 규칙은 없었다 | A `concept:affect`, `claim-b-v04`, `narr:N8` | 감정 사전이 있었던 것처럼 쓰지 않는다 |
+
+**2차시 '춤곡마다 무엇이 달랐을까요'**
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 귀족과 부유한 집 아이들이 춤 선생에게 춤을 배우고 바르게 서기, 걷기, 인사도 익힘. 춤마다 박자와 움직임이 다름 | 라모 《춤 선생》(1725) 10장의 [글자 인식본](https://archive.org/details/lematredanserq00rameuoft); 로크 《교육에 관한 생각》(1693) 196절 무렵; [헬렌 후커의 바로크 춤](https://helenhooker.co.uk/blog/2024/3/26/baroque-dance) | '걸음이 달라서'라고만 쓰지 않는다. 같은 걸음을 여러 춤에 썼다 |
+| 사라방드는 하나, 둘, 셋을 대개 느리게. '둘'에 힘이 실릴 때가 많음 | A `genre:suite`; 마테존 《완전한 악장》(1739) 2부 13장 118절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-31.html)(점잖고 진지한 성격만의 근거. 빠르기와 둘째 박은 여기에 없다); 빠르기와 둘째 박은 [용어 풀이](https://maikstrings.com/glossary/sarabande.html) | '대개', '많아서'를 뺄 수 없다. 빠른 사라방드도, 첫 박이 무거운 사라방드도 있다 |
+| 지그는 대개 빠르고 가벼움. 한 박에 짧은 음이 셋씩인 곡이 많음 | A `genre:suite`; [위키백과 지그](https://en.wikipedia.org/wiki/Gigue) | '곡이 많아서'로 쓴다. 그렇지 않은 지그도 있다(BWV 812). 화면에 걸린 상보니에르의 지그도 박자표가 3이라 '셋씩'의 본보기라고 말하지 않는다 |
+| 성격이 다른 춤곡을 중심으로 여러 곡을 묶은 것이 모음곡. 귀로 들으려고 쓴 곡도 많음 | A `genre:suite`; 마테존 1739, 2부 13장 128절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-33.html)(네 춤의 묶음을 모음곡이라고 부름); 귀로 듣는 곡은 마테존 1717, [137~138쪽](https://archive.org/details/10599042bsb); `.project/facts/dance.md` 6절 | 네 춤이 늘 이 차례였다고 쓰지 않는다. 〈에어〉는 춤곡이 아니라서 여기서 말하지 않는다 |
+
+인형의 몸짓은 박자의 느낌을 옮겨 **지어낸 것**이고, 사라방드나 지그의 실제 스텝이 아니다. 화면의 그림 이름에도 '몸짓은 지어낸 거예요'라고 적었다.
+
+**3차시 '서로 다른 멜로디를 어떻게 맞추었을까요'**
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 여러 사람이 저마다 다른 멜로디를 맡는 옛 방식도 사라지지 않음. 탁자에 둘러앉아 함께 부르고 연주함 | A `concept:counterpoint`, `misc:B-MISC03`, `work:B-W18`, `narr:N1`; 보스의 판화와 [왕립음악대학의 해설](https://researchonline.rcm.ac.uk/id/eprint/611/) | 판화는 '함께 노래하고 연주했다'의 근거다. 류트와 비올은 노래를 받친다는 해설이 있어 '여러 멜로디의 증거'라고 적지 않는다. 사람마다 나오는 실은 상상이라고 화면에 밝힌다 |
+| 대위법의 라틴어 이름은 '점과 마주 보는 점' | 푹스 책의 만(Mann) 영역본 머리말 vii쪽(archive.org의 스캔 `pdfy-_OKTX_2lKsXA_zvN`)는 '음 하나에 음 하나'의 근거, '점과 점'은 위키백과 [대위법](https://en.wikipedia.org/wiki/Counterpoint) | 우리말 '대위법'이 라틴어에서 온 것처럼 쓰지 않는다. 라틴어에서 온 것은 서양 이름이다 |
+| 푹스가 1725년 빈에서 문답으로 된 책을 냄. 음 하나에 하나, 둘, 넷 | 위의 1725년 첫 판(글자 인식본과 47, 57, 66쪽의 그림) | 뒤에 두 단계가 더 있다. 팔레스트리나의 옛 방식을 본보기로 삼은 책이라 '바로크 음악 만드는 법'이라고 부르지 않는다. 마주 선 음표의 높낮이는 책의 첫 네 마디(D, F, E, D)를 따랐다 |
+
+**4차시 '바로크는 언제 끝났을까요'**
+
+| 화면의 말 | 근거 | 조심한 것 |
+|---|---|---|
+| 흔히 1750년 무렵을 끝으로 봄. 그때 이미 짧고 또렷한 멜로디와 가벼운 반주의 새 음악이 인기. 통주저음은 차츰 쓰이지 않게 됨 | A `claim-baroque-1750-boundary`, `narr:N9`; 위키백과 [갈랑 음악](https://en.wikipedia.org/wiki/Galant_music), [고전주의 음악](https://en.wikipedia.org/wiki/Classical_period_(music)) | 1750년에 새 음악이 시작된 것처럼 쓰지 않는다. 낮은 소리가 없어진 것이 아니어서 인형에서 낮은 음표 하나는 계속 걷는다 |
+| 한동안 거의 연주되지 않던 〈마태 수난곡〉을 1829년에 스무 살의 멘델스존이 베를린에서 지휘하고 자리가 가득 참 | A `work:bwv244`, `rel-bach-mendelssohn`; [클래식 뮤직](https://www.classical-music.com/features/composers/how-mendelssohn-helped-bring-bachs-st-matthew-passion-back-to-life)(1829년 3월 11일) | '완전히 잊혔던 곡'이라고 쓰지 않는다. 라이프치히에서는 1800년 무렵까지 연주했다는 글이 있다([위키백과](https://en.wikipedia.org/wiki/St_Matthew_Passion). 슈피타의 전기를 근거로 듦). 멘델스존은 곡을 절반쯤으로 줄여 연주했다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
 

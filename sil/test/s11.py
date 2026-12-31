@@ -176,12 +176,12 @@ def pupil(p):
         time.sleep(.2)
     time.sleep(.8); n = p.rec(); drop = lambda d: {k: v for k, v in d.items() if k not in ('done', 'at')}; assert drop(n) == drop(r) and n['done'].get('weaving') == 1 and {k: v for k, v in n['done'].items() if k != 'weaving'} == {k: v for k, v in (r.get('done') or {}).items() if k != 'weaving'}, (r, n); assert set(p.js("Object.keys(localStorage)")) - set(keys) <= {'sil-v1'}; print(f'     {len(seen)}걸음 {time.time() - t0:.0f}초', act(p)); p.tap('#act'); time.sleep(.6); assert p.js("(e=>!!e&&(e.open||e.checkVisibility()))(document.querySelector('#index'))"), '차례가 안 열림'
 def told(p):
-    "4차시를 안 보낸 학생에게는 처음과 끝에서 안 보냈다고 말하고, 그 글이 휴대폰 크기 넷에서도 천, 단추와 닿지 않는다(보낸 학생은 s5_late.py의 after4)"
+    "4차시를 안 보낸 학생에게는 끝에서 안 보냈다고 말하고, 그 글이 휴대폰 크기 넷에서도 천, 단추와 닿지 않는다(보낸 학생은 s5_late.py의 after4)"
     p.enter({**record(), 'sent': {}}); p.until('window.sil&&sil.all', 25); p.js("sil.open('weaving')"); to(p, 'v-first', 20, 'pull')
     for w, h in ((390, 844), (360, 640), (320, 568), (820, 1180)):
         p.g.set_viewport_size({'width': w, 'height': h}); time.sleep(.8)
         for id in ('v-first', 'v-end'):
-            p.js(f"sil.go(sil.U.findIndex(o=>o.id==='{id}'),true)"); time.sleep(1); assert '아직 선생님께 보내지 않았어요' in text(p), (w, h, id, text(p)); top, bot = p.js("[document.querySelector('#say').getBoundingClientRect().top,document.querySelector('#say').getBoundingClientRect().bottom]"); assert bot <= p.js("document.querySelector('#act').getBoundingClientRect().top"), (w, h, id)
+            p.js(f"sil.go(sil.U.findIndex(o=>o.id==='{id}'),true)"); time.sleep(1); assert ('아직 선생님께 보내지 않았어요' in text(p)) == (id == 'v-end'), (w, h, id, text(p)); top, bot = p.js("[document.querySelector('#say').getBoundingClientRect().top,document.querySelector('#say').getBoundingClientRect().bottom]"); assert bot <= p.js("document.querySelector('#act').getBoundingClientRect().top"), (w, h, id)
             if id == 'v-end': low = max(spot(p, a, 0)[1] for a in (0, 1)); assert top > low, (w, h, top, low)
 def gone(p):
     "순서 파일에서 이 장면의 file을 빼면 장면만 사라지고 앞 자리까지는 그대로다"
@@ -276,9 +276,9 @@ def named(p):
     for k in ('ArrowRight', 'ArrowDown'): p.g.keyboard.press(k); time.sleep(.4)
     assert now(p) == 'v-enter' and len(peek(p)['bands']) == 1, (now(p), peek(p)['bands'])
 def ink(p):
-    "4차시 제출의 밝은 종이에서 나와도 이 장면의 글, 안내, 단추가 어두운 화면에서 읽힌다(대비 4.5 넘게)"
+    "4차시 제출의 밝은 종이와 배우는 글을 지나와도 이 장면의 글, 안내, 단추가 어두운 화면에서 읽힌다(대비 4.5 넘게)"
     from s5_late import CLEAR
-    p.act('send4/0'); p.tap('#btSkip'); to(p, 'v-first', 20, 'pull'); time.sleep(1.2); q = p.js(CLEAR); assert min(v for k, v in q.items() if k != 'step') >= 4.5, q
+    p.act('send4/0'); p.tap('#btSkip'); p.reading('ending'); to(p, 'v-first', 20, 'pull'); time.sleep(1.2); q = p.js(CLEAR); assert min(v for k, v in q.items() if k != 'step') >= 4.5, q
 
 NOGL = "{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:f.call(this,t,...a)}}"
 TOUCH = {'mode': 'touch'}; S = lambda k: {**TOUCH, 'size': SIZES[k]}

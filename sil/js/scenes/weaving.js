@@ -63,7 +63,7 @@ function below(c, w, x, y) {
 // ---- 글
 const missing = (k) => (F.M.weft[k] ? '' : ` ${WEFT[k].les}차시의 이 장면 기록이 없어서 실이 물들지 않았어요.`), cut = (k) => (art.lost ? '' : WEFT[k].say[2]), era = (k) => { const e = WEFT[k].say; return T2(e[0], e[1] + missing(k), cut(k)); }; // 판화를 끝내 못 받았으면 판화의 이름도 적지 않아요
 const ALL5 = () => T2('다섯 실이<br>모두 지나갔어요.', '표를 산 관객, 왕, 교회와 도시, 악보를 산 사람들, 쾨텐의 영주예요. 가로 실마다 이렇게 반대쪽 끝을 잡은 사람이 있었어요.', cut(4)), NUMSAY = '모둠이 부르는 번호를 차례로 눌러 주세요. 세 모둠만 넣어도 함께 울려요.';
-// 4차시를 아직 못 보냈으면 처음과 끝에서 알려 줘요(제출 다음에 바로 이 장면이 오니, 알려 줄 곳이 여기뿐이에요). 보내는 중이면 답이 온 뒤에 고쳐 말해요
+// 4차시를 아직 못 보냈으면 맨 끝에서 알려 줘요(제출 바로 다음에는 '바로크는 언제 끝났을까요'의 문이 한 번 말해요). 보내는 중이면 답이 온 뒤에 고쳐 말해요
 const SEND = ORDER.find((r) => r.kind === 'send' && r.lesson === 4);
 function tell(c, html) { const w = unsent(store.d, SEND), f = w && flying(4), id = me; c.text(w ? html.replace('class="s"', 'class="s less"') + `<p class="s">${w}</p>` : html); if (f) { const re = () => setTimeout(() => { if (me === id && c.step.id === id && !c.st.held) tell(c, html); }); f.then(re, re); } }
 const warpName = (z) => WARP[z].name + (z === 3 && !F.M.own ? ' (파헬벨의 번호)' : ''), eight = () => `<p class="n">${F.M.digits.join('')}</p>`;
@@ -174,7 +174,7 @@ const BOARD = [
 const end1 = (c, was) => { if (TEACH && was && G.rows.length && full()) { ours(); F.o.tight = F.o.amb = 1; F.B = Math.max(2, F.band.length); } else mine(); }, gone = (c, was) => { end1(c, was); Object.assign(F.o, { end: 1, back: 1, amb: .3 }); G.eng = 1; G.mine = 0; };
 const STEPS = [
   { id: 'v-first', from: 'first', to: 'mute', hand: haul, tip: '아래로 당기세요', label: '실 당기기', at: () => { const o = one(); return L3(o[0], o[1], F.mid); }, now: '',
-    enter: into((c) => { document.body.classList.add('door'); const n = F.M.warp.filter(Boolean).length; tell(c, T2(n > 1 ? '네 시간 동안<br>물든 실이에요.' : n ? '오늘 물든 색이<br>실에 남아 있어요.' : '아직 물들지 않은<br>실이에요.', n === 6 ? '한 가닥으로 이어진 실을 당겨서 풀어 보세요.' : '이 기기에 기록이 없는 시간의 실은 물들지 않은 채로 함께 걸려요. 당겨서 풀어 보세요.')); F.o.dip = 0; if (TEACH) second('칠판 화면으로', () => goTo(c, 'v-enter')); }, () => { F.o.dip = 0; G.eng = 1; G.mine = 0; }),
+    enter: into((c) => { document.body.classList.add('door'); const n = F.M.warp.filter(Boolean).length; c.text(T2(n > 1 ? '네 시간 동안<br>물든 실이에요.' : n ? '오늘 물든 색이<br>실에 남아 있어요.' : '아직 물들지 않은<br>실이에요.', n === 6 ? '한 가닥으로 이어진 실을 당겨서 풀어 보세요.' : '이 기기에 기록이 없는 시간의 실은 물들지 않은 채로 함께 걸려요. 당겨서 풀어 보세요.')); F.o.dip = 0; if (TEACH) second('칠판 화면으로', () => goTo(c, 'v-enter')); }, () => { F.o.dip = 0; G.eng = 1; G.mine = 0; }),
     did() { M.chord([38, 50], .5); },
     // 처음에는 엔진의 실이 그대로 있다가, 당기기 시작하면 같은 자리의 내 실이 넘겨받아 풀려요
     tick(c, dt) { const { p } = c.st, o = F.o; if (!u.done) { G.mine = sm(0, .05, p); G.eng = 1 - sm(.04, .09, p); o.un = cl((p - .08) / .92) * PULL; u.K = knotAt(c); o.amb = .2 + .1 * p; F.jig = Math.max(F.jig, p * .3); } else { G.mine = Math.min(1, G.mine + dt * 6); if (G.mine === 1) G.eng = Math.max(0, G.eng - dt * 5); c.st.p = Math.min(1, p + dt); ease('un', 1.02, 1.3, dt); ease('amb', .45, 1, dt); } o.dip = sm(PULL * .5, .9, o.un); const n = Math.min(6, Math.floor((u.done ? .46 + .6 * (o.un - PULL) / (1 - PULL) : p * .46) * 6.6)); for (let j = 0, k = u.k || 0; k < n; k++, j++) { u.k = k + 1; M.warp(k, 0, F.M.digits, j * .09, F.M.warp[k] ? 1 : .3); for (let i = 0; i < NW; i++) if (zone(i) === k) F.vib[i] = .7; } if (o.un > .97 && u.done) { o.un = o.dip = 1; G.eng = 0; G.mine = 1; c.next(); } } },

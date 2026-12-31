@@ -20,9 +20,10 @@ HAND = ('touch', 'mute', 'calm', 'gl1') # 실을 직접 만지는 학생
 class Pupil3(Pupil):
     fast = video = False
     def enter(self, id):
-        "푸가의 문은 '바람을 넣는 사람'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
+        "푸가의 문은 배우는 글과 '바람을 넣는 사람'을 지나야 나와요. 그 장면이 서 있으면 먼저 지나가요(차례에서 바로 연 때는 그냥 들어가요)"
         if id == 'fugue':
-            self.until("['w-first','fugue'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '바람을 넣는 사람이나 푸가의 문'); t = time.time()
+            self.until("['point','w-first','fugue'].includes(sil.c.step.id)&&sil.st.mode==='pull'", 25, '글이나 바람을 넣는 사람이나 푸가의 문'); t = time.time()
+            if self.js('sil.c.step.id') == 'point': self.reading('point')
             while self.js('sil.c.step.id') != 'fugue' and time.time() - t < 150:
                 try: self.js('sil.st.mode') in ('pull', 'wait') and self.pull()
                 except KeyError: self.finger('up') # 잡으려는 사이에 저절로 다음 걸음으로 넘어간 것
@@ -158,7 +159,7 @@ class Pupil3(Pupil):
             time.sleep(.25)
     def send4(self):
         if self.js("['unheard','alone'].includes(sil.c.step.row.id)"): self.lone()
-        self.give('send4', '맨 아래가 또 나와서요')
+        self.give('send4', '맨 아래가 또 나와서요'); self.reading('ending'); self.until("sil.c.step.id==='v-first'", 9, '마지막 직조'); time.sleep(1.2); self.shot('end')
 
 # 지금 들리는 박
 SPY = "(()=>{let b=-1;Object.defineProperty(window,'__b',{value:()=>b,configurable:true});const t=()=>{const A=window.sil&&sil.app;b=A&&A.seq&&A.seq.run?A.seq.raw:-1;requestAnimationFrame(t)};t()})()"

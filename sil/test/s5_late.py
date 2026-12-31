@@ -5,7 +5,7 @@
   python sil/test/s5_late.py after3 nogl1 apart    고른 것만
 
   after1~4  1~4차시 제출에서 다섯 가지로 나와 봐요: 나중에 보내기, 보내기가 실패한 뒤 나중에, 답이 늦은 채, 보낸 뒤, 보낸 뒤 고치고 그냥
-            1~3차시는 다음 차시의 문에, 4차시는 마지막 직조의 첫 화면에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
+            1~3차시는 다음 차시의 문에, 4차시는 배우는 글의 문과 마지막 직조의 끝에 그 말이 있어야 해요. 정말 보냈을 때 말고는 '다음 시간에'라고 하지 않아요
   nogl1~4   3D 장치가 없는 기기에서 같은 것
   small3    휴대폰(390x844)에서 같은 것
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
@@ -21,8 +21,8 @@ from s3_fix import HUB, KID, T
 from s5 import Pupil3, SPY
 
 EAR = [dict(home=5, who1=0, who2=1, who3=2), dict(seam=2, ring=8), dict(bell=1, why=1, ans=0, catch=4), dict(tutti=100, un1=0, un2=2, un3=3)]
-DONE = [['when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1'], ['fill', 'seam', 'canon'], ['marks', 'mine', 'friend', 'fugue'], ['spring', 'tutti', 'four', 'unheard']]
-NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'v-first'}  # 제출 다음에 서는 자리. [S11] 4차시 뒤에는 '마지막 직조'가 이어져서 끝 화면이 없어요
+DONE = [['when', 'air', 'bass', 'ropes', 'dido', 'heart', 'ear1'], ['fill', 'seam', 'suite', 'canon'], ['marks', 'mine', 'friend', 'point', 'fugue'], ['spring', 'tutti', 'four', 'unheard']]
+NEXT = {1: 'fill', 2: 'marks', 3: 'spring', 4: 'ending'}  # 제출 다음에 서는 자리
 NOT, BUSY, OLD = '아직 선생님께 보내지 않았어요', '보내는 중', '보낸 뒤에 고친'
 SAYS = (NOT, BUSY, OLD)
 
@@ -35,12 +35,15 @@ class L(T, Pupil3):
         self.enter({'at': [f'send{n}', 0], 'ear': {k: {'a': a, 'ok': 1, 'n': 1} for e in EAR[:n] for k, a in e.items()}, 'done': {k: 1 for d in DONE[:n] for k in d}, 'seen': {**{k: 9 for d in DONE[:n] for k in d}, **{f'send{i}': 1 for i in range(1, n + 1)}}, 'digits': [3, 5, 8, 5, 3, 5, 3, 5] if n > 2 else None, 'sent': {}})
     def out(self, n):
         "제출에서 나와 다음 자리에 선 뒤의 글"
-        self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); return self.say()
+        self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); s = self.say()
+        if n < 4: return s
+        # 4차시는 배우는 글을 읽고 '마지막 직조'의 끝까지([S11] 짜는 걸음은 s11.py가 보니 건너뛰어요). 글의 문과 맨 끝이 같은 말을 해야 해요
+        self.reading('ending'); self.until("sil.c.step.id==='v-first'", 12, '마지막 직조'); time.sleep(.6); self.js("sil.go(sil.U.findIndex(o=>o.id==='v-end'),true)"); time.sleep(1); e = self.say(); assert '우리 반이' in e, e; a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
     def sends(self): return self.js("(async()=>{const {store}=await import('/sil/lesson/ui.js'),{ORDER}=await import('/sil/js/order.js'),{did,stale}=await import('/sil/lesson/submit.js');return Object.fromEntries(ORDER.filter(r=>r.kind==='send').map(r=>[r.id,did(store.d,r)?'보냄':stale(store.d,r)?'고침':'']))})()")
 
 def after(n):
     def f(p):
-        p.full(n); bad = []; end = '물든 실이에요' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
+        p.full(n); bad = []; end = '우리 반이' if n == 4 else '다음 시간에'; go = lambda: p.act(f'send{n}/0')
         def want(how, w):
             s = p.out(n).replace('\n', ' '); no = [x for x in (*SAYS, end) if x != w and x in s]
             if n < 4 and '여기까지예요' not in s or w not in s or n < 4 and no or n == 4 and any(x in s for x in SAYS if x != w): bad.append((how, s))
@@ -86,12 +89,12 @@ def novid(p):
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
 M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
-LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '이 실의 반대쪽 끝에는', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', '친구 번호 5 3 3 5 8 3 5 8'), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
         'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '혼자 남은 반주자', '')}
 SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
 return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
 def doors(p):
-    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 '바람을 넣는 사람', '모두'(tutti) 다음은 '건너간 악보', '처음 듣는 곡'(unheard) 다음은 '혼자 남은 반주자'라서 문이 아니라 그 장면의 첫 글이 나온다"
+    "3, 4차시의 활동 여덟을 마치고 나온 문마다 그 활동의 글이 나오고, 물든 실이 보이고, 매듭 글이 화면 안에서 적은 줄 그대로 있다. '친구의 번호'(friend) 다음은 배우는 글, '모두'(tutti) 다음은 '건너간 악보', '처음 듣는 곡'(unheard) 다음은 '혼자 남은 반주자'라서 문이 아니라 그 장면의 첫 글이 나온다"
     bad = []
     def look(id, say, knot):
         p.until("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.4); q = p.js(SEE); p.shot(id); W, H = p.size; b = q['box']
@@ -103,12 +106,15 @@ def doors(p):
 # 어두운 화면(#0b0a0a) 위의 글자와, 단추 바탕의 밝기 대비. 4.5가 넘어야 읽혀요
 CLEAR = """(()=>{const L=(c)=>{const v=c.match(/[\\d.]+/g).slice(0,3).map((x)=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},R=(a,b)=>{const x=L(a),y=L(b);return +((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)},C=(q)=>getComputedStyle(document.querySelector(q)),D='rgb(11,10,10)';
 return {step:sil.c.step.id,say:R(C('#say').color,D),tip:R(C('#tip').color,D),menu:R(C('#btIndex').color,D),act:R(C('#act').backgroundColor,D),on:R(C('#act').color,C('#act').backgroundColor)}})()"""
+READ = {'seam': 'suite', 'friend': 'point'}  # 이야기 장면 앞에서 먼저 나오는 배우는 글
 def read(p):
-    "활동을 마치고 이야기 장면으로 넘어가면 장면의 글, 안내, 메뉴, 단추가 어두운 화면에서 읽힌다(대비 4.5 넘게). 그다음 걸음에서도, 활동 도중에 차례로 장면에 가도 그렇다. '돌아오는 자리' 다음의 '춤추는 길'도 본다"
+    "활동을 마치고 이야기 장면으로 넘어가면 장면의 글, 안내, 메뉴, 단추가 어두운 화면에서 읽힌다(대비 4.5 넘게). 그다음 걸음에서도, 활동 도중에 차례로 장면에 가도 그렇다. '돌아오는 자리'와 '친구의 번호' 다음에는 배우는 글의 문을 보고, 글을 읽은 뒤의 장면도 본다"
     bad = []
     def look(what): q = p.js(CLEAR); min(v for k, v in q.items() if k != 'step') < 4.5 and bad.append((what, q))
     for id, to in (('seam', 'd-floor'), ('friend', 'w-first'), ('tutti', 'x-first'), ('unheard', 'a-first')):
-        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
+        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); mid = READ.get(id)
+        if mid: p.until(f"sil.c.step.id==='{mid}'&&sil.st.mode==='pull'", 20, mid); time.sleep(1.4); p.shot(mid); look(f'{id} 다음의 배우는 글'); p.reading(mid)
+        p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
     p.act('friend/0'); p.js("sil.open('w-mute')"); p.until("sil.c.step.id==='w-mute'&&sil.st.mode==='pull'", 20); time.sleep(.6); look('활동 도중에 차례로')
     assert not bad, bad
 
