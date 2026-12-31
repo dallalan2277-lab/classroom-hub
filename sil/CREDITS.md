@@ -173,9 +173,9 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 귀족과 부유한 집 아이들이 춤 선생에게 춤을 배우고 바르게 서기, 걷기, 인사도 익힘. 춤마다 박자와 움직임이 다름 | 라모 《춤 선생》(1725) 10장의 [글자 인식본](https://archive.org/details/lematredanserq00rameuoft); 로크 《교육에 관한 생각》(1693) 196절 무렵; [헬렌 후커의 바로크 춤](https://helenhooker.co.uk/blog/2024/3/26/baroque-dance) | '걸음이 달라서'라고만 쓰지 않는다. 같은 걸음을 여러 춤에 썼다 |
-| 사라방드는 하나, 둘, 셋을 대개 느리게. '둘'에 힘이 실릴 때가 많음 | A `genre:suite`; 마테존 《완전한 악장》(1739) 2부 13장 118절의 [원문 옮겨 적은 것](https://www.koelnklavier.de); [용어 풀이](https://maikstrings.com/glossary/sarabande.html) | '대개', '많아서'를 뺄 수 없다. 빠른 사라방드도, 첫 박이 무거운 사라방드도 있다 |
+| 사라방드는 하나, 둘, 셋을 대개 느리게. '둘'에 힘이 실릴 때가 많음 | A `genre:suite`; 마테존 《완전한 악장》(1739) 2부 13장 118절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-31.html); [용어 풀이](https://maikstrings.com/glossary/sarabande.html) | '대개', '많아서'를 뺄 수 없다. 빠른 사라방드도, 첫 박이 무거운 사라방드도 있다 |
 | 지그는 대개 빠르고 가벼움. 한 박에 짧은 음이 셋씩인 곡이 많음 | A `genre:suite`; [위키백과 지그](https://en.wikipedia.org/wiki/Gigue) | '곡이 많아서'로 쓴다. 그렇지 않은 지그도 있다(BWV 812). 화면에 걸린 상보니에르의 지그도 박자표가 3이라 '셋씩'의 본보기라고 말하지 않는다 |
-| 성격이 다른 춤곡을 묶은 것이 모음곡. 귀로 들으려고 쓴 곡도 많음 | A `genre:suite`; 마테존 1739, 2부 13장 128절; `.project/facts/dance.md` 6절 | 네 춤이 늘 이 차례였다고 쓰지 않는다. 〈에어〉는 춤곡이 아니라서 여기서 말하지 않는다 |
+| 성격이 다른 춤곡을 중심으로 여러 곡을 묶은 것이 모음곡. 귀로 들으려고 쓴 곡도 많음 | A `genre:suite`; 마테존 1739, 2부 13장 128절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-33.html); `.project/facts/dance.md` 6절 | 네 춤이 늘 이 차례였다고 쓰지 않는다. 〈에어〉는 춤곡이 아니라서 여기서 말하지 않는다 |
 
 인형의 몸짓은 박자의 느낌을 옮겨 **지어낸 것**이고, 사라방드나 지그의 실제 스텝이 아니다. 화면의 그림 이름에도 '몸짓은 지어낸 거예요'라고 적었다.
 
@@ -184,7 +184,7 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 여러 사람이 저마다 다른 멜로디를 맡는 옛 방식도 사라지지 않음. 탁자에 둘러앉아 함께 부르고 연주함 | A `concept:counterpoint`, `misc:B-MISC03`, `work:B-W18`, `narr:N1`; 보스의 판화와 [왕립음악대학의 해설](https://researchonline.rcm.ac.uk/id/eprint/611/) | 판화는 '함께 노래하고 연주했다'의 근거다. 류트와 비올은 노래를 받친다는 해설이 있어 '여러 멜로디의 증거'라고 적지 않는다. 사람마다 나오는 실은 상상이라고 화면에 밝힌다 |
-| 대위법의 라틴어 이름은 '점과 마주 보는 점' | A `concept:counterpoint`; 푹스 책의 만(Mann) 영역본 머리말 vii쪽(archive.org의 스캔 `pdfy-_OKTX_2lKsXA_zvN`) | 우리말 '대위법'이 라틴어에서 온 것처럼 쓰지 않는다. 라틴어에서 온 것은 서양 이름이다 |
+| 대위법의 라틴어 이름은 '점과 마주 보는 점' | 푹스 책의 만(Mann) 영역본 머리말 vii쪽(archive.org의 스캔 `pdfy-_OKTX_2lKsXA_zvN`) | 우리말 '대위법'이 라틴어에서 온 것처럼 쓰지 않는다. 라틴어에서 온 것은 서양 이름이다 |
 | 푹스가 1725년 빈에서 문답으로 된 책을 냄. 음 하나에 하나, 둘, 넷 | 위의 1725년 첫 판(글자 인식본과 47, 57, 66쪽의 그림) | 뒤에 두 단계가 더 있다. 팔레스트리나의 옛 방식을 본보기로 삼은 책이라 '바로크 음악 만드는 법'이라고 부르지 않는다. 마주 선 음표의 높낮이는 책의 첫 네 마디(D, F, E, D)를 따랐다 |
 
 **4차시 '바로크는 언제 끝났을까요'**
@@ -192,7 +192,7 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 흔히 1750년 무렵을 끝으로 봄. 그때 이미 짧고 또렷한 멜로디와 가벼운 반주의 새 음악이 인기. 통주저음은 차츰 쓰이지 않게 됨 | A `claim-baroque-1750-boundary`, `narr:N9`; 위키백과 [갈랑 음악](https://en.wikipedia.org/wiki/Galant_music), [고전주의 음악](https://en.wikipedia.org/wiki/Classical_period_(music)) | 1750년에 새 음악이 시작된 것처럼 쓰지 않는다. 낮은 소리가 없어진 것이 아니어서 인형에서 낮은 음표 하나는 계속 걷는다 |
-| 바흐가 떠나고 79년 뒤 스무 살의 멘델스존이 베를린에서 〈마태 수난곡〉을 지휘하고 자리가 가득 참 | A `work:bwv244`, `rel-bach-mendelssohn`; [클래식 뮤직](https://www.classical-music.com/features/composers/how-mendelssohn-helped-bring-bachs-st-matthew-passion-back-to-life)(1829년 3월 11일) | '완전히 잊혔던 곡'이라고 쓰지 않는다. 라이프치히에서는 1800년 무렵까지 연주했다는 글이 있다. 멘델스존은 곡을 절반쯤으로 줄여 연주했다 |
+| 한동안 거의 연주되지 않던 〈마태 수난곡〉을 1829년에 스무 살의 멘델스존이 베를린에서 지휘하고 자리가 가득 참 | A `work:bwv244`, `rel-bach-mendelssohn`; [클래식 뮤직](https://www.classical-music.com/features/composers/how-mendelssohn-helped-bring-bachs-st-matthew-passion-back-to-life)(1829년 3월 11일) | '완전히 잊혔던 곡'이라고 쓰지 않는다. 라이프치히에서는 1800년 무렵까지 연주했다는 글이 있다. 멘델스존은 곡을 절반쯤으로 줄여 연주했다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
 

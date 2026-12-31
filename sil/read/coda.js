@@ -1,7 +1,7 @@
 // 4차시를 여는 글의 악보: 1차시에 걷던 낮은 음표들(score.js와 같은 그림)이 하나씩 걸음을 멈추고 바닥의 실에 기대앉았다가, 실에 이끌려 다시 일어나 걸어요.
 import { cl, mix, sm } from '../js/shape.js'; import { Row, Sp, TAU } from './stage.js'; import P from './score-parts.js';
 const K = .0212, FLOOR = -2.75, KIND = ['n0', 'n1', 'n2', 'n3', 'n0', 'n1'], MID = { n0: 219, n1: 238.5, n2: 377.5, n3: 400 }, HX = [-4.15, -2.35, -.85, .75, 2.45, 4.2], STAY = 3; // STAY 끝까지 걷는 음표
-const LEAN = [.70, .54, .36, 0, -.40, -.68], SIT = [1.6, 4.0, 6.4, 1e9, 5.2, 2.8], RISE = [3.7, 2.1, .5, 0, 1.3, 2.9]; // 기대는 각(시계 방향. 모두 아직 걷는 음표 쪽으로), 앉는 때, 일어나는 때(초)
+const LEAN = [.70, .54, .36, 0, -.40, -.68], SIT = [6.0, 9.6, 13.2, 1e9, 11.4, 7.8], RISE = [3.7, 2.1, .5, 0, 1.3, 2.9]; // 기대는 각(시계 방향. 모두 아직 걷는 음표 쪽으로), 앉는 때, 일어나는 때(초). 앉는 때는 '통주저음도 차츰'을 읽을 무렵(1분에 300~400자)이에요
 export default () => {
   const S = [], sheets = [], sit = KIND.map(() => new Sp(0, 3.6, .55)), walk = KIND.map((_, i) => new Sp(i === STAY ? 1 : 0, 2.4, 1)), hop = KIND.map(() => new Sp(0, 8, .22)), air = new Sp(1, 1.6, 1), fan = new Sp(0, 3, 1), wave = new Row(2, 0, { w: 3, z: .4 }), tops = [], feet = []; let song = null, T = 0, still = false, n = 0, held = true, ph = 0, clock = 0, hx = 0;
   const step = (i) => { const a = ph + (i % 2 ? .5 : 0) + (i > 2 ? .1 : 0), f = a - Math.floor(a); return [f < .5 ? Math.sin(f * TAU) : 0, f < .5 ? Math.cos(f * TAU) * .5 : -.5 + (f - .5) * 2]; };
