@@ -15,13 +15,7 @@ def sheet(L, name, n=3, w=640):
 with sync_playwright() as play:
     p = T(play, mode='touch', size=(W, H)); snap = lambda: Image.open(io.BytesIO(p.g.screenshot())).convert('RGB'); a, b = [], []; have(p, record())
     p.g.goto('about:blank'); p.open('open'); p.until('window.sil&&sil.all')
-    for id in ('wall', 'theatre', 'cembalo'):
-        i = p.js(f"sil.U.findIndex(o=>o.id==='{id}')")
-        if i < 0: print('프롤로그에 없는 걸음', id); continue
-        p.js(f'sil.go({i},true)'); time.sleep(3); a.append(snap())
-    if len(a) < 3: # 이름이 다르면 앞의 걸음에서 고르게 셋
-        a = []
-        for i in (2, 5, 8): p.js(f'sil.go({i},true)'); time.sleep(3); a.append(snap())
+    for id in ('pearl', 'bend', 'curtain'): p.js(f"sil.go(sil.U.findIndex(o=>o.id==='{id}'),true)"); time.sleep(3); a.append(snap())
     for id in ('v-weave3', 'v-cloth'): at(p, id, 2.2); a.append(snap())
     at(p, 'v-enter', 1.2)
     for n in range(1, 9): p.tap('#vpad .e:nth-child(2)'); wait(p, f'q.bands.length==={n}&&q.bands[{n - 1}].D.length===8', 6); time.sleep(.35)

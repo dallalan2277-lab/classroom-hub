@@ -64,7 +64,7 @@ def once(p):
 def never(p):
     "끝내 못 받는 파일은 그 장면만 빠지고 나머지는 순서대로 이어진다. 열려던 장면을 못 받으면 처음부터 시작한다"
     go(p); ids = p.js('[...new Set(sil.U.map(o=>o.row.id))]'); bad = []
-    for f, gone in (('scenes/dance.js', ['dance']), ('scenes/crossing.js', ['crossing']), ('scenes/alone.js', ['alone']), ('scenes/alone-stage.js', ['alone']), ('lesson/2/gates.js', ['fill', 'seam', 'canon', 'send2'])):
+    for f, gone in (('scenes/dance.js', ['dance']), ('scenes/crossing.js', ['crossing']), ('scenes/alone.js', ['alone']), ('scenes/alone-stage.js', ['alone']), ('scenes/weaving-stage.js', ['weaving']), ('lesson/2/gates.js', ['fill', 'seam', 'canon', 'send2'])):
         p.errs.clear(); p.g.route(re.compile(re.escape(f)), lambda r: r.abort()); go(p, 'alone'); p.g.unroute_all(); p.old and plain(p); time.sleep(.4)
         got, a, told = p.js('[...new Set(sil.U.map(o=>o.row.id))]'), here(p), [e for e in p.errs if '건너뛰어요' in e]; want = ids[0] if 'alone' in gone else 'alone'
         if got != [i for i in ids if i not in gone] or a[0] != want or len(told) != len(gone) or len(p.errs) != len(told): bad.append((f, a, p.errs, [i for i in ids if i not in got]))
