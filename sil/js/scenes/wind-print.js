@@ -5,14 +5,15 @@ import { program, set, buf, at, off, cl, mix, ez, NOISE } from '../gl.js'; impor
 const SRC = new URL('../../a/wind/print.webp', import.meta.url).href; let image = null;
 export const load = () => image || (image = new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = no; im.src = SRC; }).catch((e) => { image = null; throw e; }));
 export const drop = () => { image = null; }; // 받아 둔 그림을 놓아줘요
-const VS = `precision highp float; attribute vec3 p,n; attribute vec2 t; uniform mat4 VP; uniform vec3 OF; varying vec3 vp,vn; varying vec2 vt; void main(){ vp=p+OF; vn=n; vt=t; gl_Position=VP*vec4(vp,1.); }`;
+// 조각 서른세 장을 한 번에 그려요. k는 몇째 조각인지, BR은 조각마다의 밝기 넷(앞의 빛, 뒤의 빛, 둘레의 빛, 그림자의 짙기). 조각마다 따로 그리면 느린 태블릿에서 명령을 받아 처리하는 일이 가장 무거웠어요
+const VS = (n) => `precision highp float; attribute vec3 p,n; attribute vec2 t; attribute float k; uniform mat4 VP; uniform vec3 OF; uniform vec4 BR[${n}]; varying vec3 vp,vn; varying vec2 vt; varying vec4 vb; void main(){ vp=p+OF; vn=n; vt=t; vb=BR[int(k+.5)]; gl_Position=VP*vec4(vp,1.); }`;
 // 앞면은 판화, 뒷면은 빈 종이. 빛: 앞쪽 촛불, 뒤쪽의 옅은 빛, 울리는 관 셋
-const FS = `precision highp float; varying vec3 vp,vn; varying vec2 vt; uniform sampler2D T; uniform vec3 EYE; uniform vec4 L0,L1,L2; uniform float KF,KB,AM,SH,A2C; ${NOISE}
+const FS = `precision highp float; varying vec3 vp,vn; varying vec2 vt; varying vec4 vb; uniform sampler2D T; uniform vec3 EYE; uniform vec4 L0,L1,L2; uniform float SH,A2C; ${NOISE}
 vec3 lamp(vec4 L,vec3 n){ if(L.w<.01) return vec3(0.); vec3 d=L.xyz-vp; float r=dot(d,d); float c=dot(n,d)/sqrt(r+.001); return vec3(1.,.66,.33)*L.w*(max(0.,c)*.7+.3+max(0.,-c)*.15)/(1.+r*.85); }
-void main(){ if(SH>0.){ gl_FragColor=vec4(0.,0.,0.,texture2D(T,vt,3.4).a*SH); return; } vec4 q=texture2D(T,vt,-.35); float a=smoothstep(.22,.78,q.a); if(a<.04) discard; vec3 n=normalize(vn); float f=dot(n,EYE-vp); vec3 N=f<0.?-n:n, ink=q.rgb/max(q.a,.05), alb=mix(ink,vec3(.93,.86,.72),smoothstep(.97,.55,q.a)*.7);
+void main(){ if(SH>0.){ gl_FragColor=vec4(0.,0.,0.,texture2D(T,vt,3.4).a*vb.w); return; } vec4 q=texture2D(T,vt,-.35); float a=smoothstep(.22,.78,q.a); if(a<.04) discard; vec3 n=normalize(vn); float f=dot(n,EYE-vp); vec3 N=f<0.?-n:n, ink=q.rgb/max(q.a,.05), alb=mix(ink,vec3(.93,.86,.72),smoothstep(.97,.55,q.a)*.7);
   if(f<0.) alb=mix(vec3(.60,.52,.41)*(.86+.28*fb(vp.xy*3.+vp.z)),ink,.10);
   float k=max(0.,dot(N,vec3(-.43,.53,.73))), b=max(0.,dot(N,vec3(.47,.42,-.777)));
-  vec3 c=alb*(vec3(1.,.77,.52)*(k*k*k*.75+k*.35)*KF+vec3(1.,.77,.53)*(b*.8+.12)*KB+vec3(1.,.74,.60)*AM+lamp(L0,N)+lamp(L1,N)+lamp(L2,N));
+  vec3 c=alb*(vec3(1.,.77,.52)*(k*k*k*.75+k*.35)*vb.x+vec3(1.,.77,.53)*(b*.8+.12)*vb.y+vec3(1.,.74,.60)*vb.z+lamp(L0,N)+lamp(L1,N)+lamp(L2,N));
   c=film(c)+(h2(gl_FragCoord.xy)-.5)/255.; if(A2C>.5) gl_FragColor=vec4(c,a); else { if(a<.5) discard; gl_FragColor=vec4(c,1.); } }`;
 
 // ---- 풀무꾼의 뼈대: 관절의 자리(cut.py가 재어 parts.js에 적은 점)와 마디의 길이. SC는 그림의 한 점이 세계에서 몇인지
@@ -28,22 +29,22 @@ export class Print {
     A('crown', 'crown', 8, 10); for (const f of [0, 1]) A('wing' + f, 'wing', 6, 10, f); A('corn', 'corn', 14, 6); for (const f of [0, 1]) A('post' + f, 'post', 4, 12, f); A('cons', 'cons', 14, 6);
     for (let i = 0; i < 2; i++) { A('lid' + i, 'lid', 6, 2); for (const k of ['a', 'b', 'm']) A('rim' + k + i, 'bar', 2, 1); A('bar' + i, 'bar', 4, 2); A('pad' + i, 'bar', 2, 2); A('lip' + i, 'bar', 2, 1); } A('rail', 'bar', 4, 2);
     for (const k of LIMB) A(k, k.slice(0, 2), 3, 4);
-    this.D = new Float32Array(this.nv * 8); for (const s of this.list) { const [x0, y0, x1, y1] = s.r; for (let j = 0; j <= s.ny; j++) for (let i = 0; i <= s.nx; i++) { const o = (s.v0 + j * (s.nx + 1) + i) * 8; this.D[o + 6] = mix(x0, x1, i / s.nx) / 2048; this.D[o + 7] = mix(y0, y1, j / s.ny) / 1024; } }
+    this.D = new Float32Array(this.nv * 8); this.K = new Float32Array(this.nv); this.BR = new Float32Array(this.list.length * 4); this.list.forEach((s, i) => this.K.fill(i, s.v0, s.v0 + (s.nx + 1) * (s.ny + 1))); for (const s of this.list) { const [x0, y0, x1, y1] = s.r, w = s.nx + 1, n = w * (s.ny + 1); s.UV = new Float64Array(n * 2); s.NB = new Int32Array(n * 4); /* 점마다 원본의 자리와 이웃한 네 점(왼, 오른, 위, 아래) */ for (let j = 0; j <= s.ny; j++) for (let i = 0; i <= s.nx; i++) { const o = (s.v0 + j * (s.nx + 1) + i) * 8; const q = j * w + i; s.UV[q * 2] = mix(s.b[0], s.b[2], i / s.nx); s.UV[q * 2 + 1] = mix(s.b[1], s.b[3], j / s.ny); s.NB.set([j * w + Math.max(0, i - 1), j * w + Math.min(s.nx, i + 1), Math.max(0, j - 1) * w + i, Math.min(s.ny, j + 1) * w + i].map((v) => (s.v0 + v) * 8), q * 4); this.D[o + 6] = mix(x0, x1, i / s.nx) / 2048; this.D[o + 7] = mix(y0, y1, j / s.ny) / 1024; } }
   }
   // 그림 장치에 올려요. 엔진의 화면이 바뀌면(가벼운 화면, 끊겼다 돌아온 장치) 다시 올려요. gl이 없으면 자리만 셈해요
   // key: 엔진의 실의 세계. 끊겼다 돌아온 장치는 이름이 같아도 올려 둔 것이 사라졌으니, 세계가 새것이면 한 번 확인해요
   bind(gl, key) {
     if (key !== this.key) { this.key = key; if (gl && gl === this.gl && !(this.T && gl.isTexture(this.T))) this.free(); }
     if (!gl) { this.ok = this.show = 1; return; } if (gl === this.gl && this.T) return; if (gl !== this.gl) { this.free(); this.gl = gl; }
-    if (this.busy === gl) return; this.busy = gl; load().then((im) => { if (this.gl !== gl || this.busy !== gl || gl.isContextLost()) return; this.P = program(gl, VS, FS, ['p', 'n', 't']); this.aa = gl.getParameter(gl.SAMPLES) > 0; this.vb = buf(gl, this.D, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); this.ib = buf(gl, new Uint16Array(this.ix), gl.ELEMENT_ARRAY_BUFFER); this.paint(im); this.ok = 1; if (this.ready) this.ready(); }, () => { setTimeout(() => { if (this.busy === gl) this.busy = null; if (this.ready) this.ready(); }, 5000); });
+    if (this.busy === gl) return; this.busy = gl; load().then((im) => { if (this.gl !== gl || this.busy !== gl || gl.isContextLost()) return; this.P = program(gl, VS(this.list.length), FS, ['p', 'n', 't', 'k']); this.aa = gl.getParameter(gl.SAMPLES) > 0; this.vb = buf(gl, this.D, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); this.kb = buf(gl, this.K); this.ib = buf(gl, new Uint16Array(this.ix), gl.ELEMENT_ARRAY_BUFFER); this.paint(im); this.ok = 1; if (this.ready) this.ready(); }, () => { setTimeout(() => { if (this.busy === gl) this.busy = null; if (this.ready) this.ready(); }, 5000); });
   }
   // 다 쓴 것을 그림 장치에서 치워요. 장치가 끊겼다 돌아온 뒤라면 옛것은 이미 없어요
-  free() { const { gl } = this; if (gl && this.T && gl.isTexture(this.T)) { gl.deleteTexture(this.T); gl.deleteProgram(this.P.p); gl.deleteBuffer(this.vb); gl.deleteBuffer(this.ib); } this.T = this.busy = this.gl = null; this.ok = 0; }
+  free() { const { gl } = this; if (gl && this.T && gl.isTexture(this.T)) { gl.deleteTexture(this.T); gl.deleteProgram(this.P.p); gl.deleteBuffer(this.vb); gl.deleteBuffer(this.kb); gl.deleteBuffer(this.ib); } this.T = this.busy = this.gl = null; this.ok = 0; }
   paint(im) { const { gl } = this; this.T = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.T); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   // 조각을 휘어요. f(u, v, o): 원본의 자리를 세계의 자리로
   shape(s, f) {
-    const { D } = this, { nx, ny, v0, b } = s, o = [0, 0, 0], w = nx + 1; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { f(mix(b[0], b[2], i / nx), mix(b[1], b[3], j / ny), o); const k = (v0 + j * w + i) * 8; D[k] = o[0]; D[k + 1] = o[1]; D[k + 2] = o[2]; }
-    const g = s.flip ? -1 : 1; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = (v0 + j * w + Math.max(0, i - 1)) * 8, c = (v0 + j * w + Math.min(nx, i + 1)) * 8, d = (v0 + Math.max(0, j - 1) * w + i) * 8, e = (v0 + Math.min(ny, j + 1) * w + i) * 8, ux = D[c] - D[a], uy = D[c + 1] - D[a + 1], uz = D[c + 2] - D[a + 2], vx = D[d] - D[e], vy = D[d + 1] - D[e + 1], vz = D[d + 2] - D[e + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = g / (Math.hypot(x, y, z) || 1), k = (v0 + j * w + i) * 8; D[k + 3] = x * l; D[k + 4] = y * l; D[k + 5] = z * l; }
+    const { D } = this, { UV, NB, v0 } = s, n = NB.length / 4, o = [0, 0, 0], g = s.flip ? -1 : 1; for (let a = 0, k = v0 * 8; a < n; a++, k += 8) { f(UV[a * 2], UV[a * 2 + 1], o); D[k] = o[0]; D[k + 1] = o[1]; D[k + 2] = o[2]; }
+    for (let q = 0, k = v0 * 8; q < n * 4; q += 4, k += 8) { const a = NB[q], c = NB[q + 1], d = NB[q + 2], e = NB[q + 3], ux = D[c] - D[a], uy = D[c + 1] - D[a + 1], uz = D[c + 2] - D[a + 2], vx = D[d] - D[e], vy = D[d + 1] - D[e + 1], vz = D[d + 2] - D[e + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = g / (Math.sqrt(x * x + y * y + z * z) || 1); D[k + 3] = x * l; D[k + 4] = y * l; D[k + 5] = z * l; }
   }
   // 매 장 자리를 잡아요. L: 실의 세계, C: 눈
   pose(L, C, dt, calm) {
@@ -51,7 +52,7 @@ export class Print {
     // 울리는 관의 빛 셋
     this.L = lit.slice(0, 7).map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([v, k]) => { const p = PIPES[k]; return [p.x, p.y + p.h * .5, p.z + .75, v * .62 * od]; });
     // 오르간: 바람이 없으면 조금 처지고 어두워요. 바람이 오면 팽팽히 서고, 울리는 동안 숨 쉬듯 부풀어요
-    const sw = (x, y, k) => lax * (.10 * Math.sin(t * .8 + k + x * .7) + .05 * Math.sin(t * 1.3 + y + k)) * (calm ? .4 : 1), rise = this.up = ez(cl(L.gone.length ? L.go.reduce((a, b) => a + b, 0) / L.go.length * 1.25 : 0)), th = (1 - rise) * 1.72 + (calm ? 0 : .012 * Math.sin(t * .9) * rise), y0 = Y(500), cs = Math.cos(th), sn = Math.sin(th);
+    const sw = (x, y, k) => lax < 1e-6 ? 0 : lax * (.10 * Math.sin(t * .8 + k + x * .7) + .05 * Math.sin(t * 1.3 + y + k)) * (calm ? .4 : 1), rise = this.up = ez(cl(L.gone.length ? L.go.reduce((a, b) => a + b, 0) / L.go.length * 1.25 : 0)), th = (1 - rise) * 1.72 + (calm ? 0 : .012 * Math.sin(t * .9) * rise), y0 = Y(500), cs = Math.cos(th), sn = Math.sin(th);
     const was = this.was; this.was = od > .004; if (od > .004) {
       if (calm || !was || (this.odd = !this.odd)) { // 오르간의 종이는 아주 천천히 일렁여서 두 장에 한 번만 휘어요
       this.shape(S.crown, (u, v, o) => { const x = X(u), h = Y(v) - y0; o[0] = x; o[1] = y0 + h * cs; o[2] = -.02 - h * sn + .10 * Math.cos(x * .62) * cs + .02 * pf; });
@@ -83,11 +84,13 @@ export class Print {
       const H = on([n ? -.22 : .22, RAIL, RZ]), s = B(K.bo[1]), el = reach([s[0] + (n ? -.05 : 0), s[1]], H, UA, FA, 1), za = n ? -.07 : .09; put('ua' + n, K.ua, [s[0] + (n ? -.05 : 0), s[1]], el, za); put('fa' + n, K.fa, el, H, za + .01, (n ? 0 : .02) + deep([n ? -.22 : .22, RAIL, RZ]) + .06); if (!n) this.hand = H; }
     const W = (p, dz = 0) => [R[0] + ax[0] * p[0] + nz[0] * dz, p[1], R[2] + ax[2] * p[0] + nz[2] * dz]; this.chest = W(B(K.chest), .02); this.head = W(B(K.top), .03); for (const p of [B(K.top), B(K.bo[1]), this.hand, this.knee]) { const P = W(p, .04); L.tie(P, [P[0], P[1] + 12, P[2]], mixc(GOLD, IVORY, .5), .20 * md, .011, 0, -.7); }
   }
+  // 고른 조각을 적힌 차례대로 그려요. 잇달아 있는 조각은 한 번에
+  runs(pick) { const { gl, list } = this; let a = 0, n = 0; const send = () => { if (n) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, a * 2); n = 0; }; for (const s of list) if (pick(s)) { if (!n) a = s.i0; n += s.n; } else send(); send(); }
   // 종이를 그린 뒤 앞 조각이 뒤 조각에 드리우는 그림자까지. 바탕은 이 뒤에 빈 자리에만 그려서(wind-stage.js), 그림자가 허공에 지지 않아요. light: 가벼운 화면에서는 그림자를 빼요
   draw(C, fade = 1, light = false) {
-    if (!this.ok || !this.T || !this.list.some((s) => s.on)) return 0; const { gl, P } = this, lamp = (i) => [...this.L[i].slice(0, 3), this.L[i][3] * fade]; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.T); off(gl); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.D); at(gl, 0, this.vb, 3, 32, 0); at(gl, 1, this.vb, 3, 32, 12); at(gl, 2, this.vb, 2, 32, 24); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); if (this.aa) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); set(gl, P, { VP: C.VP, EYE: C.eye, T: 0, SH: 0, A2C: this.aa ? 1 : 0, OF: [0, 0, 0], L0: lamp(0), L1: lamp(1), L2: lamp(2) });
-    for (const s of this.list) if (s.on) { set(gl, P, { KF: s.kf * fade, KB: s.kb * fade, AM: s.am * fade }); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, s.i0 * 2); } if (this.aa) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthMask(false);
-    if (!light) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); set(gl, P, { OF: [.10, -.15, -.17] }); for (const s of this.list) if (s.on && s.sh) { set(gl, P, { SH: s.sh }); gl.drawElements(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, s.i0 * 2); } gl.disable(gl.BLEND); } off(gl); return 1;
+    if (!this.ok || !this.T || !this.list.some((s) => s.on)) return 0; const { gl, P } = this, lamp = (i) => [...this.L[i].slice(0, 3), this.L[i][3] * fade]; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.T); off(gl); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.D); at(gl, 0, this.vb, 3, 32, 0); at(gl, 1, this.vb, 3, 32, 12); at(gl, 2, this.vb, 2, 32, 24); at(gl, 3, this.kb, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); if (this.aa) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); const { BR } = this; this.list.forEach((s, i) => { BR[i * 4] = s.kf * fade; BR[i * 4 + 1] = s.kb * fade; BR[i * 4 + 2] = s.am * fade; BR[i * 4 + 3] = s.sh; }); set(gl, P, { BR, VP: C.VP, EYE: C.eye, T: 0, SH: 0, A2C: this.aa ? 1 : 0, OF: [0, 0, 0], L0: lamp(0), L1: lamp(1), L2: lamp(2) });
+    this.runs((s) => s.on); if (this.aa) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthMask(false);
+    if (!light) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); set(gl, P, { OF: [.10, -.15, -.17], SH: 1 }); this.runs((s) => s.on && s.sh); gl.disable(gl.BLEND); } off(gl); return 1;
   }
 }
