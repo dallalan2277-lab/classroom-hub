@@ -11,6 +11,7 @@
   apart     1, 2, 3차시를 보낸 뒤 3차시의 '에어도 걸릴까'를 하면 1, 2차시는 '보냈어요' 그대로이고 3차시만 '다시 보내 주세요'
   still3·4  그 차시의 활동을 모두 해도 앞 차시의 보낼 답이 글자 하나 바뀌지 않는지(바뀌면 '다시 보내 주세요'가 떠요)
   doors     3, 4차시 활동 뒤의 문마다 글, 물든 실, 매듭. doorsflat은 3D 장치가 없는 기기, 390은 휴대폰
+  read      활동을 마치고 이야기 장면으로 넘어갔을 때 장면의 글과 단추가 어두운 화면에서 읽히는지. readflat은 3D 장치가 없는 기기, 390은 휴대폰
   novid     유튜브가 막힌 곳에서 '영상 없이 듣기'를 한 번만 누르면 되는지(돌아오는 모두)
 """
 import json, sys, time
@@ -37,7 +38,7 @@ class L(T, Pupil3):
         self.until(f"sil.c.step.id==='{NEXT[n]}'&&sil.st.mode!=='act'&&document.querySelector('#say').innerText.trim().length>5", 20, '다음 자리'); time.sleep(1.2); s = self.say()
         if n < 4: return s
         # 4차시는 배우는 글을 읽고 끝 화면까지. 글의 문과 끝 화면이 같은 말을 해야 해요
-        self.reading('ending', .15); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
+        self.reading('ending'); self.until("sil.c.step.id==='my'&&document.querySelector('#say').innerText.includes('여기까지')", 12, '끝 화면'); e = self.say(); a, b = ([x for x in SAYS if x in q.replace('\n', ' ')] for q in (s, e)); assert a == b, (s, e); return e
     def sends(self): return self.js("(async()=>{const {store}=await import('/sil/lesson/ui.js'),{ORDER}=await import('/sil/js/order.js'),{did,stale}=await import('/sil/lesson/submit.js');return Object.fromEntries(ORDER.filter(r=>r.kind==='send').map(r=>[r.id,did(store.d,r)?'보냄':stale(store.d,r)?'고침':'']))})()")
 
 def after(n):
@@ -87,7 +88,7 @@ def novid(p):
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")
 
 M8 = 'A.D.digits=[3,5,8,5,3,5,3,5]'
-LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', ''), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
+LAST = {'marks': (1, '0', '〈카논〉에서 물든 색이', ''), 'mine': (0, M8, '내가 지은 번호가', '내 번호 3 5 8 5 3 5 3 5'), 'friend': (0, 'A.D.made.fr=[5,3,3,5,8,3,5,8]', '친구의 번호도', '친구 번호 5 3 3 5 8 3 5 8'), 'fugue': (2, 'A.D.ear.catch={a:4,ok:1,n:1}', '〈푸가 사단조〉에서 물든 색이', '주제를 4번 붙잡았어요'),
         'tutti': (1, '0', '실 한 가닥이 남았어요. 1711년', ''), 'four': (0, '0', '넷을 다시 만났어요', ''), 'unheard': (0, '0', '혼자 남은 반주자', '')}
 SEE = """(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;
 return {step:sil.c.step.id,say:document.querySelector('#say').innerText.replace(/\\s+/g,' '),knot:e?e.innerText.replace(/\\s+/g,' '):'',box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:!!e&&e.style.visibility!=='hidden',rows:e?[Math.round(r.height/parseFloat(getComputedStyle(e).lineHeight)),e.innerText.trim().split('\\n').length]:[0,0],ink:n,still:!!sil.c.still}})()"""
@@ -101,7 +102,22 @@ def doors(p):
     p.g.goto('about:blank'); p.open('spring'); p.until('sil.all'); time.sleep(.6); p.spring(); look('spring', '혼자와 모두를', '모두를 4번 불렀어요')
     assert not bad, bad
 
-ALL = {**{f'after{n}': (after(n), KID) for n in (1, 2, 3, 4)}, **{f'nogl{n}': (after(n), {**KID, 'mode': 'nogl'}) for n in (1, 2, 3, 4)}, 'small3': (after(3), {**KID, 'size': (390, 844)}), 'apart': (apart, KID), 'still3': (still3, {**KID, 'mode': 'button'}), 'still4': (still4, {**KID, 'mode': 'button'}), 'novid': (novid, {}), 'doors': (doors, {}), 'doors390': (doors, {'size': (390, 844)}), 'doors360': (doors, {'size': (360, 740)}), 'doorsflat': (doors, {'mode': 'nogl'}), 'doorsflat390': (doors, {'mode': 'nogl', 'size': (390, 844)})}
+# 어두운 화면(#0b0a0a) 위의 글자와, 단추 바탕의 밝기 대비. 4.5가 넘어야 읽혀요
+CLEAR = """(()=>{const L=(c)=>{const v=c.match(/[\\d.]+/g).slice(0,3).map((x)=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},R=(a,b)=>{const x=L(a),y=L(b);return +((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)},C=(q)=>getComputedStyle(document.querySelector(q)),D='rgb(11,10,10)';
+return {step:sil.c.step.id,say:R(C('#say').color,D),tip:R(C('#tip').color,D),menu:R(C('#btIndex').color,D),act:R(C('#act').backgroundColor,D),on:R(C('#act').color,C('#act').backgroundColor)}})()"""
+READ = {'seam': 'suite', 'friend': 'point'}  # 이야기 장면 앞에서 먼저 나오는 배우는 글
+def read(p):
+    "활동을 마치고 이야기 장면으로 넘어가면 장면의 글, 안내, 메뉴, 단추가 어두운 화면에서 읽힌다(대비 4.5 넘게). 그다음 걸음에서도, 활동 도중에 차례로 장면에 가도 그렇다. '돌아오는 자리'와 '친구의 번호' 다음에는 배우는 글의 문을 보고, 글을 읽은 뒤의 장면도 본다"
+    bad = []
+    def look(what): q = p.js(CLEAR); min(v for k, v in q.items() if k != 'step') < 4.5 and bad.append((what, q))
+    for id, to in (('seam', 'd-floor'), ('friend', 'w-first'), ('tutti', 'x-first'), ('unheard', 'a-first')):
+        p.act(f'{id}/0'); p.js(f"sil.app.D.done.{id}=1;sil.app.up.finish('done')"); mid = READ.get(id)
+        if mid: p.until(f"sil.c.step.id==='{mid}'&&sil.st.mode==='pull'", 20, mid); time.sleep(1.4); p.shot(mid); look(f'{id} 다음의 배우는 글'); p.reading(mid)
+        p.until(f"sil.c.step.id==='{to}'&&sil.st.mode==='pull'", 20, to); time.sleep(1.4); p.shot(to); look(f'{id} 다음'); p.tap('#act'); p.until(f"sil.c.step.id!=='{to}'", 20, f'{to} 다음 걸음'); time.sleep(1); look('그다음 걸음')
+    p.act('friend/0'); p.js("sil.open('w-mute')"); p.until("sil.c.step.id==='w-mute'&&sil.st.mode==='pull'", 20); time.sleep(.6); look('활동 도중에 차례로')
+    assert not bad, bad
+
+ALL = {**{f'after{n}': (after(n), KID) for n in (1, 2, 3, 4)}, **{f'nogl{n}': (after(n), {**KID, 'mode': 'nogl'}) for n in (1, 2, 3, 4)}, 'small3': (after(3), {**KID, 'size': (390, 844)}), 'apart': (apart, KID), 'still3': (still3, {**KID, 'mode': 'button'}), 'still4': (still4, {**KID, 'mode': 'button'}), 'novid': (novid, {}), 'read': (read, {}), 'readflat': (read, {'mode': 'nogl'}), 'read390': (read, {'size': (390, 844)}), 'doors': (doors, {}), 'doors390': (doors, {'size': (390, 844)}), 'doors360': (doors, {'size': (360, 740)}), 'doorsflat': (doors, {'mode': 'nogl'}), 'doorsflat390': (doors, {'mode': 'nogl', 'size': (390, 844)})}
 SHOTS = None  # --shots 폴더: 찍은 화면을 담아요
 def run(k):
     f, o = ALL[k]; t = time.time()

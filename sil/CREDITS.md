@@ -74,8 +74,8 @@
 | 양옆에 여덟 장씩 열여섯 장, 무대 밑의 굴대 하나로 한꺼번에 | 비사초니의 1641년 책: «li teatri tutti, che erano sedici, otto per parte». [랑자노의 글 11~12쪽 주 38](https://www.italianisti.it/pubblicazioni/atti-di-congresso/la-letteratura-degli-italiani-4-i-letterati-e-la-scena/Langiano.pdf)이 옮겨 실은 것을 읽음 | 장면 바꿈 하나를 두고 한 말이다. 뒤쪽 풍경까지 같은 줄로 바뀌었다는 근거는 없다 |
 | 돌을 감아 올려 두었다가 신호가 나면 놓음, 1664년에 다른 극장을 찾은 여행자 | 스키폰의 여행기(1732년 인쇄) [506](https://archive.org/download/accountofjourney00skip/page/n153.jpg), [507](https://archive.org/download/accountofjourney00skip/page/n154.jpg), [508쪽](https://archive.org/download/accountofjourney00skip/page/n155.jpg). 산티 조반니 에 파올로 극장 | 노비시모의 기록이 아니어서 '다른 극장'이라고 쓴다. 신호가 소리였는지는 적혀 있지 않다. 휘파람은 만든 것이다 |
 | 층층이 쌓인 작은 칸막이 자리를 귀족과 상인이 돈을 내고 빌림 | 같은 책 506쪽("for the noblemen, merchants, &c. who pay a set rate for every box") | 층 수는 기록마다 달라 말하지 않는다 |
-| 다음에 갈 런던의 무대에서도 배가 떠남 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689))의 마지막 막: 배가 있는 곳에서 뱃사람들이 닻을 올림 | 디도는 베네치아가 아니라 런던의 무대에 선다. 작곡가와 오페라 이야기는 디도의 활동 첫머리에서 한다 |
-| 그림판 두 장이 토렐리의 1645년 파리 무대를 새긴 옛 판화 | 판화에 새겨진 이름 «Iacomo Torelli da Fano in.»과 미술관 설명 | **1641년 베네치아 공연의 그림이라고 쓰지 않는다.** 그 공연을 그린 그림은 남아 있지 않다 |
+| 다음에 갈 런던의 무대에도 배가 나옴 | [1689년 대본](https://en.wikisource.org/wiki/Dido_and_Aeneas_(1689))의 마지막 막: «Scene the Ships». 뱃사람들이 닻을 올리고 바닷가의 사람들과 헤어짐 | 대본에 '항구'라는 말은 없어서 '방금 본 항구처럼 거기에도 배가 나와요'라고만 쓴다. 디도는 베네치아가 아니라 런던의 무대에 선다. 작곡가와 오페라 이야기는 디도의 활동 첫머리에서 한다 |
+| 미는 그림판이 토렐리가 네 해 뒤(1645년) 파리에서 꾸민 무대의 옛 판화 | 판화에 새겨진 이름 «Iacomo Torelli da Fano in.»과 미술관 설명 | **1641년 베네치아 공연의 그림이라고 쓰지 않는다.** 그 공연을 그린 그림은 남아 있지 않다 |
 | 표를 산 관객이 있어서 이런 극장이 열림 | 위의 '표를 산 사람이 들어가는 오페라 극장'과 칸막이 자리의 근거 | '누구나'라고 쓰지 않는다 |
 
 - 맨 앞의 항구 그림판 두 장만 옛 판화이고, 나머지 궁전과 항구, 물결치는 난간, 천장, 커튼은 **상상으로 그렸다.** 실제 무대 그림을 옮긴 것이 아니다. 판화를 못 받으면 그 두 장도 실로 짠 배가 대신 선다.
@@ -88,7 +88,7 @@
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 1684년 가을, 루이 14세가 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 옴 | 당조 후작의 일기 1권 [63~64쪽](https://archive.org/stream/journaldumarquis01dang/journaldumarquis01dang_djvu.txt), 10월 27일과 29일: «le roi quitta le billard de bonne heure, et vint au bal voir danser les contredanses» | '보러 왔다'고만 쓴다. 왕이 이 춤을 추었다는 기록은 찾지 못했다. 이날 춘 춤이 〈사슬〉이었다는 말이 아니다 |
-| 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 춤곡이 지금 들리는 멜로디 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 화살 같은 표시는 몸의 앞쪽이지 걸어가는 쪽이 아니다. 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
+| 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 악보가 지금 들리는 춤곡 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 작은 v는 몸의 앞쪽이지 걸어가는 쪽의 화살표가 아니다(벌어진 쪽이 앞. 화면의 '자료 출처'에 적었다). 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
 | 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 앞에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 '어디에서 추었는지는 몰라요'라고 먼저 쓴다. 만든 해는 글마다 달라 쓰지 않는다 |
 | 루이 14세가 춤 아카데미를 세우고 그 선생들에게 세금을 면제해 줌 | 왕립 무용 아카데미 설립 특허장(1661년)의 «décharge de toutes Tailles & Curatelles». [옮겨 적은 글](http://lafautearousseau.hautetfort.com/media/02/01/1131772938.pdf)로 읽음 | 원본 사진은 보지 못했고, [프랑스 국립기록보존소의 글](https://francearchives.gouv.fr/fr/pages_histoire/39314)은 열리지 않아 읽지 못했다. 왕이 이 춤에 돈을 냈다고 쓰지 않는다 |
 
@@ -173,9 +173,9 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 귀족과 부유한 집 아이들이 춤 선생에게 춤을 배우고 바르게 서기, 걷기, 인사도 익힘. 춤마다 박자와 움직임이 다름 | 라모 《춤 선생》(1725) 10장의 [글자 인식본](https://archive.org/details/lematredanserq00rameuoft); 로크 《교육에 관한 생각》(1693) 196절 무렵; [헬렌 후커의 바로크 춤](https://helenhooker.co.uk/blog/2024/3/26/baroque-dance) | '걸음이 달라서'라고만 쓰지 않는다. 같은 걸음을 여러 춤에 썼다 |
-| 사라방드는 하나, 둘, 셋을 대개 느리게. '둘'에 힘이 실릴 때가 많음 | A `genre:suite`; 마테존 《완전한 악장》(1739) 2부 13장 118절의 [원문 옮겨 적은 것](https://www.koelnklavier.de); [용어 풀이](https://maikstrings.com/glossary/sarabande.html) | '대개', '많아서'를 뺄 수 없다. 빠른 사라방드도, 첫 박이 무거운 사라방드도 있다 |
+| 사라방드는 하나, 둘, 셋을 대개 느리게. '둘'에 힘이 실릴 때가 많음 | A `genre:suite`; 마테존 《완전한 악장》(1739) 2부 13장 118절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-31.html)(점잖고 진지한 성격만의 근거. 빠르기와 둘째 박은 여기에 없다); 빠르기와 둘째 박은 [용어 풀이](https://maikstrings.com/glossary/sarabande.html) | '대개', '많아서'를 뺄 수 없다. 빠른 사라방드도, 첫 박이 무거운 사라방드도 있다 |
 | 지그는 대개 빠르고 가벼움. 한 박에 짧은 음이 셋씩인 곡이 많음 | A `genre:suite`; [위키백과 지그](https://en.wikipedia.org/wiki/Gigue) | '곡이 많아서'로 쓴다. 그렇지 않은 지그도 있다(BWV 812). 화면에 걸린 상보니에르의 지그도 박자표가 3이라 '셋씩'의 본보기라고 말하지 않는다 |
-| 성격이 다른 춤곡을 묶은 것이 모음곡. 귀로 들으려고 쓴 곡도 많음 | A `genre:suite`; 마테존 1739, 2부 13장 128절; `.project/facts/dance.md` 6절 | 네 춤이 늘 이 차례였다고 쓰지 않는다. 〈에어〉는 춤곡이 아니라서 여기서 말하지 않는다 |
+| 성격이 다른 춤곡을 중심으로 여러 곡을 묶은 것이 모음곡. 귀로 들으려고 쓴 곡도 많음 | A `genre:suite`; 마테존 1739, 2부 13장 128절의 [원문 옮겨 적은 것](https://www.koelnklavier.de/quellen/matth-1739/kap2-13-33.html)(네 춤의 묶음을 모음곡이라고 부름); 귀로 듣는 곡은 마테존 1717, [137~138쪽](https://archive.org/details/10599042bsb); `.project/facts/dance.md` 6절 | 네 춤이 늘 이 차례였다고 쓰지 않는다. 〈에어〉는 춤곡이 아니라서 여기서 말하지 않는다 |
 
 인형의 몸짓은 박자의 느낌을 옮겨 **지어낸 것**이고, 사라방드나 지그의 실제 스텝이 아니다. 화면의 그림 이름에도 '몸짓은 지어낸 거예요'라고 적었다.
 
@@ -184,7 +184,7 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 여러 사람이 저마다 다른 멜로디를 맡는 옛 방식도 사라지지 않음. 탁자에 둘러앉아 함께 부르고 연주함 | A `concept:counterpoint`, `misc:B-MISC03`, `work:B-W18`, `narr:N1`; 보스의 판화와 [왕립음악대학의 해설](https://researchonline.rcm.ac.uk/id/eprint/611/) | 판화는 '함께 노래하고 연주했다'의 근거다. 류트와 비올은 노래를 받친다는 해설이 있어 '여러 멜로디의 증거'라고 적지 않는다. 사람마다 나오는 실은 상상이라고 화면에 밝힌다 |
-| 대위법의 라틴어 이름은 '점과 마주 보는 점' | A `concept:counterpoint`; 푹스 책의 만(Mann) 영역본 머리말 vii쪽(archive.org의 스캔 `pdfy-_OKTX_2lKsXA_zvN`) | 우리말 '대위법'이 라틴어에서 온 것처럼 쓰지 않는다. 라틴어에서 온 것은 서양 이름이다 |
+| 대위법의 라틴어 이름은 '점과 마주 보는 점' | 푹스 책의 만(Mann) 영역본 머리말 vii쪽(archive.org의 스캔 `pdfy-_OKTX_2lKsXA_zvN`)는 '음 하나에 음 하나'의 근거, '점과 점'은 위키백과 [대위법](https://en.wikipedia.org/wiki/Counterpoint) | 우리말 '대위법'이 라틴어에서 온 것처럼 쓰지 않는다. 라틴어에서 온 것은 서양 이름이다 |
 | 푹스가 1725년 빈에서 문답으로 된 책을 냄. 음 하나에 하나, 둘, 넷 | 위의 1725년 첫 판(글자 인식본과 47, 57, 66쪽의 그림) | 뒤에 두 단계가 더 있다. 팔레스트리나의 옛 방식을 본보기로 삼은 책이라 '바로크 음악 만드는 법'이라고 부르지 않는다. 마주 선 음표의 높낮이는 책의 첫 네 마디(D, F, E, D)를 따랐다 |
 
 **4차시 '바로크는 언제 끝났을까요'**
@@ -192,7 +192,7 @@ A는 저장소의 `baroque-archive/data/archive/`이고, 뒤의 이름은 그 �
 | 화면의 말 | 근거 | 조심한 것 |
 |---|---|---|
 | 흔히 1750년 무렵을 끝으로 봄. 그때 이미 짧고 또렷한 멜로디와 가벼운 반주의 새 음악이 인기. 통주저음은 차츰 쓰이지 않게 됨 | A `claim-baroque-1750-boundary`, `narr:N9`; 위키백과 [갈랑 음악](https://en.wikipedia.org/wiki/Galant_music), [고전주의 음악](https://en.wikipedia.org/wiki/Classical_period_(music)) | 1750년에 새 음악이 시작된 것처럼 쓰지 않는다. 낮은 소리가 없어진 것이 아니어서 인형에서 낮은 음표 하나는 계속 걷는다 |
-| 바흐가 떠나고 79년 뒤 스무 살의 멘델스존이 베를린에서 〈마태 수난곡〉을 지휘하고 자리가 가득 참 | A `work:bwv244`, `rel-bach-mendelssohn`; [클래식 뮤직](https://www.classical-music.com/features/composers/how-mendelssohn-helped-bring-bachs-st-matthew-passion-back-to-life)(1829년 3월 11일) | '완전히 잊혔던 곡'이라고 쓰지 않는다. 라이프치히에서는 1800년 무렵까지 연주했다는 글이 있다. 멘델스존은 곡을 절반쯤으로 줄여 연주했다 |
+| 한동안 거의 연주되지 않던 〈마태 수난곡〉을 1829년에 스무 살의 멘델스존이 베를린에서 지휘하고 자리가 가득 참 | A `work:bwv244`, `rel-bach-mendelssohn`; [클래식 뮤직](https://www.classical-music.com/features/composers/how-mendelssohn-helped-bring-bachs-st-matthew-passion-back-to-life)(1829년 3월 11일) | '완전히 잊혔던 곡'이라고 쓰지 않는다. 라이프치히에서는 1800년 무렵까지 연주했다는 글이 있다([위키백과](https://en.wikipedia.org/wiki/St_Matthew_Passion). 슈피타의 전기를 근거로 듦). 멘델스존은 곡을 절반쯤으로 줄여 연주했다 |
 
 진주가 건물이 되는 것은 **비유**이고 역사적 인과가 아니다. 빛 장면의 높은 창도 실제 건물의 창이 아니다.
 

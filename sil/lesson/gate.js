@@ -99,7 +99,7 @@ export const tug = {
 
 // ---- 문이 서는 자리
 // 활동에서 들고 나온 것(어디서 왔는지, 이어 쥔 실, 매듭)은 바로 다음 자리만 받아요. 사이에 장면이나 글이 끼면 거기서 끝나서, 그 뒤의 문은 제 글로 시작해요. 엔진이 걸음에 들어선 뒤마다 불러요
-export const handed = (c) => { if (G.off) G.off(); G.keep = false; if (!c.step.act) { G.from = G.cut = null; hide(); } };
+export const handed = (c) => { if (G.off) G.off(); G.keep = false; if (!c.step.act) { G.from = G.cut = null; hide(); if (A) A.paint(G.dark, true); /* [S14] 이야기 장면은 어두워요. 앞 활동의 짙은 글자색이 남지 않게 */ } };
 const said = {}; // 활동을 마치고 나왔을 때의 글
 // [S4] 제출에서 나왔을 때는 정말 보냈는지에 따라 말하고, 보내는 중이면 답이 온 뒤에 고쳐 말해요
 export const tellSaid = (c, id, at, t = said[id]) => { /* [S15] t 다음 자리가 배우는 글이면 그 자리의 글 */ const r = ORDER.find((x) => x.id === id), w = A && r ? unsent(A.D, r) : '', f = w && flying(r.lesson); c.text(w ? t.replace(/<p class="s">.*$/, '') + `<p class="s">${w}</p>` : t); if (f) { const re = () => setTimeout(() => { if (c.step.id === at && G.ph === 'gate' && c.st.mode === 'pull' && !c.st.held) tellSaid(c, id, at, t); }); f.then(re, re); } };
@@ -139,6 +139,7 @@ function leave(c, how) {
 }
 
 // ---- 들어가기, 활동, 나오기의 한 장
+// 나온 뒤 작곡가가 말하는 동안(ears)에는 실을 끌어 색이 조금 번져도(z) part를 매 장 불러요. 안 그러면 그 자리에서 멈춰요
 export function frame(c, dt) {
   const { world, calm, hand: H, w, h } = c, gl = up.gl(), ph = G.ph; G.t += dt; if (!A) return; if (gl && gl.isContextLost && gl.isContextLost() && !G.two) return; const L = A.L, sc = A.scene; if (L.cv && G.mod) { L.size(); A.step(dt); }
   if (world) { world.t += dt; world.look(up.cv().width, up.cv().height); world.knot = null; world.W.ln = 0; }
@@ -160,7 +161,7 @@ export function frame(c, dt) {
   if (G.face) G.face(c);
   if (world && HA > .002) { plain(gl); world.fade = 0; world.hand = HA; world.threads(up.cv().width, up.cv().height); }
   if (G.wait && G.wait.m.meet(c, dt, G) !== false) { const { ok } = G.wait; G.wait = null; ok(); }
-  if (ph === 'leave' && !A.scene && G.z <= 0 && (G.ears || G.mv < .05 || G.t > 5) && (G.how !== 'done' || slot('part', c, dt))) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
+  if (ph === 'leave' && !A.scene && (G.ears || (G.z <= 0 && (G.mv < .05 || G.t > 5))) && (G.how !== 'done' || slot('part', c, dt))) { A.close(); G.vis = false; G.mod = null; phase('gate'); if (G.two) up.flat(false); G.keep = true; if (G.how === 'done') up.next(); else up.again(); }
 }
 // 그림 장치가 끊겼다 돌아왔을 때: 활동의 글과 고르기는 그대로 두고 그림만 다시 이어요
 // 활동 밖에서 끊겼어도 활동의 그림 도구는 비워 둬요. 안 그러면 다음 활동의 실이 안 보여요

@@ -99,6 +99,10 @@ function king(c, k, x, b) {
   HAIR.forEach((o, i) => world.W.lead(i, spot(P, o), spot(Q, o), .75, COIN, 0, 0)); world.W.ln = HAIR.length; world.hand = b;
 }
 
+// 책의 쪽을 말하는 글. 쪽을 못 받았으면 쪽의 어디에 무엇이 있는지는 말하지 않아요
+const BOOK = (x) => `<p class="b">내가 걸은 길이<br>사슬 모양이 됐어요.</p><p class="s">이런 춤을 모은 책이 1706년에 나왔는데, 거기에도 이 길이 〈사슬〉이라는 이름으로 그려져 있어요. ${x}</p><p class="w">푀이예, 《콩트르당스 모음》 178쪽, 파리, 1706년</p>`;
+const PAGE = BOOK('맨 위의 악보가 지금 들리는 춤곡이고, 그 아래에는 여덟 마디마다 다음 쌍이 출발한다고 적혀 있어요.'), BARE = BOOK('여덟 마디마다 다음 쌍이 출발한다고도 적혀 있어요.');
+
 export default {
   shapes: { first: dyed('#6b1d44'), t0: live('t0', WALK), t1: live('t1', WALK), t2: live('t2', WALK), t3: live('t3', WALK), t4: live('t4', WALK), top: live('top', TOP), hall: live('hall', HALL), king: live('king', HALL), last: { ...dyed('#6b1d44'), still: 'a/dance/last.jpg' } },
   need: (c) => { if (c.world) { stageOf(c.world.N); load(); } },
@@ -112,8 +116,7 @@ export default {
     leg(0), leg(1), leg(2), leg(3),
     { id: 'd-rise', to: 'top', hand: rise, enter: into('t4', () => { hush(); load(); }), draw: paint, frame: each((c) => { now.dimT = mix(1, .4, cl(c.st.p)); }),
       tip: '위로 당겨 보세요', label: '위로 당기기', how: '스페이스를 누르고 있으면 올라가요', rest: [.56, .60], port: [.50, .46], dir: [0, -1], len: .42, chord: [45, 52, 57, 60, 64, 69, 72] },
-    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', () => { u.t = 0; now.pg = now.pgT = 0; now.dimT = .4; load(); }), draw: paint, frame: each((c, dt) => { clock(c, dt); u.t += dt; if (u.t > .9 && ready()) now.pgT = 1; if (now.pgT !== now.pg || (!now.pgT && u.t < 20)) c.poke(); if (!u.on && now.pg > .9) { u.on = 1; pile(c, 0); pile(c, 2, .36, .09); } }),
-      now: '<p class="b">내가 걸은 길이<br>사슬 모양이 됐어요.</p><p class="s">이런 춤을 모은 책이 1706년에 나왔는데, 거기에도 이 길이 〈사슬〉이라는 이름으로 그려져 있어요. 맨 위의 춤곡이 지금 들리는 멜로디이고, 그 아래에는 여덟 마디마다 다음 쌍이 출발한다고 적혀 있어요.</p><p class="w">푀이예, 《콩트르당스 모음》 178쪽, 파리, 1706년</p>' },
+    { id: 'd-chain', auto: .4, stay: true, button: '이어서', enter: into('top', (c) => { u.t = 0; now.pg = now.pgT = 0; now.dimT = .4; load(); if (c.world && !ready()) c.text(BARE); }), draw: paint, frame: each((c, dt) => { clock(c, dt); u.t += dt; if (u.t > .9 && ready() && !now.pgT) { now.pgT = 1; c.text(PAGE); } if (now.pgT !== now.pg || (!now.pgT && u.t < 20)) c.poke(); if (!u.on && now.pg > .9) { u.on = 1; pile(c, 0); pile(c, 2, .36, .09); } }), now: PAGE },
     { id: 'd-shell', to: 'hall', hand: open, enter: into('top', (c, jump) => { u.k = 0; now.skT = now.wvT = 0; now.dimT = .4; now.pgT = 1; if (jump) now.pg = 1; load(); }), draw: paint,
       frame: each((c, dt) => { clock(c, dt); c.step.tip = now.pg > .5 ? '종이 밖으로 당겨 보세요' : '밖으로 당겨 보세요'; now.skT = cl(c.st.p); now.pgT = 1 - cl(c.st.p * 1.5); now.dimT = mix(.4, 1, now.skT); if (now.sk < u.k / 5 - .25) u.k--; if (u.k < 5 && now.sk > .10 + u.k * .19) pile(c, u.k++); }),
       tip: '밖으로 당겨 보세요', label: '밖으로 당기기', how: '스페이스를 누르고 있으면 솟아요', rest: [.74, .50], port: [.62, .40], dir: [1, 0], len: .28,
