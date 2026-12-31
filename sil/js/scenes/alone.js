@@ -92,8 +92,9 @@ const sitter = (up) => (up && port() && innerHeight < 700 ? { P: [-3.4, 2.42, .4
 
 // ---- 매 장
 const held = (c) => c.st.held && !u.brush && me !== 'a-first';
+// 주소로 바로 열었으면 판화를 그림 장치에 올리는 일은 화면이 다 켜진 뒤(9초)로 미뤄요. 실을 잡으면 그때 바로 올려요
 function each(c, dt) {
-  const { st } = c, o0 = c.step; time += dt; band.tend(); lens(c); shell.bind(c.world ? c.world.gl : null, c.world); hall.t = eye.t = calm ? 0 : time; hall.free.length = 0; L = []; G.tip = ''; if (!(me === 'a-thread' && st.p > .9)) c.S.cents = PITCH;
+  const { st } = c, o0 = c.step; time += dt; band.tend(); lens(c); if (me !== 'a-first' || st.held || st.p > 0 || !c.world || performance.now() > 9000) shell.bind(c.world ? c.world.gl : null, c.world); hall.t = eye.t = calm ? 0 : time; hall.free.length = 0; L = []; G.tip = ''; if (!(me === 'a-thread' && st.p > .9)) c.S.cents = PITCH;
   const key = `${port()}${flat()}${box.still}`; if (G.key !== key) { G.key = key; hall.stage(port()); G.cam = null; eye.E = EY(G.home); G.A = null; } if (G.cam) { G.cam.t = Math.min(1, G.cam.t + dt / G.cam.d); eye.E = mixE(G.cam.a, G.cam.b, ez(G.cam.t)); if (G.cam.t >= 1) G.cam = null; c.poke(); } look(box.w, box.h);
   if (G.mus && !seat() && !band.run && !G.away) band.again(); if (band.run) c.poke();
   const K = held(c), dn = isTown() ? [.05, 0] : [0, .035]; G.pull += ((K ? 1 : 0) - G.pull) * (1 - Math.exp(-dt * 8)); G.up += ((K || band.run ? 1 : 0) - G.up) * (1 - Math.exp(-dt * 4)); if (Math.abs(G.pull - (K ? 1 : 0)) + Math.abs(G.up - (K || band.run ? 1 : 0)) > .01) c.poke(); for (let i = 0; i < 2; i++) { const t = K && !box.still ? dn[i] + cl(G.drag[i] * .5, i ? -.12 : -.16, i ? .10 : .16) : 0; G.kd[i] += (t - G.kd[i]) * (1 - Math.exp(-dt * 10)); }

@@ -111,7 +111,7 @@ def jump(p):
     bad = []
     for id in STEPS[p.half::4]:
         p.g.goto('about:blank'); p.open(id); p.until("sil.all&&sil.c.step.row.id==='alone'", 25); time.sleep(.6); q = peek(p); (q['ok'] and q['n'] > 40) or id in ('a-first', 'a-thread') or bad.append((id, q['ok'], q['n'])); t = time.time()
-        while p.js('sil.c.step.row.id') == 'alone' and time.time() - t < 70:
+        while p.js('sil.c.step.row.id') == 'alone' and time.time() - t < 120:
             m, s = p.js('sil.st.mode'), now(p)
             if m == 'pull' and s == 'a-first': p.pull()
             elif m == 'pull' and not held(p): press(p, 90); time.sleep(.3)

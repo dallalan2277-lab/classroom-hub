@@ -438,7 +438,7 @@ def t_only4(play, o):
     ours, theirs = items('sil/lesson/submit.js'), items('baroque/src/submit.js'); ids = ['tutti', 'un1', 'un2', 'un3']
     check(all(ours.get(i) and ours.get(i) == theirs.get(i) for i in ids), '4차시 문항 이름이 baroque/src/submit.js와 같음', [(i, ours.get(i), theirs.get(i)) for i in ids])
     def run(p):
-        p.fast = True; p.js("sil.open('spring')"); p.spring(); p.tutti(); p.four(); p.unheard(); p.enter('send4'); p.g.fill('#note', '가짜 넷째 문장'); H.press(p, '#btDo')
+        p.fast = True; p.js("sil.open('spring')"); p.spring(); p.tutti(); p.four(); p.unheard(); p.lone(); p.enter('send4'); p.g.fill('#note', '가짜 넷째 문장'); H.press(p, '#btDo')
         r = log('submit'); d = r[-1]['data'] if r else {}; a = d.get('answers', {})
         check(len(r) == 1 and r[0]['ws'] == 'sil' and r[0]['num'] == '10812', '보내기가 한 번 감(ws sil)', len(r))
         check(d.get('score') == 4 and d.get('total') == 14, '점수 4 / 총점 14', (d.get('score'), d.get('total')))
