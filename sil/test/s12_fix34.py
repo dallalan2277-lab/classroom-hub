@@ -40,6 +40,7 @@ def memo(p):
         assert s['on'] and all(k in s['text'] for k in ('시간', '물어볼 말', '나올 대답', '늦었으면', '알아 두기', '닫기')), (id, s); assert l >= 0 and r <= W and t >= s['top'] - 1 and b <= H, (id, '화면 밖', s)
         if p.shots: p.shot(id)
         if id in ('ropes', 'weaving', 'ending'): print('   ', id, s['box'], '단추', s['act'], '넘침', s['cut'], flush=True)
+        assert s['cut'] <= 0, (id, '메모가 한눈에 안 들어옴', s['cut'])
         if id == 'when': p.g.keyboard.press('Escape')
         elif id == 'bass': p.tap('#btMemo')
         elif id == 'ropes': p.tap('#strip button')
@@ -51,6 +52,12 @@ def memo(p):
 def over(p):
     p.open('bass'); p.until("sil.all&&sil.st.mode==='pull'"); time.sleep(.5); p.tap('#btMemo'); time.sleep(.2); assert '빈자리' in p.js(STRIP)['text']; p.pull(); p.until("document.body.classList.contains('reading')", 8, '메모를 연 채 당김'); time.sleep(.6)
     s = p.js(STRIP); assert s['on'], '읽는 동안에도 메모'; p.shot('reading'); p.g.keyboard.press('Escape'); time.sleep(.2); assert not p.js(STRIP)['on'] and p.js("document.body.classList.contains('reading')"), '메모만 닫힘'
+    # '닫기'를 자판으로 눌러도 메모만 닫히고 글은 그 문단 그대로. 메모에 초점이 있으면 화살표도 글을 넘기지 않음
+    now = lambda: p.js("[...document.querySelectorAll('#read li')].findIndex(l=>l.classList.contains('now'))"); n = now(); assert n >= 0, n
+    for k in ('Enter', ' '):
+        time.sleep(.5); p.tap('#btMemo'); time.sleep(.2); p.js("document.querySelector('#strip .memo').focus()"); p.g.keyboard.press('ArrowDown'); time.sleep(.2); p.eq(now(), n, '메모에서 아래 화살표'); p.g.keyboard.press('Tab'); p.eq(p.js('document.activeElement.textContent'), '닫기', '초점')
+        p.g.keyboard.press(k); time.sleep(.3); assert not p.js(STRIP)['on'] and p.js("document.body.classList.contains('reading')"), (k, '닫힘'); p.eq(now(), n, f'닫은 뒤의 문단 {k!r}'); p.eq(p.js('document.activeElement.id'), 'btMemo', '초점')
+    p.js("document.querySelector('#read .next').focus()"); time.sleep(.5); p.g.keyboard.press('ArrowDown'); time.sleep(.3); p.eq(now(), n + 1, '메모를 닫으면 화살표로 글이 넘어감'); p.g.keyboard.press('ArrowUp'); time.sleep(.6); p.eq(now(), n, '되돌리기')
     p.tap('#btMemo'); time.sleep(.2); assert p.js(STRIP)['on']
     for _ in range(4): time.sleep(.6); p.tap('#read .next')
     p.until("sil.U[sil.st.i].row.id==='ropes'&&sil.st.mode==='pull'", 14, '무대 장면'); s = p.js(STRIP); assert s['btn'] and not s['on'], s
@@ -65,7 +72,7 @@ def paper(p):
     p.open('one'); p.until('sil.all'); p.js("window.print=()=>{window.__p=1}"); p.tap('#btIndex'); time.sleep(.4); p.tap('#btPrint'); p.until('window.__p', 30, '인쇄 창'); p.js("dispatchEvent(new Event('beforeprint'))"); s = p.js("document.querySelector('#print').textContent")
     N = p.js("import('/sil/js/order.js').then(m=>m.ORDER.map(r=>[r.id,r.kind,r.name]))"); at_ = [(i, s.find(n)) for i, k, n in N if i in IDS or k != 'scene']; assert all(x >= 0 for _, x in at_), [i for i, x in at_ if x < 0]
     assert '프롤로그' not in s and 'undefined' not in s, s[:300]; M = p.js("import('/sil/lesson/notes.js').then(m=>m.default)"); assert list(sorted(M)) == sorted(IDS) and all(len(v) == 5 for v in M.values()); lost = [(k, t[:20]) for k, v in M.items() for t in v if t not in s]; assert not lost, lost
-    pos = [s.find(M[k][1]) for k in IDS]; assert pos == sorted(pos), pos; p.g.emulate_media(media='print'); time.sleep(.3); p.shot('paper')
+    twice = p.js("[...document.querySelectorAll('#print h3')].filter(h=>h.textContent===h.parentElement.previousElementSibling.textContent.replace(/ \\(\\d차시\\)$/,'')).map(h=>h.textContent)"); assert not twice, ('제목이 두 번', twice); pos = [s.find(M[k][1]) for k in IDS]; assert pos == sorted(pos), pos; p.g.emulate_media(media='print'); time.sleep(.3); p.shot('paper')
 
 # 글마다 글자색과, 그 자리의 화면에서 가장 많은 색(벽)의 대비
 RECT = """(()=>{const o=[];for(const e of document.querySelectorAll('#lsay h2,#lsay p,#lsay b,#play button,#play p,#hud button,#hud #where,#top button')){const s=getComputedStyle(e),r=e.getBoundingClientRect();if(!e.innerText.trim()||s.visibility==='hidden'||s.display==='none'||r.width<6||r.height<6||e.disabled)continue;let k=1;for(let x=e;x;x=x.parentElement)k*=+getComputedStyle(x).opacity;o.push({t:e.innerText.trim().slice(0,22),c:s.color.match(/[\\d.]+/g).map(Number),k,r:[r.left,r.top,r.right,r.bottom]})}return o})()"""
@@ -96,7 +103,7 @@ def back(p):
     p.pull(); p.until("sil.lesson.ph==='act'&&sil.c.step.id==='send1'", 15, '다시 제출'); time.sleep(.6); p.tap('#lsay [data-w]'); p.until("sil.lesson.ph==='act'&&sil.c.step.id!=='send1'", 15); p.js("sil.open('dido',0)"); p.until("sil.lesson.ph==='act'&&sil.c.step.id==='dido'", 15); time.sleep(.5) # 차례로 다른 데 가면 잊어요
     p.js("sil.app.up.finish('done')"); p.bye('dido'); p.until("sil.c.step.id==='heart'", 15, '차례로 갔을 때는 다음 자리'); assert not p.errs, p.errs
 def end(p):
-    p.full(4); p.act('send4/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until("sil.c.step.id==='ending'&&sil.st.mode==='pull'", 20); time.sleep(1.2); s = p.say(); assert '선생님께 보냈어요' in s and '천을 짜러' in s and '짧은 글 하나' in s, s; p.shot('sent')
+    p.full(4); p.act('send4/0'); p.do('선생님께 보내기'); p.do('이어서 하기'); p.until("sil.c.step.id==='ending'&&sil.st.mode==='pull'", 20); time.sleep(1.2); s = p.say(); assert '선생님께 보냈어요' in s and '천을 짜러' in s and '천을 짜기 전에 짧은 글 하나' in s.replace('\n', ' '), s; p.shot('sent')
     p.g.goto('about:blank'); p.open('ending'); p.until("sil.st.mode==='pull'"); time.sleep(.6); s = p.say(); assert '보냈어요' not in s, s
     p.seed({'sent': {}}); p.act('send4/0'); p.tap('#btSkip'); p.until("sil.c.step.id==='ending'&&sil.st.mode==='pull'", 20); time.sleep(1.2); s = p.say().replace('\n', ' '); assert '보냈어요' not in s and NOT in s and '천을 짜러' in s, s; p.shot('unsent')
 SAY = """(()=>{const g=(e)=>{const r=document.createRange();r.selectNodeContents(e);const q=[...r.getClientRects()].filter(x=>x.width>1);return [Math.min(...q.map(x=>x.left)),Math.min(...q.map(x=>x.top)),Math.max(...q.map(x=>x.right)),Math.max(...q.map(x=>x.bottom))].map(Math.round)},b=document.querySelector('#act').getBoundingClientRect(),t=document.querySelector('#top').getBoundingClientRect();return {say:g(document.querySelector('#say')),act:[b.left,b.top,b.right,b.bottom].map(Math.round),top:Math.round(t.bottom)}})()"""
