@@ -93,7 +93,7 @@
 |---|---|---|
 | 1684년 가을, 루이 14세가 당구를 일찍 그만두고 영국에서 온 새 춤을 보러 무도회에 옴 | 당조 후작의 일기 1권 [63~64쪽](https://archive.org/stream/journaldumarquis01dang/journaldumarquis01dang_djvu.txt), 10월 27일과 29일: «le roi quitta le billard de bonne heure, et vint au bal voir danser les contredanses» | '보러 왔다'고만 쓴다. 왕이 이 춤을 추었다는 기록은 찾지 못했다. 이날 춘 춤이 〈사슬〉이었다는 말이 아니다 |
 | 〈사슬〉의 길, 여덟 마디마다 다음 쌍이 출발, 맨 위의 악보가 지금 들리는 춤곡 | 푀이예 1706년 책 178쪽(위 표). 그림 안의 글: «ils ne partent que de huit mesures en huit mesures les uns apres les autres» | 길에 붙은 작은 v는 몸의 앞쪽이지 걸어가는 쪽의 화살표가 아니다(벌어진 쪽이 앞. 화면의 '자료 출처'에 적었다). 엇갈릴 때 누가 먼저 지나가는지는 책에 없다. 멜로디를 누가 지었는지는 모른다 |
-| 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 앞에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 거기서 추었다고 쓰지 않고 '이런 무도회장이 있었어요'라고만 쓴다. 만든 해는 글마다 달라 쓰지 않는다 |
+| 베르사유 궁전의 정원에 있던 무도회장, 물이 조개껍데기로 꾸민 계단을 타고 흐름, 그 한가운데에서 춤 | 베르사유 궁의 안내 글 [1](https://www.chateauversailles-spectacles.fr/en/articles/ballroom-grove), [2](https://bienvenue.chateauversailles.fr/fr/jardins/a-voir/313_bosquet-de-la-salle-de-bal) | **〈사슬〉을 거기서 추었다는 근거는 없다.** 그래서 거기서 추었다고 쓰지 않고, 그림이 실제 모습으로 읽히지 않게 '이런 무도회장'이라고도 쓰지 않는다. 춤추는 자리는 한가운데의 섬이었다(두 글이 같다). 만든 해는 글마다 달라 쓰지 않는다 |
 | 루이 14세가 춤 아카데미를 세우고 그 선생들에게 세금을 면제해 줌 | 왕립 무용 아카데미 설립 특허장(1661년)의 «décharge de toutes Tailles & Curatelles». [옮겨 적은 글](http://lafautearousseau.hautetfort.com/media/02/01/1131772938.pdf)로 읽음 | 원본 사진은 보지 못했고, [프랑스 국립기록보존소의 글](https://francearchives.gouv.fr/fr/pages_histoire/39314)은 열리지 않아 읽지 못했다. 왕이 이 춤에 돈을 냈다고 쓰지 않는다 |
 
 - 해와 아치, 춤추는 사람, 무도회장의 모습은 **상상으로 그렸다.** 실제 무도회장을 잰 것이 아니고, 물이 흐르는 계단은 실제보다 넓게 둘렀다. 왕에게서 오는 금빛 실은 비유다.
