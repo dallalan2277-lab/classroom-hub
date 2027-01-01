@@ -38,7 +38,7 @@ export const ORDER = [
   { id: 'seam', file: 'seam', lesson: 2, kind: 'act', name: '돌아오는 자리', who: '베이스', min: 5, first: ONE, last: ONE, color: '#6b1d44', warp: '자주' },
   { id: 'suite', file: 'suite', lesson: 2, kind: 'scene', name: '춤곡마다 무엇이 달랐을까요', min: 1, first: ONE, last: ONE },
   { id: 'dance', file: 'dance', lesson: 2, kind: 'scene', name: '춤추는 길', who: '자리를 바꾸는 춤 상대', min: 7, first: ONE, last: ONE, weft: '왕' },
-  { id: 'canon', file: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 진짜 연주', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
+  { id: 'canon', file: 'canon', lesson: 2, kind: 'act', name: '고리 폭 찾기 (파헬벨 카논)와 연주 듣기', who: '조금 전의 나', min: 10, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },
   { id: 'send2', file: 'send', lesson: 2, kind: 'send', name: '2차시 제출', min: 4, first: ONE, last: ONE },
   // ---- 3차시. 대답하는 목소리
   { id: 'marks', file: 'marks', lesson: 3, kind: 'act', name: '표시한 음 (파헬벨 카논)', who: '조금 전의 나', min: 4, first: ONE, last: ONE, color: '#1b4fa8', warp: '쪽' },

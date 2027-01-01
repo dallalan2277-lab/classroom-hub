@@ -33,7 +33,7 @@ def ring(p):
     p.opt('연주 듣기'); p.until('sil.app.seq&&sil.app.seq.run', 10, '다시 듣기'); time.sleep(1.6); assert '여덟 음' in p.js("document.querySelector('#lsay').innerText"), '다시 들으면 처음 글'; r = p.js(f'({RING})()'); assert not r['hit'], ('다시 듣기', r)
 def film(p):
     "영상으로 들을 때도 고리가 글, 단추, 영상 위로 지나가지 않는다(진짜 유튜브가 아니라 흉내 낸 영상으로)"
-    p.g.route('**/*youtube*/**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=TUBE.replace('__DELAY__', '0')) if 'nocookie' in r.request.url else r.abort()); p.act('canon/1'); p.opt('연주 듣기'); p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상'); p.until("document.activeElement.innerText==='매듭 묶기'", 3, '초점'); fr = next(f for f in p.g.frames if 'nocookie' in f.url)
+    p.g.route('**/*youtube*/**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=TUBE.replace('__DELAY__', '0')) if 'nocookie' in r.request.url else r.abort()); p.act('canon/1'); p.opt('영상으로 듣기'); p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상'); p.until("document.activeElement.innerText==='매듭 묶기'", 3, '초점'); fr = next(f for f in p.g.frames if 'nocookie' in f.url)
     for _ in range(3):
         fr.evaluate('t+=9;tell()'); time.sleep(.9); p.js('sil.app.ptr.down({})')
         for _ in range(4): r = p.js(f'({RING})()'); assert r['n'] and not r['hit'], ('듣는 동안', r); time.sleep(.2)
@@ -41,16 +41,16 @@ def film(p):
     while time.time() - t < 4: r = p.js(f'({RING})()'); assert not r['hit'], ('끝난 뒤', r); time.sleep(.05)
     print(f'     {p.size} 영상, 끝난 뒤 고리 높이 {r["tall"]}px')
 def keys(p):
-    "자판으로 '연주 듣기'를 누르고 안내대로 스페이스를 누르면 연주는 이어지고 매듭이 묶인다('영상 없이 듣기'로 시작해도)"
-    for label in ('연주 듣기', '영상 없이 듣기'):
+    "자판으로 '연주 듣기'를 누르고 안내대로 스페이스를 누르면 연주는 이어지고 매듭이 묶인다('영상으로 듣기'로 시작해도. 흉내 낸 영상으로)"
+    p.g.route('**/*youtube*/**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=TUBE.replace('__DELAY__', '0')) if 'nocookie' in r.request.url else r.abort())
+    for label in ('연주 듣기', '영상으로 듣기'):
         for how in ('Enter', ' '):
-            p.act('canon/1')
-            if label == '연주 듣기': p.js("sil.app.noVid=true;sil.app.go('canon',1)"); time.sleep(.6)
+            p.act('canon/1'); time.sleep(.6)
             for _ in range(16):
                 p.g.keyboard.press('Tab')
                 if p.js('document.activeElement.innerText') == label: break
-            p.eq(p.js('document.activeElement.innerText'), label, '초점'); time.sleep(.4); p.g.keyboard.press(how); p.until('sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>1', 20, '연주'); p.g.keyboard.press(' '); time.sleep(.8); p.g.keyboard.press(' '); time.sleep(.3)
-            p.eq(p.js('[sil.app.scene.ties.length,!!sil.app.seq.run]'), [2, True], f'{label} {how!r}')
+            p.eq(p.js('document.activeElement.innerText'), label, '초점'); time.sleep(.4); p.g.keyboard.press(how); p.until('sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>1' if label == '연주 듣기' else 'sil.app.clip&&sil.app.clip.st===1&&sil.app.clip.time>sil.app.clip.from+1', 30, '연주'); p.g.keyboard.press(' '); time.sleep(.8); p.g.keyboard.press(' '); time.sleep(.3)
+            p.eq(p.js('[sil.app.scene.ties.length,sil.app.clip?sil.app.clip.st===1:!!sil.app.seq.run]'), [2, True], f'{label} {how!r}')
 def door(p, id, k, set):
     p.act(f'{id}/{k}'); p.js(f"(()=>{{const A=sil.app;{set};const k=A.cur.knot;if(k&&'{id}'==='fill')A.cur.knot=()=>({{...(k(A)||{{d:.26}}),t:'화음 13개를 채웠어요'}});A.next()}})()"); p.on("sil.lesson.ph==='gate'&&sil.st.mode==='pull'", 20, '다음 문'); time.sleep(1.3)
     return p.js("(()=>{const e=document.querySelector('.mk.my'),r=e&&e.getBoundingClientRect(),c=document.querySelector('#cv2'),g=c&&c.width&&getComputedStyle(c).display!=='none'?c.getContext('2d').getImageData(0,0,c.width,c.height).data:[];let n=0;for(let i=3;i<g.length;i+=4)if(g[i]>40)n++;return {say:document.querySelector('#say').innerText,t:e&&e.innerText.replace(/\\s+/g,' '),box:r&&[r.left,r.top,r.right,r.bottom].map(Math.round),show:e&&e.style.visibility!=='hidden',ink:n,still:!!sil.c.still,w:innerWidth}})()")

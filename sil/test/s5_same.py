@@ -37,6 +37,7 @@ S3.KNOWN += [
     (r'^un\d', r'글$', sub(r' ?(바흐의 파사칼리아예요\.|바흐가 말년에 쓴 푸가의 기법 첫 곡이에요\.|비발디의 다른 협주곡, 조화의 영감 여섯 번째 곡이에요\.)', ''), SAME, '[S14] 곡과 작곡가의 이름은 바로 다음에 나타나는 작곡가가 말해요 (.project/stages/S14.md)'),
     (r'^un\d', r'큰 단추$', sub(r'^"다음( 문제)?"$', 'X'), sub(r'^"누구의 곡인지 보기"$', 'X'), '[S14] 답한 뒤에 작곡가를 만나러 가는 단추예요 (.project/stages/S14.md)'),
     (r'^un\d', r'읽어 주는 말$', SAME, lambda s: json.dumps([x for x in json.loads(s) if not re.match(r'(바흐가 .*|.*나중에.*들어 보세요\.|처음 듣는 곡\.)$', x)], ensure_ascii=False), '[S14] 답한 뒤에 작곡가의 두 문장과 한 문장을 읽어 줘요 (.project/stages/S14.md)'),
+    (r'^(nine|back)', r'보기$', SAME, lambda s: json.dumps([x for x in json.loads(s) if x != '영상으로 듣기'], ensure_ascii=False), "[듣기] 영상 없이 듣기가 먼저라서, 영상은 보조 단추 '영상으로 듣기'로 열어요 (.project/stages/listen.md)"),
 ]
 
 class Side(S3.Side):

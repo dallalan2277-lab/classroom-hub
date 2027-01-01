@@ -12,7 +12,7 @@
   still3·4  그 차시의 활동을 모두 해도 앞 차시의 보낼 답이 글자 하나 바뀌지 않는지(바뀌면 '다시 보내 주세요'가 떠요)
   doors     3, 4차시 활동 뒤의 문마다 글, 물든 실, 매듭. doorsflat은 3D 장치가 없는 기기, 390은 휴대폰
   read      활동을 마치고 이야기 장면으로 넘어갔을 때 장면의 글과 단추가 어두운 화면에서 읽히는지. readflat은 3D 장치가 없는 기기, 390은 휴대폰
-  novid     유튜브가 막힌 곳에서 '영상 없이 듣기'를 한 번만 누르면 되는지(돌아오는 모두)
+  novid     유튜브가 막힌 곳에서 영상으로 바꿨다가 '영상 없이 듣기'를 한 번만 누르면 되는지(돌아오는 모두)
 """
 import json, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -82,8 +82,8 @@ def still4(p):
     p.full(3); a = p.js(SIG); p.js("sil.open('spring')"); p.spring(); p.tutti(); p.four(); p.unheard(); p.eq(p.js(SIG), a, '4차시를 한 뒤 1~3차시')
 
 def novid(p):
-    "유튜브가 막힌 곳에서 '돌아오는 모두'의 1번을 '영상 없이 듣기'로 들으면 2번과 3번은 묻지 않고 화면 소리로 난다"
-    p.g.route('**/*youtube*/**', lambda r: None); p.act('tutti/1'); p.tap('#play .opt[data-r="0"]'); p.g.wait_for_selector('#vid button', state='visible', timeout=12000); p.tap('#vid button'); p.beat(114.5)
+    "유튜브가 막힌 곳에서 '돌아오는 모두'를 영상으로 바꿨다가 '영상 없이 듣기'를 누르면 1번이 화면 소리로 나고, 2번과 3번은 묻지 않고 화면 소리로 난다"
+    p.g.route('**/*youtube*/**', lambda r: None); p.act('tutti/1'); p.tap('#play .alt'); p.g.wait_for_selector('#vid button', state='visible', timeout=12000); p.tap('#vid button'); p.beat(114.5)
     for i, b in ((1, 160), (2, 220)):
         p.tap(f'#play .opt[data-r="{i}"]'); t = time.time(); p.until('sil.app.seq&&sil.app.seq.run&&!document.querySelector("#vid iframe")', 5, f'{i + 1}번이 바로 화면 소리로'); assert time.time() - t < 4; p.beat(b + 6.5)
     p.opened(); assert not p.js("!!document.querySelector('#vid iframe')")

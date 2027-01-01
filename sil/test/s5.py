@@ -108,11 +108,11 @@ class Pupil3(Pupil):
             self.grab(); self.beat(a + 1.2 if i else 1.2, 30); self.shot(f'p{i + 1}') if i < 2 else None; self.beat(z); self.drop(); time.sleep(.25)
         self.skip(51.4); self.h2('같은 멜로디예요', 40); time.sleep(.8); self.shot('p5'); self.opt('조금씩 키우면'); self.beat(18); self.shot('p6'); self.skip(24.2); self.h2('조금씩 커지는 것', 30); time.sleep(.3); self.do('다음')
     def tutti(self):
-        if not self.video: self.js('(()=>{const t=setInterval(()=>{if(window.sil&&sil.app){sil.app.noVid=true;clearInterval(t)}},50)})()') # 영상 없이 화면 소리로
         self.enter('tutti'); self.h2('비발디는 언제'); time.sleep(.5); self.shot('q0'); self.grab(); self.beat(30, 30); self.shot('q1'); self.beat(51.7); self.drop(); self.beat(60); self.shot('q2'); self.beat(108.2); self.grab(); self.skip(121.6); self.until("sil.app.D.ear.tutti", 30, '가려듣기 끝'); self.drop(); self.h2('비발디와 같았어요'); time.sleep(1.2); self.shot('q3'); self.do('다음')
         self.h2('모두는 돌아올 때마다'); time.sleep(.6); self.shot('q4')
         for i, b in enumerate((108, 160, 220)):
-            if self.mode in HAND: self.poke(*self.at(f'[({b + 6.4}-329)*W.sx,0,.2]'))
+            if self.video and not i: self.opt('영상으로 듣기') # 누르면 1번부터 영상으로 나요
+            elif self.mode in HAND: self.poke(*self.at(f'[({b + 6.4}-329)*W.sx,0,.2]'))
             else: self.tap(f'#play .opt[data-r="{i}"]')
             if self.video: self.until(f"document.querySelector('[data-r=\"{i}\"]').classList.contains('run')&&sil.app.clip&&sil.app.clip.st===1", 40, '영상'); time.sleep(5)
             else: self.beat(b + 6.4)

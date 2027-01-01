@@ -227,7 +227,7 @@ def t_video(play, o):
             tag = f'[fugue/2 {when} {how}]'
 
             def run(p):
-                p.act('fugue', 2); p.g.click('#play .snd')
+                p.act('fugue', 2); p.g.click('#play .alt')  # 영상으로 듣기
                 if delay: p.g.wait_for_selector('#vid iframe'); time.sleep(.7)
                 else: p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상 재생'); time.sleep(.8)
                 fr = lambda: next(f for f in p.g.frames if 'youtube-nocookie' in f.url)

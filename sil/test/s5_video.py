@@ -18,7 +18,7 @@ def one(out, size, act, n):
         def shot(x): p.g.screenshot(path=str(out / f'{act.replace("/", "-")}-{size[0]}-{x}.png'))
         try:
             p.open(); p.login(); p.js(f"sil.open('{id}',{k})"); p.until(f"sil.lesson.ph==='act'&&sil.app&&sil.app.ch==='{id}'&&sil.app.st==={k}", 30, '들어가기'); time.sleep(1.5)
-            p.opt('처음부터' if id == 'fugue' else '1번 듣기'); t = time.time()
+            p.opt('영상으로 듣기'); t = time.time()
             try: p.until("sil.app.clip&&sil.app.clip.pos!=null", 28, '영상이 흐름'); flow = True
             except AssertionError: flow = False
             if flow:
