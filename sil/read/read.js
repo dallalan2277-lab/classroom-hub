@@ -49,9 +49,9 @@ export function read(id, cast) {
   }
   const brush = (u, v, r, a) => { if (who.air && who.air.on > 0 && R.stage && R.stage.C) who.air.strum(R.stage.C, u, v, r, a); }; // 손이 스친 실이 떨려요
   let tapped = 0; const sing = (c) => { const L = (who.notes && who.notes()) || P.notes; c.note(L[tapped++ % L.length], .42, { dur: 1.6 }); };
-  // 차례나 학번 창이 위에 떠 있으면 그쪽 자판이에요
+  // 차례나 학번 창이 위에 떠 있거나 수업 메모(#strip)에 초점이 있으면 그쪽 자판이에요
   function key(e) {
-    if (e.ctrlKey || e.altKey || e.metaKey || !el || (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index,header')) || $('#index:not([hidden]),.cr-veil,dialog[open]')) return; const k = e.key, b = e.target.closest && e.target.closest('#read button'), on = [' ', 'Enter'].includes(k), f = ['ArrowRight', 'ArrowDown', 'PageDown'].includes(k), r = ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k); if (!on && !f && !r) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || !el || (e.target.closest && e.target.closest('dialog,.cr-veil,textarea,input,#index,header,#strip')) || $('#index:not([hidden]),.cr-veil,dialog[open]')) return; const k = e.key, b = e.target.closest && e.target.closest('#read button'), on = [' ', 'Enter'].includes(k), f = ['ArrowRight', 'ArrowDown', 'PageDown'].includes(k), r = ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k); if (!on && !f && !r) return;
     e.stopPropagation(); if (on && b) { if (e.repeat) e.preventDefault(); return; } e.preventDefault(); if (e.repeat) return; if (r) turn(ctx, R.n - 1); else next(ctx, on);
   }
   // 글이 자리보다 길어지면 읽은 글부터 위로 물러나요
