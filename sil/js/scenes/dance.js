@@ -122,7 +122,7 @@ export default {
       tip: '밖으로 당겨 보세요', label: '밖으로 당기기', how: '스페이스를 누르고 있으면 솟아요', rest: [.74, .50], port: [.62, .40], dir: [1, 0], len: .28,
       now: '<p class="b">춤추던 자리 둘레에<br>실이 남아 있어요.</p><p class="s">밖으로 당기면 무엇이 될까요?</p>' },
     { id: 'd-hall', auto: .8, stay: true, button: '이어서', enter: into('hall', (c) => { now.skT = now.wvT = now.dimT = 1; now.pgT = 0; now.sun = calm ? 0 : .6; [0, 1, 2, 4].forEach((k) => pile(c, k, .5, .05 + k * .07)); }), draw: paint, frame: each(clock),
-      now: '<p class="b">춤추던 자리가<br>무도회장이 됐어요.</p><p class="s">베르사유 궁전의 정원에는 이런 무도회장이 있었어요. 물이 조개껍데기로 꾸민 계단을 타고 흘러내리고, 그 앞에서 춤을 추었어요.</p>' },
+      now: '<p class="b">춤추던 자리가<br>무도회장이 됐어요.</p><p class="s">베르사유 궁전의 정원에는 물이 조개껍데기로 꾸민 계단을 타고 흘러내리는 무도회장이 있었어요. 사람들은 그 한가운데에서 춤을 추었어요.</p>' },
     { id: 'd-king', to: 'king', auto: 1.3, stay: true, button: '이어서', enter: into('king', (c) => { now.sun = calm ? 0 : .8; now.pg = now.pgT = 0; free(c.world); }), draw: paint,
       frame: each((c, dt) => { clock(c, dt); const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); king(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) now.ring[0] = calm ? 0 : .8; }),
       now: '<p class="b">금빛 실 한 가닥은<br>왕에게서 왔어요.</p><p class="s">루이 14세는 춤 아카데미를 세우고, 그 선생들에게 세금을 면제해 주었어요.</p>' },

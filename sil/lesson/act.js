@@ -42,7 +42,7 @@ export function events(parts, { swing } = {}) {
 }
 export const play = (A, o) => { A.quiet(); A.seq && A.seq.stop(); return (A.seq = new Seq(A.S, o)); };
 // 소리 장치가 깨고 소리를 다 받은 뒤에 시작해요. 그사이 장을 옮기거나 자리를 비우면(cuts) 시작하지 않아요
-export const load = (A, ...ids) => { const g = A.gen, u = A.cuts; const all = ids.every((i) => A.S.ready(i)); if (!all) A.where('소리를 준비하고 있어요', false); return Promise.all([A.S.unlock(), ...ids.map((i) => A.S.bank(i))]).then(() => { if (A.gen !== g) throw new Error('left'); if (A.cuts !== u) { if (!all) A.where('', false); throw new Error('left'); } if (!all) A.where('', false); if (!A.S.on) { A.nosound(); throw new Error('left'); } /* [S3] 소리 장치가 안 켜지면 알리고 갈 길을 줘요 */ }); };
+export const load = (A, ...ids) => { const g = A.gen, u = A.cuts; const all = ids.every((i) => A.S.ready(i)), W = '소리를 준비하고 있어요', clear = () => { if (!all && A.wt === W) A.where('', false); }; /* 그사이 다른 말(영상을 여는 중)이 떴으면 지우지 않아요 */ if (!all) A.where(W, false); return Promise.all([A.S.unlock(), ...ids.map((i) => A.S.bank(i))]).then(() => { if (A.gen !== g) throw new Error('left'); if (A.cuts !== u) { clear(); throw new Error('left'); } clear(); if (!A.S.on) { A.nosound(); throw new Error('left'); } /* [S3] 소리 장치가 안 켜지면 알리고 갈 길을 줘요 */ }); };
 export const quiet = (p) => p.catch((e) => { if (e.message !== 'left') console.warn(e); });
 // 진짜 연주 녹음과 악보 자리: map = [[초, 박]…]
 export const beatAt = (map, s) => { let i = 1; while (i < map.length - 1 && map[i][0] < s) i++; const a = map[i - 1], b = map[i]; return a[1] + (s - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); };

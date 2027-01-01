@@ -76,15 +76,15 @@ def hoop(p):
         for b in (1.3, w * .5, w + 1.2, w + 4.6): p.until(f'sil.app.seq&&sil.app.seq.run&&sil.app.seq.raw>{b}', 20, f'{w}박 {b}'); q = p.js("(()=>{const A=sil.app,W=A.scene,h=W.hoop&&W.hoopAt(),s=h&&A.L.spot(h[0],h[1],h[2]);return [W.hoop,s&&s.x>0&&s.x<innerWidth&&s.y>0&&s.y<innerHeight]})()"); p.eq(q, ['end', True], f'{w}박 뒤, {b}박에')
     see(4); see(6); p.do('베이스 부르기'); time.sleep(.9); see(8)
 def sides(p):
-    "고리 폭 찾기: 쉴 때는 어느 쪽으로 끌면 빨리이고 늦게인지 보이고, 끄는 동안에는 몇 박 뒤인지와 아래의 같은 단추가 함께 바뀐다"
+    "고리 폭 찾기: 쉴 때는 어느 쪽으로 끌면 일찍이고 늦게인지 보이고, 끄는 동안에는 몇 박 뒤인지와 아래의 같은 단추가 함께 바뀐다"
     p.act('canon/0'); time.sleep(.8); see = lambda: p.js("['soon','late','w'].map(k=>{const m=sil.app.marks.get(k),e=m&&m.el;if(!e||getComputedStyle(e).visibility==='hidden')return 0;const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=Math.max(0,...[...document.querySelectorAll('#lsay p')].map(x=>{const r=document.createRange();r.selectNodeContents(x);return [...r.getClientRects()]}).flat().filter(r=>r.right>b.left&&r.left<b.right).map(r=>r.bottom))-3?e.innerText.replace(/\\s+/g,' '):'밖'})"); on = lambda: p.js("[...document.querySelectorAll('#play .opt[aria-pressed=true]')].map(b=>b.innerText.trim())")
-    spot = lambda x: p.js(f"(()=>{{const A=sil.app,W=A.scene,q=W.hoopAt(),s=A.L.spot(q[0]+{x},q[1],q[2]);return [s.x,s.y]}})()"); p.eq(see(), ['빨리', '늦게', 0], '처음'); t = p.js("document.querySelector('#lsay').innerText"); assert '왼쪽이나 오른쪽으로' in t and '아래 단추' in t, t
+    spot = lambda x: p.js(f"(()=>{{const A=sil.app,W=A.scene,q=W.hoopAt(),s=A.L.spot(q[0]+{x},q[1],q[2]);return [s.x,s.y]}})()"); p.eq(see(), ['일찍', '늦게', 0], '처음'); t = p.js("document.querySelector('#lsay').innerText"); assert '왼쪽이나 오른쪽으로' in t and '아래 단추' in t, t
     a = spot(0); p.finger('down', *a); time.sleep(.08); p.finger('up'); time.sleep(.3); q = p.js("document.querySelector('#where').innerText"); assert '누른 채로' in q, ('누르기만 함', q); a = spot(0); p.finger('down', *a)
     for to, n in ((6, 6), (4, 4), (2, 2), (10, 10)):
         b = p.js(f"(()=>{{const A=sil.app,W=A.scene,q=W.hoopAt(),s=A.L.spot({to}*W.sx/2,q[1],q[2]);return s.x}})()"); c = spot(0)
         for i in range(1, 9): p.finger('move', *p.inside(c[0] + (b - c[0]) * i / 8, a[1])); time.sleep(.016)
         time.sleep(.35); p.eq([see(), on()], [[0, 0, f'{n}박 뒤 뒷사람이 들어와요'], [f'{n}박 뒤']], f'{n}박까지 끎')
-    p.js('sil.app.oncut()'); time.sleep(.9); p.eq([see(), on()], [['빨리', '늦게', 0], []], '끌다가 자리를 비움'); p.finger('up'); time.sleep(.2); a = spot(0); p.finger('down', *a)
+    p.js('sil.app.oncut()'); time.sleep(.9); p.eq([see(), on()], [['일찍', '늦게', 0], []], '끌다가 자리를 비움'); p.finger('up'); time.sleep(.2); a = spot(0); p.finger('down', *a)
     for i in range(1, 9): p.finger('move', a[0] - 12 * i, a[1]); time.sleep(.016)
     p.finger('up'); p.until('sil.app.seq&&sil.app.seq.run', 15, '놓으면 들림'); time.sleep(.2); p.eq(see(), [0, 0, 0], '듣는 동안')
 def ask(p):
