@@ -194,9 +194,9 @@ const STEPS = [
   { id: 'w-turn', to: 'behind', hand: spin, tip: '옆으로 당겨 뒤를 보세요', label: '뒤쪽 보기', how: '스페이스를 누르고 있으면 오르간이 돌아가요', now: WHO, aim: () => (G.turnT < .1 || G.turn < .5 ? BASE : null),
     enter: into(() => { G.turnT = 0; man.begin(); if (!G.cam) G.home = 'turn'; }, () => { G.home = 'turn'; G.song = 1.7; sung(G.shot ? 99 : 0); air(1, .5); }),
     tick(c, dt) { hum(dt); if (!G.cam) G.home = 'turn'; const t = G.turn; want({ bel: sm(.12, .5, t), man: sm(.3, .65, t), bell: sm(.12, .5, t) }); c.st.p = t * .995; if (G.turnT >= .98 && t > .94) c.next(); } },
-  { id: 'w-end', to: 'end', auto: .6, stay: true, button: '이어서', now: T2('반대쪽 끝에는<br>바람을 넣는 사람이 있었어요.', '이런 사람을 풀무꾼이라고 해요. 막대를 밟아 커다란 바람 주머니인 풀무를 채우고 있어요.<br>풀무꾼은 옛 판화처럼 보이게 AI로 새로 그렸어요.'),
+  { id: 'w-end', to: 'end', auto: .6, stay: true, button: '이어서', now: T2('반대쪽 끝에는<br>바람을 넣는 사람이 있었어요.', '이런 사람을 풀무꾼이라고 해요. 막대를 밟아 커다란 바람 주머니인 풀무를 채우고 있어요.'),
     enter: into(() => { G.home = 'side'; G.turnT = 1; want(ALL); man.begin(); }, () => { G.song = 1.7; sung(99); air(1, .5); }), tick(c, dt) { hum(dt); L = names(); } },
-  { id: 'w-gold', to: 'gold', auto: 3.4, stay: true, button: '이어서', now: T2('새로 온 금빛 실의 끝에는<br>품삯을 준 교회가 있어요.', '1705년 독일 베르벤의 교회는 그때 독일 돈으로 오르간 연주자에게 13탈러 12그로셴, 풀무꾼에게 4탈러 3그로셴을 주었어요. 도시가 품삯을 준 곳도 있어요.', '바흐가 일하던 교회의 기록은 아니에요. 새로 그린 풀무꾼과 오르간 판화를 한자리에 둔 장면은 상상이에요.'),
+  { id: 'w-gold', to: 'gold', auto: 3.4, stay: true, button: '이어서', now: T2('새로 온 금빛 실의 끝에는<br>품삯을 준 교회가 있어요.', '1705년 독일 베르벤의 교회는 그때 독일 돈으로 오르간 연주자에게 13탈러 12그로셴, 풀무꾼에게 4탈러 3그로셴을 주었어요. 도시가 품삯을 준 곳도 있어요.'),
     enter: into((c) => { G.turnT = 1; want(ALL); man.begin(); camTo(c, 'near', 3.4); [55, 58, 62, 67, 70, 74].forEach((m, k) => c.note(m, .42 - k * .02, { t: c.S.now + .2 + k * .13, dur: 2.4 })); }, () => { G.song = 1.7; sung(99); air(1, .5); G.home = 'near'; }),
     tick(c, dt) { hum(dt); G.gg += (1 - G.gg) * (1 - Math.exp(-dt * (calm ? 30 : 2.2))); L = names().slice(0, 1); } },
   // 다시 실 한 가닥으로. 내 실은 그대로 남고, 품삯을 준 이들의 금빛 실이 그 실을 가로질러요

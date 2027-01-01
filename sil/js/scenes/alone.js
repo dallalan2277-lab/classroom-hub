@@ -177,7 +177,7 @@ const STEPS = [
     tick(c, dt) {
       const s = c.st.mode === 'wait' ? 1 : c.st.auto, w = cl(s * 7.1 / 5.2), e = w < .12 ? w * w / .24 : w > .88 ? 1 - (1 - w) ** 2 / .24 : (w - .06) / .88; hall.bach = [mix(GATE[0], -4.3, e), calm ? 0 : .022 * Math.abs(Math.sin(e * 26)), mix(GATE[2], .2, e)]; if (w >= 1) { shell.want.castle = 0; all(.42); hall.split = cl((s * 7.1 - 5.2) / 1.85); if (hall.split >= 1) { want({ bach: 0 }); hall.dim.bach = 0; if (c.st.mode === 'auto' && !calm) { c.next(); return; } } }
       town(dt); L = [{ P: [hall.bach[0], 2.72, hall.bach[2]], t: '바흐', on: 1, a: 1 - sm(.88, 1, w) }]; } },
-  { id: 'a-all', to: 'all', hand: grip, label: '꾹 잡기', aria: '꾹 잡기', how: '스페이스를 누르고 있으면 함께 연주해요', sec: 2.4, now: T2('여섯 악기와 하프시코드가<br>실 한 매듭에 묶여 있어요.', '네 해 뒤인 1721년에 바흐가 브란덴부르크의 귀족에게 바친 협주곡 여섯 곡 가운데 다섯 번째예요. 매듭을 꾹 잡으면 함께 연주해요.', '판화: 〈오르간 연주자〉, 1720년쯤 독일. 바흐를 그린 그림은 아니에요.'),
+  { id: 'a-all', to: 'all', hand: grip, label: '꾹 잡기', aria: '꾹 잡기', how: '스페이스를 누르고 있으면 함께 연주해요', sec: 2.4, now: T2('여섯 악기와 하프시코드가<br>실 한 매듭에 묶여 있어요.', '네 해 뒤인 1721년에 바흐가 브란덴부르크의 귀족에게 바친 협주곡 여섯 곡 가운데 다섯 번째예요. 매듭을 꾹 잡으면 함께 연주해요.', '판화: 〈오르간 연주자〉, 1720년쯤 독일'),
     enter: into((c, anew) => { slack(); want({ cem: .7, bach: 0 }); player(.8); lid(.5); shell.want.castle = 0; all(.42); if (anew) G.home = 'wide'; else if (G.home !== 'wide') camTo(c, 'wide', 3); }),
     ready: () => since() > 5000, got(c) { if (u.on) return; u.on = clock(); G.mus = true; play(at(139), at(143), [at(139), at(143)]); all(1); want({ cem: .8 }); c.text(T2('일곱 악기가 함께 연주해요.', '하프시코드는 벌써 빠른 음을 촘촘히 연주하고 있어요.')); },
     off(c) { if (!u.on || u.off) return; u.off = Math.max(clock(), u.on + 1700); if (!u.ask) c.text(FIRST); hide(c); },

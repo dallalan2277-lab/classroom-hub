@@ -76,7 +76,7 @@ def resume(p):
     at(p, 'w-play'); L = tune(p); [(tap(p, *pipe(p, L[n]), .35), time.sleep(.12)) for n in range(3)]; assert p.js(PEEK)['i'] == 3; p.blink(); time.sleep(1.2); assert now(p) == 'w-play' and p.js(PEEK)['i'] == 3, p.js(PEEK); [(tap(p, *pipe(p, L[n]), .35), time.sleep(.12)) for n in range(3, 6)]; past(p, 'w-play'); assert now(p) == 'w-again'
 def spin(p):
     "오르간은 어느 쪽으로 당겨도 돌고, 조금만 돌리고 놓으면 앞모습으로 돌아오고, 절반쯤 돌리면 끝까지 돌아 풀무꾼이 나온다"
-    at(p, 'w-turn'); w = min(p.size[0] * .5, 520); drag(p, w * .2, 0); time.sleep(2); assert now(p) == 'w-turn' and p.js(PEEK)['turn'] < .05; drag(p, -w * .6 if p.js('sil.hand.x') > w * .6 else w * .4, 0); past(p, 'w-turn'); p.until("sil.st.mode==='wait'"); assert now(p) == 'w-end'; time.sleep(.6); q = p.js("[...document.querySelectorAll('#wl span')].filter(e=>+getComputedStyle(e).opacity>.9).map(e=>e.textContent)"); assert '풀무꾼' in q and '작은 종' in q and len(q) == 4 and 'AI로 새로 그렸어요' in text(p), (q, text(p)); p.shot('spin')
+    at(p, 'w-turn'); w = min(p.size[0] * .5, 520); drag(p, w * .2, 0); time.sleep(2); assert now(p) == 'w-turn' and p.js(PEEK)['turn'] < .05; drag(p, -w * .6 if p.js('sil.hand.x') > w * .6 else w * .4, 0); past(p, 'w-turn'); p.until("sil.st.mode==='wait'"); assert now(p) == 'w-end'; time.sleep(.6); q = p.js("[...document.querySelectorAll('#wl span')].filter(e=>+getComputedStyle(e).opacity>.9).map(e=>e.textContent)"); assert '풀무꾼' in q and '작은 종' in q and len(q) == 4 and '풀무꾼이라고 해요' in text(p) and 'AI' not in text(p), (q, text(p)); p.shot('spin')
 def cut(p):
     "누르거나 당기다가 다른 창으로 가거나 기기가 손가락을 빼앗아 가도 소리가 남거나 굳지 않고 이어서 할 수 있다"
     for how in ('blur', 'cancel'):
