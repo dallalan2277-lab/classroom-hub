@@ -47,10 +47,11 @@ class Pupil3(Pupil):
 
     # ---- 3차시
     def marks(self, extra=False):
-        self.enter('marks'); self.h2('방울을 달아'); time.sleep(.6); self.shot('m0')
+        self.enter('marks'); self.h2('방울을 달아'); time.sleep(.6); self.shot('m0'); hooks = lambda: self.js("[...sil.app.marks].filter(([k,m])=>m.html&&/^h\\d$/.test(k)).map(([,m])=>m.el.textContent)"); told = lambda: self.js("((sil.app.marks.get('hung')||{}).html||'')+document.querySelector('#where').innerText"); assert len(hooks()) == 8 and not told(), ('걸 자리 여덟', hooks(), told())
         if self.mode in HAND: self.poke(*self.at('W.P(0,3.5,W.mel(3.5,0))'))
         else: self.tap('#play .opt[data-n="3"]')
-        self.until("document.querySelector('#play .opt[data-n=\"3\"]').getAttribute('aria-pressed')==='true'", 5, '방울 달기'); time.sleep(.4); self.shot('m1'); self.do('셋이 함께 듣기'); self.h2('두 번째 방울이'); self.beat(12.6); self.shot('m2'); self.opened(); self.opt('벌써 다른'); self.h2('다음 사람의 손에서'); time.sleep(1.6); self.shot('m3')
+        self.until("document.querySelector('#play .opt[data-n=\"3\"]').getAttribute('aria-pressed')==='true'", 5, '방울 달기'); time.sleep(.4); self.shot('m1'); assert told() == '도♯에 방울을 달았어요' and self.js('JSON.stringify(sil.app.scene.bells)') == '[[0,3]]', ('달았다는 말', told())
+        self.do('셋이 함께 듣기'); self.h2('두 번째 방울이'); assert not hooks() and '달았어요' not in told(), ('듣는 동안은 치움', hooks(), told()); self.beat(12.6); self.shot('m2'); self.opened(); self.opt('벌써 다른'); self.h2('다음 사람의 손에서'); time.sleep(1.6); self.shot('m3')
         if extra: self.air2()
         else: self.do('다음')
     def air2(self):
