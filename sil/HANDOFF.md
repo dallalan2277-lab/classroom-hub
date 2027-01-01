@@ -17,7 +17,7 @@
   - 에어 뒤(`bass`) 셋째, 넷째 글의 실 장면은 판화 인형이 아니라 `read/walk.js`(걷는 음표), `pen.js`(실을 놓는 붓), `strings.js`(판화와 같은 무대에 실을 그림)가 그린다. 선생님이 첫 시안의 모습을 그대로 고르신 것이라 구도, 빠르기, 색의 수를 바꾸지 않는다. 기록은 `.project/stages/S15/walk2.md`.
 - 에어와 디도 사이의 '무대를 바꾸는 줄'(차례의 `ropes`, 파일은 `js/scenes/ropes*.js`): `.project/stages/S6.md`, 비평은 `S6-review.md`. 시험은 `test/s6*.py`. 3D 없는 기기의 그림은 `a/ropes/`에 있고, 장면을 고치면 `python sil/test/s6_still.py`로 다시 만든다. 학생이 먼저 미는 그림판 두 장은 1645년 무대 판화를 오린 `a/ropes/wings.webp`이고, `lab/ropes/cut.py`로 다시 오린다(받은 원본은 저장소에 없다). 못 받으면 실로 짠 배가 대신 선다.
 - '돌아오는 자리'와 카논 사이의 '춤추는 길'(차례의 `dance`, 파일은 `js/scenes/dance*.js`): `.project/stages/S7.md`, 비평은 `S7-review.md`. 시험은 `test/s7*.py`. 3D 없는 기기의 그림은 `a/dance/`에 가로와 세로 아홉 장씩 있고, `python sil/test/s7_still.py`로 다시 만든다. 바닥에 올라오는 1706년 책의 쪽은 `a/dance/page.webp`이고 `lab/dance/page.py`로 만든다(받은 스캔은 저장소에 없다).
-- '친구의 번호'와 푸가 사이의 '바람을 넣는 사람'(차례의 `wind-maker`, 파일은 `js/scenes/wind-*.js`): `.project/stages/S10.md`, 비평은 `S10-review.md`. 시험은 `test/s10*.py`. 화면의 사실은 `.project/facts/wind.md`에 있다. 판화와 새로 그린 풀무꾼은 `a/wind/print.webp` 한 장이고 `lab/wind/cut.py`로 만든다(판화 원본은 저장소에 없다). 풀무꾼은 옛 그림이 아니니 새로 그렸다는 말을 화면에서 빼지 않는다. 모습을 고치면 `python sil/test/s10_still.py`로 3D 없는 기기의 그림을 다시 찍는다.
+- '친구의 번호'와 푸가 사이의 '바람을 넣는 사람'(차례의 `wind-maker`, 파일은 `js/scenes/wind-*.js`): `.project/stages/S10.md`, 비평은 `S10-review.md`. 시험은 `test/s10*.py`. 화면의 사실은 `.project/facts/wind.md`에 있다. 판화와 새로 그린 풀무꾼은 `a/wind/print.webp` 한 장이고 `lab/wind/cut.py`로 만든다(판화 원본은 저장소에 없다). 풀무꾼은 옛 그림이 아니라 새로 그린 것이다. 그 말은 `CREDITS.md`와 '자료 출처'에만 두고 장면의 화면에는 적지 않는다(2027-01-01 선생님 말씀). 모습을 고치면 `python sil/test/s10_still.py`로 3D 없는 기기의 그림을 다시 찍는다.
 - '처음 듣는 곡'과 4차시 제출 사이의 '혼자 남은 반주자'(차례의 `alone`, 파일은 `js/scenes/alone*.js`): `.project/stages/S9.md`, 비평은 `S9-review.md`. 시험은 `test/s9*.py`. 음과 때는 `js/scenes/alone-score.js`에 있고, 음을 고칠 때는 `.project/facts/score.md` 6항의 표와 마디마다 견준다. 3D 없는 기기의 그림은 `a/alone/`에 있고 `python sil/test/s9_still.py`로 다시 찍는다. 판화는 `lab/alone/cut.py`로 다시 오린다(받은 원본은 저장소에 없다).
 - '돌아오는 모두'와 '반대쪽 끝을 잡은 넷' 사이의 '건너간 악보'(차례의 `crossing`, 파일은 `js/scenes/crossing*.js`): `.project/stages/S8.md`, 비평은 `S8-review.md`. 시험은 `test/s8*.py`. 울리는 음은 `crossing-score.js`에 있고 `.project/facts/score.md`의 표와 같아야 한다. 바이올린 녹음 `a/crossing/vb.mp3`는 CC BY-SA 2.0이라 이름과 조건을 함께 둔다. 3D 없는 기기의 그림은 `a/crossing/`에 가로와 세로 열 장씩 있고 `python sil/test/s8_still.py`로 다시 만든다. 끝에 걸리는 옛 인쇄 악보는 `a/crossing/print.webp`이고 `lab/crossing/cut.py`로 오린다(받은 원본은 저장소에 없다).
 - 4차시 맨 끝의 '마지막 직조'(차례의 `weaving`, 파일은 `js/scenes/weaving*.js`): `.project/stages/S11.md`, 비평은 `S11-review.md`와 `S11-review2.md`(칠판). 시험은 `test/s11*.py`. 모둠의 번호를 넣는 칠판은 교사 화면(`?teacher#v-enter`)에만 있고, 번호는 그 탭에만 남는다. 3D 없는 기기도 같은 셈으로 그려서 멈춘 그림이 따로 없다. 판화 조각은 `a/weaving/era.webp`이고 `python sil/test/s11_cut.py`로 다시 오린다.
@@ -30,12 +30,15 @@
 - 2026-12-29 세 시안 가운데 '당긴 실'을 고르셨고, 그것으로 만든 이 프롤로그를 나머지 다섯 장면의 기준으로 정하셨다.
 - 2026-12-30 활동 사이에 '바로크를 배우는 글'을 둔다. 옛 판화를 오린 인형이 글의 뜻을 연기하는 안을 고르셨다. 같은 날 23:39에 앞으로의 디자인에도 이 '바로크 판화 껍질'을 실과 함께 쓰라고 하셨다. 나누어 쓰는 법은 [DESIGN.md](DESIGN.md) 1절의 '실과 바로크 판화 껍질'(말씀이 아닌 것은 제안이라고 표시함).
 - 2026-12-30 그만큼 에어의 '진짜 연주'를 2분으로 줄였고, '무대를 바꾸는 줄'은 4분으로 만들었다.
+- 2027-01-01 '상상이에요', 'AI로 새로 그렸어요' 같은 덧붙인 말은 학생 화면에 적지 않는다([DESIGN.md](DESIGN.md)). 근거는 [CREDITS.md](CREDITS.md)에 둔다.
+- 2027-01-01 '돌아오는 자리'의 누르는 판정을 원본보다 너그럽게 했다(`lesson/2/seam.js`의 `EARLY`, `LATE`, `LAST`. 까닭은 `.project/stages/S4.md` 7번).
+- 2027-01-01 듣기 화면은 영상 없이 듣기가 먼저이고 영상은 보조다. 〈디도의 탄식〉만 영상이 먼저다(고치는 중, 아직 합치지 않음).
 - 진주는 유력한 어원설이지 확정된 사실이 아니다. 진주가 건물이 되는 것은 비유다.
 
 ## 2. 다음 할 일
 
 1. 학생 태블릿에서 열어 보고 소리를 귀로 들어 보기(3절의 미확인).
-2. 만들기와 비평은 2027-01-01에 끝났다. 남은 것은 선생님 확인, 학교 태블릿, 공개 셋이다([.project/PLAN.md](../.project/PLAN.md) 7절 '남은 것 셋'과 9절).
+2. 만들기와 비평은 2027-01-01에 끝났다. 같은 날 선생님이 해 보시며 말씀하신 것을 고치고 있고, 셋은 합쳤다. 아직 합치지 않은 것은 카논의 고리 화면과 영상 없이 듣기를 먼저 두는 것이고, 이 고침들의 독립 비평도 남았다. 그 밖에 남은 것은 선생님 확인, 학교 태블릿, 공개 셋이다([.project/PLAN.md](../.project/PLAN.md) 7절 '남은 것 셋'과 9절).
 3. 학생에게 열기 전에 첫 화면 카드와 현황판에 넣을지 선생님께 여쭙는다. 로그인, 자리 비움, 제출(ws `sil`, 기록 이름 `sil-v1`)은 이미 이어져 있다.
 4. ~~기준을 넘은 자리의 속도를 고친다.~~ 네 자리를 고쳤고 2027-01-01에 다시 재니 모두 기준 안이다(`.project/stages/speed.md`).
 5. 작은 흠: 카라바조 그림은 원본이 1700×1746인데 정사각형으로 펴 놓아 가로가 3%쯤 늘어나 있다. `js/scenes/light.js`의 `PIC`를 `[0, 0, 7.98, 8.2]`로 바꾸고 멈춘 그림 둘을 다시 만들면 된다(`python sil/test/film.py --still f5,f6`).
