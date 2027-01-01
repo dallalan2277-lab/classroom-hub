@@ -129,9 +129,9 @@ def t_video(play, o):
     for delay, when in ((0, '영상이 흐르는 중'), (2500, '영상을 여는 중')):
         hub(HUB, 'clear'); p = Kid(play, o, delay=delay)
         try:
-            p.open(); p.login(); k = step_of(p, '진짜 연주'); p.js(f"sil.open('air',{k})")
-            p.until(f"sil.lesson.ph==='act'&&sil.app&&sil.app.st==={k}", 30, '진짜 연주'); time.sleep(1)
-            p.g.click('#play .snd')
+            p.open(); p.login(); k = step_of(p, '연주 듣기'); p.js(f"sil.open('air',{k})")
+            p.until(f"sil.lesson.ph==='act'&&sil.app&&sil.app.st==={k}", 30, '연주 듣기'); time.sleep(1)
+            p.g.click('#play .alt')  # 영상은 '영상으로 듣기'를 눌러야 열려요
             if delay: p.g.wait_for_selector('#vid iframe'); time.sleep(.7)
             else: p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상 재생'); time.sleep(.8)
             fr = lambda: next(f for f in p.g.frames if 'youtube-nocookie' in f.url)

@@ -17,7 +17,7 @@ def one(out, size, n):
         p = Pupil2(play, BASE, HUB, 'touch', size, num=(3, 9, 1 + n), name='영상'); r = Z.Run(p, size, out)
         try:
             p.open('fill'); p.login()
-            for id, label, wait in (('seam/0', '노래 듣기', 31), ('canon/1', '연주 듣기', 6)):
+            for id, label, wait in (('seam/0', '노래 듣기', 31), ('canon/1', '영상으로 듣기', 6)):
                 nm = id.split('/')[0]; Z.fresh(p, id); p.until("sil.lesson.ph==='act'", 15); time.sleep(1.2); p.opt(label); t = time.time()
                 try: p.until("sil.app.clip&&sil.app.clip.pos!=null", 45, '영상이 흐름')
                 except AssertionError: say(False, f'{nm}: 45초 안에 영상이 흐르지 않음(광고이거나 막힘)'); r.measure(f'{nm}-no', .2); continue

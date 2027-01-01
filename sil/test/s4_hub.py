@@ -170,7 +170,7 @@ def t_video(play, o):
         for delay, when in ((0, '영상이 흐르는 중'), (2500, '영상을 여는 중')):
             hub(H.HUB, 'clear'); p = Kid(play, o, delay=delay); tag = f'[{id}/{k} {when}]'
             try:
-                p.open(); p.login(); p.act(id, k); p.g.click('#play .snd')
+                p.open(); p.login(); p.act(id, k); p.g.click('#play .snd' if id == 'seam' else '#play .alt')  # 디도만 영상이 먼저, 카논은 '영상으로 듣기'
                 if delay: p.g.wait_for_selector('#vid iframe'); time.sleep(.7)
                 else: p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상 재생'); time.sleep(.8)
                 fr = lambda: next(f for f in p.g.frames if 'youtube-nocookie' in f.url)
