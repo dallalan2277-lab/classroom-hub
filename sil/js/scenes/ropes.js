@@ -179,7 +179,7 @@ export default {
     { id: 'r-shell', to: 'hall', auto: 5.4, enter: into('harbour', () => { works.roll(0); works.play(true); u.k = 0; }), draw: paint,
       frame: each((c, dt) => { now.sp = calm ? 1 : Math.min(1, now.sp + dt / 5.2); now.under = ez(now.sp / .22) * mix(.36, GLOW, ez((now.sp - .1) / .5)); c.poke(); if (u.k < 6 && now.sp >= [.16, .28, .40, .52, .64, .80][u.k]) { const h = works.chord(); c.note([h[0], h[1], h[2], h[3], h[1] + 12, h[2] + 12][u.k], .55, { dur: 2.4 }); if (++u.k > 5) c.note(h[0], .6, { dur: 3 }); } }) },
     { id: 'r-seats', auto: .3, stay: true, button: '이어서', enter: into('hall'), draw: paint, frame: each(() => { now.sp = 1; now.under = GLOW; }),
-      now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">그 무렵 베네치아의 극장에는 작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p><p class="w">극장의 장식은 상상으로 그렸어요.</p>' },
+      now: '<p class="b">무대 앞에는 처음부터<br>객석이 있었어요.</p><p class="s">그 무렵 베네치아의 극장에는 작은 칸막이 자리가 층층이 쌓여 있었고, 귀족과 상인이 돈을 내고 빌려 앉았어요. 장면은 그 눈앞에서 한꺼번에 바뀌었어요.</p>' },
     { id: 'r-who', to: 'guest', auto: 1.3, stay: true, button: '이어서', enter: into('hall'), draw: paint,
       frame: each((c, dt) => { const k = u.k || 0; u.k = calm ? 1 : Math.min(1, k + dt / 1.1); if (u.k < 1) c.poke(); guest(c, ez(u.k), 0, 1); if (k < .8 && u.k >= .8) c.note(72, .5, { dur: 2.4 }); }),
       now: '<p class="b">객석의 반대쪽 끝에는 신호를<br>기다리던 사람이 있었어요.</p><p class="s">방금 내가 한 일을 맡은 사람이에요. 1664년에 베네치아의 다른 극장을 찾은 여행자는, 신호가 나자 한 사람이 매달린 돌을 떨어뜨렸다고 적었어요.</p>' },

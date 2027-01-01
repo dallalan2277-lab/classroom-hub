@@ -4,7 +4,7 @@
   python test/mock_hub.py 8797             (bare만 시험용 허브로 학생처럼 들어가요. 나머지는 ?teacher라 아무것도 보내지 않아요)
   python sil/test/s4_fix.py                모두. 고른 것만: python sil/test/s4_fix.py ring390 keys
 """
-import os, sys, time
+import os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault('SIL_BASE', 'http://localhost:8796'); os.environ.setdefault('SIL_HUB', 'http://localhost:8797/')
 from playwright.sync_api import sync_playwright
@@ -78,9 +78,29 @@ def hoop(p):
 def ask(p):
     "돌아오는 자리: 듣기 전에 무엇을 누를지 미리 알려 주고, 노래가 시작되면 사라진다"
     p.act('seam/0'); w = lambda: p.js("document.querySelector('#where').innerText"); assert '여기!' in w(), w(); p.js("sil.app.noVid=true;sil.app.go('seam',0)"); time.sleep(.6); assert '여기!' in w(), w(); p.opt('노래 듣기'); p.until('sil.app.seq&&sil.app.seq.run', 15, '노래'); time.sleep(.4); p.eq(w(), '', '시작한 뒤')
+# 돌아오는 자리의 판정. 맞는 때는 돌아오는 박(60, 90)의 6박 전부터 8박 뒤까지. 끝에 걸린 다음 자리(120)의 6박 전부터는 세지 않아요. 화면의 셈과 따로 여기서 다시 세어 견줘요
+def judge(at): z = lambda b, s: s - 6 < b < s + 8; hit = sum(any(z(b, s) for b in at) for s in (60, 90)); miss = sum(not any(z(b, s) for s in (60, 90, 120)) for b in at); return [hit, miss, int(hit == 2 and miss <= 3)]
+def result(p): # 꽂힌 핀에서 정말로 누른 박을 읽고, 저장된 답과 결과 글을 함께 봐요
+    p.h2('네 번 돌았어요', 15); time.sleep(.4); q = p.js("(()=>{const A=sil.app,W=A.scene,e=A.D.ear.seam;return {at:[...A.marks].filter(([k])=>/^t\\d/.test(k)).map(([,m])=>+(m.at()[0]/W.sx+116).toFixed(2)),a:e.a,ok:e.ok,say:document.querySelector('#lsay').innerText.replace(/[\\u2060\\u200a]/g,'').replace(/\\s+/g,' ')}})()")
+    n = re.search(r'헛누름은 (\d+)번', q['say']); f = re.search(r'두 곳 가운데 (\d)곳', q['say']); return q, [int(f[1]) if f else 0, int(n[1]) if n else 0, q['ok']]
+def tap(p):
+    "돌아오는 자리: 끝 음에서 조금 일찍 눌러도, 조금 늦게 알아듣고 눌러도 찾은 것이고, 아무 때나 마구 누르면 맞은 것이 아니다"
+    for name, at, want in (('보내 주신 그림의 세 번', (60.4, 86.3, 115.3), [2, 0, 1]), ('앞 끝 안', (54.2, 84.2), [2, 0, 1]), ('앞 끝 밖', (52.9, 82.9), [0, 2, 0]), ('뒤 끝 안', (67.2, 97.2), [2, 0, 1]), ('뒤 끝 밖', (68.3, 98.3), [0, 2, 0]), ('한 곳만', (62, 76), [1, 1, 0]), ('안 누름', (), [0, 0, 0]), ('3초 반마다 마구', tuple(range(41, 114, 6)), [2, 9, 0])):
+        p.act('seam/0'); p.js("sil.app.store.wipe();sil.app.D=sil.app.store.d;sil.app.noVid=true;sil.app.go('seam',0)"); time.sleep(.5); p.opt('노래 듣기')
+        for b in at: skip(p, b - .4); p.until(f'sil.app.seq.raw>={b}', 9, f'{b}박'); p.finger('down', p.size[0] * .5, p.size[1] * .6); p.finger('up')
+        skip(p, 115.6); q, got = result(p); assert len(q['at']) == len(at) and max([abs(x - y) for x, y in zip(q['at'], at)] or [0]) < .75, ('누른 박이 어긋남', at, q); p.eq(got, judge(q['at']), f'{name}: 화면과 따로 센 것 {q}'); p.eq(got, want, f"{name} {q['at']}"); print(f"     {name}: {q['at']} → 찾음 {got[0]}, 헛누름 {got[1]}, {'맞음' if got[2] else '아님'}")
+def tapfilm(p):
+    "돌아오는 자리를 영상으로 들을 때도 초로 재면 3.3초 전과 4.3초 뒤가 찾은 것이고, 4.2초 전과 5.3초 뒤는 아니다(흉내 낸 영상으로)"
+    p.g.route('**/*youtube*/**', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=TUBE.replace('__DELAY__', '0')) if 'nocookie' in r.request.url else r.abort())
+    S0 = (79.48, 97.06, 113.98) # 연주 영상에서 베이스가 둘째, 셋째, 넷째로 돌아오는 초(sil/lesson/data/recs.js의 dido)
+    for name, at, want in (('3.3초 전과 2초 전, 끝에서 1.9초 전', (S0[0] - 3.3, S0[1] - 2, S0[2] - 1.9), [2, 0, 1]), ('4.3초 뒤', (S0[0] + 4.3, S0[1] + 4.3), [2, 0, 1]), ('4.2초 전과 5.3초 뒤', (S0[0] - 4.2, S0[1] + 5.3), [0, 2, 0])):
+        p.act('seam/0'); p.js("sil.app.store.wipe();sil.app.D=sil.app.store.d;sil.app.go('seam',0)"); time.sleep(.5); p.opt('노래 듣기'); p.until('sil.app.clip&&sil.app.clip.st===1', 15, '영상'); fr = next(f for f in p.g.frames if 'nocookie' in f.url)
+        for t in at: fr.evaluate(f't={t - .5};tell()'); p.until(f'sil.app.clip.pos>={t}', 9, f'{t}초'); p.finger('down', p.size[0] * .5, p.size[1] * .6); p.finger('up')
+        if at[-1] < 111: fr.evaluate('t=111.4;tell()')
+        q, got = result(p); p.eq(len(q['at']), len(at), f'누른 수 {q}'); p.eq(got, judge(q['at']), f'{name}: 화면과 따로 센 것 {q}'); p.eq(got, want, f"{name} {q['at']}"); print(f"     {name}: {q['at']}박 → 찾음 {got[0]}, 헛누름 {got[1]}, {'맞음' if got[2] else '아님'}")
 
 S = {'390': (390, 844), '820': (820, 1180), '1180': (1180, 820), '1366': (1366, 768), '1920': (1920, 1080), '844': (844, 390)}
-ALL = {**{f'ring{k}': (ring, {'size': v}) for k, v in S.items()}, 'ringcalm': (ring, {'mode': 'calm'}), 'ringflat': (ring, {'mode': 'nogl', 'size': (390, 844)}), 'film390': (film, {'size': (390, 844)}), 'film820': (film, {'size': (820, 1180)}), 'film': (film, {}), 'film844': (film, {'size': (844, 390)}), 'keys': (keys, {}), 'knot': (knot, {'size': (390, 844)}), 'bare': (bare, {'mode': 'nogl', 'kid': 1}), 'bare390': (bare, {'mode': 'nogl', 'size': (390, 844), 'kid': 2}), 'flash': (flash, {}), 'hoop': (hoop, {}), 'hoop390': (hoop, {'size': (390, 844)}), 'ask': (ask, {})}
+ALL = {**{f'ring{k}': (ring, {'size': v}) for k, v in S.items()}, 'ringcalm': (ring, {'mode': 'calm'}), 'ringflat': (ring, {'mode': 'nogl', 'size': (390, 844)}), 'film390': (film, {'size': (390, 844)}), 'film820': (film, {'size': (820, 1180)}), 'film': (film, {}), 'film844': (film, {'size': (844, 390)}), 'keys': (keys, {}), 'knot': (knot, {'size': (390, 844)}), 'bare': (bare, {'mode': 'nogl', 'kid': 1}), 'bare390': (bare, {'mode': 'nogl', 'size': (390, 844), 'kid': 2}), 'flash': (flash, {}), 'hoop': (hoop, {}), 'hoop390': (hoop, {'size': (390, 844)}), 'ask': (ask, {}), 'tap': (tap, {}), 'tap390': (tap, {'size': S['390']}), 'tapfilm': (tapfilm, {})}
 def run(k):
     f, o = ALL[k]
     with sync_playwright() as play:
