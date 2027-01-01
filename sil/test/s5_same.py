@@ -17,6 +17,7 @@ N = ' (.project/stages/S5.md의 일부러 바꾼 것)'
 cutp = lambda s, x: s.replace(x, '')
 S3.KNOWN = [
     (r'^bell', r'글$', SAME, sub(r' ?실 위의 음을 눌러 방울을 달아 보세요\.', ''), '[S5] 실을 눌러 방울을 달 수 있어서 그 말을 더했어요' + N),
+    (r'^bell', r'읽어 주는 말$', SAME, lambda s: json.dumps([x for x in json.loads(s) if not x.endswith('에 방울을 달았어요.')], ensure_ascii=False), '[S5] 방울을 달면 어느 음에 달았는지 화면과 말로 알려 줘요 (.project/stages/S5-bell.md)'),
     (r'^bell', r'보기$', SAME, sub(r'^\["시간이 남으면: 에어도 걸릴까\?"\]$', '[]'), "[S5] '에어도 걸릴까'는 시간이 남을 때만 가는 곁길이에요" + N),
     (r'^(bell|air|friend|ans|tutti|back|un\d).*소리 끄고', r'(안내|안내 줄|이름표)$', sub('(?s)^.*$', ''), sub('(?s)^.*$', ''), '[S5] 소리가 꺼졌으면 그림을 보여 주고 그렇게 말해요' + N),
     (r'^tutti 소리 끄고', r'^끝: 띠$', sub('(?s)^.*$', ''), sub('(?s)^.*$', ''), '[S5] 결과가 나오면 소리가 꺼졌다는 띠를 치워요. 띠가 아래 이름을 가려서요' + N),
